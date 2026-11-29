@@ -1,187 +1,97 @@
 {
-  "updated_at": "2026-11-29T18:27:32.205545Z",
+  "updated_at": "2026-11-29T23:48:05.685549Z",
   "max_age_hours": 36,
-  "count": 30,
+  "count": 15,
   "items": [
+    {
+      "title": "日本の「ぶつかり族」海外も報道",
+      "url": "https://news.yahoo.co.jp/pickup/6604501?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T23:46:14Z"
+    },
+    {
+      "title": "スペイン総選挙 左派政権が敗北",
+      "url": "https://news.yahoo.co.jp/pickup/6604496?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T23:16:48Z"
+    },
+    {
+      "title": "生成AI専門企業「Sakana AI」 早ければ来年の上場目指す",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83362",
+      "source": "NHK",
+      "published_at": "2026-11-29T22:51:00Z"
+    },
+    {
+      "title": "修学旅行で男子がのぞき 生徒怒り",
+      "url": "https://news.yahoo.co.jp/pickup/6604491?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T22:43:07Z"
+    },
+    {
+      "title": "スペイン総選挙 野党がリード 8年ぶり政権交代か",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83345",
+      "source": "NHK",
+      "published_at": "2026-11-29T22:39:18Z"
+    },
+    {
+      "title": "2遺体 信じられないと男の勤務先",
+      "url": "https://news.yahoo.co.jp/pickup/6604489?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T22:35:59Z"
+    },
     {
       "title": "マレーシアの国際空港で22歳の日本人女性が転落死",
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83400",
       "source": "NHK",
-      "published_at": "2026-11-29T18:04:17Z"
+      "published_at": "2026-11-29T22:33:18Z"
     },
     {
-      "title": "イスラエル 次期政権樹立へ与野党会談 “決裂した模様”",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83397",
+      "title": "秋篠宮さま 皇族の定年制に言及",
+      "url": "https://news.yahoo.co.jp/pickup/6604485?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T22:10:29Z"
+    },
+    {
+      "title": "山P公演 30分前に生田斗真に打診",
+      "url": "https://news.yahoo.co.jp/pickup/6604484?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T21:53:27Z"
+    },
+    {
+      "title": "空港で邦人転落死 マレーシア報道",
+      "url": "https://news.yahoo.co.jp/pickup/6604482?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T21:40:13Z"
+    },
+    {
+      "title": "秋篠宮さま 61歳の誕生日",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83334",
       "source": "NHK",
-      "published_at": "2026-11-29T17:43:31Z"
+      "published_at": "2026-11-29T21:32:17Z"
+    },
+    {
+      "title": "床田 カープ史上初の宣言残留へ",
+      "url": "https://news.yahoo.co.jp/pickup/6604479?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-29T21:21:57Z"
+    },
+    {
+      "title": "書籍年間ベストセラー 7月に亡くなった東野圭吾さんの最新作も",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83348",
+      "source": "NHK",
+      "published_at": "2026-11-29T21:10:33Z"
+    },
+    {
+      "title": "宮城 山中の2人遺体は一部埋められた状態 異なる時期に死亡か",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83364",
+      "source": "NHK",
+      "published_at": "2026-11-29T21:09:36Z"
     },
     {
       "title": "今永昇太がレンジャーズと3年契約で合意 複数のメディアが報道",
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83395",
       "source": "NHK",
       "published_at": "2026-11-29T16:39:12Z"
-    },
-    {
-      "title": "バスケ男子逆転勝ち W杯出場決定",
-      "url": "https://news.yahoo.co.jp/pickup/6604478?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T15:03:38Z"
-    },
-    {
-      "title": "秋篠宮さま 61歳の誕生日",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83334",
-      "source": "NHK",
-      "published_at": "2026-11-29T15:01:29Z"
-    },
-    {
-      "title": "ゲームショウを彩る「展示バルーン」進化で広がる表現の可能性（日経Gaming） - 日経クロストレンド",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOTGZCNUhRVThZbHFYOE5aT2l5djc2OWpsMVcySGFqVTN6VGhsa3hUWDMzTjlUdEJxOThiT3lqdld1VkJhb3JKWXg1X2JON2VlTmVVdjR1Y2o2a0ZFaWIxa3ZDeEJvNXA2cXJmd2VsSWViX2EwUHNKa1o4YnhKRnJVR2U2MC1aNHVGNjRF?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T15:00:00Z"
-    },
-    {
-      "title": "今永昇太がレンジャーズと契約合意、３年総額約８１億円か メジャー４年目はカブスから新天地へ…米報道（スポーツ報知） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9pZUFwQkVmMk1Zbi1fNFhzZjlRMTJBT1I2NHlnZzR3SVJxT3FIR2lHX2hFcVJRWFhRMjJERlhMWTVmMXRMQ1ZLTDhfRWRieUhKQzl1QTRMYXJaZkpGcExPajJ4SHBhWm42VlZQdkN4RElxU0h1Y1J0WjgyUWRsS2s?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T14:45:01Z"
-    },
-    {
-      "title": "充電の頻度を減らせる最大約100時間再生のヘッドフォン「Marshall Major V」がセールで26％オフの1万6980円に - ITmedia Mobile - ITmedia",
-      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9wZTNXODlaT1pRMXp3VGkxX3BIc1ZZbENkRE5xNzhtal9oMVc4MDNscjV1Y2p1MnlBTzkwLXlYQTJzalZrQklrWlB1aUt4UUwzN0o2TlgxMlAtUnhpVk1MRkIzT0Vuci04Sms3TEs3QdIBaEFVX3lxTE5GVklzVjhSMmFwQUFmMlRBX1l5MGc2ZE01eE1OZWtvZk4tRldsZnVjT2xYUHFlMFdfdzdNTnZPTVVkWmdKTHVzRXNBcUFiLUUwT0ZhUnNYd0gxWGRGYVRmU08waEdxTkI1?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T14:29:00Z"
-    },
-    {
-      "title": "サーフィン中に流される 男性死亡",
-      "url": "https://news.yahoo.co.jp/pickup/6604477?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T14:20:14Z"
-    },
-    {
-      "title": "政府 国内間通信監視へ検討本格化 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFB6NFJoN1k0NG9ReUE0cDJEUHZuNE9iZWloZUt2MGtiSHJvdzB3WDkyaXZoS2plRW92VnlIVWIycExYcXAtdk1LWkVxem5BTXdF?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T13:52:09Z"
-    },
-    {
-      "title": "政府 国内間通信監視へ検討本格化",
-      "url": "https://news.yahoo.co.jp/pickup/6604474?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T13:52:09Z"
-    },
-    {
-      "title": "三軒茶屋駅の男性死亡 逃走の男が出頭、逮捕「亡くなったとニュースで知り交番に来た」 - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1XcmxrSjNRNzI5RnBwLVBiS092cHRJX0tmaU56dk9YcWhkLV95S244NUY1OE5vSTgzSFk5NG85R1JreTd3MkxZTUF0LXhrTFF3QnJxdXV6clFGZTVoZ0NkUV9sZ25TVjU5ZTVjWHA0SktRZmE1YVE?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T13:47:41Z"
-    },
-    {
-      "title": "バンプ 広島公演途中で中止と発表",
-      "url": "https://news.yahoo.co.jp/pickup/6604468?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T13:30:12Z"
-    },
-    {
-      "title": "スペイン総選挙投票始まる 8年ぶりに政権交代の可能性",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83345",
-      "source": "NHK",
-      "published_at": "2026-11-29T13:28:43Z"
-    },
-    {
-      "title": "卵巣がん判明 結婚式はキャンセル",
-      "url": "https://news.yahoo.co.jp/pickup/6604469?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T13:22:59Z"
-    },
-    {
-      "title": "ヒョウ死ぬ 同居したオスが首かみ",
-      "url": "https://news.yahoo.co.jp/pickup/6604471?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T13:19:26Z"
-    },
-    {
-      "title": "【地震情報】鹿児島 長島町で震度3 津波の心配なし - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1MYklLNEpnVl9yZzhDckhGSmNFQklCckZnZ0VGSGtObjFfalZmRDA2bm0yeHlWdVlSakxqRGVfVXpfZUJDSHl2VzBaamN5OUFHVExWdllvWEZyc3IyYmlZ?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T12:54:03Z"
-    },
-    {
-      "title": "宮城山中2人遺体 女子高校生を地理詳しい千葉県に呼び出しか",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83312",
-      "source": "NHK",
-      "published_at": "2026-11-29T12:39:24Z"
-    },
-    {
-      "title": "【速報】NHK文化センターで121万人分漏えい - 47NEWS",
-      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE90eU5idlIxWnI4SS1qMHBpblczQjg2X3V1SzJ5RV9Pd0dlY2t2dFBkMUJOVThBXzVmUUwweUxBdk1OZ3U3T3lNYlNuQQ?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T12:13:59Z"
-    },
-    {
-      "title": "朝日新聞「スピーチの専門家が見た高市首相の解散表明」記事を公開停止…首相の政治団体が専門家側に１２００万円以上支出判明 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1FdEQwWnZ4Z3Fqc2xUX0h0b3FlV0dBNk1URGN3cnhRQUJfVy16Q19lTVMtOWc1OU1TSk1hcGNOS3VJUkloVWhaV0hSODFTZDlXZ0VYeXhiOW1RZmI3dVA2blE0VnAzZw?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T12:13:00Z"
-    },
-    {
-      "title": "イランが米軍基地攻撃に「スターリンク」利用か イーロン・マスク氏が怒り＆不満も 米紙報道 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5GNDkxUmJadEVScC01eVJqd3l4RHAwdzBfQVE4UktwejQxNkY2aEpkZTlsdzYtTndrZU50UmZFWF85RzJGRXdBZGUyT3hWVEtTTnAtREk2Wks0WnNiN3k2bzVlNDZ4MnIwb0h5elZVV25Cd2w2Nk1nd2RkWU5RN00?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T11:50:33Z"
-    },
-    {
-      "title": "「米頼み」の安全保障 各国で変化",
-      "url": "https://news.yahoo.co.jp/pickup/6604455?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T11:38:25Z"
-    },
-    {
-      "title": "【ボクシング】増田陸が3－0判定勝ちで初防衛成功「拳で語り合えた」前王者堤聖也を返り討ち - 日刊スポーツ",
-      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB0T1lGY2dNdENYLWxzZXZ3ZFp5WEtkZ2hOOENDRUVkaGtPQ0Y1UWNSTGFOeEpudllmUkhJd0w2ZVU4cVpEMFBkcWo1Q2dHTnR0ZWZtVHY5Rm5Ham1Vb04xQW5zcW5NVzEtQzc2Mnp1S0NKZ19OUjJ30gF_QVVfeXFMTWxVVHRGQ01nelNFX04weG5MaUU2M3JQUkd3WkRGc0lNUFhXNy1fSFdWUHhBT1JVVS1TQ0V3RkN1SFF0TjBONU9HeW5ZQ3lXVkktZnBpOTBHc2d0ZFM3bmJER3RNQVBSUUNSVGZMSUdsZ3cxMGRqdVRjVGtxVVdsWQ?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T11:38:00Z"
-    },
-    {
-      "title": "内閣不支持率が支持率を逆転 毎日 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9wNF9YemxPNDJvVExlQy1vd3NqY2g4ZXpzTXNvN3NqdEtOVkVXRXRSVkd0ZU1OU1NYaDJ1SUZFaHNZSTdlVE1oRWgxUnQ3QXcy?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T11:36:02Z"
-    },
-    {
-      "title": "内閣不支持率が支持率を逆転 毎日",
-      "url": "https://news.yahoo.co.jp/pickup/6604454?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-29T11:36:02Z"
-    },
-    {
-      "title": "永瀬拓矢九段「勝つということを強く胸に誓って」 「葬送のフリーレン」で気持ち高める 3度目正直でJT杯制覇／将棋 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5lZGpDUGRVdHYybzJXbmdxdTNRUUFLOTZDemNxMkVaZGU0bnd6bnJ2ZnhzLUMtM2RnV012QXNrZDFhUjFveHpqZVozbWJJdGdXZVpLSTk1dktoVm9JOTBYVXp5a2hvZ2dwQ1FEWE5sdnBkdVdJQmtZUU9PbHdiSUk?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T11:06:09Z"
-    },
-    {
-      "title": "板柳町議会が解散／住民投票「賛成」が多数｜速報｜Web東奥 - 東奥日報社",
-      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1DMlE0cjNNRGpyVDd2SEQ2RG0wZUFpSXljcjNMY1E2SFNBbmJyUlk3UHc1VVJaTGV5Y1AtSWFQSnh6VmY3VFFyT0lZdkVHSlF0UWs5ckdRY1E?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T10:41:00Z"
-    },
-    {
-      "title": "まさかの“東京飛ばし”『VIVANT』映画公開カウントダウン映像を全国4都市限定で流すと発表 ネット注目「おい！w東京ないんかーい」「珍しく名古屋飛ばしが無い」（中日スポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBiVlBwQ25NdVg0VmFhem1rbktFYlVma0I4aXRhV01lNi00TDdBaHIwMTNKZHpUTUJUaGQyM2J2M2sweWZJcTJGVlZVdkczaUV0Qm9mbG5Vdm5QWGRPY3IyMEtrSkNSTXQxYklsLU5EaC1fTDdhekpnT0l6LVRWYUE?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T10:19:52Z"
-    },
-    {
-      "title": "辺野古転覆事故、乗船生徒の保護者に同志社が説明会…武石知華さんの父「引き続き説明求めていきたい」 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1pUTJZbUdSZ3Q4QXVpNzNZRVE0STd3bG12X1AtcldZeVROQlQyeWx4MEZOeF9YZkZ2QUp4TzBiOFFuQ240UDk2QVZoMnVqTnlMMm9lMmpFZ2E0a0M1SlI5Y2dSLU5nZw?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-11-29T10:15:00Z"
-    },
-    {
-      "title": "東京 三軒茶屋駅通路で男性殴り死亡させた疑い 32歳会社員逮捕",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261129de83320",
-      "source": "NHK",
-      "published_at": "2026-11-29T10:01:00Z"
     }
   ]
 }
