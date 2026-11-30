@@ -1,11 +1,116 @@
 {
-  "updated_at": "2026-11-30T14:36:56.912921Z",
+  "updated_at": "2026-11-30T22:06:39.640889Z",
   "max_age_hours": 36,
   "counts": {
     "jp": 40,
     "world": 40
   },
   "items": [
+    {
+      "title": "北朝鮮キム総書記が中国入り アメリカめぐるやりとりが焦点",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83997",
+      "source": "NHK",
+      "published_at": "2026-11-30T22:04:09Z",
+      "region": "jp"
+    },
+    {
+      "title": "愛子さま25歳 活動の幅広げた1年",
+      "url": "https://news.yahoo.co.jp/pickup/6604624?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-30T21:46:56Z",
+      "region": "jp"
+    },
+    {
+      "title": "映画マッシュル キャスト16人公開",
+      "url": "https://news.yahoo.co.jp/pickup/6604623?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-30T21:33:41Z",
+      "region": "jp"
+    },
+    {
+      "title": "拳銃と弾盗んだ疑い 巡査部長逮捕",
+      "url": "https://news.yahoo.co.jp/pickup/6604622?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-30T21:18:49Z",
+      "region": "jp"
+    },
+    {
+      "title": "佐藤輝 カブス入団会見で笑い取る",
+      "url": "https://news.yahoo.co.jp/pickup/6604621?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-11-30T21:11:24Z",
+      "region": "jp"
+    },
+    {
+      "title": "宮城 2人の遺体 女子高校生の死亡経緯捜査 もう1人の関連も",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84039",
+      "source": "NHK",
+      "published_at": "2026-11-30T20:15:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "JR馬喰町駅 女性死亡「騒ぎ起こせば母親に会える」趣旨の供述",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84024",
+      "source": "NHK",
+      "published_at": "2026-11-30T20:10:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "与党“定数削減 消費税減税 成立を”野党“関大臣 追及”",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84014",
+      "source": "NHK",
+      "published_at": "2026-11-30T20:08:28Z",
+      "region": "jp"
+    },
+    {
+      "title": "政府 防衛費を当初案から積み増す方向で調整 安保3文書改定で",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261130de84003",
+      "source": "NHK",
+      "published_at": "2026-11-30T20:04:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "「雪は天から送られた手紙である」。雪の結晶の形からわかる空の秘密 - 家庭画報",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5IaWhFc0JCTXQzSGRHakNJY3NJNnplSWFWQkprZU42d25hemVxUDljWFluN0RrYjZCRm5vbTJwWXhWTTZuU2c0dXBtSDBvRVQtT0ZocUg5WU1ZQQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T20:01:40Z",
+      "region": "jp"
+    },
+    {
+      "title": "浜岡原発不正は最も深刻なレベルの規定違反 規制庁が評価方針",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83995",
+      "source": "NHK",
+      "published_at": "2026-11-30T20:01:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "カブス佐藤輝明の背番号はまさかの保留 背景に“前任者”への配慮 入団会見でユニホームに背番号なし…ロックアウト突入ならお披露目にも影響必至（スポーツ報知） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5PWFhqVWtOakRxazFQTGtscEtSQVpWSGdKLWdWMWVKQzFPN1NleFU4TUpfY1BuSjR0bjM3RDBBdWdoaHpSUmJYbV9MYlU0dTdzWXBMSUI2UkJBLS1sOXJQMWo3MWx2QXVOdnhPb3pvcFktTEZhWUEtRFlIN25LVDA?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T19:24:20Z",
+      "region": "jp"
+    },
+    {
+      "title": "ブルージェイズに移籍した平良海馬投手が会見「毎年サイ・ヤング賞争いに入る投手になりたい」 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBvUXBNVnNuMmNZSmpoSlR3N1JwYlozcThYTm5DRnh2LXNpYWVuU0EwUl9lRVIxVzZaWlptbGR1d3BkUzFiTUpwNlpHeVVaQTd0Q2ZVbWFQUGxweG9vQTEzOExhTFM3TTlC?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T18:53:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "愛子さま 25歳の誕生日",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84017",
+      "source": "NHK",
+      "published_at": "2026-11-30T18:48:18Z",
+      "region": "jp"
+    },
+    {
+      "title": "愛子さま25歳の誕生日 新たに子犬の保護犬も迎えられる 皇族として社会人として活動の幅広がる - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1yZ0tpRjJtTDEzTnRmTms2WVhlU0t2OU5UcjJVMFJQTXhNTUZyOHdKY1l6VWVKalNtcll4T1BaMVlEVkwwOFZYbWpNeGhONUMyVEdpTFBibm4wMVFDSUR0M1FPeUVWMTV3VGR1RTVfVXAwbks5bzhBRTlmTzd0TlU?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T15:04:05Z",
+      "region": "jp"
+    },
     {
       "title": "駅で女性死亡 後ろから押したと男",
       "url": "https://news.yahoo.co.jp/pickup/6604618?source=rss",
@@ -21,66 +126,31 @@
       "region": "jp"
     },
     {
-      "title": "首相のX 著作権者の許可得ず投稿",
-      "url": "https://news.yahoo.co.jp/pickup/6604615?source=rss",
+      "title": "2遺体 1人は10代から20代の女性か",
+      "url": "https://news.yahoo.co.jp/pickup/6604617?source=rss",
       "source": "Yahoo!ニュース",
-      "published_at": "2026-11-30T13:57:56Z",
+      "published_at": "2026-11-30T13:59:54Z",
       "region": "jp"
     },
     {
-      "title": "宮城 山中の2人の遺体 横浜の女子高校生と10代～20代の女性か",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83666",
-      "source": "NHK",
-      "published_at": "2026-11-30T13:36:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "山中2遺体 1人は不明の高1と判明",
-      "url": "https://news.yahoo.co.jp/pickup/6604614?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-30T13:27:02Z",
-      "region": "jp"
-    },
-    {
-      "title": "女子高生誘拐容疑の男、ＪＲ柏駅で合流後に生徒と自宅に…ＳＮＳ投稿を見て接触 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAwUnNmdElLdkNOMzdDZ0hGamYwY25tak1va05hWVdlR3VpUS1uakZsenlOYy10TGd3a19QMEFXRmNjVGZXU3Q3OXFBV3lHcUpIbmFKUVJpLW9kckFid3IxSUJ6aURycXMwcjJQbkJ0ZzdrQQ?oc=5",
+      "title": "日産合弁工場、EV新興に売却 メキシコで、590億円（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBqSDluZmN3MjJ1dHBpTVBlZUV1UGZmZ3pGYjc0YUY2SC1iMDJ5ZFk0VUM2XzFleHRLY1hVamhQb2UyUE8yTl9kVmpDOXdabmw4LTM1cmNFTU9OT3RKRDhiTnJiMjU0MzJpTW8wOXB3M0dsNXdKaThCTFdWUzZ0VjA?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T13:00:57Z",
+      "published_at": "2026-11-30T13:15:26Z",
       "region": "jp"
     },
     {
-      "title": "ハウス食品 710億円で壱番屋譲渡",
-      "url": "https://news.yahoo.co.jp/pickup/6604608?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-30T12:59:28Z",
-      "region": "jp"
-    },
-    {
-      "title": "12月スーパームーン 大きさに注目",
-      "url": "https://news.yahoo.co.jp/pickup/6604603?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-30T12:51:49Z",
-      "region": "jp"
-    },
-    {
-      "title": "住宅ローン変動金利 2行引き上げ",
-      "url": "https://news.yahoo.co.jp/pickup/6604604?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-11-30T12:50:23Z",
-      "region": "jp"
-    },
-    {
-      "title": "JR馬喰町駅で突き落とされたか 女性死亡 中国籍男子大学生逮捕",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83969",
-      "source": "NHK",
-      "published_at": "2026-11-30T12:50:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "JR馬喰町駅で女性突き落とされ死亡 中国籍の大学生の男逮捕 警視庁（時事通信） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5GdlZfNVVJdFJlTmtrN2pkTC16NnhKWURGRzNycFVtYkZGTlhXUTgtZDlENTBxSlZYTVpQbEtxcDFxZGxXZmxldDZGNHh2VFhTRTYxTHVNTmxMMFN0dWNTeHkwNzlhbnFpemdKanR3Z2hkZW9TVkxHRnRlRU5Fd0U?oc=5",
+      "title": "イラクがOPEC加盟停止検討と報道（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5uTGRacHJia1lSLWlOWmFVendBSFAzdnB0TlM0UUVoeERoeFkycGs0WEJYeDlVT1JtNGZFekJoTlFQUnMxR1FuZzI4UWZHVk5xUzdUWlp2NnQ4VEJWeTVhQ2luV0ZrYVhkR2VwbXhLWmR3TjY1R2Fsb0VraGh2TWc?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T12:35:48Z",
+      "published_at": "2026-11-30T13:10:38Z",
+      "region": "jp"
+    },
+    {
+      "title": "防衛費増「私は高市首相の判断を信じる」 小泉防衛相、阿比留論説委員との対談で - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOdUJZZXg4VElhLW5KU2c3ZWlmb01WR2Z1dXdveVZHanUyMFJWeEtqNjNKeXZMaGRuaHVLT29NWjE5ellLR2VSRXB2WklDa2l3cmxqUFk0dTR2WTBIeDBSQ2xKM191M2RFUE4yZ1F3NkRBWE41eF8yVkxPVmhqcU5SMVRjLXdRZVhkVk9MVQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T12:44:01Z",
       "region": "jp"
     },
     {
@@ -98,38 +168,38 @@
       "region": "jp"
     },
     {
-      "title": "ＣｏＣｏ壱番屋、ハウス食品グループがＫＫＲへの売却発表…売却額７１０億円 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5UTGNSME1DemotS28wNGlEWmxpSmJoMnJTb0xTM25WSTdVMVkzZ0V5X2ZhOHdha1lVQ0dzNmtvYU1DTG14amh1NXJjNnp1czhoTG84eE5xMTFudnRWVG1neENKamQ?oc=5",
+      "title": "馬喰町駅でホームから女性転落、死亡 突き落としたか、男性逮捕 - 毎日新聞",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5wYzFuLUU2RzBaZFZUb0RIcUlfTEM2aDNrWlNrUTJKMGR1R0hNVDVNdnozbVpDVmFPanZIU2tHb01uenY5MTlmWWlxYkV3cXlBZkVWcXdDTTNqOVd2TEV3TzNOZEVvUUtF?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T12:30:00Z",
+      "published_at": "2026-11-30T12:26:59Z",
       "region": "jp"
     },
     {
-      "title": "日産メキシコ工場売却へ ベトナムEVビンファストに590億円で - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBIX0hORktzTFI0OHBLZ1M4M0pyMHF4WWlvU3dYdTlfSDd3RmMwM2VOaWZXUnVGRGcwY2ktX1doQXFQYnRobzRfT1J5NmI3OGlfWURGNC1rT05Ba2VqcE1lX0ZUN1gyd2s0MzdLeQ?oc=5",
+      "title": "衆院・比例定数31削減法案、特別委で可決 成立は見通せず - 毎日新聞",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE51MUpIMGhVbFptci1ZMmdJLW43VDgySnVVcG9iMFR2bUd2Uy1UejFlNWhndmpkNW9MX24wemoyVnJ2TkM4YWlTVmRSZy1ONWlQTG05MVNET3Z1UjhQN1g0dnhyX1haaG45?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T11:30:00Z",
+      "published_at": "2026-11-30T11:55:36Z",
       "region": "jp"
     },
     {
-      "title": "イラン高官「今世紀最大の経済危機始まる」米国の再攻撃を牽制（テレビ朝日系（ANN）） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9oOHJOQ1lrWEZ6NC12eEJIT2ZNN2xhZDRkZ3lzSk85NFo2a1hjTVRhWTRkVFBkUDZHTDNMcWFMQ3FILVdVMGZ1cFc1eWJCYXBuQ3VadGhLNXJ0amRLWFpJSTItQk9Mb2xyTXIwa04zMFFuSzk4a1FoVmEyS0NqdDQ?oc=5",
+      "title": "スペイン「移民で少子化克服」に選挙で逆風 家賃高騰や国境不安…「外国人問題」が浮上 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1PSjFzbTdtUk41V2c0aTRDa3pBZG9RQ2d1QkJPS0tYOGEzRHNLc05GUURoaFYwOHVSY29YcVNmaXdNNlB4eHMtVzlfangteDdOV2JlRklWTmRiV0xSSFJOTDJZdm5ocDFnUWRYcWFBZWxZVVpSTVE?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T11:27:14Z",
+      "published_at": "2026-11-30T11:25:23Z",
       "region": "jp"
     },
     {
-      "title": "関文科相 政治資金パーティー 去年は計13回開催",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83512",
-      "source": "NHK",
-      "published_at": "2026-11-30T11:16:37Z",
+      "title": "【ビルボード】Stray Kids『SUIATSU』94.3万枚でアルバム・セールス首位獲得 VOKSY DAYS／KAITO続く - Billboard JAPAN",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE44eGdVZlZ6UVV6ZmF6dGtWRHRfLUFaVDM4b1JRNlFSZ0otSWhZeWVDWGw2dmt2YW9RTm5NNS0xb0FFaXJyby1GcGNaVlA4M0NQZjY5RWpwR2JoemlSS2hsRUh3?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T11:10:00Z",
       "region": "jp"
     },
     {
-      "title": "大阪 豊中市の小学校で児童ら250人がノロウイルス 集団感染か",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83926",
-      "source": "NHK",
-      "published_at": "2026-11-30T11:13:56Z",
+      "title": "宮城2人遺体…一部“白骨化”も 誘拐容疑で逮捕の男、女子高校生との接点はSNSか 男の足取りは？ - 日テレNEWS NNN",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5wamtIc2VxMDhVNkNteTg1MkZxVDk2UW05eGotVTlHVGZBSC1NYmVzOERFX0o3YzVYUFlhN3VRYWJ6Vkk4cW9McFZDc21fRDVEX20tMV9MQ05RdUpENWNyeXRjaktxVjUyRVhDLUF6YU9oTzd6WHNzbXFsbTM?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T11:01:00Z",
       "region": "jp"
     },
     {
@@ -140,55 +210,6 @@
       "region": "jp"
     },
     {
-      "title": "『ヱヴァンゲリヲン新劇場版』全4作、12・18からNetflix世界配信 全アニメ作品が集結（ENCOUNT） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9SRFY0cHB5dU5rU2RLTmU2NzU4T1hZa3FsWDZCZWU3bHpET1JJeDZVOVI1b09VSTl3OG1UcEh0bGN5ZTF1TnhTTjQ0djBMWW9oNGdTLWtYM0w3Tkh0QmJnVEtTVnR5Ym9DLTJpeWtzd29KRVdBWjgxM1ZGQnhoSGs?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T11:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "今季、アーセナルのライバルとなれるチームはいるのか 単独首位を追いかける明確な対抗馬がいない - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5OTjZYb04xaE05ZHRKeWVmWngwZkcyV1kxN0RFakJ4ZmdKN3R1aGpDcUwxTXdiY2tLSXhtNHNoR0kyYzNWcmhOcGlUbkdiVWRJNWtTUVlhV3FjZVZsb2ZHM0gzakNMV0lUQ0xDRzM3d0lZbmRxcU5uVW1Vdzg5ZGs?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T11:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "定数削減、１日衆院通過 特別委で可決、公民参み共反対 - 時事ドットコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1ZLTVxR2l2Q1pybEpabm5BU0hnejdkaDJqNW93NW1FaWJzS19SaFBfRHFCaHR3N051Vmoya28yMC03QklaME5aQVdZZ3lKaGpLNUdpWURWcnBvOTNyYkNSOE01aw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T10:55:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "秋篠宮さま誕生日 「定年制」に言及 宮内庁「慎重な検討必要」",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83921",
-      "source": "NHK",
-      "published_at": "2026-11-30T10:46:59Z",
-      "region": "jp"
-    },
-    {
-      "title": "FA小島和哉、ロッテに断りの連絡 阪神移籍が決定的に（サンケイスポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5UcEJJQXM4OHhwSlJwRkJuVDFscUl1dXNSOHlmZFJZcThjdC1SY1c4aG90aHZ4dkpZT08yTmc5SFF0TnRSOGZCeDl6Q2Rxb1g2NWVNV2JxQ3A5cFliT25tSWI0NDhLRHFLanROeVNYbFVjdHRucDhkdzRNeHA3cjg?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T10:38:19Z",
-      "region": "jp"
-    },
-    {
-      "title": "児童ら256人下痢やおう吐 大阪府 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1iam13aXIwNEpralZaSVBQLXVrS09IWW43d3RXR3N0NUZ4S2hZQ1NCSUJBVkhJYlBSUFY5dUV6bVdlaW01NUlwY19PNjAzNU9r?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T10:37:31Z",
-      "region": "jp"
-    },
-    {
-      "title": "マイナ詐欺メールに注意喚起 デジタル庁かたり偽サイト誘導（共同通信） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1aZ2J6UHZCUlpXbHp0SXpsSDlmbGlwMlNCdlFXTHN6b044anFoWS1GQXJyX2VScVdQd3ZVOThxVld1S2hZS2lQTFR2ajRfUGlKVEdZajY4aWt4Nzlwa2QzQ1Flbm5rWGg5NGVLTmc5VFJjMl9LVW96ZEFJSkV4X2c?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T10:23:11Z",
-      "region": "jp"
-    },
-    {
       "title": "熊本に新たなONE PIECE像設置へ - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1MUUVuU2Z6ZHA5eW4zeWxmOXFrVFlIZXFfZ2hiTjVsNG9aQi0yRk5VRS1nYXVZUmVTMzhiTlQydk1Mckc4a3FqN19QSnd5NHh6?oc=5",
       "source": "Google国内",
@@ -196,45 +217,10 @@
       "region": "jp"
     },
     {
-      "title": "“第3子以降 新たに1千万円給付でない”自民 萩生田幹事長代行",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83911",
-      "source": "NHK",
-      "published_at": "2026-11-30T10:04:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "「M-1グランプリ2026」ワイルドカードはエバースに決定 ファイナリスト発表会見はTVerで生配信 - ナタリー",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE56bmpKQmlPVzgyRHpaYWZpaV9pYTBTbEVCSHBZb0lXc0VISmNhSUlKOF9hSnhld0dsT0MtYzNkc2o1czU2U2lDSVN5bjM0Zw?oc=5",
+      "title": "半導体関連セクターの動向と展望（エヌビディアの対中国取引について複数の報道があった。NANDウェハのスポット価格が下落、キオクシアの目標株価を引き下げる。レーザーテックに注目したい） - トウシル",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5wT0ZPdy1vR3gweW5lOTVEb2Q0SWZmc1VFbWlnbzgzdnBfaG5uSzFnbkpidE1zRFZmb2ROUVJjVXd4WHRQaXNQM3lhMDZITUJVWjFuei1BNWZxdw?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T10:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "アストンマーティン・ホンダ、クラックがアロンソのバッテリー故障とストロールの背中の不調を説明 2台リタイア／F1カタールGP - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBtZXZwaElHb3FoV2hMelJoWW1USG5YRG43WFhsak9uVE5CSm51TzBuY3dxNldUWTJhaXJ4YjVKWGMxT3FBQWYwc0ZOMkdaNlZaQWw2NklLclJPMlZNZ3ZOLV9sVVlzUFg3VTlLdTlYZzgtdzQtTENoZ0tqNVFsTGs?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T09:31:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "大関安青錦が冬巡業休場「右第３趾基節骨骨折」初日から姿見せず、左足も不安抱え初場所はカド番 - 日刊スポーツ",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQcW1DOXhDZTNfWnZpdVFCcXFRVURyeUViMHl0dUhTNWV5Rjh0elRmQmE3bFp6YWQ2cmdHMDUybjdqb0xia1pRTHVMdk5fdjBFY2F0b2lWQU14b3ZpSDdBaGpzSlNMZ0ljemNDU1BjZmZ1aXBDRDBGWU9Dak5sWEJqTE8yV0tFZ9IBfEFVX3lxTE5weTh1cXNtMXBEcVhnRl9fdGwzU0xvRzJPSWRFbmhPRGdXcGltWE5KLXI2VFRScGlvc3h1V3pFQmFtS1Z1VFoyME5jdzNaY1hkaU02QkZSLUNGaW5PcXdFMkxIelFGVllackJ6UndXdzlXMlpONXpHWFZGRlo?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T09:12:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "「消費税減税前にラッシュも」食品値上げ 来春にかけて増加へ",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83487",
-      "source": "NHK",
-      "published_at": "2026-11-30T09:12:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "少女の人身売買被害が増加、SNSなどで標的に 国連報告書 - ｄメニューニュース",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5wNHVBdFV3MGs0cjZQWGEzY3RDdnRRa0FidTRyWkFJTjV6RzFhdGZWQTlqamQtaG1XUXhndGhNUnpDTHNld251S3JNTzVLNmpwVlpBVklyRmJWdEUxSjZSclhHSW1nSXR0dzZhUlNSR3FUMVXSAXhBVV95cUxQUUlIcTg2UkhGVnB1S2JTd2ZHQVlDRUpmN2dyaDBWbW5GNkQtZ1oxSXhNaFREZ3c0Xzc4dkRoVmFTWk45azJWcFlub09QMmQ2VElueXJMcGRhaUJNS2Z5OWlkMm00TjRyMmotQTl5MUdXbGhmWVVkWkk?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-11-30T09:02:00Z",
+      "published_at": "2026-11-30T10:06:00Z",
       "region": "jp"
     },
     {
@@ -245,6 +231,20 @@
       "region": "jp"
     },
     {
+      "title": "明日の株式相場に向けて＝ＡＩ・半導体株逆襲の号砲は現（うつつ）か幻か - 株探",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wWXhOdWlrM2w0RlhnX0xCUnM3b1F6c0N4VjAtWEdSUmkzakxta1kzRUxlcldEOWhadW53OGUtWmhjNVNET2J2OE53RDJnd01OLVFsN29rdG93YnpndHptdQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T08:40:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "台湾地方選 “洋流”で与党が躍進も「台北」は“中国寄り”野党が制す 中国「統一を阻むことはできない」 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE11a0hteks3Yy1tMU1uNjFfMWhSZUd2ZEFlS0RydHV5OVd0ZE8xeS1JTGdfMzNfMjFtTUZNN2RMYWk5NkFuZG93WWdMMmtjMFJjU1BCRGFGblhyQ1doS2Z3WklZVlVHT0FUdDdZTzFzcmh5RHJsRklfS1pYVEZ1LW8?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-11-30T08:38:19Z",
+      "region": "jp"
+    },
+    {
       "title": "再選挙の福岡市長選 立候補した西脇寛樹氏が「無効」訴え異議申し出 「無効になれば没収された供託金240万円の返還を請求」 申し出は4件目（TNCテレビ西日本） - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE04Z3BHUDZRdUcwSERvSTN0a2x0Z001NkRwOFJDXzhiZXIxZ29PMWFObTNYbTc1RHdnb2o0T0FzVVl1UTRkYUd5MXBXUTdGQnVGbHBFTDI1bWFYc2RpLW96d3QzTnN1THlGQjZqQjZHRG1CNjlldjU4eU9Mb3YwUzQ?oc=5",
       "source": "Google国内",
@@ -252,10 +252,10 @@
       "region": "jp"
     },
     {
-      "title": "【速報】地下排水路にクマの姿 群馬・前橋市 | 上毛新聞電子版｜群馬県のニュース・スポーツ情報 - 上毛新聞電子版",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBrQVVwbHRQb1h6Wm84THREOHR3bHJKVnVuNVptdVJiSzVWSXU0U3J1eDFzMEhfM2NMSGJ1aW5ZNV9aUE10anBEaFA5cndGbFhTYUZXNjk0ZTdGZw?oc=5",
+      "title": "「りくりゅう」 ベスト・ペア受賞「これからは人生のパートナーとして…」 今後は指導者も「現役と同じような技を続けていきたい」 - スポーツ報知",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5pLUlZS2hadHBsQTN2ZnlmVDBVSWptQWp5N1h2NXFQWjk2ejVESWlGemZmb0lTQ3NDbTk3UTNYdHppS3pRMFJneHROTGNMb0JHY01oT1EzaXlyQlVEV1JUWXpR?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T07:40:00Z",
+      "published_at": "2026-11-30T07:37:00Z",
       "region": "jp"
     },
     {
@@ -266,25 +266,81 @@
       "region": "jp"
     },
     {
-      "title": "『ゴジラ−0.0』が4週連続1位をキープ！新作は『君の話』『ワンダンス』など3作品がランクイン（2026年11月27日-11月29日） - 興行通信社",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE55MnkxUjBqWWlpQXZHNV9VZnowZHB6MTJhdTRYM05Vdm1aUFBORXoyU3JOUkFpTDFOQk1EdGJob3gtNVp1S1h1dU4zaVVaemZEQmIxaWl3THUtYmtrOGxjSUFoYi1EUjA5S0J2TWlEZVg3YU9kNWc?oc=5",
+      "title": "住宅街出没のクマ、排水路内で発見 前橋市、設置したカメラで [群馬県] [相次ぐクマ被害] - 朝日新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPWjVfVmRwdDZ1MGdYQklBRU93LUx1ODF0bWU4eldWT3U4LXBoc1JIUm5xQ3pDbzNGNHhCRDdDU3pqeVJ5VDdGZ2daeVBLN0lQMWFWVjgyUFRCN25tdTBoczlPTFlPbVk?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T07:03:35Z",
+      "published_at": "2026-11-30T07:27:40Z",
       "region": "jp"
     },
     {
-      "title": "防犯カメラに写る不審な人物 住宅からポケモンカードなど1000万円相当盗まれる 専門の鑑定機関で評価受けた40～50枚ほど 北九州・若松区（TBS NEWS DIG Powered by JNN） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBCb1BrUXpKc0lZQWdXR2pBUlFEZ096bEg3Y25QQVZGRGFIaW1QbUNvQVhRR3BrNTZPMkd4bXMxSlhSZXZua0tlUXlacXY3UHhzYnVfQm1PUGFpTlpqME13dndpWWx4MER0Qy1ReHA2MU11RVl5T0kzVmdpREhMZUk?oc=5",
+      "title": "ベビーカー押す女性にトラック衝突、意識不明 静岡、子供にけがなし 45歳の運転手逮捕 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE4wYjJ1UjJkZ2hab1g4SXZiUWxFNVhYN0RNVC1qSXJ2VG10TWNHVmxaZmpoa0N1N2Vva3laX1RXazY3Y0JvajQyeUdDVkJxWWhIM1pjOFd2NmwyZHVyYXpTdjR6NWRXM1lJVnFvall3UFNuUGN1MUE?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T04:45:30Z",
+      "published_at": "2026-11-30T06:58:36Z",
       "region": "jp"
     },
     {
-      "title": "深海鉱物がアミノ酸からHCNを生成 - Science Tokyo",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFA5amwydWs3eDlGbVZUaDlmNEUzWFA3eWNFdTZNMjVDT3JfS0NncEdaV0x6Z1dLcHVTbHZESWVzVEZrOVI0UGIxX0lFUGxQRzczbTVaLUF3?oc=5",
+      "title": "今日30日深夜～明日1日明け方 月が火星・木星に接近して見える 広く観測に好条件(気象予報士 堂本 幸代) - tenki.jp",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBqV1dWRFd2UlVzMHNJTlVYM09hZmlLNU81WXowQ1hQaDg2WGNVTkNDbm8yMFVGckNudGV1by1tUU9TT2w2ZHQzSjRzM0ozSWVRQlhSSlhTd3VmZ3RQUl96YzlSQnZ6UEdoTGZXcEN5Slk?oc=5",
       "source": "Google国内",
-      "published_at": "2026-11-30T04:01:50Z",
+      "published_at": "2026-11-30T06:08:01Z",
       "region": "jp"
+    },
+    {
+      "title": "北朝鮮キム総書記が中国入り アメリカめぐるやりとりが焦点",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83997",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T22:04:09Z",
+      "region": "world"
+    },
+    {
+      "title": "ICC赤根智子所長 締約国会議で支援求める",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84055",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T20:21:00Z",
+      "region": "world"
+    },
+    {
+      "title": "フィリピンのドゥテルテ前大統領ICCで初公判 無罪主張",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84034",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T19:19:00Z",
+      "region": "world"
+    },
+    {
+      "title": "核兵器禁止条約 初の再検討会議 サーロー節子さんも訴え",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84037",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T19:00:36Z",
+      "region": "world"
+    },
+    {
+      "title": "ウクライナ汚職捜査機関トップが来日“国際社会の支援金守る”",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83998",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T17:47:03Z",
+      "region": "world"
+    },
+    {
+      "title": "英皇太子妃 がんの体験語るドキュメンタリー番組が共感呼ぶ",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84013",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T17:43:44Z",
+      "region": "world"
+    },
+    {
+      "title": "中国初 外国人宇宙飛行士が地球に帰還",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261201de84010",
+      "source": "NHK国際",
+      "published_at": "2026-11-30T16:26:08Z",
+      "region": "world"
+    },
+    {
+      "title": "ゼレンスキー大統領「現在の前線で戦闘停止の用意」ロシア側に「外交交渉」提案 一方的併合は認めないと強調も - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9NU1RhV0theE5OSDBmay14aGR3QTAwRDVhQjNXd2stN0wwN0N5QVVPTGp5alp4WlVURFhDNV9QbGlUQWJBeWJ3ZGRmYTJ1a0hHSmIyYWJFY1EzTEM0R25Kb2tHU2pNSFFzSlZlZF96VmlQaU4wQ0cwdU9iSVYzMUk?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T15:40:46Z",
+      "region": "world"
     },
     {
       "title": "日本 UAE 原油の備蓄可能量3倍で合意",
@@ -294,10 +350,17 @@
       "region": "world"
     },
     {
+      "title": "新政権まで攻撃支持せずか 対イランでトランプ氏（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE50aE56blZZcGd0dkVGcUxVZkhIZnFCTTZIQlpvci1HRnRGY2szZVJNREFIbkhhS0lPMzRQeXBDNkpibENVb216YnlyZWlGTl9fWTlCWF9QR0lwd2pHQWZvOTMxMXcwY2ZaalFlVzVidS04Q09kUU9ad2h6dDJZVGM?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T13:36:10Z",
+      "region": "world"
+    },
+    {
       "title": "イスラエル 「国際安定化部隊」の試験的な活動を承認",
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83978",
       "source": "NHK国際",
-      "published_at": "2026-11-30T13:33:09Z",
+      "published_at": "2026-11-30T13:33:00Z",
       "region": "world"
     },
     {
@@ -308,10 +371,24 @@
       "region": "world"
     },
     {
-      "title": "イラン高官「今世紀最大の経済危機始まる」米国の再攻撃を牽制（テレビ朝日系（ANN）） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9oOHJOQ1lrWEZ6NC12eEJIT2ZNN2xhZDRkZ3lzSk85NFo2a1hjTVRhWTRkVFBkUDZHTDNMcWFMQ3FILVdVMGZ1cFc1eWJCYXBuQ3VadGhLNXJ0amRLWFpJSTItQk9Mb2xyTXIwa04zMFFuSzk4a1FoVmEyS0NqdDQ?oc=5",
+      "title": "スペイン「移民で少子化克服」に選挙で逆風 家賃高騰や国境不安…「外国人問題」が浮上 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1PSjFzbTdtUk41V2c0aTRDa3pBZG9RQ2d1QkJPS0tYOGEzRHNLc05GUURoaFYwOHVSY29YcVNmaXdNNlB4eHMtVzlfangteDdOV2JlRklWTmRiV0xSSFJOTDJZdm5ocDFnUWRYcWFBZWxZVVpSTVE?oc=5",
       "source": "Google国際",
-      "published_at": "2026-11-30T11:27:14Z",
+      "published_at": "2026-11-30T11:25:23Z",
+      "region": "world"
+    },
+    {
+      "title": "ロシア、エストニアの道路国境閉鎖に遺憾 両国民に苦難と指摘 - Reuters",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxORE1YYmhlSTUtaGl3N010aFZqVG1mcEtWLTNLMVQ1MFZRRUczUVluNXY0S05tOEpaRzVBc3FSSGZuOEVTNGRKRnF2VnlPYXh5SmJHUEtXbEJCcEpXYVl5bHBtR0RqcGVyVkNQV3drQldmLW5PclFPRHR1ZzFnNDc3blBPYXBIQQ?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T10:13:44Z",
+      "region": "world"
+    },
+    {
+      "title": "自然保護区でカバに襲われ死亡、ロシア人観光客の女性 南ア（ＡＦＰ＝時事） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1kMjNXWHR1RDBYYUZUZ3FuV2pqWWU1OEVkNEd1UUxoMHNqLW5fNDlqTVJMMWFqQ3BCZWphOW80akZwaTA2NTdCWTlCdTEzX05pYUdmSF9fRFNFY0ZtamdYbnM0Q3FZOERyRWxndjMydURXMFVLY3MzYzJwV3lLcWM?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T10:04:21Z",
       "region": "world"
     },
     {
@@ -343,13 +420,6 @@
       "region": "world"
     },
     {
-      "title": "ゼレンスキー大統領「現在の前線で停戦する用意あり」 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1FNTdFSFY3bDBZazZ1Tk5NVHYtRUp5R0N3LXJUTm0taWlCQlRnT0xqN2V0YTl2ZjZPV0xTQi1wanpIdmdSVWJsYm1NOVVkTDhyd3hocXFmS0IxZTJ2VVhn?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T09:20:15Z",
-      "region": "world"
-    },
-    {
       "title": "ゼレンスキー大統領「現在の前線で停戦する用意あり」",
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83852",
       "source": "NHK国際",
@@ -378,6 +448,13 @@
       "region": "world"
     },
     {
+      "title": "台湾地方選 “洋流”で与党が躍進も「台北」は“中国寄り”野党が制す 中国「統一を阻むことはできない」 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE11a0hteks3Yy1tMU1uNjFfMWhSZUd2ZEFlS0RydHV5OVd0ZE8xeS1JTGdfMzNfMjFtTUZNN2RMYWk5NkFuZG93WWdMMmtjMFJjU1BCRGFGblhyQ1doS2Z3WklZVlVHT0FUdDdZTzFzcmh5RHJsRklfS1pYVEZ1LW8?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T08:38:19Z",
+      "region": "world"
+    },
+    {
       "title": "韓国の中学校で男が侵入し刃物で教職員2人を刺傷 1人が心肺停止 生徒にけがなし - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9wa3pMdmx0UmtmdFp5MmVnMzc0V3RjNzlsSjlNUDd5anpRQkx0UWtMdHFMUVE1dWs5MEFPQW9HbmRyYWpNWXNUdTVERWEtZFR6?oc=5",
       "source": "Google国際",
@@ -396,6 +473,13 @@
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83781",
       "source": "NHK国際",
       "published_at": "2026-11-30T08:14:00Z",
+      "region": "world"
+    },
+    {
+      "title": "ベルギーで大歓迎受ける中国から到着したパンダの「冉冉」 (2) - 人民網日本語版",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFA0QndqbUxaYjhmelZDd1YzQi1qdHI1ODJIRC1vbnMtMzByUnhuZWV5WUJoOWl4czFpMzJvOW1RSk5ncnFsVE9YMGp3TmlGNi0xQTkxcFFYckc4SFA1bEdpbVdRMjJJSk5Lbkow?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-11-30T08:08:00Z",
       "region": "world"
     },
     {
@@ -434,10 +518,10 @@
       "region": "world"
     },
     {
-      "title": "ミスU・ベトナム優勝者 流出チャットで47日で王冠剥奪 (2026年11月30日掲載) - ライブドアニュース",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1FUkxoamJoNUw1elVDcUxWQVdma0xOTjA5cy11Slk3N0p6WWhxMU1VYzFZamhYT0pMaGNCM25QaUdpNkNoMER4T000ZUY1bmdOTjh2cnNKYUNoclc4MHc?oc=5",
+      "title": "米、ホルムズ海峡でイラン無人艇を攻撃 機雷敷設阻止と発表 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBQSGt4SkhBNG9scUo2akU1SmNURzlqXzlhRTZQQW1sb2VhM2ZEcFRRemxCWjdnSHlRMW1EN0otMHQyRjV4cWRiQlo3VFZOUFUyOVJVQmVxR2FiZzJQMlJXTjdPY01MX3pIR2Z0dA?oc=5",
       "source": "Google国際",
-      "published_at": "2026-11-30T06:14:32Z",
+      "published_at": "2026-11-30T06:20:29Z",
       "region": "world"
     },
     {
@@ -445,13 +529,6 @@
       "url": "https://news.web.nhk/newsweb/na/nd-20261130de83577",
       "source": "NHK国際",
       "published_at": "2026-11-30T05:27:00Z",
-      "region": "world"
-    },
-    {
-      "title": "エストニア、12月1日からロシア国境6か月閉鎖へ 破壊工作未遂受け - Infoseek",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9sV1JPX3FSYWUtajZHaWxrY01HYy1qNHlzTGd1Ylhra3Q3Q3NSVG5LMnZzOUo3ZHM2cm8tNVlhZFZOcU1kaEZBbGtUa1RleWpSdjdIYk9HN0YxNVNWRVE?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T05:25:00Z",
       "region": "world"
     },
     {
@@ -479,91 +556,14 @@
       "title": "栃木県内の高校で盗撮した疑い、塾講師の男を再逮捕 那須塩原署 - 下野新聞社",
       "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE0yeWRIUGQ4bmtTVlBaNEZaS0JqTXMwM0JpUEN3b0tGblNMVFV6TEV4RUpDQVBEczJlaVlSckpzMXVTMjFab2RIanRUTmtkWVdtR1pMX2F4VXF6bzg?oc=5",
       "source": "Google国際",
-      "published_at": "2026-11-30T05:13:24Z",
+      "published_at": "2026-11-30T05:08:00Z",
       "region": "world"
     },
     {
-      "title": "韓国の少子化 急回復の一方問題も",
-      "url": "https://news.yahoo.co.jp/pickup/6604533?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-11-30T04:55:03Z",
-      "region": "world"
-    },
-    {
-      "title": "イラン、米・イスラエルに攻撃された核施設の査察受け入れに条件…ＩＡＥＡに「非難」要求（読売新聞オンライン） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1EUk14dXBjV2JYOG9xdjczVVpoRHpqVkNrWTRvSFpjZjFsM3V5TGxCTVZOYkgyY0Z1WXc4Wjl3ZE5GWi1aZGNQWTZ1VFJoQU9IcnBBMjEzd1hjLWV3SDNVNXFCM2o1ZElOdzM4OTdOR0FDSVRydm1ScHBLcUFVZDg?oc=5",
+      "title": "寝る前のスマホは「ブルーライト」が悪い？ 最新研究が示す意外な事実と本当に必要な対策 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB2TEdaWlExaXZYTlpFbkJ5WVFtVThVTDd4ZlNGbEo2Umt3SHE5UFhfSlpwN1FxTm1RRmVDc2pVVkxWU2VCVVI1ZW5Qa0hqS0lJOEdpQUZKeTNiMW9adzdRTVhKYU9YTEp4N2xxM210ZzJhLWE4SHc?oc=5",
       "source": "Google国際",
-      "published_at": "2026-11-30T04:40:25Z",
-      "region": "world"
-    },
-    {
-      "title": "ロシアがウクライナから連れ去った子どもは3万8000人超、再教育や軍事訓練の対象と報告書（CNN.co.jp） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBmekx2M3I2T1Z2UnNpQUtXLVZLclFsZ2VBVkpUR2YzLUZVVEFnaUdsdmx4amZBVEpYVzlXWmpLMTNGV0F3MUNvcEd3bmNZdmEtaHJBLS1qYU5teHY0elhxck9memR3UU1NOWJMaVFBTS01N2c0Rld5SzhGNkktYnM?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T04:18:00Z",
-      "region": "world"
-    },
-    {
-      "title": "アリューシャン列島でM7.5の地震",
-      "url": "https://news.yahoo.co.jp/pickup/6604539?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-11-30T04:09:45Z",
-      "region": "world"
-    },
-    {
-      "title": "北朝鮮の最高人民会議、１２月末に開催…金正恩氏のメッセージ発信に注目 - ｄメニューニュース",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPX2JtNDgxaVdsSm0tVmxGWEdfaV81Z2tGemszV2p5enJoSHRnZEdPekdvRExCTGNZTk9BM1VXSlpXTmU5RVh5Q3Qxc3NhVjFkSFR4bDcyV0xYZl9JU3VfMmlrUVBwRlEyVDVqTTVtLTlRdVUtbk04U1BTby0wSkh5NmRubUtnN2sx0gGOAUFVX3lxTE5pQmZudk8tWFBtcENqVFlxSC1fSmMwek9CZlduOFk5ZmMtcEl2YjZRWlRfV29PRGZ6dXlTMElhbnZiZmVaNHJzTVNKSXEtbWxOcGl5V3ZiLUhoLWZSSmdOVWlrdnlKN2J1MVZVRW5PazdRX1dxRG1aSWc0ODkzLXUwSjBiNTAtbEtwMmJUekE?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T03:50:00Z",
-      "region": "world"
-    },
-    {
-      "title": "スペイン総選挙 中道右派 極右政党と協力し政権交代か【解説】",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261130de83431",
-      "source": "NHK国際",
-      "published_at": "2026-11-30T03:03:00Z",
-      "region": "world"
-    },
-    {
-      "title": "スペイン総選挙、右派勢力が勝利　サンチェス首相は敗北認める - BBC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5GWXg1ejVTdXNhdXZ0UXdxT2U5MGlfRGxESmVyWGk1RnlOYXBMUjhlSVkwQV9HdGZIOXF2QkQ4Q3BRZkRJYnQ5alJpdThybE04d2FhVnJhZzJ1X3k3ZGNUY9IBZkFVX3lxTE14U3NEeUdqY042QmhmRlNYajZGaVJiWi1ET1RFT0loalhVak1pSHBXR1EzRDVsZUhSU29wYjhWc1cwVTFJTVRoam5jOV93TlpLS191alZzdnZhb0d3Wlo4WlBOTzZrdw?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T02:54:08Z",
-      "region": "world"
-    },
-    {
-      "title": "北朝鮮指導部 カギ握る3人の女性 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5DZUlETFJwSzJBRDU3LWlFblZOU25fVFdTNnMtVDdRRk5GUHlBemo3X1ZMd3lUc1VpVjhYQ29nTkpUVVpXNWhEaVM2OFhiTklMN0tVRnk1LXVRY0hKUmhZ?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T02:53:00Z",
-      "region": "world"
-    },
-    {
-      "title": "スペースX、イランによるスターリンク使用を否定 記事撤回要求 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1SNEhkNEQ2amViQzltMk1ObFhDTzFlYl9Ha1FSclVBY0NCXzBwdzBuTm5zTUtUcEdWTlhRMlFvajJPRmhyUHlsazQ1ckEzT0QzcXhoM1lUZHVvbnBIbDJ1d3k0QWctY2hvVjdhVQ?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T02:46:01Z",
-      "region": "world"
-    },
-    {
-      "title": "リビアでのロシア艦攻撃、欧州同盟国と調整せず＝ゼレンスキー氏 - Reuters",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPVm1CQ3VuV3c5UnBrTEhYSTJWUE4xNXQ3VUhNWE5yb3BhZFF0enV3UTNfWkZiWlFJN01kR1RhX3hPSE02R1RkMEd3OVo2Vml3c1pqWm9sWmxJWmt6QjZ1QlZ0QjhDRkVWSXZuY1pLcnhQVXpDUDdkeFBLRDlUNlAwMkZZTXc2Zw?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-11-30T02:23:00Z",
-      "region": "world"
-    },
-    {
-      "title": "金正恩氏が訪中へ 習近平氏が招待",
-      "url": "https://news.yahoo.co.jp/pickup/6604516?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-11-30T01:38:56Z",
-      "region": "world"
-    },
-    {
-      "title": "米大統領 スペイン政権敗北を歓迎",
-      "url": "https://news.yahoo.co.jp/pickup/6604511?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-11-30T01:10:35Z",
+      "published_at": "2026-11-30T05:00:00Z",
       "region": "world"
     }
   ],
