@@ -1,6 +1,18 @@
 [
   {
     "site": "board",
+    "id": "1796203597946",
+    "title": "【運営】スレに共有ボタンつけた。問い合わせ窓口も置いた",
+    "category": 16,
+    "category_name": "運営・隔離",
+    "status": "published",
+    "createdAt": "2026-12-02T09:27:57.764Z",
+    "updatedAt": "2026-12-02T09:44:11.103Z",
+    "revision": 7,
+    "publishedAt": "2026-12-02T09:44:11.236Z"
+  },
+  {
+    "site": "board",
     "id": "1796201085665",
     "title": "【政治】高市首相、消費税減税の成立急ぐ　防衛費は財政との両立を重視",
     "category": 18,
