@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>お問い合わせ | 猫じろう</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#1d392e;font:16px/1.65 system-ui,sans-serif}header,main,footer{width:min(100% - 32px,790px);margin:auto}header{padding-top:26px}h1{margin:12px 0 0;font-size:clamp(1.6rem,4vw,2.35rem)}a{color:#1f684b;text-underline-offset:3px}p{margin:10px 0}iframe{display:block;width:100%;height:975px;border:1px solid #d3ddd5;border-radius:12px;background:white;margin:20px 0}footer{padding-bottom:28px}.from{font-size:.88em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="../">← ポートフォリオ</a><h1>お問い合わせ</h1></header>
+<main><p>制作のご相談、記事やデータの訂正、不具合や掲載に関する連絡はこちらからお送りください。</p>
+<p class="from" id="from" hidden></p>
+<p><a id="open-form" href="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform">フォームを別画面で開く ↗</a></p>
+<iframe id="contact-form" title="猫じろう お問い合わせフォーム" src="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform?embedded=true"></iframe>
+</main>
+<footer><a href="../../sites/">猫じろう サイト一覧</a></footer>
+<script>
+(() => {
+  const formLink = document.getElementById('open-form');
+  const frame = document.getElementById('contact-form');
+  const params = new URLSearchParams(location.search);
+  const form = new URL(formLink.href);
+  const page = params.get('from');
+  if (page) {
+    try {
+      const source = new URL(page);
+      const github = source.hostname === 'algy-design99.github.io' && /^\/nekojiro(?:-rekishiita)?\//.test(source.pathname);
+      if (source.protocol === 'https:' && !source.username && !source.password && (github || ['jig0u.fc2.net','animer0n.blog.jp'].includes(source.hostname))) {
+        const safe = new URL(source.origin + source.pathname);
+        for (const key of ['thread','id','cat','category','board']) {
+          const value = source.searchParams.get(key);
+          if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) safe.searchParams.set(key,value);
+        }
+        if (/^#[a-zA-Z0-9_-]{1,90}$/.test(source.hash)) safe.hash = source.hash;
+        form.searchParams.set('entry.1372829563', safe.href);
+        const label = document.getElementById('from');
+        label.textContent = '対象ページ：' + safe.href;
+        label.hidden = false;
+      }
+    } catch {}
+  }
+  if (params.get('topic') === '制作') form.searchParams.set('entry.523451698','仕事・制作の相談');
+  if (form.search) form.searchParams.set('usp','pp_url');
+  formLink.href = form.href;
+  form.searchParams.set('embedded','true');
+  if (frame.src !== form.href) frame.src = form.href;
+})();
+</script>
+</body>
+</html>
