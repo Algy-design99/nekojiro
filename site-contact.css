@@ -2,11 +2,10 @@
 .neko-public-share button,.neko-public-share a{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:7px 12px;border:1px solid #b9c7be;border-radius:7px;background:#f5f8f3;color:#16392c;font:600 13px/1.35 system-ui,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box;white-space:normal}
 .neko-public-share button:hover,.neko-public-share a:hover{background:#e2eee4;color:#13291e}
 .neko-public-share button:focus-visible,.neko-public-share a:focus-visible,.neko-public-contact:focus-visible{outline:2px solid #4d9f77;outline-offset:2px}
-.neko-public-share .neko-public-social{flex-basis:100%}
-.neko-public-share .neko-public-social a{margin-right:7px}
+.neko-public-share .neko-public-social{display:flex;flex-basis:100%;flex-wrap:wrap;gap:7px}
 .neko-public-share [hidden]{display:none!important}
 .neko-public-share .neko-public-status{font:inherit;font-size:.85em}
-.neko-public-share input{max-width:100%;width:min(100%,28rem)}
+.neko-public-share .neko-public-copy-value{flex-basis:100%;max-width:100%;width:min(100%,32rem);padding:8px;color:#16392c;background:#fff}
 footer .neko-public-contact,#footer .neko-public-contact,#bbs-footer .neko-public-contact{font-size:inherit;text-decoration:underline;text-underline-offset:3px}
 .neko-public-footer-contact{clear:both;text-align:center;padding:16px;color:inherit}
 .neko-public-footer-contact a{color:inherit}

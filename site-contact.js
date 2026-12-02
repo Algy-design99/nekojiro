@@ -58,14 +58,63 @@
     return button;
   }
 
+  function publicationName() {
+    if (history) return '歴史板＠猫じろう';
+    if (board || host === 'jig0u.fc2.net') return '猫じろう掲示板';
+    if (host === 'animer0n.blog.jp' || route.startsWith('research/')) return '猫じろう調査室';
+    if (route.startsWith('portfolio/')) return 'TSUKASA ポートフォリオ';
+    return document.querySelector('meta[property="og:site_name"]')?.content.trim()
+      || document.querySelector('header .brand')?.textContent.replace(/\s+/g, ' ').trim()
+      || '猫じろう';
+  }
+
+  function shareDetails(title, anchor) {
+    const site = publicationName();
+    const heading = board
+      ? document.querySelector('#board-title')
+      : document.querySelector('[itemprop="headline"], .reading-header h1, article h1, main h1');
+    const visibleTitle = heading?.textContent.trim();
+    const pageTitle = title || (visibleTitle !== '読み込み中…' && visibleTitle)
+      || document.querySelector('meta[property="og:title"]')?.content || document.title;
+    const cleanTitle = pageTitle.replace(/\s+/g, ' ').trim();
+    const suffix = [' - ', ' | ', '｜', ' – '].find(separator => cleanTitle.endsWith(separator + site));
+    const headline = suffix ? cleanTitle.slice(0, -(suffix + site).length) : cleanTitle;
+    const text = headline && headline !== site ? `${headline}\n${site}` : site;
+    return { text, url: publicURL(anchor).href };
+  }
+
+  async function copyShare(actions, status, value, type) {
+    const label = type === 'post' ? '投稿文' : 'リンク';
+    actions.querySelector('.neko-public-copy-value')?.remove();
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = `${label}をコピーしました`;
+    } catch {
+      const manual = document.createElement(type === 'post' ? 'textarea' : 'input');
+      manual.className = 'neko-public-copy-value';
+      if (type === 'link') manual.type = 'url';
+      else manual.rows = 4;
+      manual.readOnly = true;
+      manual.value = value;
+      manual.setAttribute('aria-label', type === 'post' ? '共有用の投稿文' : 'このページのURL');
+      actions.append(manual);
+      manual.focus();
+      manual.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      if (copied) manual.remove();
+      status.textContent = copied ? `${label}をコピーしました` : `表示した${label}を選択してコピーできます`;
+    }
+  }
+
   function addShare(target, { anchor = '', title = '', consult = false } = {}) {
     if (!target || target.querySelector(':scope > .neko-public-share')) return;
     const actions = document.createElement('div');
     actions.className = 'neko-public-share';
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', 'このページの共有');
-    const data = { title: title || document.title, url: publicURL(anchor).href };
     const share = makeButton('共有');
+    const copyPost = makeButton('投稿文をコピー');
     const copy = makeButton('リンクをコピー');
     const status = document.createElement('span');
     status.className = 'neko-public-status';
@@ -73,48 +122,47 @@
     const social = document.createElement('div');
     social.className = 'neko-public-social';
     social.hidden = true;
-    const x = new URL('https://x.com/intent/tweet');
-    x.searchParams.set('url', data.url);
-    x.searchParams.set('text', data.title);
-    const line = new URL('https://social-plugins.line.me/lineit/share');
-    line.searchParams.set('url', data.url);
-    for (const [label, url] of [['Xで共有', x], ['LINEで共有', line]]) {
+    const destinations = [
+      ['Xで共有', 'https://x.com/intent/tweet'],
+      ['LINEで共有', 'https://social-plugins.line.me/lineit/share']
+    ].map(([label, endpoint]) => {
       const link = document.createElement('a');
-      link.href = url;
       link.textContent = label;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+      const setLink = () => {
+        const data = shareDetails(title, anchor);
+        const url = new URL(endpoint);
+        url.searchParams.set('url', data.url);
+        url.searchParams.set('text', data.text);
+        link.href = url;
+      };
+      link.addEventListener('click', setLink);
       social.append(link);
+      return setLink;
+    });
+    if (navigator.share) {
+      const nativeShare = makeButton('アプリで共有');
+      nativeShare.addEventListener('click', async () => {
+        try { await navigator.share(shareDetails(title, anchor)); }
+        catch (error) {
+          if (error.name !== 'AbortError') status.textContent = 'X・LINEまたは投稿文のコピーを使えます';
+        }
+      });
+      social.append(nativeShare);
     }
     share.setAttribute('aria-expanded', 'false');
-    share.addEventListener('click', async () => {
-      if (navigator.share) {
-        try { await navigator.share(data); return; }
-        catch (error) { if (error.name === 'AbortError') return; }
-      }
+    share.addEventListener('click', () => {
       social.hidden = !social.hidden;
+      if (!social.hidden) destinations.forEach(setLink => setLink());
       share.setAttribute('aria-expanded', String(!social.hidden));
     });
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(data.url);
-        status.textContent = 'リンクをコピーしました';
-      } catch {
-        const manual = document.createElement('input');
-        manual.type = 'url';
-        manual.readOnly = true;
-        manual.value = data.url;
-        manual.setAttribute('aria-label', 'このページのURL');
-        actions.querySelector('input')?.remove();
-        actions.append(manual);
-        manual.select();
-        let copied = false;
-        try { copied = document.execCommand('copy'); } catch {}
-        if (copied) manual.remove();
-        status.textContent = copied ? 'リンクをコピーしました' : '表示したURLを選択してコピーできます';
-      }
+    copyPost.addEventListener('click', () => {
+      const data = shareDetails(title, anchor);
+      return copyShare(actions, status, `${data.text}\n${data.url}`, 'post');
     });
-    actions.append(share, copy);
+    copy.addEventListener('click', () => copyShare(actions, status, publicURL(anchor).href, 'link'));
+    actions.append(share, copyPost, copy);
     if (consult) actions.append(contactLink('制作を相談する', publicURL(anchor), '制作'));
     actions.append(social, status);
     target.append(actions);
