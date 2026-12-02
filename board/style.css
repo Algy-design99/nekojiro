@@ -1099,7 +1099,8 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
 .neko-thread-page #neko-thread{padding:0!important;margin:0;border:0;background:transparent;box-shadow:none}
 .neko-thread-page #board-title{font-size:20px;font-weight:400;color:#e00000;line-height:1.5;padding:0 4px;margin:10px 0 28px}
 .neko-thread-page #neko-original-posts{width:calc(100% - 110px)!important;margin:0 0 0 110px!important;padding:0 18px 0 0!important;font-size:16px!important;line-height:1.45!important}
-.neko-thread-page #neko-original-posts .neko-thread,.neko-thread-page #neko-original-posts .neko-res-list{padding:0!important;margin:0!important;font-size:16px!important;line-height:1.45!important}
+.neko-thread-page #neko-original-posts .neko-thread,.neko-thread-page #neko-original-posts .neko-res-list{margin:0!important;font-size:16px!important;line-height:1.45!important}
+.neko-thread-page #neko-original-posts .neko-thread:not([style*="padding-inline:"]),.neko-thread-page #neko-original-posts .neko-res-list{padding:0!important}
 .neko-thread-page #neko-original-posts .res{margin:0 0 22px!important;padding:0!important;font-size:16px!important;line-height:1.45!important}
 .neko-thread-page #neko-original-posts .meta,.neko-thread-page #neko-original-posts .body{font-size:16px!important;font-weight:400;line-height:1.45!important}
 .neko-thread-page #neko-comments{margin:26px 18px 0 110px}
