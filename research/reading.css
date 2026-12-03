@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap");
 @import url("../site-reading.css");
 :root {
   --ink: #16231e;
@@ -262,3 +263,43 @@ body { font-family: var(--neko-sans); }
 .research-lb-parity h2{margin:2em 0 .8em!important;font-size:22px!important;line-height:1.42!important}
 }
 .reading-body .research-table-scroll { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+
+/* Match the source site's reading column for imported research articles. */
+.page-article .reading-page:has(.research-lb-parity) {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 52px 36px 110px;
+}
+.reading-page:has(.research-lb-parity) .reading-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 44px;
+}
+.page-article .reading-sheet:has(.research-lb-parity) {
+  font-family: "Noto Sans JP", "Hiragino Sans", Meiryo, sans-serif;
+  padding: clamp(26px, 5vw, 72px);
+  border: 1px solid #e6e6de;
+  border-radius: 6px;
+  box-shadow: 0 12px 60px rgba(22, 35, 30, .06);
+}
+.page-article .reading-sheet:has(.research-lb-parity) .reading-header h1 {
+  font-family: inherit;
+  font-size: clamp(25px, 3.2vw, 40px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.55;
+  margin: 18px 0 32px;
+}
+.reading-sheet:has(.research-lb-parity) .reading-body {
+  font-size: 16px;
+  line-height: 2.15;
+}
+@media (max-width: 1020px) {
+  .reading-page:has(.research-lb-parity) .reading-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .page-article .reading-page:has(.research-lb-parity) { padding: 30px 14px 70px; }
+  .page-article .reading-sheet:has(.research-lb-parity) { padding: 26px 20px; }
+}
