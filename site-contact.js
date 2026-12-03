@@ -261,7 +261,7 @@
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=2';
+  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=3';
   document.head.append(css);
 
   function showChristmasCat() {
@@ -284,7 +284,7 @@
       mount = header.querySelector('.cat-art');
       variant = 'signal';
     } else if (site === 'portfolio') {
-      mount = document.querySelector('.hero .intro-panel');
+      mount = document.querySelector('.hero .portfolio-preview, .hero .intro-panel');
       variant = 'portfolio';
     } else if (site === 'history') {
       mount = header;
