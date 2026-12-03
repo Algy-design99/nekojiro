@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1796332423824",
+    "title": "プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する",
+    "category": "歴史",
+    "category_name": "歴史",
+    "status": "published",
+    "createdAt": "2026-12-03T21:15:22.236Z",
+    "updatedAt": "2026-12-03T21:15:29.349Z",
+    "revision": 2,
+    "publishedAt": "2026-12-03T21:15:29.417Z"
+  },
+  {
+    "site": "research",
     "id": "1796330059854",
     "title": "ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く",
     "category": "歴史",

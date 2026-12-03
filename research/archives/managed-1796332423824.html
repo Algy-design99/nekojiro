@@ -1,0 +1,417 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=0191549ba629"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">歴史</div><header class="reading-header"><time datetime="2026-12-03T21:15:29.417Z">2026/12/03</time><h1 itemprop="headline">プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><details class="research-toc"><summary>目次</summary><ol><li class="toc-h2"><a href="#section-abea5e94-851" rel="noopener noreferrer">1. 通信とは、離れた場所に存在する状態を変化させる仕組みである</a></li><li class="toc-h2"><a href="#section-87edd7a3-d4e" rel="noopener noreferrer">2. TCPはメッセージを運んでいるわけではない</a></li><li class="toc-h2"><a href="#section-11c5ac8d-385" rel="noopener noreferrer">3. 通信プロトコルには複数の境界が存在する</a></li><li class="toc-h2"><a href="#section-d1d89f44-73b" rel="noopener noreferrer">4. 実験対象となる独自プロトコルを設計する</a></li><li class="toc-h2"><a href="#section-29641c0f-761" rel="noopener noreferrer">5. メッセージの生成と復元</a></li><li class="toc-h2"><a href="#section-4a61545e-9f6" rel="noopener noreferrer">6. なぜ受信バッファが必要なのか</a></li><li class="toc-h2"><a href="#section-e0512ad0-999" rel="noopener noreferrer">7. 状態を持つサーバーを実装する</a></li><li class="toc-h2"><a href="#section-7819b096-e14" rel="noopener noreferrer">8. クライアントを実装する</a></li><li class="toc-h2"><a href="#section-a1eedbd9-ec2" rel="noopener noreferrer">9. OSから通信を観測する</a></li><li class="toc-h2"><a href="#section-1c17250b-f86" rel="noopener noreferrer">10. Wiresharkによる通信の取得</a></li><li class="toc-h2"><a href="#section-acbad3b7-bf7" rel="noopener noreferrer">11. 通信データからヘッダー構造を推定する</a></li><li class="toc-h2"><a href="#section-71a1912a-45f" rel="noopener noreferrer">12. 要求と応答の対応関係を調べる</a></li><li class="toc-h2"><a href="#section-865263cc-346" rel="noopener noreferrer">13. TCPの分割に依存しないことを検証する</a></li><li class="toc-h2"><a href="#section-caf41085-fcf" rel="noopener noreferrer">14. 通信を観測するための独自ディセクターを作る</a></li><li class="toc-h2"><a href="#section-bd0f7ce8-665" rel="noopener noreferrer">15. 解析結果を検索可能な情報へ変換する</a></li><li class="toc-h2"><a href="#section-2c883886-d70" rel="noopener noreferrer">16. 通信から状態遷移を復元する</a></li><li class="toc-h2"><a href="#section-1b10232b-643" rel="noopener noreferrer">17. 暗号化された通信では何が変わるのか</a></li><li class="toc-h2"><a href="#section-ddcb95c8-440" rel="noopener noreferrer">18. 観測結果の信頼性を考える</a></li><li class="toc-h2"><a href="#section-e9437e49-812" rel="noopener noreferrer">19. 通信を解析することと、通信を実装すること</a></li><li class="toc-h2"><a href="#section-cb018fe8-e7a" rel="noopener noreferrer">20. 観測対象を自分の手で拡張する</a></li><li class="toc-h2"><a href="#section-347361ed-f29" rel="noopener noreferrer">参考資料</a></li></ol></details><article><h2 id="section-abea5e94-851"><span>1. 通信とは、離れた場所に存在する状態を変化させる仕組みである</span></h2><p><span>ネットワーク通信を、単なるデータの送受信として捉えると、その本質の一部を見落とす。</span></p><p><span>あるプログラムが送信したバイト列を、別のプログラムが解釈する。その解釈結果によって、受信側の内部状態が変化する。</span></p><p><span>ファイルの読み込みと似ているが、通信には時間という要素が加わる。</span></p><ul><li><p><span>何を送信するのか</span></p></li><li><p><span>どの順序で送信するのか</span></p></li><li><p><span>どの状態で受信したのか</span></p></li><li><p><span>受信側はどのように応答するのか</span></p></li><li><p><span>応答がなかった場合に何が起こるのか</span></p></li></ul><p><span>同一のバイト列であっても、受信側の状態によって意味が異なる場合がある。</span></p><p><span>したがって、通信プロトコルを理解するには、データ構造だけでなく、状態遷移と時間的な関係を理解する必要がある。</span></p><p><span>第2回では、ファイルを構成するバイト列から、その解釈規則を推定した。</span></p><p><span>今回は、その対象を通信へ拡張する。</span></p><h2 id="section-87edd7a3-d4e"><span>2. TCPはメッセージを運んでいるわけではない</span></h2><p><span>TCPを利用するプログラムでは、一般的に以下のような処理が行われる。</span></p><div><div>Python</div><pre><code>sock.sendall(data)</code></pre></div><p><span>受信側では、以下のようにデータを取得する。</span></p><div><div>Python</div><pre><code>data = sock.recv(<span>4096</span>)</code></pre></div><p><span>ここで注意すべきなのは、送信側の </span><code><span>sendall()</span></code><span> と受信側の </span><code><span>recv()</span></code><span> が一対一で対応するわけではないという点である。</span></p><p><span>送信側が以下の二つのデータを送ったとする。</span></p><div><div>text</div><pre><code>ABC
+DEF</code></pre></div><p><span>受信側では、次のいずれの形で取得されても不思議ではない。</span></p><div><div>text</div><pre><code>ABC / DEF</code></pre></div><div><div>text</div><pre><code>AB / CDEF</code></pre></div><div><div>text</div><pre><code>ABCDEF</code></pre></div><p><span>TCPがアプリケーションに提供するのは、順序付けられたバイトストリームである。</span></p><p><span>アプリケーションが意図したメッセージの境界までは保存しない。</span></p><p><span>これは通信解析において非常に重要な性質である。</span></p><p><span>パケットの境界、ソケットから読み取ったデータの境界、アプリケーション上のメッセージの境界は、それぞれ異なる概念なのだ。</span></p><h2 id="section-11c5ac8d-385"><span>3. 通信プロトコルには複数の境界が存在する</span></h2><p><span>通信を階層的に整理すると、以下のようになる。</span></p><div><div>text</div><pre><code>アプリケーション上の命令
+        ↓
+メッセージのシリアライズ
+        ↓
+アプリケーションプロトコル
+        ↓
+TCPバイトストリーム
+        ↓
+TCPセグメント
+        ↓
+IPパケット
+        ↓
+データリンク層</code></pre></div><p><span>送信側では上位層の情報が下位層へ渡され、受信側では逆方向に処理される。</span></p><p><span>Wiresharkなどのツールで通信を観測する場合、どの階層の情報を見ているのかを意識しなければならない。</span></p><p><span>TCPセグメントを一つ観測したからといって、アプリケーション上の命令を一つ観測したことにはならない。</span></p><p><span>逆に、一つのTCPセグメントに複数のアプリケーションメッセージが含まれる場合もある。</span></p><p><span>通信解析とは、この階層間の関係を復元する作業でもある。</span></p><h2 id="section-d1d89f44-73b"><span>4. 実験対象となる独自プロトコルを設計する</span></h2><p><span>今回は、自分のPC内部で動作するクライアントとサーバーを作成する。</span></p><p><span>外部のサービスには接続しない。</span></p><p><span>使用するアドレスは </span><code><span>127.0.0.1</span></code><span>、ポート番号は </span><code><span>19090</span></code><span> とする。</span></p><p><span>独自プロトコルの構造を以下のように定義する。</span></p><div><div><table><tbody><tr><th><span>Offset</span></th><th><span>Size</span></th><th><span>Type</span></th><th><span>内容</span></th></tr><tr><td><span>0x00</span></td><td><span>4</span></td><td><span>ASCII</span></td><td><span>識別子</span></td></tr><tr><td><span>0x04</span></td><td><span>1</span></td><td><span>uint8</span></td><td><span>バージョン</span></td></tr><tr><td><span>0x05</span></td><td><span>1</span></td><td><span>uint8</span></td><td><span>メッセージ種別</span></td></tr><tr><td><span>0x06</span></td><td><span>2</span></td><td><span>uint16 BE</span></td><td><span>フラグ</span></td></tr><tr><td><span>0x08</span></td><td><span>4</span></td><td><span>uint32 BE</span></td><td><span>リクエストID</span></td></tr><tr><td><span>0x0C</span></td><td><span>4</span></td><td><span>uint32 BE</span></td><td><span>ペイロード長</span></td></tr><tr><td><span>0x10</span></td><td><span>可変</span></td><td><span>bytes</span></td><td><span>ペイロード</span></td></tr></tbody></table></div></div><p><span>識別子は </span><code><span>NXTP</span></code><span> とする。</span></p><p><span>メッセージ種別には以下の値を割り当てる。</span></p><div><div>text</div><pre><code>0x01  HELLO
+0x02  GET
+0x03  SET
+
+0x81  HELLO_RESPONSE
+0x82  GET_RESPONSE
+0x83  SET_RESPONSE
+
+0xFF  ERROR</code></pre></div><p><span>通信の開始時にはHELLOを要求する。</span></p><p><span>HELLOを受理した後にのみ、GETとSETを処理する。</span></p><p><span>この制約によって、単なるバイト列の解釈だけではなく、状態遷移を伴うプロトコルを実験できる。</span></p><h2 id="section-29641c0f-761"><span>5. メッセージの生成と復元</span></h2><p><span>以下を </span><code><span>protocol.py</span></code><span> として保存する。</span></p><div><div>Python</div><pre><code><span>import</span> struct
+
+MAGIC = b<span>"NXTP"</span>
+VERSION = <span>1</span>
+MAX_PAYLOAD = <span>65536</span>
+
+HEADER = struct.Struct(<span>"!4sBBHII"</span>)
+
+
+<span>def</span> encode(kind, request_id, payload=b<span>""</span>, flags=<span>0</span>):
+    <span>if</span> len(payload) &gt; MAX_PAYLOAD:
+        <span>raise</span> ValueError(<span>"Payload too large"</span>)
+
+    <span>return</span> HEADER.pack(
+        MAGIC,
+        VERSION,
+        kind,
+        flags,
+        request_id,
+        len(payload)
+    ) + payload
+
+
+<span>class</span> StreamDecoder:
+    <span>def</span> __init__(self):
+        self.buffer = bytearray()
+
+    <span>def</span> feed(self, chunk):
+        self.buffer.extend(chunk)
+        messages = []
+
+        <span>while</span> len(self.buffer) &gt;= HEADER.size:
+            (
+                magic,
+                version,
+                kind,
+                flags,
+                request_id,
+                length
+            ) = HEADER.unpack_from(self.buffer)
+
+            <span>if</span> magic != MAGIC:
+                <span>raise</span> ValueError(<span>"Invalid magic"</span>)
+
+            <span>if</span> version != VERSION:
+                <span>raise</span> ValueError(<span>"Invalid version"</span>)
+
+            <span>if</span> length &gt; MAX_PAYLOAD:
+                <span>raise</span> ValueError(<span>"Payload too large"</span>)
+
+            total = HEADER.size + length
+
+            <span>if</span> len(self.buffer) &lt; total:
+                <span>break</span>
+
+            payload = bytes(
+                self.buffer[HEADER.size:total]
+            )
+
+            del self.buffer[:total]
+
+            messages.append({
+                <span>"kind"</span>: kind,
+                <span>"flags"</span>: flags,
+                <span>"request_id"</span>: request_id,
+                <span>"payload"</span>: payload
+            })
+
+        <span>return</span> messages</code></pre></div><p><code><span>struct.Struct()</span></code><span> の書式文字列に含まれる </span><code><span>!</span></code><span> は、ネットワークバイトオーダーを指定している。</span></p><p><span>これはビッグエンディアンである。</span></p><p><span>第2回ではリトルエンディアンを使用したが、今回は通信プロトコルにおける一般的な慣習に合わせた。</span></p><p><span>ただし、TCPを使用するすべての独自プロトコルがビッグエンディアンを採用しているわけではない。</span></p><p><span>バイトオーダーは、アプリケーションプロトコル自身が決定する。</span></p><h2 id="section-4a61545e-9f6"><span>6. なぜ受信バッファが必要なのか</span></h2><p><span>先ほどの </span><code><span>StreamDecoder</span></code><span> は、受信したデータを直ちに一つのメッセージとして解釈しない。</span></p><p><span>まず内部バッファに追加する。</span></p><p><span>ヘッダーが揃っていなければ待機する。</span></p><p><span>ヘッダーが揃った後も、ペイロードが完全に到着していなければ待機する。</span></p><p><span>必要なバイト数が揃った段階で、初めてメッセージを取り出す。</span></p><p><span>この処理をフレーミングという。</span></p><div><div>text</div><pre><code>受信<span>1</span>：ヘッダーの前半
+受信<span>2</span>：ヘッダーの後半とペイロードの一部
+受信<span>3</span>：残りのペイロード
+
+              ↓
+
+完全なメッセージとして復元</code></pre></div><p><span>受信したバイト数ではなく、プロトコル自身が定義する長さによって境界を決定する。</span></p><p><span>これがストリーム型通信を扱う際の基本的な設計になる。</span></p><h2 id="section-e0512ad0-999"><span>7. 状態を持つサーバーを実装する</span></h2><p><span>以下を </span><code><span>server.py</span></code><span> として保存する。</span></p><div><div>Python</div><pre><code><span>import</span> socket
+
+<span>from</span> protocol <span>import</span> encode, StreamDecoder
+
+HOST = <span>"127.0.0.1"</span>
+PORT = <span>19090</span>
+
+
+<span>def</span> handle_connection(conn):
+    decoder = StreamDecoder()
+    state = <span>"INITIAL"</span>
+    storage = {<span>"volume"</span>: <span>"50"</span>}
+
+    with conn:
+        conn.settimeout(<span>10</span>)
+
+        <span>while</span> <span>True</span>:
+            chunk = conn.recv(<span>4096</span>)
+
+            <span>if</span> <span>not</span> chunk:
+                <span>return</span>
+
+            <span>for</span> message <span>in</span> decoder.feed(chunk):
+                kind = message[<span>"kind"</span>]
+                rid = message[<span>"request_id"</span>]
+                payload = message[<span>"payload"</span>]
+
+                <span>print</span>(
+                    f<span>"STATE={state} "</span>
+                    f<span>"TYPE=0x{kind:02X} "</span>
+                    f<span>"ID={rid} "</span>
+                    f<span>"PAYLOAD={payload!r}"</span>,
+                    flush=<span>True</span>
+                )
+
+                <span>if</span> state == <span>"INITIAL"</span>:
+                    <span>if</span> kind == 0x01:
+                        state = <span>"READY"</span>
+                        response = encode(
+                            0x81, rid, b<span>"READY"</span>
+                        )
+                    <span>else</span>:
+                        response = encode(
+                            0xFF, rid, b<span>"HELLO REQUIRED"</span>
+                        )
+
+                <span>elif</span> kind == 0x02:
+                    key = payload.decode(<span>"utf-8"</span>)
+                    value = storage.get(key)
+
+                    <span>if</span> value is <span>None</span>:
+                        response = encode(
+                            0xFF, rid, b<span>"NOT FOUND"</span>
+                        )
+                    <span>else</span>:
+                        response = encode(
+                            0x82, rid, value.encode()
+                        )
+
+                <span>elif</span> kind == 0x03:
+                    text = payload.decode(<span>"utf-8"</span>)
+                    key, sep, value = text.partition(<span>"="</span>)
+
+                    <span>if</span> <span>not</span> sep or <span>not</span> key:
+                        response = encode(
+                            0xFF, rid, b<span>"INVALID SET"</span>
+                        )
+                    <span>else</span>:
+                        storage[key] = value
+                        response = encode(
+                            0x83, rid, b<span>"OK"</span>
+                        )
+
+                <span>else</span>:
+                    response = encode(
+                        0xFF, rid, b<span>"UNKNOWN TYPE"</span>
+                    )
+
+                conn.sendall(response)
+
+
+with socket.socket(
+    socket.AF_INET,
+    socket.SOCK_STREAM
+) as server:
+    server.bind((HOST, PORT))
+    server.listen()
+
+    <span>print</span>(f<span>"Listening on {HOST}:{PORT}"</span>)
+
+    <span>while</span> <span>True</span>:
+        conn, address = server.accept()
+
+        <span>try</span>:
+            handle_connection(conn)
+        <span>except</span> (OSError, ValueError) as error:
+            <span>print</span>(<span>"Connection closed:"</span>, error)</code></pre></div><p><span>このサーバーには二つの状態が存在する。</span></p><div><div>text</div><pre><code>INITIAL
+   |
+   | HELLO
+   v
+READY
+   |
+   | GET / SET
+   v
+READY</code></pre></div><p><span>INITIAL状態でGETを送信すると、データ構造が正しくても処理は拒否される。</span></p><p><span>同じGETメッセージでも、READY状態で送信すれば受理される。</span></p><p><span>メッセージの意味が、バイト列だけで決まらないことを確認できる。</span></p><h2 id="section-7819b096-e14"><span>8. クライアントを実装する</span></h2><p><span>以下を </span><code><span>client.py</span></code><span> として保存する。</span></p><div><div>Python</div><pre><code><span>import</span> socket
+
+<span>from</span> protocol <span>import</span> encode, StreamDecoder
+
+decoder = StreamDecoder()
+
+
+<span>def</span> receive(sock):
+    <span>while</span> <span>True</span>:
+        chunk = sock.recv(<span>4096</span>)
+
+        <span>if</span> <span>not</span> chunk:
+            <span>raise</span> ConnectionError(<span>"Disconnected"</span>)
+
+        messages = decoder.feed(chunk)
+
+        <span>if</span> messages:
+            <span>return</span> messages
+
+
+<span>def</span> exchange(sock, kind, rid, payload=b<span>""</span>):
+    frame = encode(kind, rid, payload)
+
+    <span>print</span>(<span>"TX:"</span>, frame.hex(<span>" "</span>))
+
+    sock.sendall(frame)
+
+    <span>for</span> message <span>in</span> receive(sock):
+        <span>print</span>(<span>"RX:"</span>, message)
+
+
+with socket.create_connection(
+    (<span>"127.0.0.1"</span>, <span>19090</span>),
+    timeout=<span>5</span>
+) as sock:
+    exchange(sock, 0x02, <span>1</span>, b<span>"volume"</span>)
+    exchange(sock, 0x01, <span>2</span>)
+    exchange(sock, 0x02, <span>3</span>, b<span>"volume"</span>)
+    exchange(sock, 0x03, <span>4</span>, b<span>"volume=75"</span>)
+    exchange(sock, 0x02, <span>5</span>, b<span>"volume"</span>)</code></pre></div><p><span>PowerShellを二つ起動する。</span></p><p><span>一方でサーバーを実行する。</span></p><div><div>PowerShell</div><pre><code>py server.py</code></pre></div><p><span>もう一方でクライアントを実行する。</span></p><div><div>PowerShell</div><pre><code>py client.py</code></pre></div><p><span>設計上、以下の応答が得られる。</span></p><div><div><table><tbody><tr><th><span>Request ID</span></th><th><span>命令</span></th><th><span>応答</span></th></tr><tr><td><span>1</span></td><td><span>GET volume</span></td><td><span>HELLO REQUIRED</span></td></tr><tr><td><span>2</span></td><td><span>HELLO</span></td><td><span>READY</span></td></tr><tr><td><span>3</span></td><td><span>GET volume</span></td><td><span>50</span></td></tr><tr><td><span>4</span></td><td><span>SET volume=75</span></td><td><span>OK</span></td></tr><tr><td><span>5</span></td><td><span>GET volume</span></td><td><span>75</span></td></tr></tbody></table></div></div><p><span>この一連の通信には、プロトコルの状態、命令の種別、要求と応答の対応関係、内部データの変更が含まれている。</span></p><h2 id="section-a1eedbd9-ec2"><span>9. OSから通信を観測する</span></h2><p><span>第1回で扱ったプロセス観測を、今回の通信実験に適用する。</span></p><p><span>サーバーが起動している状態で、PowerShellから以下を実行する。</span></p><div><div>PowerShell</div><pre><code>Get-NetTCPConnection -LocalPort <span>19090</span> |
+    Select-Object LocalAddress,
+                  LocalPort,
+                  RemoteAddress,
+                  RemotePort,
+                  State,
+                  OwningProcess</code></pre></div><p><span>サーバーの待ち受け状態を確認できる。</span></p><p><span>接続を維持している間であれば、ESTABLISHED状態も観測できる。</span></p><p><span>今回のクライアントは短時間で終了するため、接続状態を確認したい場合には、クライアントの終了前に数秒間の待機処理を追加する。</span></p><p><span>プロセスIDから実行主体を特定するには、以下を使用する。</span></p><div><div>PowerShell</div><pre><code>Get-NetTCPConnection -LocalPort <span>19090</span> |
+    ForEach-Object {
+        Get-Process -Id $_.OwningProcess `
+            -ErrorAction SilentlyContinue
+    }</code></pre></div><p><span>ここで取得できるのは、通信の主体や接続状態などのメタデータである。</span></p><p><span>アプリケーションが送信した具体的な命令までは分からない。</span></p><p><span>通信の存在を確認することと、通信の内容を理解することは別の解析段階になる。</span></p><h2 id="section-1c17250b-f86"><span>10. Wiresharkによる通信の取得</span></h2><p><span>Windows環境では、WiresharkとNpcapを使用することで、ループバック通信を取得できる場合がある。</span></p><p><span>Wiresharkを起動し、ループバック通信を取得できるインターフェースを選択する。</span></p><p><span>表示フィルターに以下を指定する。</span></p><div><div>text</div><pre><code>tcp.port == <span>19090</span></code></pre></div><p><span>その状態でクライアントを実行する。</span></p><p><span>取得した通信から、対象となるTCPストリームを選択する。</span></p><div><div>text</div><pre><code>Follow → TCP Stream</code></pre></div><p><span>ここではTCP通信の再構成結果を確認できる。</span></p><p><span>ただし、クライアントからサーバーへの通信と、サーバーからクライアントへの通信は、それぞれ独立したバイトストリームである。</span></p><p><span>両方向のデータを単純に連結してしまうと、アプリケーションプロトコルの解析結果が破綻する。</span></p><p><span>送信方向ごとに分離して調査する必要がある。</span></p><h2 id="section-acbad3b7-bf7"><span>11. 通信データからヘッダー構造を推定する</span></h2><p><span>GET volumeをリクエストID 3で送信した場合、生成コードから導出されるバイト列は以下のようになる。</span></p><div><div>text</div><pre><code>4E <span>58</span> <span>54</span> <span>50</span>
+<span>01</span>
+<span>02</span>
+<span>00</span> <span>00</span>
+<span>00</span> <span>00</span> <span>00</span> <span>03</span>
+<span>00</span> <span>00</span> <span>00</span> <span>06</span>
+<span>76</span> 6F 6C <span>75</span> 6D <span>65</span></code></pre></div><p><span>解析対象の構造を知らない場合、まず以下の特徴に注目する。</span></p><div><div>text</div><pre><code>4E <span>58</span> <span>54</span> <span>50</span></code></pre></div><p><span>ASCIIとして解釈すると </span><code><span>NXTP</span></code><span> になる。</span></p><p><span>複数のメッセージで先頭4バイトが共通しているなら、識別子である可能性が考えられる。</span></p><p><span>続く </span><code><span>01</span></code><span> がすべての通信で一定であれば、バージョンや固定フラグの可能性がある。</span></p><p><span>その次のバイトがGET、SET、HELLOによって変化するなら、メッセージ種別という仮説が立つ。</span></p><p><span>さらに、末尾の文字列長とヘッダー内の整数値を比較する。</span></p><div><div>text</div><pre><code><span>00</span> <span>00</span> <span>00</span> <span>06</span></code></pre></div><p><span>ビッグエンディアンの整数として6になる。</span></p><p><span>末尾の </span><code><span>volume</span></code><span> も6バイトである。</span></p><p><span>複数の異なる長さのメッセージで同様の対応関係を確認できれば、この領域がペイロード長を表しているという仮説を補強できる。</span></p><p><span>第2回で扱った差分分析は、通信プロトコルの解析にもそのまま応用できる。</span></p><h2 id="section-71a1912a-45f"><span>12. 要求と応答の対応関係を調べる</span></h2><p><span>通信解析では、送信内容だけでなく、どの応答がどの要求に対応するのかを特定する必要がある。</span></p><p><span>今回のプロトコルにはリクエストIDが存在する。</span></p><div><div>text</div><pre><code>Request  ID=<span>3</span> TYPE=0x02
+Response ID=<span>3</span> TYPE=0x82</code></pre></div><p><span>リクエストIDが一致する。</span></p><p><span>また、今回の設計では正常応答の種別に以下の規則が存在する。</span></p><div><div>text</div><pre><code>Response Type = Request Type | 0x80</code></pre></div><div><div>text</div><pre><code>0x01 → 0x81
+0x02 → 0x82
+0x03 → 0x83</code></pre></div><p><span>ただし、エラー応答の </span><code><span>0xFF</span></code><span> はこの規則の例外である。</span></p><p><span>未知のプロトコルに対しても、複数の要求と応答を比較することで、同様の対応規則を推定できる場合がある。</span></p><p><span>非同期通信では、送信した順序と応答を受信する順序が一致しない場合もある。</span></p><p><span>そのような設計では、時系列だけで要求と応答を対応付けると誤った結論に至る可能性がある。</span></p><p><span>識別子による対応付けと、時刻による対応付けを区別する必要がある。</span></p><h2 id="section-865263cc-346"><span>13. TCPの分割に依存しないことを検証する</span></h2><p><span>プロトコルの解析ツールが正しく実装されているかを確認する。</span></p><p><span>以下を </span><code><span>test_stream.py</span></code><span> として保存する。</span></p><div><div>Python</div><pre><code><span>from</span> protocol <span>import</span> encode, StreamDecoder
+
+frames = [
+    encode(0x01, <span>1</span>),
+    encode(0x02, <span>2</span>, b<span>"volume"</span>),
+    encode(0x03, <span>3</span>, b<span>"volume=75"</span>)
+]
+
+stream = b<span>""</span>.join(frames)
+
+expected = [
+    (0x01, <span>1</span>, b<span>""</span>),
+    (0x02, <span>2</span>, b<span>"volume"</span>),
+    (0x03, <span>3</span>, b<span>"volume=75"</span>)
+]
+
+<span>for</span> chunk_size <span>in</span> range(<span>1</span>, len(stream) + <span>1</span>):
+    decoder = StreamDecoder()
+    result = []
+
+    <span>for</span> offset <span>in</span> range(
+        <span>0</span>, len(stream), chunk_size
+    ):
+        chunk = stream[
+            offset:offset + chunk_size
+        ]
+
+        <span>for</span> message <span>in</span> decoder.feed(chunk):
+            result.append((
+                message[<span>"kind"</span>],
+                message[<span>"request_id"</span>],
+                message[<span>"payload"</span>]
+            ))
+
+    assert result == expected, chunk_size
+    assert <span>not</span> decoder.buffer
+
+<span>print</span>(<span>"All fixed-size chunk tests passed"</span>)</code></pre></div><p><span>このテストでは、同一のバイトストリームを異なるサイズに分割して解析する。</span></p><p><span>1バイトずつ渡した場合でも、全体を一度に渡した場合でも、復元されるメッセージは一致しなければならない。</span></p><p><span>この性質は、TCPストリームを解析するプログラムにとって重要な不変条件である。</span></p><p><span>ただし、このテストは固定サイズの分割を網羅するものであり、すべての可変長分割パターンを網羅するわけではない。</span></p><p><span>より厳密な検証では、ランダムな分割や、あらゆる単一分割位置を利用したテストを追加する。</span></p><h2 id="section-caf41085-fcf"><span>14. 通信を観測するための独自ディセクターを作る</span></h2><p><span>Wiresharkには、特定のプロトコルの構造を解釈して表示する仕組みが存在する。</span></p><p><span>ディセクターと呼ばれる。</span></p><p><span>既知のプロトコルについてWiresharkが詳細なフィールドを表示できるのは、単に通信を取得しているからではない。</span></p><p><span>取得したデータを、プロトコル固有の規則に従って解釈しているからである。</span></p><p><span>今回はLuaを使用し、自作プロトコルのディセクターを実装する。</span></p><p><span>以下を </span><code><span>nxtp.lua</span></code><span> として保存する。</span></p><div><div>lua</div><pre><code>local nxtp = Proto(<span>"nxtp"</span>, <span>"NXTP Protocol"</span>)
+
+local f_magic = ProtoField.string(
+    <span>"nxtp.magic"</span>, <span>"Magic"</span>
+)
+
+local f_version = ProtoField.uint8(
+    <span>"nxtp.version"</span>, <span>"Version"</span>, base.DEC
+)
+
+local f_kind = ProtoField.uint8(
+    <span>"nxtp.kind"</span>, <span>"Message Type"</span>, base.HEX,
+    {
+        [0x01] = <span>"HELLO"</span>,
+        [0x02] = <span>"GET"</span>,
+        [0x03] = <span>"SET"</span>,
+        [0x81] = <span>"HELLO_RESPONSE"</span>,
+        [0x82] = <span>"GET_RESPONSE"</span>,
+        [0x83] = <span>"SET_RESPONSE"</span>,
+        [0xFF] = <span>"ERROR"</span>
+    }
+)
+
+local f_flags = ProtoField.uint16(
+    <span>"nxtp.flags"</span>, <span>"Flags"</span>, base.HEX
+)
+
+local f_id = ProtoField.uint32(
+    <span>"nxtp.request_id"</span>, <span>"Request ID"</span>, base.DEC
+)
+
+local f_length = ProtoField.uint32(
+    <span>"nxtp.length"</span>, <span>"Payload Length"</span>, base.DEC
+)
+
+local f_payload = ProtoField.bytes(
+    <span>"nxtp.payload"</span>, <span>"Payload"</span>
+)
+
+nxtp.fields = {
+    f_magic,
+    f_version,
+    f_kind,
+    f_flags,
+    f_id,
+    f_length,
+    f_payload
+}
+
+<span>function</span> nxtp.dissector(buffer, pinfo, tree)
+    local offset = <span>0</span>
+
+    <span>while</span> offset &lt; buffer:len() do
+        local remaining = buffer:len() - offset
+
+        <span>if</span> remaining &lt; <span>16</span> then
+            pinfo.desegment_offset = offset
+            pinfo.desegment_len = <span>16</span> - remaining
+            <span>return</span>
+        end
+
+        <span>if</span> buffer(offset, <span>4</span>):string() ~= <span>"NXTP"</span> then
+            <span>return</span>
+        end
+
+        local length = buffer(offset + <span>12</span>, <span>4</span>):uint()
+
+        <span>if</span> length &gt; <span>65536</span> then
+            <span>return</span>
+        end
+
+        local total = <span>16</span> + length
+
+        <span>if</span> remaining &lt; total then
+            pinfo.desegment_offset = offset
+            pinfo.desegment_len = total - remaining
+            <span>return</span>
+        end
+
+        pinfo.cols.protocol = <span>"NXTP"</span>
+
+        local subtree = tree:add(
+            nxtp,
+            buffer(offset, total)
+        )
+
+        subtree:add(f_magic, buffer(offset, <span>4</span>))
+        subtree:add(f_version, buffer(offset + <span>4</span>, <span>1</span>))
+        subtree:add(f_kind, buffer(offset + <span>5</span>, <span>1</span>))
+        subtree:add(f_flags, buffer(offset + <span>6</span>, <span>2</span>))
+        subtree:add(f_id, buffer(offset + <span>8</span>, <span>4</span>))
+        subtree:add(f_length, buffer(offset + <span>12</span>, <span>4</span>))
+
+        <span>if</span> length &gt; <span>0</span> then
+            subtree:add(
+                f_payload,
+                buffer(offset + <span>16</span>, length)
+            )
+        end
+
+        offset = offset + total
+    end
+end
+
+DissectorTable.get(<span>"tcp.port"</span>):add(<span>19090</span>, nxtp)</code></pre></div><p><span>WiresharkのLuaプラグインとして読み込む。</span></p><p><span>個人用プラグインフォルダーは、Wiresharkの以下の画面から確認できる。</span></p><div><div>text</div><pre><code>Help → About Wireshark → Folders</code></pre></div><p><span>Luaが有効な環境であれば、対象フォルダーにファイルを配置してWiresharkを再起動することで読み込める。</span></p><p><span>このディセクターは、TCPの再構成を要求しながら、ヘッダーとペイロードを分離して表示する。</span></p><p><span>同一の受信バッファに複数のメッセージが存在する場合も、順次解析する。</span></p><h2 id="section-bd0f7ce8-665"><span>15. 解析結果を検索可能な情報へ変換する</span></h2><p><span>ディセクターを登録すると、独自プロトコルのフィールドをWiresharkの表示フィルターとして利用できる。</span></p><p><span>例えば、GET命令だけを表示する。</span></p><div><div>text</div><pre><code>nxtp.kind == 0x02</code></pre></div><p><span>リクエストIDが3の通信を表示する。</span></p><div><div>text</div><pre><code>nxtp.request_id == <span>3</span></code></pre></div><p><span>エラー応答だけを抽出する。</span></p><div><div>text</div><pre><code>nxtp.kind == 0xff</code></pre></div><p><span>一定サイズ以上のペイロードを持つ通信を抽出する。</span></p><div><div>text</div><pre><code>nxtp.length &gt; <span>32</span></code></pre></div><p><span>元々は意味の分からないバイト列だったものが、検索可能な構造化情報へ変化した。</span></p><p><span>この変化は重要である。</span></p><p><span>解析結果を人間の頭の中だけに保持するのではなく、プログラムとして実装したことで、同じ規則を大量の通信データに適用できるようになったからだ。</span></p><h2 id="section-2c883886-d70"><span>16. 通信から状態遷移を復元する</span></h2><p><span>未知のプロトコルを解析する場合、メッセージの構造が判明しても、調査が完了したとはいえない。</span></p><p><span>次に必要になるのは、どのメッセージがどの状態で許可されるのかという情報である。</span></p><p><span>今回の実験を整理すると、以下の状態遷移表が得られる。</span></p><div><div><table><tbody><tr><th><span>現在の状態</span></th><th><span>入力</span></th><th><span>応答</span></th><th><span>次の状態</span></th></tr><tr><td><span>INITIAL</span></td><td><span>HELLO</span></td><td><span>READY</span></td><td><span>READY</span></td></tr><tr><td><span>INITIAL</span></td><td><span>GET</span></td><td><span>ERROR</span></td><td><span>INITIAL</span></td></tr><tr><td><span>INITIAL</span></td><td><span>SET</span></td><td><span>ERROR</span></td><td><span>INITIAL</span></td></tr><tr><td><span>READY</span></td><td><span>GET</span></td><td><span>VALUE / ERROR</span></td><td><span>READY</span></td></tr><tr><td><span>READY</span></td><td><span>SET</span></td><td><span>OK / ERROR</span></td><td><span>READY</span></td></tr><tr><td><span>READY</span></td><td><span>HELLO</span></td><td><span>ERROR</span></td><td><span>READY</span></td></tr></tbody></table></div></div><p><span>このような構造は有限状態機械として表現できる。</span></p><p><span>ただし、実際の通信プロトコルでは、状態が明示的に通信データへ含まれているとは限らない。</span></p><p><span>観測可能な応答から、内部状態の存在を推定する必要がある。</span></p><p><span>また、異なる内部状態が同じ応答を返す場合もある。</span></p><p><span>有限個の通信を観測しただけでは、内部状態の総数やすべての遷移を確定できない。</span></p><p><span>観測された状態遷移モデルは、実装そのものではなく、実装の振る舞いを説明するためのモデルである。</span></p><h2 id="section-1b10232b-643"><span>17. 暗号化された通信では何が変わるのか</span></h2><p><span>ここまでの実験では、アプリケーションデータが平文で送信されている。</span></p><p><span>TLSなどによって暗号化された通信では、ネットワーク上で取得したデータから、同じ方法でアプリケーションの命令を読み取れるとは限らない。</span></p><p><span>それでも、観測可能な情報がすべて失われるわけではない。</span></p><p><span>条件によって、以下の情報は取得できる。</span></p><ul><li><p><span>接続先IPアドレス</span></p></li><li><p><span>ポート番号</span></p></li><li><p><span>通信量</span></p></li><li><p><span>通信方向</span></p></li><li><p><span>通信間隔</span></p></li><li><p><span>接続の継続時間</span></p></li><li><p><span>TLSハンドシェイクの一部</span></p></li></ul><p><span>ただし、これらは通信内容そのものではない。</span></p><p><span>例えば、特定の操作を行った直後に通信量が増加したとしても、その操作に関連する情報が送信されたと断定することはできない。</span></p><p><span>自作のアプリケーションであれば、暗号化処理の前後にログを追加し、アプリケーション上のデータとネットワーク上のデータを比較できる。</span></p><p><span>観測地点を変更することで、取得可能な情報も変化する。</span></p><p><span>ネットワーク上から見えないことと、システム全体から観測できないことは同義ではない。</span></p><h2 id="section-ddcb95c8-440"><span>18. 観測結果の信頼性を考える</span></h2><p><span>通信解析には、観測ツール自体に起因する制約が存在する。</span></p><p><span>例えば、以下のような要因である。</span></p><div><div><table><tbody><tr><th><span>要因</span></th><th><span>解析への影響</span></th></tr><tr><td><span>パケット取得漏れ</span></td><td><span>ストリームの一部が欠落する</span></td></tr><tr><td><span>Snap Length</span></td><td><span>パケットの末尾が取得されない</span></td></tr><tr><td><span>TCP再送</span></td><td><span>同一データが複数回観測される</span></td></tr><tr><td><span>順序の入れ替わり</span></td><td><span>取得順と論理的な順序が異なる</span></td></tr><tr><td><span>NICオフロード</span></td><td><span>観測上のセグメント形状が変化する</span></td></tr><tr><td><span>チェックサムオフロード</span></td><td><span>未計算のチェックサムが観測される場合がある</span></td></tr><tr><td><span>暗号化</span></td><td><span>ペイロードの意味を直接確認できない</span></td></tr></tbody></table></div></div><p><span>特に、TCP再送によって同一のデータが複数回取得されたとしても、アプリケーションが同じ命令を複数回実行したとは限らない。</span></p><p><span>TCP層での再送と、アプリケーション層での再送は別の現象である。</span></p><p><span>通信を観測した結果から結論を導くには、観測地点と各階層の性質を考慮しなければならない。</span></p><h2 id="section-e9437e49-812"><span>19. 通信を解析することと、通信を実装すること</span></h2><p><span>今回の実験では、以下の工程を一つの流れとして扱った。</span></p><div><div>text</div><pre><code>独自プロトコルの定義
+        ↓
+クライアント・サーバーの実装
+        ↓
+OSからの接続状態の観測
+        ↓
+パケットの取得
+        ↓
+TCPストリームの再構成
+        ↓
+メッセージ境界の特定
+        ↓
+フィールドの意味の推定
+        ↓
+状態遷移のモデル化
+        ↓
+独自ディセクターの実装
+        ↓
+構造化された通信解析</code></pre></div><p><span>通信を実装する側と、通信を解析する側は、異なる立場に見える。</span></p><p><span>しかし、両者が扱っているものは同じである。</span></p><p><span>実装する側は規則を定義し、その規則に従ってバイト列を生成する。</span></p><p><span>解析する側はバイト列を観測し、生成に使用された規則を推定する。</span></p><p><span>両方の立場を経験することで、観測結果の意味をより正確に判断できるようになる。</span></p><h2 id="section-cb018fe8-e7a"><span>20. 観測対象を自分の手で拡張する</span></h2><p><span>今回使用したのは、一般的なWindows PCとPython、Wiresharkだけである。</span></p><p><span>特殊な機材を必要としない。</span></p><p><span>それでも、通信を行うプログラムを自作し、通信の構造を定義し、OSから接続状態を観測し、ネットワーク上のデータを取得し、既存の解析ツールに独自の解釈規則を追加することができる。</span></p><p><span>既存のツールを使って情報を見るだけではない。</span></p><p><span>既存のツールが理解できなかった情報を、自分自身の実装によって理解できるようにする。</span></p><p><span>そこに、単なる利用と技術的な探究の違いがある。</span></p><p><span>手元にあるコンピューターの可能性は、最初からインストールされているソフトウェアの機能一覧だけで決まるものではない。</span></p><p><span>その機能を構成する規則を理解し、組み合わせ、必要なものを自分で実装することで、観測できる世界そのものを拡張できるのである。</span></p><h2 id="section-347361ed-f29"><span>参考資料</span></h2><ul><li><p><span>RFC 9293 — Transmission Control Protocol</span><br><a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noopener noreferrer"><span>https://www.rfc-editor.org/rfc/rfc9293.html</span></a></p></li><li><p><span>RFC 8446 — The Transport Layer Security Protocol Version 1.3</span><br><a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="noopener noreferrer"><span>https://www.rfc-editor.org/rfc/rfc8446.html</span></a></p></li><li><p><span>Python — socket</span><br><a href="https://docs.python.org/ja/3/library/socket.html" rel="noopener noreferrer"><span>https://docs.python.org/ja/3/library/socket.html</span></a></p></li><li><p><span>Python — struct</span><br><a href="https://docs.python.org/ja/3/library/struct.html" rel="noopener noreferrer"><span>https://docs.python.org/ja/3/library/struct.html</span></a></p></li><li><p><span>Wireshark User's Guide</span><br><a href="https://www.wireshark.org/docs/wsug_html_chunked/" rel="noopener noreferrer"><span>https://www.wireshark.org/docs/wsug_html_chunked/</span></a></p></li><li><p><span>Wireshark Developer's Guide</span><br><a href="https://www.wireshark.org/docs/wsdg_html_chunked/" rel="noopener noreferrer"><span>https://www.wireshark.org/docs/wsdg_html_chunked/</span></a></p></li><li><p><span>Wireshark — Lua Support</span><br><a href="https://wiki.wireshark.org/Lua" rel="noopener noreferrer"><span>https://wiki.wireshark.org/Lua</span></a></p></li><li><p><span>Microsoft — Get-NetTCPConnection</span><br><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" rel="noopener noreferrer"><span>https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
