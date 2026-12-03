@@ -431,10 +431,54 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
   });
 
   function pastedImage(file) { openTool('image',file).catch(error=>report(error.message,true)); }
+  function pastedLivedoor(html){
+    if(!html.includes('data-neko-source-url'))return false;
+    try{
+      const parsed=new DOMParser().parseFromString(html,'text/html');
+      const article=parsed.body.querySelector(':scope > article[data-neko-source-title][data-neko-source-url]');
+      if(!article)throw Error('記事の題名・本文・タイトル画像を確認できません。');
+      const title=article.dataset.nekoSourceTitle.trim();
+      const origin=new URL(article.dataset.nekoSourceUrl);
+      const image=article.querySelector('.research-title-image img[src]');
+      const coverURL=new URL(image?.getAttribute('src'));
+      if(!title||title.length>180||image.alt!==title||origin.protocol!=='https:'||
+         !(origin.hostname.endsWith('.blog.jp')||origin.hostname==='blog.livedoor.jp')||
+         !/^\/archives\/\d+\.html$/.test(origin.pathname)||coverURL.origin!=='https://livedoor.blogimg.jp'){
+        throw Error('同じライブドア記事の題名とタイトル画像を確認できません。');
+      }
+      const field=$('title');
+      if(field.value.trim()&&field.value.trim()!==title){
+        throw Error('題名が異なる記事です。新しい記事か同じ題名の記事に貼り付けてください。');
+      }
+      const body=clean(article.outerHTML);
+      const hadToc=!!body.querySelector(articleToc);
+      body.querySelectorAll(articleToc+',.research-cover').forEach(node=>node.remove());
+      field.value=title;
+      cover=null;
+      toc.checked=hadToc;
+      format.value='html';
+      if(sourceMode){raw.value=body.innerHTML;}
+      else{
+        editor.innerHTML=body.innerHTML;
+        stableHeadings(editor);
+        range=null;
+        hydrate();
+      }
+      updateCover();
+      changed();
+      report('ライブドアの記事題名・本文・タイトル画像をまとめて取り込みました。');
+    }catch(error){report(error.message,true);}
+    return true;
+  }
+  raw.addEventListener('paste',event=>{
+    if(!active||!sourceMode)return;
+    if(pastedLivedoor(event.clipboardData?.getData('text/plain')||''))event.preventDefault();
+  });
   editor.addEventListener('paste',event=>{
     event.preventDefault();
     const file=[...event.clipboardData.files].find(item=>item.type.startsWith('image/'));
     if(file){pastedImage(file);return;}
+    if(pastedLivedoor(event.clipboardData.getData('text/plain')))return;
     const html=event.clipboardData.getData('text/html');
     if(html&&!$('research-plain-paste').checked)execute('insertHTML',clean(html).innerHTML);
     else execute('insertText',event.clipboardData.getData('text/plain'));
