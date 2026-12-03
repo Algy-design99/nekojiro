@@ -202,3 +202,81 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
   else render();
 })();
+
+/* Shared seasonal design for public Nekojiro pages. Japan time, recurring annually. */
+(() => {
+  'use strict';
+
+  const host = location.hostname;
+  const path = location.pathname;
+  let site;
+  if (host === 'algy-design99.github.io' && /^\/nekojiro-rekishiita(?:\/|$)/.test(path)) {
+    site = 'history';
+  } else if (host === 'algy-design99.github.io' && path.startsWith('/nekojiro/')) {
+    site = path.slice('/nekojiro/'.length).split('/')[0] || 'home';
+    if (!/^(?:home|sites|research|board|music|signal|news|economy|portfolio|dougubako|nekojiro_dougubako_single_file_fixed\.html|work|living|food|travel|craft|kuronuma|index\.html)$/.test(site)) return;
+    if (site === 'index.html') site = 'home';
+    if (site.endsWith('.html')) site = 'dougubako';
+  } else if (host === 'jig0u.fc2.net') {
+    site = 'board';
+  } else if (host === 'animer0n.blog.jp') {
+    site = 'research';
+  } else {
+    return;
+  }
+
+  const targets = {
+    board: '#bbs-header',
+    history: '#p > .head',
+    research: '.site-head, #blog-header, #header',
+    signal: 'header.top',
+    news: 'header.top, .site-header, header',
+    economy: 'header#site-header',
+    kuronuma: '.scene-entrance .scene-content',
+    dougubako: 'header.header, .site-header, header',
+  };
+  const header = document.querySelector(targets[site] || 'header.site-header, header.header, header');
+  if (!header) return;
+
+  const page = document.documentElement;
+  page.dataset.nekoSeasonSite = site;
+  if (getComputedStyle(header).position === 'static') header.classList.add('neko-season-anchor');
+  header.classList.add('neko-season-header');
+  const trim = document.createElement('span');
+  trim.className = 'neko-season-trim';
+  trim.setAttribute('aria-hidden', 'true');
+  header.append(trim);
+
+  const featureSelectors = {
+    home: 'main .hero',
+    sites: 'main .page-intro',
+    research: 'main .front-masthead',
+    board: '.neko-reference-banner',
+    music: 'main .hero, .hero',
+    portfolio: 'main .hero',
+  };
+  if (featureSelectors[site]) document.querySelector(featureSelectors[site])?.classList.add('neko-season-feature');
+
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=1';
+  document.head.append(css);
+
+  const japanDate = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
+  function update() {
+    const parts = japanDate.formatToParts(new Date());
+    const month = Number(parts.find(part => part.type === 'month').value);
+    const day = Number(parts.find(part => part.type === 'day').value);
+    let theme = 'winter';
+    if (month === 12) theme = day <= 25 ? 'christmas' : 'new-year';
+    else if (month === 1 && day <= 7) theme = 'new-year';
+    else if (month >= 3 && month <= 5) theme = 'spring';
+    else if (month >= 6 && month <= 8) theme = 'summer';
+    else if (month >= 9 && month <= 11) theme = 'autumn';
+    if (page.dataset.nekoSeason !== theme) page.dataset.nekoSeason = theme;
+  }
+  update();
+  setInterval(update, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+  window.addEventListener('pageshow', update);
+})();

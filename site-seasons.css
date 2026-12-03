@@ -1,0 +1,103 @@
+/* Seasonal accents for public Nekojiro sites. */
+[data-neko-season=christmas] {
+  --neko-s-ink:#214c3c; --neko-s-accent:#a13543; --neko-s-light:#e2b96c;
+  --neko-s-wash:#e8eee7; --neko-s-warm:#f0dfce; --neko-s-flake:#f5eee3;
+}
+[data-neko-season=new-year] {
+  --neko-s-ink:#844236; --neko-s-accent:#b13b47; --neko-s-light:#cda266;
+  --neko-s-wash:#f2e5db; --neko-s-warm:#f0e6c9; --neko-s-flake:#fff6e6;
+}
+[data-neko-season=winter] {
+  --neko-s-ink:#245478; --neko-s-accent:#507d9d; --neko-s-light:#a7cbd5;
+  --neko-s-wash:#dfeef5; --neko-s-warm:#dceae9; --neko-s-flake:#f5fbff;
+}
+[data-neko-season=spring] {
+  --neko-s-ink:#865269; --neko-s-accent:#bb6985; --neko-s-light:#b6be99;
+  --neko-s-wash:#f3e6ec; --neko-s-warm:#f3e8dd; --neko-s-flake:#f9e1eb;
+}
+[data-neko-season=summer] {
+  --neko-s-ink:#26617c; --neko-s-accent:#3a8c8b; --neko-s-light:#dfbe73;
+  --neko-s-wash:#dceeed; --neko-s-warm:#f4ebd2; --neko-s-flake:#e1f4f6;
+}
+[data-neko-season=autumn] {
+  --neko-s-ink:#784b37; --neko-s-accent:#a25747; --neko-s-light:#ca9350;
+  --neko-s-wash:#f2e6dc; --neko-s-warm:#eee0c3; --neko-s-flake:#f7e6c2;
+}
+
+[data-neko-season] .neko-season-anchor { position:relative; }
+[data-neko-season] .neko-season-trim {
+  display:block; position:absolute; top:0; inset-inline:0; height:4px;
+  pointer-events:none; z-index:1;
+  background:linear-gradient(90deg,var(--neko-s-ink) 0 34%,var(--neko-s-light) 34% 36%,var(--neko-s-accent) 36% 66%,var(--neko-s-light) 66% 68%,var(--neko-s-ink) 68%);
+}
+[data-neko-season=christmas] .neko-season-trim {
+  background:repeating-linear-gradient(130deg,#214c3c 0 32px,#e2b96c 32px 35px,#a13543 35px 60px,#f5eee3 60px 64px);
+}
+
+[data-neko-season-site]:not([data-neko-season-site=signal],[data-neko-season-site=news],[data-neko-season-site=economy],[data-neko-season-site=music],[data-neko-season-site=kuronuma]) body {
+  background-image:radial-gradient(ellipse 1080px 520px at 50% -180px,var(--neko-s-wash),transparent 96%);
+}
+[data-neko-season-site]:not([data-neko-season-site=signal],[data-neko-season-site=news],[data-neko-season-site=economy],[data-neko-season-site=music],[data-neko-season-site=kuronuma]) .neko-season-header {
+  background-color:color-mix(in srgb,#fffdf8 78%,var(--neko-s-wash));
+  border-bottom-color:color-mix(in srgb,var(--neko-s-ink) 24%,#e6ded4);
+}
+[data-neko-season] #bbs-header.neko-season-header {
+  border-top-color:var(--neko-s-ink);
+  border-bottom-color:color-mix(in srgb,var(--neko-s-ink) 40%,#e6ded4);
+}
+[data-neko-season] .neko-season-header :is(.brand-symbol,.brand-mark,.logo-mark) {
+  box-shadow:0 0 0 1px var(--neko-s-light),0 0 0 3px color-mix(in srgb,var(--neko-s-accent) 24%,transparent);
+}
+[data-neko-season] .neko-season-feature:not(.neko-reference-banner) {
+  border-color:color-mix(in srgb,var(--neko-s-ink) 27%,transparent);
+}
+[data-neko-season-site]:is([data-neko-season-site=home],[data-neko-season-site=sites],[data-neko-season-site=research],[data-neko-season-site=portfolio]) .neko-season-feature {
+  background-image:radial-gradient(ellipse at 94% 8%,var(--neko-s-warm),transparent 60%),
+    linear-gradient(115deg,color-mix(in srgb,#fdfbf7 75%,var(--neko-s-wash)),#fcfaf6);
+}
+[data-neko-season=christmas]:is([data-neko-season-site=home],[data-neko-season-site=sites],[data-neko-season-site=research],[data-neko-season-site=portfolio]) .neko-season-feature {
+  background-image:
+    radial-gradient(circle at center,#b54f53 0 3px,transparent 4px),
+    radial-gradient(circle at center,#c99751 0 2px,transparent 3px),
+    radial-gradient(circle at center,#527761 0 2px,transparent 3px),
+    radial-gradient(ellipse at 94% 8%,#f1dfc9,transparent 64%),
+    linear-gradient(110deg,#f0f4ea,#fdfbf6);
+  background-repeat:no-repeat;
+  background-position:right 20px top 22px,right 31px top 39px,right 44px top 17px,center,center;
+  background-size:10px 10px,10px 10px,10px 10px,100% 100%,100% 100%;
+}
+[data-neko-season-site]:is([data-neko-season-site=board],[data-neko-season-site=history]) .neko-season-header {
+  box-shadow:0 4px 18px color-mix(in srgb,var(--neko-s-ink) 17%,transparent);
+}
+[data-neko-season] .neko-reference-banner.neko-season-feature {
+  position:relative;
+}
+[data-neko-season] .neko-reference-banner.neko-season-feature::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 -4px var(--neko-s-accent),inset 0 3px var(--neko-s-light),inset 0 0 24px color-mix(in srgb,var(--neko-s-ink) 34%,transparent);
+}
+[data-neko-season]:is([data-neko-season=christmas],[data-neko-season=winter]) .neko-reference-banner.neko-season-feature::after {
+  background-image:radial-gradient(circle,var(--neko-s-flake) 0 1px,transparent 2px),
+    radial-gradient(circle,var(--neko-s-flake) 0 .7px,transparent 1.6px);
+  background-size:62px 37px,97px 53px;
+  background-position:3px 2px,29px 21px;
+}
+[data-neko-season-site=music] .neko-season-feature,
+[data-neko-season-site=kuronuma] .neko-season-header {
+  box-shadow:inset 0 -2px color-mix(in srgb,var(--neko-s-light) 60%,transparent);
+}
+
+@media(max-width:640px) {
+  [data-neko-season] .neko-season-trim { height:3px; }
+  [data-neko-season=christmas]:is([data-neko-season-site=home],[data-neko-season-site=sites],[data-neko-season-site=research],[data-neko-season-site=portfolio]) .neko-season-feature {
+    background-position:right 10px top 11px,right 18px top 22px,right 27px top 9px,center,center;
+  }
+  [data-neko-season] .neko-reference-banner.neko-season-feature::after {
+    box-shadow:inset 0 -3px var(--neko-s-accent),inset 0 2px var(--neko-s-light);
+    background-size:78px 41px,115px 64px;
+  }
+}
+@media(forced-colors:active) {
+  [data-neko-season] .neko-season-trim,
+  [data-neko-season] .neko-reference-banner.neko-season-feature::after { display:none; }
+}
