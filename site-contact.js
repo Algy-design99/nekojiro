@@ -209,114 +209,61 @@
 
   const host = location.hostname;
   const path = location.pathname;
+  const own = host === 'algy-design99.github.io';
   let site;
-  if (host === 'algy-design99.github.io' && /^\/nekojiro-rekishiita(?:\/|$)/.test(path)) {
-    site = 'history';
-  } else if (host === 'algy-design99.github.io' && path.startsWith('/nekojiro/')) {
+  if (own && /^\/nekojiro-rekishiita(?:\/|$)/.test(path)) site = 'history';
+  else if (host === 'jig0u.fc2.net') site = 'board';
+  else if (host === 'animer0n.blog.jp') site = 'research';
+  else if (own && path.startsWith('/nekojiro/')) {
     site = path.slice('/nekojiro/'.length).split('/')[0] || 'home';
     if (!/^(?:home|sites|research|board|music|signal|news|economy|portfolio|dougubako|nekojiro_dougubako_single_file_fixed\.html|work|living|food|travel|craft|kuronuma|index\.html)$/.test(site)) return;
     if (site === 'index.html') site = 'home';
     if (site.endsWith('.html')) site = 'dougubako';
-  } else if (host === 'jig0u.fc2.net') {
-    site = 'board';
-  } else if (host === 'animer0n.blog.jp') {
-    site = 'research';
-  } else {
-    return;
+  } else return;
+
+  if (site === 'board') {
+    const nav = document.querySelector('#bbs-header .bbs-nav');
+    const url = 'https://algy-design99.github.io/nekojiro-rekishiita/';
+    if (nav && ![...nav.querySelectorAll('a')].some(link => link.href === url)) {
+      const separator = document.createElement('span');
+      separator.textContent = '｜';
+      separator.setAttribute('aria-hidden','true');
+      const link = document.createElement('a');
+      link.className = 'neko-history-outlink';
+      link.href = url;
+      link.textContent = '歴史板＠猫じろう（別サイト）';
+      nav.append(separator, link);
+    }
   }
 
   const targets = {
     board: '#bbs-header',
     history: '#p > .head',
-    research: '.site-head, #blog-header, #header',
+    research: '.site-head, #blog-header',
     signal: 'header.top',
     news: 'header.top, .site-header, header',
     economy: 'header#site-header',
     kuronuma: '.scene-entrance .scene-content',
-    dougubako: 'header.header, .site-header, header',
   };
   const selectors = (targets[site] || 'header.site-header, header.header, header').split(', ');
-  const candidates = selectors.flatMap(selector => [...document.querySelectorAll(selector)]);
-  const header = candidates.find(candidate => candidate.getClientRects().length > 0) || candidates[0];
+  const header = selectors.flatMap(selector => [...document.querySelectorAll(selector)])
+    .find(candidate => candidate.getClientRects().length > 0);
   if (!header) return;
 
   const page = document.documentElement;
   page.dataset.nekoSeasonSite = site;
-  if (getComputedStyle(header).position === 'static') header.classList.add('neko-season-anchor');
-  header.classList.add('neko-season-header');
   const trim = document.createElement('span');
   trim.className = 'neko-season-trim';
   trim.setAttribute('aria-hidden', 'true');
+  if (getComputedStyle(header).position === 'static') header.classList.add('neko-season-anchor');
   header.append(trim);
-
-  const featureSelectors = {
-    home: 'main .hero',
-    sites: 'main .page-intro',
-    research: 'main .front-masthead',
-    board: '.neko-reference-banner',
-    music: 'main .hero, .hero',
-    portfolio: 'main .hero',
-  };
-  if (featureSelectors[site]) document.querySelector(featureSelectors[site])?.classList.add('neko-season-feature');
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=3';
+  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=4';
   document.head.append(css);
 
-  function showChristmasCat() {
-    if (document.querySelector('.neko-christmas-mascot')) return;
-    let mount, variant;
-    if (site === 'home') {
-      mount = document.querySelector('main .hero');
-      variant = 'home';
-    } else if (site === 'board') {
-      mount = document.querySelector('.neko-reference-banner');
-      variant = 'board';
-    } else if (site === 'research') {
-      mount = document.querySelector('.hero .hero-art');
-      variant = 'research-art';
-      if (!mount) {
-        mount = document.querySelector('.front-masthead');
-        variant = 'research-feature';
-      }
-    } else if (site === 'signal' || site === 'news') {
-      mount = header.querySelector('.cat-art');
-      variant = 'signal';
-    } else if (site === 'portfolio') {
-      mount = document.querySelector('.hero .portfolio-preview, .hero .intro-panel');
-      variant = 'portfolio';
-    } else if (site === 'history') {
-      mount = header;
-      variant = 'history';
-    }
-    if (!mount) {
-      mount = header.querySelector('.brand, .wordmark, .logo, h1, .site-title') || header;
-      variant = 'badge';
-    }
-
-    const art = document.createElement('span');
-    art.className = 'neko-christmas-mascot';
-    art.dataset.variant = variant;
-    const cat = document.createElement('img');
-    cat.addEventListener('load', () => mount.classList.add('neko-christmas-ready'), { once: true });
-    cat.src = 'https://algy-design99.github.io/nekojiro/assets/nekojiro-christmas.webp';
-    cat.alt = variant === 'badge' || variant === 'board' || variant === 'signal' || variant === 'research-art'
-      ? '' : '赤いサンタ帽とケープを着た猫じろう';
-    cat.decoding = 'async';
-    mount.classList.add('neko-christmas-mount');
-    mount.dataset.christmasArt = variant;
-    if (variant === 'board') {
-      const label = document.createElement('span');
-      label.className = 'neko-christmas-board-title';
-      label.textContent = header.querySelector('.bbs-title a')?.textContent.trim() || '猫じろう掲示板';
-      art.append(label);
-    }
-    art.append(cat);
-    mount.append(art);
-  }
-
-  const japanDate = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
+  const japanDate = new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Tokyo', month:'numeric', day:'numeric' });
   function update() {
     const parts = japanDate.formatToParts(new Date());
     const month = Number(parts.find(part => part.type === 'month').value);
@@ -328,7 +275,6 @@
     else if (month >= 6 && month <= 8) theme = 'summer';
     else if (month >= 9 && month <= 11) theme = 'autumn';
     if (page.dataset.nekoSeason !== theme) page.dataset.nekoSeason = theme;
-    if (theme === 'christmas') showChristmasCat();
   }
   update();
   setInterval(update, 60000);
