@@ -88,6 +88,9 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
         }
         if(!node.style.length)node.removeAttribute('style');
       }
+      if(node.localName==='pre'&&node.closest('.research-lb-parity')&&!node.style.whiteSpace){
+        node.style.setProperty('white-space','pre','important');
+      }
       if (node.localName==='img' && /^cms-image:\/\/[0-9a-f-]{36}$/.test(draftImage||''))node.setAttribute('src',draftImage);
       if (node.localName === 'a') node.rel = 'noopener noreferrer';
     }
