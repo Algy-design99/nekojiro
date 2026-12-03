@@ -81,16 +81,23 @@ def render_research():
   filename='managed-'+d['id']+'.html'
   body=d['body']
   body_parts=Parts(body)
+  title_image=next((node for node in body_parts.nodes if node['tag']=='figure' and 'research-title-image' in node['attrs'].get('class','').split()),None)
   covers=[node for node in body_parts.nodes if node['tag']=='figure' and 'research-cover' in node['attrs'].get('class','').split()]
-  cover=body_parts.inside(covers[0]) if covers else ''
+  cover=body_parts.inside(title_image or covers[0]) if title_image or covers else ''
   image=FirstImage(cover).image or FirstImage(body).image
   picture=(f'<img src="{html.escape(image[0],quote=True)}" alt="{html.escape(image[1],quote=True)}" loading="lazy" width="800" height="500">' if image else '<span class="no-image" aria-hidden="true">◈</span>')
-  excerpt=html.escape(re.sub(r'\s+',' ',plain(body)).strip()[:140])
-  cards.append(f'<article class="report-card" data-managed="research" data-topic="{category}"><div class="report-image">{picture}</div><div class="report-info"><time datetime="{timestamp}">{date}</time><h3><a href="archives/{filename}">{title}</a></h3><p>{excerpt}</p></div></article>')
+  excerpt_source=' '.join(plain(body_parts.inside(node)) for node in sorted(body_parts.nodes,key=lambda node:node['start']) if node['tag']=='p') if title_image else plain(body)
+  excerpt=html.escape(re.sub(r'\s+',' ',excerpt_source).strip()[:140])
+  image_class='report-image report-image--title' if title_image else 'report-image'
+  cards.append(f'<article class="report-card" data-managed="research" data-topic="{category}"><div class="{image_class}">{picture}</div><div class="report-info"><time datetime="{timestamp}">{date}</time><h3><a href="archives/{filename}">{title}</a></h3><p>{excerpt}</p></div></article>')
   content=f'<div class="reading-label">{category}</div><header class="reading-header"><time datetime="{timestamp}">{date}</time><h1 itemprop="headline">{title}</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody">{body}</div>'
   page=parts.replace(sheet,content)
   page=page.replace('href="../reading.css"', f'href="../reading.css?v={stylesheet_hash}"', 1)
   page=re.sub(r'<title>[^<]*</title>',lambda _:f'<title>{title}｜猫じろう調査室</title>',page,count=1)
+  if title_image and image:
+   url=f'https://algy-design99.github.io/nekojiro/research/archives/{filename}'
+   image_url=html.escape(urljoin(url,image[0] if not image[0].startswith('archives/') else '../'+image[0]),quote=True)
+   page=page.replace('</head>',f'<link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta name="twitter:card" content="summary_large_image"></head>',1)
   (archives/filename).write_text(page,encoding='utf-8')
  live={'managed-'+d['id']+'.html' for d in articles}
  for p in archives.glob('managed-*.html'):
