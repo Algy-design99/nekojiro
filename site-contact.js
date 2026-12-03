@@ -203,175 +203,29 @@
   else render();
 })();
 
-/* Shared seasonal design for public Nekojiro pages. Japan time, recurring annually. */
+/* Link both board editions to the standalone History Board. */
 (() => {
   'use strict';
+  const onGitHubBoard = location.hostname === 'algy-design99.github.io'
+    && /^\/nekojiro\/board(?:\/|$)/.test(location.pathname);
+  if (!onGitHubBoard && location.hostname !== 'jig0u.fc2.net') return;
 
-  const host = location.hostname;
-  const path = location.pathname;
-  const own = host === 'algy-design99.github.io';
-  let site;
-  if (own && /^\/nekojiro-rekishiita(?:\/|$)/.test(path)) site = 'history';
-  else if (host === 'jig0u.fc2.net') site = 'board';
-  else if (host === 'animer0n.blog.jp') site = 'research';
-  else if (own && path.startsWith('/nekojiro/')) {
-    site = path.slice('/nekojiro/'.length).split('/')[0] || 'home';
-    if (!/^(?:home|sites|research|board|music|signal|news|economy|portfolio|dougubako|nekojiro_dougubako_single_file_fixed\.html|work|living|food|travel|craft|kuronuma|index\.html)$/.test(site)) return;
-    if (site === 'index.html') site = 'home';
-    if (site.endsWith('.html')) site = 'dougubako';
-  } else return;
-
-  if (site === 'board') {
+  function renderHistoryLink() {
     const nav = document.querySelector('#bbs-header .bbs-nav');
+    if (!nav) return;
     const url = 'https://algy-design99.github.io/nekojiro-rekishiita/';
-    if (nav && ![...nav.querySelectorAll('a')].some(link => link.href === url)) {
-      const separator = document.createElement('span');
-      separator.textContent = '｜';
-      separator.setAttribute('aria-hidden','true');
-      const link = document.createElement('a');
-      link.className = 'neko-history-outlink';
-      link.href = url;
-      link.textContent = '歴史板＠猫じろう（別サイト）';
-      nav.append(separator, link);
-    }
+    if ([...nav.querySelectorAll('a')].some(link => link.href === url)) return;
+    const separator = document.createElement('span');
+    separator.textContent = '｜';
+    separator.setAttribute('aria-hidden', 'true');
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = '歴史板＠猫じろう（別サイト）';
+    nav.append(separator, link);
   }
-
-  const targets = {
-    board: '#bbs-header',
-    history: '#p > .head',
-    research: '.site-head, #blog-header',
-    signal: 'header.top',
-    news: 'header.top, .site-header, header',
-    economy: 'header#site-header',
-    kuronuma: '.scene-entrance .scene-content',
-  };
-  const selectors = (targets[site] || 'header.site-header, header.header, header').split(', ');
-  const header = selectors.flatMap(selector => [...document.querySelectorAll(selector)])
-    .find(candidate => candidate.getClientRects().length > 0);
-  if (!header) return;
-
-  const page = document.documentElement;
-  page.dataset.nekoSeasonSite = site;
-  const trim = document.createElement('span');
-  trim.className = 'neko-season-trim';
-  trim.setAttribute('aria-hidden', 'true');
-  if (getComputedStyle(header).position === 'static') header.classList.add('neko-season-anchor');
-  header.append(trim);
-
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=5';
-  document.head.append(css);
-
-  // Coordinates are relative to the existing artwork. Only the two transparent garments are drawn.
-  const garmentDesigns = {
-    home: {
-      select:'main .hero > img[src$="nekojiro-banner.webp"]', width:1180, height:394, style:'crayon',
-      hat:[94,55,133,100,-9], cape:[86,246,146,77,-7],
-    },
-    board: {
-      select:'.neko-reference-banner', width:1025, height:120, style:'photo',
-      hat:[95,0,135,39,-5], cape:[68,91,170,37,4],
-    },
-    livedoor: {
-      select:'.hero-art > img[src*="2624ec0f"]', width:1200, height:372, style:'photo',
-      hat:[753,40,198,115,24], cape:[565,189,171,88,-26],
-    },
-    signal: {
-      select:'header .cat-art', width:505, height:425, style:'crayon',
-      hat:[112,-2,176,112,-15], cape:[218,116,146,77,32], background:true,
-    },
-  };
-  let fitted = false;
-  function fitChristmasClothes() {
-    if (fitted) return;
-    const design = garmentDesigns[host === 'animer0n.blog.jp' ? 'livedoor' : site === 'news' ? 'signal' : site];
-    if (!design) return;
-    const artwork = document.querySelector(design.select);
-    if (!artwork) return;
-    const image = artwork.tagName === 'IMG';
-    const frame = image ? artwork.parentElement : artwork;
-    if (!frame) return;
-    if (getComputedStyle(frame).position === 'static') frame.classList.add('neko-season-anchor');
-
-    const layer = document.createElement('span');
-    layer.className = 'neko-season-wardrobe';
-    layer.setAttribute('aria-hidden','true');
-    const surface = document.createElement('span');
-    surface.className = 'neko-season-wardrobe-surface';
-    for (const garment of ['hat','cape']) {
-      const [x,y,w,h,turn] = design[garment];
-      const piece = document.createElement('span');
-      piece.className = 'neko-season-garment';
-      piece.style.cssText = [
-        'left:' + (x / design.width * 100) + '%', 'top:' + (y / design.height * 100) + '%',
-        'width:' + (w / design.width * 100) + '%', 'height:' + (h / design.height * 100) + '%',
-        'transform:rotate(' + turn + 'deg)',
-        'background-image:url(https://algy-design99.github.io/nekojiro/assets/christmas-' + design.style + '-' + garment + '.webp)',
-      ].join(';');
-      surface.append(piece);
-    }
-    frame.append(layer);
-    layer.append(surface);
-    fitted = true;
-
-    function offset(token, remaining) {
-      if (token?.endsWith('%')) return Number.parseFloat(token) / 100 * remaining;
-      if (token?.endsWith('px')) return Number.parseFloat(token);
-      return (token === 'left' || token === 'top') ? 0 : (token === 'right' || token === 'bottom') ? remaining : remaining / 2;
-    }
-    function syncToArtwork() {
-      const hostBox = frame.getBoundingClientRect();
-      const box = artwork.getBoundingClientRect();
-      const style = getComputedStyle(artwork);
-      const borderX = image ? Number.parseFloat(style.borderLeftWidth) || 0 : 0;
-      const borderY = image ? Number.parseFloat(style.borderTopWidth) || 0 : 0;
-      const width = Math.max(0,image ? artwork.clientWidth : frame.clientWidth);
-      const height = Math.max(0,image ? artwork.clientHeight : frame.clientHeight);
-      layer.style.left = (box.left-hostBox.left-frame.clientLeft+borderX) + 'px';
-      layer.style.top = (box.top-hostBox.top-frame.clientTop+borderY) + 'px';
-      layer.style.width = width + 'px';
-      layer.style.height = height + 'px';
-      const fit = design.background ? 'cover' : image ? style.objectFit : 'fill';
-      let drawnWidth=width, drawnHeight=height, left=0, top=0;
-      if (fit === 'cover' || fit === 'contain' || fit === 'scale-down') {
-        const sourceWidth = image ? artwork.naturalWidth || design.width : design.width;
-        const sourceHeight = image ? artwork.naturalHeight || design.height : design.height;
-        const ratio = fit === 'cover' ? Math.max(width/sourceWidth,height/sourceHeight)
-          : Math.min(width/sourceWidth,height/sourceHeight,fit === 'scale-down' ? 1 : Infinity);
-        drawnWidth=sourceWidth*ratio;
-        drawnHeight=sourceHeight*ratio;
-        const [x,y] = (design.background ? style.backgroundPosition : style.objectPosition).split(/\s+/);
-        left=offset(x,width-drawnWidth);
-        top=offset(y,height-drawnHeight);
-      }
-      surface.style.cssText='left:'+left+'px;top:'+top+'px;width:'+drawnWidth+'px;height:'+drawnHeight+'px';
-    }
-    syncToArtwork();
-    if (image) artwork.addEventListener('load', syncToArtwork);
-    if ('ResizeObserver' in window) {
-      const watcher = new ResizeObserver(syncToArtwork);
-      watcher.observe(frame);
-      if (image) watcher.observe(artwork);
-    } else window.addEventListener('resize', syncToArtwork);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderHistoryLink, { once: true });
+  } else {
+    renderHistoryLink();
   }
-
-  const japanDate = new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Tokyo', month:'numeric', day:'numeric' });
-  function update() {
-    const parts = japanDate.formatToParts(new Date());
-    const month = Number(parts.find(part => part.type === 'month').value);
-    const day = Number(parts.find(part => part.type === 'day').value);
-    let theme = 'winter';
-    if (month === 12) theme = day <= 25 ? 'christmas' : 'new-year';
-    else if (month === 1 && day <= 7) theme = 'new-year';
-    else if (month >= 3 && month <= 5) theme = 'spring';
-    else if (month >= 6 && month <= 8) theme = 'summer';
-    else if (month >= 9 && month <= 11) theme = 'autumn';
-    if (page.dataset.nekoSeason !== theme) page.dataset.nekoSeason = theme;
-    if (theme === 'christmas') fitChristmasClothes();
-  }
-  update();
-  setInterval(update, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
-  window.addEventListener('pageshow', update);
 })();

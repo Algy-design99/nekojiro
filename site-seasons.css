@@ -1,22 +1,2 @@
-/* Seasonal details. Original banners, backgrounds, colors and layout stay in their own styles. */
-[data-neko-season=christmas] { --neko-season-bar:linear-gradient(90deg,#315e4b,#ceaa65 44%,#a13543 100%); }
-[data-neko-season=new-year] { --neko-season-bar:linear-gradient(90deg,#953947,#cda266); }
-[data-neko-season=winter] { --neko-season-bar:linear-gradient(90deg,#476f8b,#a7cbd5); }
-[data-neko-season=spring] { --neko-season-bar:linear-gradient(90deg,#bd718d,#b6be99); }
-[data-neko-season=summer] { --neko-season-bar:linear-gradient(90deg,#326b7f,#73aba5); }
-[data-neko-season=autumn] { --neko-season-bar:linear-gradient(90deg,#a25747,#ca9350); }
-.neko-season-anchor { position:relative; }
-.neko-season-trim {
-  position:absolute; inset:0 0 auto; height:2px; z-index:1; pointer-events:none;
-  background:var(--neko-season-bar, transparent);
-}
-.neko-history-outlink { white-space:normal; }
-.neko-season-wardrobe {
-  display:none; position:absolute; overflow:hidden; pointer-events:none;
-}
-[data-neko-season=christmas] .neko-season-wardrobe { display:block; }
-.neko-season-wardrobe-surface,.neko-season-garment { position:absolute; display:block; }
-.neko-season-garment { background-size:100% 100%; background-repeat:no-repeat; }
-@media(forced-colors:active) {
-  .neko-season-trim { display:none; }
-}
+/* Hide decorations if a visitor still has an older copy of the shared script. */
+.neko-christmas-mascot,.neko-season-wardrobe,.neko-season-trim { display:none !important; }
