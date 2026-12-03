@@ -261,8 +261,60 @@
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=1';
+  css.href = 'https://algy-design99.github.io/nekojiro/site-seasons.css?v=2';
   document.head.append(css);
+
+  function showChristmasCat() {
+    if (document.querySelector('.neko-christmas-mascot')) return;
+    let mount, variant;
+    if (site === 'home') {
+      mount = document.querySelector('main .hero');
+      variant = 'home';
+    } else if (site === 'board') {
+      mount = document.querySelector('.neko-reference-banner');
+      variant = 'board';
+    } else if (site === 'research') {
+      mount = document.querySelector('.hero .hero-art');
+      variant = 'research-art';
+      if (!mount) {
+        mount = document.querySelector('.front-masthead');
+        variant = 'research-feature';
+      }
+    } else if (site === 'signal' || site === 'news') {
+      mount = header.querySelector('.cat-art');
+      variant = 'signal';
+    } else if (site === 'portfolio') {
+      mount = document.querySelector('.hero .intro-panel');
+      variant = 'portfolio';
+    } else if (site === 'history') {
+      mount = header;
+      variant = 'history';
+    }
+    if (!mount) {
+      mount = header.querySelector('.brand, .wordmark, .logo, h1, .site-title') || header;
+      variant = 'badge';
+    }
+
+    const art = document.createElement('span');
+    art.className = 'neko-christmas-mascot';
+    art.dataset.variant = variant;
+    const cat = document.createElement('img');
+    cat.addEventListener('load', () => mount.classList.add('neko-christmas-ready'), { once: true });
+    cat.src = 'https://algy-design99.github.io/nekojiro/assets/nekojiro-christmas.webp';
+    cat.alt = variant === 'badge' || variant === 'board' || variant === 'signal' || variant === 'research-art'
+      ? '' : '赤いサンタ帽とケープを着た猫じろう';
+    cat.decoding = 'async';
+    mount.classList.add('neko-christmas-mount');
+    mount.dataset.christmasArt = variant;
+    if (variant === 'board') {
+      const label = document.createElement('span');
+      label.className = 'neko-christmas-board-title';
+      label.textContent = header.querySelector('.bbs-title a')?.textContent.trim() || '猫じろう掲示板';
+      art.append(label);
+    }
+    art.append(cat);
+    mount.append(art);
+  }
 
   const japanDate = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
   function update() {
@@ -276,6 +328,7 @@
     else if (month >= 6 && month <= 8) theme = 'summer';
     else if (month >= 9 && month <= 11) theme = 'autumn';
     if (page.dataset.nekoSeason !== theme) page.dataset.nekoSeason = theme;
+    if (theme === 'christmas') showChristmasCat();
   }
   update();
   setInterval(update, 60000);

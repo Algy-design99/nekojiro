@@ -101,3 +101,94 @@
   [data-neko-season] .neko-season-trim,
   [data-neko-season] .neko-reference-banner.neko-season-feature::after { display:none; }
 }
+
+/* The original banner art remains available after the seasonal illustration is removed. */
+.neko-christmas-mascot { display:none; }
+[data-neko-season=christmas] .neko-christmas-ready > .neko-christmas-mascot { display:block; }
+[data-neko-season=christmas] .neko-christmas-mascot > img {
+  display:block; width:100%; height:100%; object-fit:contain; border:0; border-radius:0;
+}
+[data-neko-season=christmas] :is([data-christmas-art=home],[data-christmas-art=research-art]).neko-christmas-ready > :is(img,picture) {
+  display:none;
+}
+[data-neko-season=christmas] :is([data-variant=home],[data-variant=board],[data-variant=research-art],[data-variant=portfolio]).neko-christmas-mascot {
+  --christmas-paper:radial-gradient(circle at 78% 26%,#62817168,transparent 30%),
+    radial-gradient(circle at 19% 76%,#d7ae6970 0 1px,transparent 2px),
+    radial-gradient(circle at 75% 24%,#f7ebd566 0 1px,transparent 2px),
+    linear-gradient(124deg,#193a32 0%,#244b3f 52%,#102e28 100%);
+  background-image:var(--christmas-paper);
+  background-size:100% 100%,57px 43px,82px 53px,100% 100%;
+}
+[data-neko-season=christmas] [data-variant=home].neko-christmas-mascot {
+  height:clamp(225px,27vw,360px); min-width:0; padding:9px 14px;
+  border:1px solid #b89c63; border-radius:15px; box-shadow:0 10px 22px #173a3026;
+}
+[data-neko-season=christmas] [data-christmas-art=board].neko-christmas-ready {
+  height:clamp(123px,14vw,205px); background-image:none!important;
+}
+[data-neko-season=christmas] [data-christmas-art=board].neko-christmas-ready::after {
+  background-image:none; box-shadow:none;
+}
+[data-neko-season=christmas] .neko-christmas-ready > [data-variant=board].neko-christmas-mascot {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(125px,38%); align-items:center;
+  height:100%; padding-inline:clamp(16px,7vw,110px) clamp(4px,3vw,40px);
+  box-shadow:inset 0 2px #e2b96c,inset 0 -4px #a13543;
+}
+[data-neko-season=christmas] .neko-christmas-board-title {
+  color:#fff2d7; font-size:clamp(22px,4vw,50px); font-weight:800; line-height:1.2;
+  letter-spacing:.04em; text-shadow:0 2px 3px #0d241b;
+}
+[data-neko-season=christmas] [data-variant=board].neko-christmas-mascot > img {
+  width:100%; height:clamp(115px,13.5vw,197px);
+}
+[data-neko-season=christmas] [data-variant=research-art].neko-christmas-mascot {
+  height:100%; min-height:125px; overflow:hidden; border-radius:inherit;
+}
+[data-neko-season=christmas] [data-christmas-art=research-art].neko-christmas-ready > [data-variant=research-art] > img {
+  height:clamp(142px,20vw,280px); width:100%; object-fit:contain; border:0;
+}
+[data-neko-season=christmas] [data-christmas-art=research-feature].neko-christmas-ready {
+  display:grid; grid-template-columns:minmax(0,1fr) max-content minmax(140px,24%); align-items:center;
+  gap:12px; border-bottom:1px solid #cfb98d;
+}
+[data-neko-season=christmas] [data-variant=research-feature].neko-christmas-mascot {
+  height:clamp(100px,13vw,174px); min-width:0;
+}
+[data-neko-season=christmas] [data-variant=portfolio].neko-christmas-mascot {
+  height:130px; border-top:1px solid #d5c399;
+}
+[data-neko-season=christmas] [data-christmas-art=signal].neko-christmas-ready {
+  background-image:none!important; mask-image:none; mix-blend-mode:normal; filter:none;
+}
+[data-neko-season=christmas] [data-variant=signal].neko-christmas-mascot { height:100%; }
+[data-neko-season=christmas] [data-christmas-art=history].neko-christmas-ready {
+  min-height:115px; padding-inline-end:140px;
+}
+[data-neko-season=christmas] [data-variant=history].neko-christmas-mascot {
+  position:absolute; top:4px; right:4px; bottom:4px; width:132px;
+}
+[data-neko-season=christmas] .neko-christmas-ready > [data-variant=badge].neko-christmas-mascot {
+  display:inline-block; width:52px; height:43px; margin-inline-start:7px; vertical-align:middle;
+}
+@media(max-width:640px) {
+  [data-neko-season=christmas] [data-variant=home].neko-christmas-mascot {
+    height:clamp(157px,53vw,238px); padding:4px 10px; border-radius:11px;
+  }
+  [data-neko-season=christmas] [data-christmas-art=board].neko-christmas-ready { height:112px; }
+  [data-neko-season=christmas] [data-variant=board].neko-christmas-mascot > img { height:108px; }
+  [data-neko-season=christmas] [data-christmas-art=research-feature].neko-christmas-ready {
+    grid-template-columns:minmax(0,1fr) 92px; gap:8px;
+  }
+  [data-neko-season=christmas] [data-variant=research-feature].neko-christmas-mascot {
+    grid-column:2; grid-row:1 / span 2; height:92px;
+  }
+  [data-neko-season=christmas] [data-variant=portfolio].neko-christmas-mascot { height:105px; }
+  [data-neko-season=christmas] [data-christmas-art=history].neko-christmas-ready { padding-inline-end:91px; }
+  [data-neko-season=christmas] [data-variant=history].neko-christmas-mascot { width:83px; }
+  [data-neko-season=christmas] .neko-christmas-ready > [data-variant=badge].neko-christmas-mascot {
+    width:38px; height:34px; margin-inline-start:4px;
+  }
+  [data-neko-season=christmas] [data-christmas-art=signal].neko-christmas-ready {
+    display:block; flex:none; width:61px; height:54px;
+  }
+}
