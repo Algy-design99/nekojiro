@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1796328198403",
+    "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
+    "category": "歴史",
+    "category_name": "歴史",
+    "status": "published",
+    "createdAt": "2026-12-03T20:03:53.117Z",
+    "updatedAt": "2026-12-03T20:34:14.184Z",
+    "revision": 2,
+    "publishedAt": "2026-12-03T20:34:14.265Z"
+  },
+  {
+    "site": "research",
     "id": "1796304602234",
     "title": "【ゴミください】壊れた家電を無料で回収する業者は何で利益を得ているのか",
     "category": "歴史",
