@@ -14,6 +14,10 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
   const allowed = new Set('p br div span section article header footer h1 h2 h3 h4 h5 h6 ul ol li dl dt dd strong em b i u s strike small mark code pre blockquote a img figure figcaption table thead tbody tfoot tr th td caption hr details summary time sup sub'.split(' '));
   const drop = 'script,style,iframe,object,embed,form,svg,math,template,link,meta,base';
   const attributes = new Set('class id href src alt title width height colspan rowspan scope open datetime start type target rel loading'.split(' '));
+  const articleToc = '.research-toc,#nekojiro-toc';
+  const layoutProperties = new Set(('background background-color color border border-top border-right border-bottom border-left border-color border-style border-width border-radius border-collapse box-sizing font font-family font-size font-style font-weight line-height margin margin-top margin-right margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left max-width min-width width height overflow overflow-x overflow-y white-space overflow-wrap text-align vertical-align tab-size').split(' '));
+  const borderPart=/^border-(?:(?:top|right|bottom|left)-(?:width|style|color)|(?:top-left|top-right|bottom-right|bottom-left)-radius)$/;
+  for(const part of ['white-space-collapse','text-wrap-mode','white-space-trim'])layoutProperties.add(part);
   const emojis = [
     ['🐾','肉球 猫 paw'],['🐈','猫 cat'],['🔎','検索 調査 search'],['📌','ピン pin'],['💡','発見 ヒント idea'],['⚠️','注意 warning'],['✅','確認 check'],['❌','バツ 誤り cross'],['📚','本 資料 books'],['📝','メモ note'],['📊','グラフ chart'],['💰','お金 投資 money'],['🏢','会社 企業 office'],['💻','パソコン 技術 computer'],['🕰️','時計 歴史 clock'],['🌏','地球 社会 world'],['☕','コーヒー coffee'],['🍵','お茶 tea'],['😺','猫 笑顔 cat'],['😊','笑顔 smile'],['🤔','考える thinking'],['👀','見る eyes'],['🔥','火 hot'],['✨','キラキラ sparkle'],['🎉','お祝い celebrate'],['👍','いいね like'],['🙏','ありがとう thanks'],['🔗','リンク link'],['📷','写真 camera'],['📍','場所 location'],['❓','疑問 question'],['➡️','右 矢印 arrow'],['⭐','星 star'],
   ];
@@ -46,12 +50,43 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
 
   function clean(html) {
     const body = new DOMParser().parseFromString(html, 'text/html').body;
+    const suppliedToc=body.querySelector('nav#nekojiro-toc');
+    const formattedArticle=suppliedToc?.closest('article')||body.querySelector('article:has(pre[style],table[style])');
+    formattedArticle?.classList.add('research-lb-parity');
+    if(suppliedToc){
+      const replacement=element('div',undefined,{id:'nekojiro-toc'});
+      replacement.append(...suppliedToc.childNodes);
+      suppliedToc.replaceWith(replacement);
+    }
+    for(const table of body.querySelectorAll('table')){
+      const parent=table.parentElement;
+      if(parent.hasAttribute('data-neko-table')||parent.classList.contains('research-table-scroll')){
+        parent.classList.add('research-table-scroll');
+      }else{
+        const wrapper=element('div',undefined,{class:'research-table-scroll'});
+        table.replaceWith(wrapper);
+        wrapper.append(table);
+      }
+    }
     body.querySelectorAll(drop).forEach(node => node.remove());
     for (const node of body.querySelectorAll('*')) {
       if (!allowed.has(node.localName)) { node.replaceWith(...node.childNodes); continue; }
       const draftImage=node.getAttribute('data-draft-image');
+      const keepLayout=node.matches('pre,table,td,th,div:has(> pre),.research-table-scroll')||
+        !!node.closest('pre')||
+        (node.localName==='div'&&node.parentElement?.matches('div:has(> pre)'));
       for (const attr of [...node.attributes]) {
+        if(attr.name==='style'&&keepLayout)continue;
         if (!attributes.has(attr.name) || ((attr.name === 'src' || attr.name === 'href') && !safeUrl(attr.value, attr.name === 'src'))) node.removeAttribute(attr.name);
+      }
+      if(node.hasAttribute('style')){
+        for(const property of [...node.style]){
+          const value=node.style.getPropertyValue(property);
+          const safeProperty=layoutProperties.has(property)||borderPart.test(property);
+          const safeValue=!/[()]/.test(value)||/^rgba?\([\d.,%\s]+\)$/i.test(value.trim());
+          if(!safeProperty||!safeValue)node.style.removeProperty(property);
+        }
+        if(!node.style.length)node.removeAttribute('style');
       }
       if (node.localName==='img' && /^cms-image:\/\/[0-9a-f-]{36}$/.test(draftImage||''))node.setAttribute('src',draftImage);
       if (node.localName === 'a') node.rel = 'noopener noreferrer';
@@ -103,13 +138,15 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
   function savedBody() {
     const html = sourceMode ? raw.value : editor.innerHTML;
     const body = clean(html);
-    body.querySelectorAll('.research-toc,.research-cover').forEach(node=>node.remove());
+    body.querySelectorAll(articleToc+',.research-cover').forEach(node=>node.remove());
     const headings = stableHeadings(body);
     numberSources(body);
     if (toc.checked && headings.length) {
-      const details = element('details', undefined, {class:'research-toc'});
+      const expanded=!!body.querySelector('.research-lb-parity');
+      const details=expanded?element('div',undefined,{id:'nekojiro-toc',class:'research-toc'}):
+        element('details', undefined, {class:'research-toc'});
       const list = element('ol');
-      details.append(element('summary','目次'),list);
+      details.append(expanded?element('div','目次',{class:'nekojiro-toc-title'}):element('summary','目次'),list);
       for (const heading of headings) {
         const row = element('li',undefined,{class:'toc-'+heading.localName});
         row.append(element('a',heading.textContent,{href:'#'+heading.id}));
@@ -438,7 +475,7 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
       sourceMode=true;
     }else{
       const body=clean(raw.value);
-      body.querySelectorAll('.research-toc,.research-cover').forEach(node=>node.remove());
+      body.querySelectorAll(articleToc+',.research-cover').forEach(node=>node.remove());
       editor.innerHTML=body.innerHTML;
       sourceMode=false;
       range=null;
@@ -461,8 +498,8 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
       const body=clean(html);
       const image=body.querySelector('.research-cover img[src]');
       if(image)cover={src:image.getAttribute('src'),alt:image.alt};
-      toc.checked=!!body.querySelector('.research-toc')||!body.textContent.trim();
-      body.querySelectorAll('.research-toc,.research-cover').forEach(node=>node.remove());
+      toc.checked=!!body.querySelector(articleToc)||!body.textContent.trim();
+      body.querySelectorAll(articleToc+',.research-cover').forEach(node=>node.remove());
       stableHeadings(body);
       editor.innerHTML=body.innerHTML;
       updateCover();

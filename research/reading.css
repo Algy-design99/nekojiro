@@ -241,3 +241,24 @@ body { font-family: var(--neko-sans); }
     margin-block: 1em;
   }
 }
+
+/* Research articles imported from Livedoor. */
+.reading-body #nekojiro-toc{display:block;width:100%;box-sizing:border-box;margin:28px 0 36px;padding:20px 24px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#222}
+.reading-body #nekojiro-toc .nekojiro-toc-title{margin:0 0 14px;font-size:22px;line-height:1.4;font-weight:700}
+.reading-body #nekojiro-toc ol{margin:0;padding:0 0 0 24px}
+.reading-body #nekojiro-toc li{display:list-item;margin:8px 0;line-height:1.6}
+.reading-body #nekojiro-toc a{color:#222;text-decoration:none}
+.reading-body #nekojiro-toc a:hover{text-decoration:underline}
+.research-lb-parity p{display:block!important;margin:.78em 0!important;padding:0!important;font-size:17px!important;line-height:1.82!important;letter-spacing:.01em!important}
+.research-lb-parity .nekojiro-paragraph-gap{display:none!important}
+.research-lb-parity h2{margin:2.15em 0 .85em!important;font-size:25px!important;line-height:1.45!important;scroll-margin-top:20px}
+.research-lb-parity strong{font-weight:700}
+.research-lb-parity .nekojiro-toc-anchor{display:block;position:relative;top:-8px;visibility:hidden;scroll-margin-top:20px}
+@media(max-width:767px){
+.reading-body #nekojiro-toc{margin:22px 0 30px;padding:16px}
+.reading-body #nekojiro-toc .nekojiro-toc-title{font-size:20px}
+.reading-body #nekojiro-toc li{margin:7px 0;line-height:1.55}
+.research-lb-parity p{margin:.72em 0!important;font-size:16px!important;line-height:1.78!important;letter-spacing:0!important}
+.research-lb-parity h2{margin:2em 0 .8em!important;font-size:22px!important;line-height:1.42!important}
+}
+.reading-body .research-table-scroll { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
