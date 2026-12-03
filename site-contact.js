@@ -235,7 +235,9 @@
     kuronuma: '.scene-entrance .scene-content',
     dougubako: 'header.header, .site-header, header',
   };
-  const header = document.querySelector(targets[site] || 'header.site-header, header.header, header');
+  const selectors = (targets[site] || 'header.site-header, header.header, header').split(', ');
+  const candidates = selectors.flatMap(selector => [...document.querySelectorAll(selector)]);
+  const header = candidates.find(candidate => candidate.getClientRects().length > 0) || candidates[0];
   if (!header) return;
 
   const page = document.documentElement;
