@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1796330059854",
+    "title": "ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く",
+    "category": "歴史",
+    "category_name": "歴史",
+    "status": "published",
+    "createdAt": "2026-12-03T20:34:40.497Z",
+    "updatedAt": "2026-12-03T20:34:49.569Z",
+    "revision": 2,
+    "publishedAt": "2026-12-03T20:34:49.625Z"
+  },
+  {
+    "site": "research",
     "id": "1796328198403",
     "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
     "category": "歴史",
