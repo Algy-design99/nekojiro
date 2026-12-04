@@ -1,22 +1,22 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T13:16:45.009Z">2026/12/04</time><h1 itemprop="headline">【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><details class="research-toc" open><summary>目次</summary><ol><li class="toc-h2"><a href="#section-b36d5358-76f" rel="noopener noreferrer">1. ファイル形式は絶対的なものではない</a></li><li class="toc-h2"><a href="#section-1de629e0-0b8" rel="noopener noreferrer">2. ファイルを構成する論理的な構造</a></li><li class="toc-h2"><a href="#section-71730ba6-17a" rel="noopener noreferrer">3. 解析環境を構築する</a></li><li class="toc-h2"><a href="#section-31d31cf1-d10" rel="noopener noreferrer">4. 実験用の独自ファイル形式を生成する</a></li><li class="toc-h2"><a href="#section-4d24bf49-d59" rel="noopener noreferrer">5. バイナリデータを直接観測する</a></li><li class="toc-h2"><a href="#section-79dff6a3-e39" rel="noopener noreferrer">6. バイナリ差分を抽出する</a></li><li class="toc-h2"><a href="#section-cb1138cd-002" rel="noopener noreferrer">7. データ型を推定する</a></li><li class="toc-h2"><a href="#section-b90b487f-a89" rel="noopener noreferrer">8. 境界値によってフィールドの幅を調べる</a></li><li class="toc-h2"><a href="#section-65ce7d39-a00" rel="noopener noreferrer">9. ファイル末尾の変化は何を意味するのか</a></li><li class="toc-h2"><a href="#section-e6f0cff7-aff" rel="noopener noreferrer">10. データのエントロピーを調べる</a></li><li class="toc-h2"><a href="#section-08c6ded2-0c5" rel="noopener noreferrer">11. 推定した構造を仕様書にする</a></li><li class="toc-h2"><a href="#section-14f6f72f-513" rel="noopener noreferrer">12. 独自のパーサーを実装する</a></li><li class="toc-h2"><a href="#section-8e7e025c-9f2" rel="noopener noreferrer">13. 解析ツールそのものを検証する</a></li><li class="toc-h2"><a href="#section-b2c0df22-6b7" rel="noopener noreferrer">14. 既存のファイル形式へ応用する</a></li><li class="toc-h2"><a href="#section-db5f7c51-057" rel="noopener noreferrer">15. ファイルを利用する側から、解釈する側へ</a></li><li class="toc-h2"><a href="#section-36239926-064" rel="noopener noreferrer">参考資料</a></li></ol></details><article><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-1" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1" rel="noopener noreferrer">1. ファイル形式は絶対的なものではない</a></li><li><a href="#nekojiro-jump-2" rel="noopener noreferrer">2. ファイルを構成する論理的な構造</a></li><li><a href="#nekojiro-jump-3" rel="noopener noreferrer">3. 解析環境を構築する</a></li><li><a href="#nekojiro-jump-4" rel="noopener noreferrer">4. 実験用の独自ファイル形式を生成する</a></li><li><a href="#nekojiro-jump-5" rel="noopener noreferrer">5. バイナリデータを直接観測する</a></li><li><a href="#nekojiro-jump-6" rel="noopener noreferrer">6. バイナリ差分を抽出する</a></li><li><a href="#nekojiro-jump-7" rel="noopener noreferrer">7. データ型を推定する</a></li><li><a href="#nekojiro-jump-8" rel="noopener noreferrer">8. 境界値によってフィールドの幅を調べる</a></li><li><a href="#nekojiro-jump-9" rel="noopener noreferrer">9. ファイル末尾の変化は何を意味するのか</a></li><li><a href="#nekojiro-jump-10" rel="noopener noreferrer">10. データのエントロピーを調べる</a></li><li><a href="#nekojiro-jump-11" rel="noopener noreferrer">11. 推定した構造を仕様書にする</a></li><li><a href="#nekojiro-jump-12" rel="noopener noreferrer">12. 独自のパーサーを実装する</a></li><li><a href="#nekojiro-jump-13" rel="noopener noreferrer">13. 解析ツールそのものを検証する</a></li><li><a href="#nekojiro-jump-14" rel="noopener noreferrer">14. 既存のファイル形式へ応用する</a></li><li><a href="#nekojiro-jump-15" rel="noopener noreferrer">15. ファイルを利用する側から、解釈する側へ</a></li><li><a href="#nekojiro-jump-16" rel="noopener noreferrer">参考資料</a></li></ol><!-- NEKOJIRO_TOC_END --><h2 id="section-b36d5358-76f"><span>1. ファイル形式は絶対的なものではない</span></h2><p><span>コンピューターにとって、ファイルは基本的にバイト列である。</span></p><p><span>そのバイト列を画像として扱うのか、音声として扱うのか、設定情報として扱うのかは、読み込むプログラムの実装によって決まる。</span></p><p><span>拡張子は、その解釈方法を選択するための手掛かりの一つにすぎない。</span></p><p><span>例えば、以下の4バイトが存在するとする。</span></p><div><div>text</div><pre><code><span>41</span> <span>42</span> <span>43</span> <span>44</span></code></pre></div><p><span>これをASCII文字列として解釈すると </span><code><span>ABCD</span></code><span> になる。</span></p><p><span>32ビット符号なし整数として解釈すると、バイトオーダーによって異なる値になる。</span></p><div><div>text</div><pre><code>ASCII          : ABCD
-Little Endian  : <span>1145258561</span>
-Big Endian     : <span>1094861636</span></code></pre></div><p><span>データそのものは変化していない。</span></p><p><span>変化したのは、データを解釈する側の規則である。</span></p><p><span>ファイル形式の解析とは、その規則を特定する作業でもある。</span></p><p><span>そして、規則が分からない状態からでも、観測と実験によって規則の一部を復元できる場合がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-2" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-1de629e0-0b8"><span>2. ファイルを構成する論理的な構造</span></h2><p><span>一般的なバイナリ形式には、以下のような構造が存在する。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>構造</span></th><th><span>役割</span></th></tr><tr><td><span>Magic Number</span></td><td><span>ファイル形式の識別</span></td></tr><tr><td><span>Version</span></td><td><span>データ構造の世代管理</span></td></tr><tr><td><span>Header</span></td><td><span>全体の構造に関する情報</span></td></tr><tr><td><span>Offset</span></td><td><span>特定データの開始位置</span></td></tr><tr><td><span>Length</span></td><td><span>データ領域の長さ</span></td></tr><tr><td><span>Payload</span></td><td><span>実際の格納データ</span></td></tr><tr><td><span>Padding</span></td><td><span>アライメントや領域調整</span></td></tr><tr><td><span>Checksum</span></td><td><span>データの整合性確認</span></td></tr><tr><td><span>Footer</span></td><td><span>終端情報や付加情報</span></td></tr></tbody></table></div></div></div><p><span>ただし、すべてのファイル形式がこれらを備えているわけではない。</span></p><p><span>ヘッダーが存在しない形式もあれば、データの末尾に索引を配置する形式もある。複数のデータ構造が入れ子になっている場合もある。</span></p><p><span>解析する側は、既存の形式に関する知識を利用しながらも、その知識を未知の形式に無条件で当てはめてはならない。</span></p><p><span>既知の構造は仮説を立てるための材料であり、結論ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-3" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-71730ba6-17a"><span>3. 解析環境を構築する</span></h2><p><span>今回使用するのは、Windows PCとPythonである。</span></p><p><span>PowerShellからファイルのバイナリデータを確認する場合は、以下を実行する。</span></p><div><div>PowerShell</div><pre><code>Format-Hex -Path .\sample.dat</code></pre></div><p><span>ファイルサイズとハッシュ値も取得しておく。</span></p><div><div>PowerShell</div><pre><code>Get-Item .\sample.dat |
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796330059854.html"><meta property="og:type" content="article"><meta property="og:title" content="【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く"><meta property="og:description" content="コンピューターにとって、ファイルは基本的にバイト列である。 そのバイト列を画像として扱うのか、音声として扱うのか、設定情報として扱うのかは、読み込むプログラムの実装によって決まる。 拡張子は、その解釈方法を選択するための手掛かりの一つにすぎない。 例えば、以下の4バイトが存在する"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796330059854.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/3/e3c1f478-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T13:16:45.009Z">2026/12/04</time><h1 itemprop="headline">【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/3/e3c1f478.png" target="_blank" title="72834f9c-0961-4d22-bb3d-e8811eb0f1d3"><img alt="【第2回】ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/3/e3c1f478-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. ファイル形式は絶対的なものではない</a></li><li><a href="#nekojiro-jump-2">2. ファイルを構成する論理的な構造</a></li><li><a href="#nekojiro-jump-3">3. 解析環境を構築する</a></li><li><a href="#nekojiro-jump-4">4. 実験用の独自ファイル形式を生成する</a></li><li><a href="#nekojiro-jump-5">5. バイナリデータを直接観測する</a></li><li><a href="#nekojiro-jump-6">6. バイナリ差分を抽出する</a></li><li><a href="#nekojiro-jump-7">7. データ型を推定する</a></li><li><a href="#nekojiro-jump-8">8. 境界値によってフィールドの幅を調べる</a></li><li><a href="#nekojiro-jump-9">9. ファイル末尾の変化は何を意味するのか</a></li><li><a href="#nekojiro-jump-10">10. データのエントロピーを調べる</a></li><li><a href="#nekojiro-jump-11">11. 推定した構造を仕様書にする</a></li><li><a href="#nekojiro-jump-12">12. 独自のパーサーを実装する</a></li><li><a href="#nekojiro-jump-13">13. 解析ツールそのものを検証する</a></li><li><a href="#nekojiro-jump-14">14. 既存のファイル形式へ応用する</a></li><li><a href="#nekojiro-jump-15">15. ファイルを利用する側から、解釈する側へ</a></li><li><a href="#nekojiro-jump-16">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span><br/>1. ファイル形式は絶対的なものではない</span></h2><p><span>コンピューターにとって、ファイルは基本的にバイト列である。</span></p><p><span>そのバイト列を画像として扱うのか、音声として扱うのか、設定情報として扱うのかは、読み込むプログラムの実装によって決まる。</span></p><p><span>拡張子は、その解釈方法を選択するための手掛かりの一つにすぎない。</span></p><p><span>例えば、以下の4バイトが存在するとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">41</span> <span style="color: rgb(147, 64, 14);">42</span> <span style="color: rgb(147, 64, 14);">43</span> <span style="color: rgb(147, 64, 14);">44</span></code></pre></div><p><span>これをASCII文字列として解釈すると </span><code class="research-inline-code"><span>ABCD</span></code><span> になる。</span></p><p><span>32ビット符号なし整数として解釈すると、バイトオーダーによって異なる値になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ASCII          : ABCD
+Little Endian  : <span style="color: rgb(147, 64, 14);">1145258561</span>
+Big Endian     : <span style="color: rgb(147, 64, 14);">1094861636</span></code></pre></div><p><span>データそのものは変化していない。</span></p><p><span>変化したのは、データを解釈する側の規則である。</span></p><p><span>ファイル形式の解析とは、その規則を特定する作業でもある。</span></p><p><span>そして、規則が分からない状態からでも、観測と実験によって規則の一部を復元できる場合がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. ファイルを構成する論理的な構造</span></h2><p><span>一般的なバイナリ形式には、以下のような構造が存在する。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>構造</span></th><th><span>役割</span></th></tr><tr><td><span>Magic Number</span></td><td><span>ファイル形式の識別</span></td></tr><tr><td><span>Version</span></td><td><span>データ構造の世代管理</span></td></tr><tr><td><span>Header</span></td><td><span>全体の構造に関する情報</span></td></tr><tr><td><span>Offset</span></td><td><span>特定データの開始位置</span></td></tr><tr><td><span>Length</span></td><td><span>データ領域の長さ</span></td></tr><tr><td><span>Payload</span></td><td><span>実際の格納データ</span></td></tr><tr><td><span>Padding</span></td><td><span>アライメントや領域調整</span></td></tr><tr><td><span>Checksum</span></td><td><span>データの整合性確認</span></td></tr><tr><td><span>Footer</span></td><td><span>終端情報や付加情報</span></td></tr></tbody></table></div><p><span>ただし、すべてのファイル形式がこれらを備えているわけではない。</span></p><p><span>ヘッダーが存在しない形式もあれば、データの末尾に索引を配置する形式もある。複数のデータ構造が入れ子になっている場合もある。</span></p><p><span>解析する側は、既存の形式に関する知識を利用しながらも、その知識を未知の形式に無条件で当てはめてはならない。</span></p><p><span>既知の構造は仮説を立てるための材料であり、結論ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. 解析環境を構築する</span></h2><p><span>今回使用するのは、Windows PCとPythonである。</span></p><p><span>PowerShellからファイルのバイナリデータを確認する場合は、以下を実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>Format-Hex -Path .\sample.dat</code></pre></div><p><span>ファイルサイズとハッシュ値も取得しておく。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>Get-Item .\sample.dat |
     Select-Object Name, Length
 
-Get-FileHash .\sample.dat -Algorithm SHA256</code></pre></div><p><span>ハッシュ値はファイルの内容を識別するために使用する。</span></p><p><span>ファイル名が同じであっても、ハッシュ値が異なれば、少なくとも内容が変化したことを確認できる。</span></p><p><span>今回の実験では、自作のバイナリファイルを使用する。解析対象の構造をあらかじめ制御できるため、推定した結果が正しいかどうかを検証できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-4" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-31d31cf1-d10"><span>4. 実験用の独自ファイル形式を生成する</span></h2><p><span>以下のプログラムを </span><code><span>generate_samples.py</span></code><span> として保存する。</span></p><div><div>Python</div><pre><code><span>import</span> struct
-<span>import</span> zlib
-<span>from</span> pathlib <span>import</span> Path
+Get-FileHash .\sample.dat -Algorithm SHA256</code></pre></div><p><span>ハッシュ値はファイルの内容を識別するために使用する。</span></p><p><span>ファイル名が同じであっても、ハッシュ値が異なれば、少なくとも内容が変化したことを確認できる。</span></p><p><span>今回の実験では、自作のバイナリファイルを使用する。解析対象の構造をあらかじめ制御できるため、推定した結果が正しいかどうかを検証できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 実験用の独自ファイル形式を生成する</span></h2><p><span>以下のプログラムを </span><code class="research-inline-code"><span>generate_samples.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+<span style="color: rgb(92, 42, 133);">import</span> zlib
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
 
-output = Path(<span>"samples"</span>)
-output.mkdir(exist_ok=<span>True</span>)
+output = Path(<span style="color: rgb(36, 96, 59);">"samples"</span>)
+output.mkdir(exist_ok=<span style="color: rgb(92, 42, 133);">True</span>)
 
-<span>def</span> generate(filename, volume, width, height, label):
-    payload = label.encode(<span>"utf-8"</span>)
+<span style="color: rgb(92, 42, 133);">def</span> generate(filename, volume, width, height, label):
+    payload = label.encode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
 
     header = struct.pack(
-        <span>"&lt;4sHHIII"</span>,
-        b<span>"DATA"</span>,
-        <span>1</span>,
+        <span style="color: rgb(36, 96, 59);">"&lt;4sHHIII"</span>,
+        b<span style="color: rgb(36, 96, 59);">"DATA"</span>,
+        <span style="color: rgb(147, 64, 14);">1</span>,
         volume,
         width,
         height,
@@ -24,118 +24,118 @@ output.mkdir(exist_ok=<span>True</span>)
     )
 
     body = header + payload
-    checksum = struct.pack(<span>"&lt;I"</span>, zlib.crc32(body))
+    checksum = struct.pack(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>, zlib.crc32(body))
 
     (output / filename).write_bytes(body + checksum)
 
-generate(<span>"base.dat"</span>,   <span>50</span>, <span>1920</span>, <span>1080</span>, <span>"sample"</span>)
-generate(<span>"volume.dat"</span>, <span>75</span>, <span>1920</span>, <span>1080</span>, <span>"sample"</span>)
-generate(<span>"width.dat"</span>,  <span>50</span>, <span>1280</span>, <span>1080</span>, <span>"sample"</span>)
-generate(<span>"height.dat"</span>, <span>50</span>, <span>1920</span>, <span>720</span>,  <span>"sample"</span>)
-generate(<span>"label.dat"</span>,  <span>50</span>, <span>1920</span>, <span>1080</span>, <span>"sample-test"</span>)</code></pre></div><p><span>実行する。</span></p><div><div>PowerShell</div><pre><code>py generate_samples.py</code></pre></div><p><span>5種類のファイルが生成される。</span></p><p><span>ここでは、基準となるファイルに対して、設定値を一つずつ変更している。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>ファイル</span></th><th><span>変更内容</span></th></tr><tr><td><span>base.dat</span></td><td><span>基準</span></td></tr><tr><td><span>volume.dat</span></td><td><span>音量50から75</span></td></tr><tr><td><span>width.dat</span></td><td><span>横幅1920から1280</span></td></tr><tr><td><span>height.dat</span></td><td><span>高さ1080から720</span></td></tr><tr><td><span>label.dat</span></td><td><span>文字列の長さと内容</span></td></tr></tbody></table></div></div></div><p><span>実際の未知のファイル形式を調査する場合も、可能であれば同様に条件を制御する。</span></p><p><span>複数の条件を同時に変更すると、どの条件がどのバイト列に影響したのか判断しにくくなるためだ。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-5" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-4d24bf49-d59"><span>5. バイナリデータを直接観測する</span></h2><p><span>基準ファイルを確認する。</span></p><div><div>PowerShell</div><pre><code>Format-Hex -Path .\samples\base.dat</code></pre></div><p><span>生成コードから導出される先頭部分は、以下のようになる。</span></p><div><div>text</div><pre><code>Offset    Hex
-<span>00000000</span>  <span>44</span> <span>41</span> <span>54</span> <span>41</span> <span>01</span> <span>00</span> <span>32</span> <span>00</span>
-<span>00000008</span>  <span>80</span> <span>07</span> <span>00</span> <span>00</span> <span>38</span> <span>04</span> <span>00</span> <span>00</span>
-<span>00000010</span>  <span>06</span> <span>00</span> <span>00</span> <span>00</span> <span>73</span> <span>61</span> 6D <span>70</span>
-<span>00000018</span>  6C <span>65</span></code></pre></div><p><span>この後に4バイトのCRC32が続く。</span></p><p><span>先頭4バイトはASCIIとして解釈すると </span><code><span>DATA</span></code><span> になる。</span></p><p><span>続くバイト列には、規則性が存在する。</span></p><div><div>text</div><pre><code><span>01</span> <span>00</span>
-<span>32</span> <span>00</span>
-<span>80</span> <span>07</span> <span>00</span> <span>00</span>
-<span>38</span> <span>04</span> <span>00</span> <span>00</span>
-<span>06</span> <span>00</span> <span>00</span> <span>00</span></code></pre></div><p><span>リトルエンディアンの整数として解釈すると、以下の値になる。</span></p><div><div>text</div><pre><code><span>1</span>
-<span>50</span>
-<span>1920</span>
-<span>1080</span>
-<span>6</span></code></pre></div><p><span>設定値と一致する。</span></p><p><span>ただし、値が一致しただけでは、各フィールドの境界やデータ型まで確定したとはいえない。</span></p><p><span>例えば、</span><code><span>32 00</span></code><span> が16ビット整数なのか、8ビット整数と予約領域の組み合わせなのかは、このファイルだけでは判断できない。</span></p><p><span>ここから追加の観測が必要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-6" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-79dff6a3-e39"><span>6. バイナリ差分を抽出する</span></h2><p><span>目視による比較は、ファイルサイズが小さい場合には有効である。</span></p><p><span>しかし、数MB、数GBのファイルを調べる場合には現実的ではない。</span></p><p><span>そこで、差分を抽出するプログラムを作成する。</span></p><p><code><span>binary_diff.py</span></code></p><div><div>Python</div><pre><code><span>import</span> sys
-<span>from</span> pathlib <span>import</span> Path
-<span>from</span> itertools <span>import</span> zip_longest
+generate(<span style="color: rgb(36, 96, 59);">"base.dat"</span>,   <span style="color: rgb(147, 64, 14);">50</span>, <span style="color: rgb(147, 64, 14);">1920</span>, <span style="color: rgb(147, 64, 14);">1080</span>, <span style="color: rgb(36, 96, 59);">"sample"</span>)
+generate(<span style="color: rgb(36, 96, 59);">"volume.dat"</span>, <span style="color: rgb(147, 64, 14);">75</span>, <span style="color: rgb(147, 64, 14);">1920</span>, <span style="color: rgb(147, 64, 14);">1080</span>, <span style="color: rgb(36, 96, 59);">"sample"</span>)
+generate(<span style="color: rgb(36, 96, 59);">"width.dat"</span>,  <span style="color: rgb(147, 64, 14);">50</span>, <span style="color: rgb(147, 64, 14);">1280</span>, <span style="color: rgb(147, 64, 14);">1080</span>, <span style="color: rgb(36, 96, 59);">"sample"</span>)
+generate(<span style="color: rgb(36, 96, 59);">"height.dat"</span>, <span style="color: rgb(147, 64, 14);">50</span>, <span style="color: rgb(147, 64, 14);">1920</span>, <span style="color: rgb(147, 64, 14);">720</span>,  <span style="color: rgb(36, 96, 59);">"sample"</span>)
+generate(<span style="color: rgb(36, 96, 59);">"label.dat"</span>,  <span style="color: rgb(147, 64, 14);">50</span>, <span style="color: rgb(147, 64, 14);">1920</span>, <span style="color: rgb(147, 64, 14);">1080</span>, <span style="color: rgb(36, 96, 59);">"sample-test"</span>)</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py generate_samples.py</code></pre></div><p><span>5種類のファイルが生成される。</span></p><p><span>ここでは、基準となるファイルに対して、設定値を一つずつ変更している。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>ファイル</span></th><th><span>変更内容</span></th></tr><tr><td><span>base.dat</span></td><td><span>基準</span></td></tr><tr><td><span>volume.dat</span></td><td><span>音量50から75</span></td></tr><tr><td><span>width.dat</span></td><td><span>横幅1920から1280</span></td></tr><tr><td><span>height.dat</span></td><td><span>高さ1080から720</span></td></tr><tr><td><span>label.dat</span></td><td><span>文字列の長さと内容</span></td></tr></tbody></table></div><p><span>実際の未知のファイル形式を調査する場合も、可能であれば同様に条件を制御する。</span></p><p><span>複数の条件を同時に変更すると、どの条件がどのバイト列に影響したのか判断しにくくなるためだ。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. バイナリデータを直接観測する</span></h2><p><span>基準ファイルを確認する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>Format-Hex -Path .\samples\base.dat</code></pre></div><p><span>生成コードから導出される先頭部分は、以下のようになる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Offset    Hex
+<span style="color: rgb(147, 64, 14);">00000000</span>  <span style="color: rgb(147, 64, 14);">44</span> <span style="color: rgb(147, 64, 14);">41</span> <span style="color: rgb(147, 64, 14);">54</span> <span style="color: rgb(147, 64, 14);">41</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">32</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">00000008</span>  <span style="color: rgb(147, 64, 14);">80</span> <span style="color: rgb(147, 64, 14);">07</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">38</span> <span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">00000010</span>  <span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">73</span> <span style="color: rgb(147, 64, 14);">61</span> 6D <span style="color: rgb(147, 64, 14);">70</span>
+<span style="color: rgb(147, 64, 14);">00000018</span>  6C <span style="color: rgb(147, 64, 14);">65</span></code></pre></div><p><span>この後に4バイトのCRC32が続く。</span></p><p><span>先頭4バイトはASCIIとして解釈すると </span><code class="research-inline-code"><span>DATA</span></code><span> になる。</span></p><p><span>続くバイト列には、規則性が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">32</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">80</span> <span style="color: rgb(147, 64, 14);">07</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">38</span> <span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>リトルエンディアンの整数として解釈すると、以下の値になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">1</span>
+<span style="color: rgb(147, 64, 14);">50</span>
+<span style="color: rgb(147, 64, 14);">1920</span>
+<span style="color: rgb(147, 64, 14);">1080</span>
+<span style="color: rgb(147, 64, 14);">6</span></code></pre></div><p><span>設定値と一致する。</span></p><p><span>ただし、値が一致しただけでは、各フィールドの境界やデータ型まで確定したとはいえない。</span></p><p><span>例えば、</span><code class="research-inline-code"><span>32 00</span></code><span> が16ビット整数なのか、8ビット整数と予約領域の組み合わせなのかは、このファイルだけでは判断できない。</span></p><p><span>ここから追加の観測が必要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. バイナリ差分を抽出する</span></h2><p><span>目視による比較は、ファイルサイズが小さい場合には有効である。</span></p><p><span>しかし、数MB、数GBのファイルを調べる場合には現実的ではない。</span></p><p><span>そこで、差分を抽出するプログラムを作成する。</span></p><p><code class="research-inline-code"><span>binary_diff.py</span></code></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> sys
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+<span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> zip_longest
 
-<span>if</span> len(sys.argv) != <span>3</span>:
-    <span>raise</span> SystemExit(
-        <span>"Usage: py binary_diff.py file1 file2"</span>
+<span style="color: rgb(92, 42, 133);">if</span> len(sys.argv) != <span style="color: rgb(147, 64, 14);">3</span>:
+    <span style="color: rgb(92, 42, 133);">raise</span> SystemExit(
+        <span style="color: rgb(36, 96, 59);">"Usage: py binary_diff.py file1 file2"</span>
     )
 
-a = Path(sys.argv[<span>1</span>]).read_bytes()
-b = Path(sys.argv[<span>2</span>]).read_bytes()
+a = Path(sys.argv[<span style="color: rgb(147, 64, 14);">1</span>]).read_bytes()
+b = Path(sys.argv[<span style="color: rgb(147, 64, 14);">2</span>]).read_bytes()
 
-<span>print</span>(f<span>"Size A: {len(a)}"</span>)
-<span>print</span>(f<span>"Size B: {len(b)}"</span>)
-<span>print</span>()
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Size A: {len(a)}"</span>)
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Size B: {len(b)}"</span>)
+<span style="color: rgb(92, 42, 133);">print</span>()
 
-<span>for</span> offset, (x, y) <span>in</span> enumerate(
-    zip_longest(a, b, fillvalue=<span>None</span>)
+<span style="color: rgb(92, 42, 133);">for</span> offset, (x, y) <span style="color: rgb(92, 42, 133);">in</span> enumerate(
+    zip_longest(a, b, fillvalue=<span style="color: rgb(92, 42, 133);">None</span>)
 ):
-    <span>if</span> x == y:
-        <span>continue</span>
+    <span style="color: rgb(92, 42, 133);">if</span> x == y:
+        <span style="color: rgb(92, 42, 133);">continue</span>
 
-    old = <span>"--"</span> <span>if</span> x is <span>None</span> <span>else</span> f<span>"{x:02X}"</span>
-    <span>new</span> = <span>"--"</span> <span>if</span> y is <span>None</span> <span>else</span> f<span>"{y:02X}"</span>
+    old = <span style="color: rgb(36, 96, 59);">"--"</span> <span style="color: rgb(92, 42, 133);">if</span> x is <span style="color: rgb(92, 42, 133);">None</span> <span style="color: rgb(92, 42, 133);">else</span> f<span style="color: rgb(36, 96, 59);">"{x:02X}"</span>
+    <span style="color: rgb(92, 42, 133);">new</span> = <span style="color: rgb(36, 96, 59);">"--"</span> <span style="color: rgb(92, 42, 133);">if</span> y is <span style="color: rgb(92, 42, 133);">None</span> <span style="color: rgb(92, 42, 133);">else</span> f<span style="color: rgb(36, 96, 59);">"{y:02X}"</span>
 
-    <span>print</span>(f<span>"0x{offset:08X}  {old} -&gt; {new}"</span>)</code></pre></div><p><span>実行する。</span></p><div><div>PowerShell</div><pre><code>py binary_diff.py `
+    <span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"0x{offset:08X}  {old} -&gt; {new}"</span>)</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py binary_diff.py `
     samples\base.dat `
-    samples\volume.dat</code></pre></div><p><span>音量の変更によって、オフセット </span><code><span>0x06</span></code><span> の値が変化する。</span></p><div><div>text</div><pre><code>0x00000006  <span>32</span> -&gt; 4B</code></pre></div><p><span>16進数の </span><code><span>32</span></code><span> は10進数の50、</span><code><span>4B</span></code><span> は75である。</span></p><p><span>さらに、ファイル末尾のチェックサム領域でも変化が発生する。</span></p><p><span>同様に横幅と高さのファイルを比較すると、変更された設定値とオフセットの対応関係が見えてくる。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>変更した項目</span></th><th><span>対応する領域</span></th></tr><tr><td><span>音量</span></td><td><span>0x06から</span></td></tr><tr><td><span>横幅</span></td><td><span>0x08から</span></td></tr><tr><td><span>高さ</span></td><td><span>0x0Cから</span></td></tr><tr><td><span>文字列長</span></td><td><span>0x10から</span></td></tr><tr><td><span>文字列本体</span></td><td><span>0x14から</span></td></tr></tbody></table></div></div></div><p><span>ここで初めて、設定値とデータ構造の対応関係について、実験的な根拠が得られる。</span></p><p><span>なお、この比較方法は同一オフセット同士を比較するものであり、途中にデータが挿入された場合は、それ以降の領域が大量に変化したように見える。</span></p><p><span>可変長データの解析では、単純な差分と構造的な差分を区別する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-7" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-cb1138cd-002"><span>7. データ型を推定する</span></h2><p><span>値の開始位置が分かったとしても、データ型が判明したとは限らない。</span></p><p><span>整数には複数の表現方法がある。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>データ型</span></th><th><span>サイズ</span></th><th><span>表現可能な範囲</span></th></tr><tr><td><span>uint8</span></td><td><span>1バイト</span></td><td><span>0～255</span></td></tr><tr><td><span>uint16</span></td><td><span>2バイト</span></td><td><span>0～65,535</span></td></tr><tr><td><span>uint32</span></td><td><span>4バイト</span></td><td><span>0～4,294,967,295</span></td></tr><tr><td><span>int16</span></td><td><span>2バイト</span></td><td><span>-32,768～32,767</span></td></tr><tr><td><span>float32</span></td><td><span>4バイト</span></td><td><span>IEEE 754単精度浮動小数点数</span></td></tr></tbody></table></div></div></div><p><span>例えば、以下のバイト列を観測したとする。</span></p><div><div>text</div><pre><code><span>00</span> <span>00</span> <span>80</span> 3F</code></pre></div><p><span>リトルエンディアンの32ビット整数としては1065353216になる。</span></p><p><span>しかし、IEEE 754の単精度浮動小数点数としては1.0になる。</span></p><p><span>Pythonで確認できる。</span></p><div><div>Python</div><pre><code><span>import</span> struct
+    samples\volume.dat</code></pre></div><p><span>音量の変更によって、オフセット </span><code class="research-inline-code"><span>0x06</span></code><span> の値が変化する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x00000006  <span style="color: rgb(147, 64, 14);">32</span> -&gt; 4B</code></pre></div><p><span>16進数の </span><code class="research-inline-code"><span>32</span></code><span> は10進数の50、</span><code class="research-inline-code"><span>4B</span></code><span> は75である。</span></p><p><span>さらに、ファイル末尾のチェックサム領域でも変化が発生する。</span></p><p><span>同様に横幅と高さのファイルを比較すると、変更された設定値とオフセットの対応関係が見えてくる。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>変更した項目</span></th><th><span>対応する領域</span></th></tr><tr><td><span>音量</span></td><td><span>0x06から</span></td></tr><tr><td><span>横幅</span></td><td><span>0x08から</span></td></tr><tr><td><span>高さ</span></td><td><span>0x0Cから</span></td></tr><tr><td><span>文字列長</span></td><td><span>0x10から</span></td></tr><tr><td><span>文字列本体</span></td><td><span>0x14から</span></td></tr></tbody></table></div><p><span>ここで初めて、設定値とデータ構造の対応関係について、実験的な根拠が得られる。</span></p><p><span>なお、この比較方法は同一オフセット同士を比較するものであり、途中にデータが挿入された場合は、それ以降の領域が大量に変化したように見える。</span></p><p><span>可変長データの解析では、単純な差分と構造的な差分を区別する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. データ型を推定する</span></h2><p><span>値の開始位置が分かったとしても、データ型が判明したとは限らない。</span></p><p><span>整数には複数の表現方法がある。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>データ型</span></th><th><span>サイズ</span></th><th><span>表現可能な範囲</span></th></tr><tr><td><span>uint8</span></td><td><span>1バイト</span></td><td><span>0～255</span></td></tr><tr><td><span>uint16</span></td><td><span>2バイト</span></td><td><span>0～65,535</span></td></tr><tr><td><span>uint32</span></td><td><span>4バイト</span></td><td><span>0～4,294,967,295</span></td></tr><tr><td><span>int16</span></td><td><span>2バイト</span></td><td><span>-32,768～32,767</span></td></tr><tr><td><span>float32</span></td><td><span>4バイト</span></td><td><span>IEEE 754単精度浮動小数点数</span></td></tr></tbody></table></div><p><span>例えば、以下のバイト列を観測したとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">80</span> 3F</code></pre></div><p><span>リトルエンディアンの32ビット整数としては1065353216になる。</span></p><p><span>しかし、IEEE 754の単精度浮動小数点数としては1.0になる。</span></p><p><span>Pythonで確認できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
 
-data = bytes.fromhex(<span>"00 00 80 3F"</span>)
+data = bytes.fromhex(<span style="color: rgb(36, 96, 59);">"00 00 80 3F"</span>)
 
-<span>print</span>(struct.unpack(<span>"&lt;I"</span>, data)[<span>0</span>])
-<span>print</span>(struct.unpack(<span>"&lt;f"</span>, data)[<span>0</span>])</code></pre></div><p><span>同一のデータから、まったく異なる意味が得られる。</span></p><p><span>解析時には、値の範囲、変更時の規則性、周辺フィールドとの関係から、妥当な解釈を選択する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-8" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-b90b487f-a89"><span>8. 境界値によってフィールドの幅を調べる</span></h2><p><span>16ビット整数と8ビット整数を区別したい場合、0から255までの値だけを比較しても十分ではない。</span></p><p><span>そこで、境界値を利用する。</span></p><div><div>text</div><pre><code><span>254</span>
-<span>255</span>
-<span>256</span>
-<span>257</span>
-<span>65535</span></code></pre></div><p><span>リトルエンディアンの16ビット整数なら、以下の変化が発生する。</span></p><div><div>text</div><pre><code><span>254</span>    FE <span>00</span>
-<span>255</span>    FF <span>00</span>
-<span>256</span>    <span>00</span> <span>01</span>
-<span>257</span>    <span>01</span> <span>01</span>
-<span>65535</span>  FF FF</code></pre></div><p><span>255から256へ変化した際に、隣接するバイトへ桁上がりが発生する。</span></p><p><span>これによって、複数のバイトが一つの数値を構成しているという仮説を補強できる。</span></p><p><span>ただし、実際のアプリケーションが設定値の範囲を制限している場合、この実験はそのままでは実施できない。</span></p><p><span>観測できない範囲については、無理に結論を出さず、未確定のフィールドとして扱う。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-9" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-65ce7d39-a00"><span>9. ファイル末尾の変化は何を意味するのか</span></h2><p><span>今回のファイルでは、音量、解像度、文字列のいずれを変更しても、末尾の4バイトが変化する。</span></p><p><span>このような挙動から考えられるのは、以下のような構造である。</span></p><ul><li><p><span>チェックサム</span></p></li><li><p><span>ハッシュ値の一部</span></p></li><li><p><span>更新時刻</span></p></li><li><p><span>シリアル番号</span></p></li><li><p><span>データ全体に依存する管理情報</span></p></li></ul><p><span>変化した位置だけでは、どの構造なのか判断できない。</span></p><p><span>そこで、チェックサムであるという仮説を立てる。</span></p><div><div>Python</div><pre><code><span>import</span> struct
-<span>import</span> zlib
-<span>from</span> pathlib <span>import</span> Path
+<span style="color: rgb(92, 42, 133);">print</span>(struct.unpack(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>, data)[<span style="color: rgb(147, 64, 14);">0</span>])
+<span style="color: rgb(92, 42, 133);">print</span>(struct.unpack(<span style="color: rgb(36, 96, 59);">"&lt;f"</span>, data)[<span style="color: rgb(147, 64, 14);">0</span>])</code></pre></div><p><span>同一のデータから、まったく異なる意味が得られる。</span></p><p><span>解析時には、値の範囲、変更時の規則性、周辺フィールドとの関係から、妥当な解釈を選択する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 境界値によってフィールドの幅を調べる</span></h2><p><span>16ビット整数と8ビット整数を区別したい場合、0から255までの値だけを比較しても十分ではない。</span></p><p><span>そこで、境界値を利用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">254</span>
+<span style="color: rgb(147, 64, 14);">255</span>
+<span style="color: rgb(147, 64, 14);">256</span>
+<span style="color: rgb(147, 64, 14);">257</span>
+<span style="color: rgb(147, 64, 14);">65535</span></code></pre></div><p><span>リトルエンディアンの16ビット整数なら、以下の変化が発生する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">254</span>    FE <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">255</span>    FF <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">256</span>    <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span>
+<span style="color: rgb(147, 64, 14);">257</span>    <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span>
+<span style="color: rgb(147, 64, 14);">65535</span>  FF FF</code></pre></div><p><span>255から256へ変化した際に、隣接するバイトへ桁上がりが発生する。</span></p><p><span>これによって、複数のバイトが一つの数値を構成しているという仮説を補強できる。</span></p><p><span>ただし、実際のアプリケーションが設定値の範囲を制限している場合、この実験はそのままでは実施できない。</span></p><p><span>観測できない範囲については、無理に結論を出さず、未確定のフィールドとして扱う。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. ファイル末尾の変化は何を意味するのか</span></h2><p><span>今回のファイルでは、音量、解像度、文字列のいずれを変更しても、末尾の4バイトが変化する。</span></p><p><span>このような挙動から考えられるのは、以下のような構造である。</span></p><ul><li><p><span>チェックサム</span></p></li><li><p><span>ハッシュ値の一部</span></p></li><li><p><span>更新時刻</span></p></li><li><p><span>シリアル番号</span></p></li><li><p><span>データ全体に依存する管理情報</span></p></li></ul><p><span>変化した位置だけでは、どの構造なのか判断できない。</span></p><p><span>そこで、チェックサムであるという仮説を立てる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+<span style="color: rgb(92, 42, 133);">import</span> zlib
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
 
-data = Path(<span>"samples/base.dat"</span>).read_bytes()
+data = Path(<span style="color: rgb(36, 96, 59);">"samples/base.dat"</span>).read_bytes()
 
-body = data[:-<span>4</span>]
-stored = struct.unpack(<span>"&lt;I"</span>, data[-<span>4</span>:])[<span>0</span>]
+body = data[:-<span style="color: rgb(147, 64, 14);">4</span>]
+stored = struct.unpack(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>, data[-<span style="color: rgb(147, 64, 14);">4</span>:])[<span style="color: rgb(147, 64, 14);">0</span>]
 calculated = zlib.crc32(body)
 
-<span>print</span>(f<span>"Stored     : {stored:08X}"</span>)
-<span>print</span>(f<span>"Calculated : {calculated:08X}"</span>)
-<span>print</span>(f<span>"Match      : {stored == calculated}"</span>)</code></pre></div><p><span>保存されている値と、先頭から末尾4バイトを除いた領域に対して計算したCRC32が一致する。</span></p><p><span>複数のファイルでも同じ結果になるなら、CRC32が使用されているという仮説は強くなる。</span></p><p><span>ここで重要なのは、チェックサムと暗号学的な認証を混同しないことである。</span></p><p><span>CRC32は主に偶発的なデータ破損の検出に利用される。データの真正性や作成者の正当性を保証する仕組みではない。</span></p><p><span>一方、MACやデジタル署名は、異なる安全性の要件に基づいて設計されている。</span></p><p><span>データの整合性と真正性は、別の概念である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-10" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-e6f0cff7-aff"><span>10. データのエントロピーを調べる</span></h2><p><span>未知のデータ領域を調査する際には、バイト値の出現頻度も情報になる。</span></p><p><span>シャノンエントロピーは、データの統計的な不確実性を表す指標である。</span></p><p><span>バイト列の場合、理論上の範囲は0から8ビットとなる。</span></p><div><div>Python</div><pre><code><span>import</span> math
-<span>from</span> collections <span>import</span> Counter
-<span>from</span> pathlib <span>import</span> Path
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Stored     : {stored:08X}"</span>)
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Calculated : {calculated:08X}"</span>)
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Match      : {stored == calculated}"</span>)</code></pre></div><p><span>保存されている値と、先頭から末尾4バイトを除いた領域に対して計算したCRC32が一致する。</span></p><p><span>複数のファイルでも同じ結果になるなら、CRC32が使用されているという仮説は強くなる。</span></p><p><span>ここで重要なのは、チェックサムと暗号学的な認証を混同しないことである。</span></p><p><span>CRC32は主に偶発的なデータ破損の検出に利用される。データの真正性や作成者の正当性を保証する仕組みではない。</span></p><p><span>一方、MACやデジタル署名は、異なる安全性の要件に基づいて設計されている。</span></p><p><span>データの整合性と真正性は、別の概念である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. データのエントロピーを調べる</span></h2><p><span>未知のデータ領域を調査する際には、バイト値の出現頻度も情報になる。</span></p><p><span>シャノンエントロピーは、データの統計的な不確実性を表す指標である。</span></p><p><span>バイト列の場合、理論上の範囲は0から8ビットとなる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> math
+<span style="color: rgb(92, 42, 133);">from</span> collections <span style="color: rgb(92, 42, 133);">import</span> Counter
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
 
-<span>def</span> entropy(data):
-    <span>if</span> <span>not</span> data:
-        <span>return</span> <span>0.0</span>
+<span style="color: rgb(92, 42, 133);">def</span> entropy(data):
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> data:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(147, 64, 14);">0.0</span>
 
     counts = Counter(data)
     total = len(data)
 
-    <span>return</span> -sum(
+    <span style="color: rgb(92, 42, 133);">return</span> -sum(
         (n / total) * math.log2(n / total)
-        <span>for</span> n <span>in</span> counts.values()
+        <span style="color: rgb(92, 42, 133);">for</span> n <span style="color: rgb(92, 42, 133);">in</span> counts.values()
     )
 
-data = Path(<span>"samples/base.dat"</span>).read_bytes()
+data = Path(<span style="color: rgb(36, 96, 59);">"samples/base.dat"</span>).read_bytes()
 
-<span>print</span>(f<span>"Entropy: {entropy(data):.4f}"</span>)</code></pre></div><p><span>同じ値が繰り返される領域では低くなり、多様な値が均等に出現する領域では高くなる。</span></p><p><span>大きなファイルでは、一定サイズの区間に分割して計算すると、領域ごとの性質を比較できる。</span></p><div><div>Python</div><pre><code>block_size = <span>4096</span>
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Entropy: {entropy(data):.4f}"</span>)</code></pre></div><p><span>同じ値が繰り返される領域では低くなり、多様な値が均等に出現する領域では高くなる。</span></p><p><span>大きなファイルでは、一定サイズの区間に分割して計算すると、領域ごとの性質を比較できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>block_size = <span style="color: rgb(147, 64, 14);">4096</span>
 
-<span>for</span> offset <span>in</span> range(<span>0</span>, len(data), block_size):
+<span style="color: rgb(92, 42, 133);">for</span> offset <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">0</span>, len(data), block_size):
     block = data[offset:offset + block_size]
 
-    <span>print</span>(
-        f<span>"0x{offset:08X} "</span>
-        f<span>"{entropy(block):.4f}"</span>
-    )</code></pre></div><p><span>圧縮済みデータや適切に暗号化されたデータは、高いエントロピーを示す場合が多い。</span></p><p><span>しかし、高エントロピーであることだけを根拠に暗号化を断定することはできない。</span></p><p><span>また、今回のような短いファイルでは、サンプル数の不足によって測定値が強く制約される。</span></p><p><span>エントロピーはデータ構造の調査範囲を絞るための補助指標であり、形式を特定する万能な判定方法ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-11" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-08c6ded2-0c5"><span>11. 推定した構造を仕様書にする</span></h2><p><span>これまでの実験結果を整理する。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>Offset</span></th><th><span>Size</span></th><th><span>Type</span></th><th><span>Description</span></th></tr><tr><td><span>0x00</span></td><td><span>4</span></td><td><span>ASCII</span></td><td><span>Magic</span></td></tr><tr><td><span>0x04</span></td><td><span>2</span></td><td><span>uint16 LE</span></td><td><span>Version</span></td></tr><tr><td><span>0x06</span></td><td><span>2</span></td><td><span>uint16 LE</span></td><td><span>Volume</span></td></tr><tr><td><span>0x08</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Width</span></td></tr><tr><td><span>0x0C</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Height</span></td></tr><tr><td><span>0x10</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Payload Length</span></td></tr><tr><td><span>0x14</span></td><td><span>可変</span></td><td><span>UTF-8</span></td><td><span>Label</span></td></tr><tr><td><span>末尾</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>CRC32</span></td></tr></tbody></table></div></div></div><p><span>これは今回の生成コードと一致する構造である。</span></p><p><span>実際の未知の形式では、未検証のフィールドを明示し、確定した構造と推定した構造を分離する必要がある。</span></p><p><span>解析結果は、文章だけでなく、第三者が同じデータを読み取れる程度まで形式化する。</span></p><p><span>この段階で、単なる観察記録がファイルフォーマットの仕様書に変わる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-12" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-14f6f72f-513"><span>12. 独自のパーサーを実装する</span></h2><p><span>構造が分かれば、元のアプリケーションを利用しなくても、データを解釈できるようになる。</span></p><p><code><span>parse_data.py</span></code></p><div><div>Python</div><pre><code><span>import</span> sys
-<span>import</span> struct
-<span>import</span> zlib
-<span>import</span> json
-<span>from</span> pathlib <span>import</span> Path
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        f<span style="color: rgb(36, 96, 59);">"0x{offset:08X} "</span>
+        f<span style="color: rgb(36, 96, 59);">"{entropy(block):.4f}"</span>
+    )</code></pre></div><p><span>圧縮済みデータや適切に暗号化されたデータは、高いエントロピーを示す場合が多い。</span></p><p><span>しかし、高エントロピーであることだけを根拠に暗号化を断定することはできない。</span></p><p><span>また、今回のような短いファイルでは、サンプル数の不足によって測定値が強く制約される。</span></p><p><span>エントロピーはデータ構造の調査範囲を絞るための補助指標であり、形式を特定する万能な判定方法ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 推定した構造を仕様書にする</span></h2><p><span>これまでの実験結果を整理する。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>Offset</span></th><th><span>Size</span></th><th><span>Type</span></th><th><span>Description</span></th></tr><tr><td><span>0x00</span></td><td><span>4</span></td><td><span>ASCII</span></td><td><span>Magic</span></td></tr><tr><td><span>0x04</span></td><td><span>2</span></td><td><span>uint16 LE</span></td><td><span>Version</span></td></tr><tr><td><span>0x06</span></td><td><span>2</span></td><td><span>uint16 LE</span></td><td><span>Volume</span></td></tr><tr><td><span>0x08</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Width</span></td></tr><tr><td><span>0x0C</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Height</span></td></tr><tr><td><span>0x10</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>Payload Length</span></td></tr><tr><td><span>0x14</span></td><td><span>可変</span></td><td><span>UTF-8</span></td><td><span>Label</span></td></tr><tr><td><span>末尾</span></td><td><span>4</span></td><td><span>uint32 LE</span></td><td><span>CRC32</span></td></tr></tbody></table></div><p><span>これは今回の生成コードと一致する構造である。</span></p><p><span>実際の未知の形式では、未検証のフィールドを明示し、確定した構造と推定した構造を分離する必要がある。</span></p><p><span>解析結果は、文章だけでなく、第三者が同じデータを読み取れる程度まで形式化する。</span></p><p><span>この段階で、単なる観察記録がファイルフォーマットの仕様書に変わる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. 独自のパーサーを実装する</span></h2><p><span>構造が分かれば、元のアプリケーションを利用しなくても、データを解釈できるようになる。</span></p><p><code class="research-inline-code"><span>parse_data.py</span></code></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> sys
+<span style="color: rgb(92, 42, 133);">import</span> struct
+<span style="color: rgb(92, 42, 133);">import</span> zlib
+<span style="color: rgb(92, 42, 133);">import</span> json
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
 
-HEADER = struct.Struct(<span>"&lt;4sHHIII"</span>)
-CRC_SIZE = <span>4</span>
+HEADER = struct.Struct(<span style="color: rgb(36, 96, 59);">"&lt;4sHHIII"</span>)
+CRC_SIZE = <span style="color: rgb(147, 64, 14);">4</span>
 
-<span>def</span> parse(data):
+<span style="color: rgb(92, 42, 133);">def</span> parse(data):
     minimum = HEADER.size + CRC_SIZE
 
-    <span>if</span> len(data) &lt; minimum:
-        <span>raise</span> ValueError(<span>"File too short"</span>)
+    <span style="color: rgb(92, 42, 133);">if</span> len(data) &lt; minimum:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"File too short"</span>)
 
     (
         magic,
@@ -146,80 +146,80 @@ CRC_SIZE = <span>4</span>
         payload_length
     ) = HEADER.unpack_from(data)
 
-    <span>if</span> magic != b<span>"DATA"</span>:
-        <span>raise</span> ValueError(<span>"Invalid magic"</span>)
+    <span style="color: rgb(92, 42, 133);">if</span> magic != b<span style="color: rgb(36, 96, 59);">"DATA"</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid magic"</span>)
 
-    <span>if</span> version != <span>1</span>:
-        <span>raise</span> ValueError(<span>"Unsupported version"</span>)
+    <span style="color: rgb(92, 42, 133);">if</span> version != <span style="color: rgb(147, 64, 14);">1</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unsupported version"</span>)
 
     payload_start = HEADER.size
     payload_end = payload_start + payload_length
 
-    <span>if</span> payload_end + CRC_SIZE != len(data):
-        <span>raise</span> ValueError(<span>"Invalid payload length"</span>)
+    <span style="color: rgb(92, 42, 133);">if</span> payload_end + CRC_SIZE != len(data):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid payload length"</span>)
 
     stored_crc = struct.unpack_from(
-        <span>"&lt;I"</span>, data, payload_end
-    )[<span>0</span>]
+        <span style="color: rgb(36, 96, 59);">"&lt;I"</span>, data, payload_end
+    )[<span style="color: rgb(147, 64, 14);">0</span>]
 
     calculated_crc = zlib.crc32(
         data[:payload_end]
     )
 
-    <span>if</span> stored_crc != calculated_crc:
-        <span>raise</span> ValueError(<span>"CRC mismatch"</span>)
+    <span style="color: rgb(92, 42, 133);">if</span> stored_crc != calculated_crc:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"CRC mismatch"</span>)
 
     label = data[
         payload_start:payload_end
-    ].decode(<span>"utf-8"</span>)
+    ].decode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
 
-    <span>return</span> {
-        <span>"version"</span>: version,
-        <span>"volume"</span>: volume,
-        <span>"width"</span>: width,
-        <span>"height"</span>: height,
-        <span>"label"</span>: label,
-        <span>"checksum"</span>: f<span>"{stored_crc:08X}"</span>
+    <span style="color: rgb(92, 42, 133);">return</span> {
+        <span style="color: rgb(36, 96, 59);">"version"</span>: version,
+        <span style="color: rgb(36, 96, 59);">"volume"</span>: volume,
+        <span style="color: rgb(36, 96, 59);">"width"</span>: width,
+        <span style="color: rgb(36, 96, 59);">"height"</span>: height,
+        <span style="color: rgb(36, 96, 59);">"label"</span>: label,
+        <span style="color: rgb(36, 96, 59);">"checksum"</span>: f<span style="color: rgb(36, 96, 59);">"{stored_crc:08X}"</span>
     }
 
-<span>if</span> __name__ == <span>"__main__"</span>:
-    <span>if</span> len(sys.argv) != <span>2</span>:
-        <span>raise</span> SystemExit(
-            <span>"Usage: py parse_data.py file"</span>
+<span style="color: rgb(92, 42, 133);">if</span> __name__ == <span style="color: rgb(36, 96, 59);">"__main__"</span>:
+    <span style="color: rgb(92, 42, 133);">if</span> len(sys.argv) != <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> SystemExit(
+            <span style="color: rgb(36, 96, 59);">"Usage: py parse_data.py file"</span>
         )
 
-    <span>try</span>:
-        data = Path(sys.argv[<span>1</span>]).read_bytes()
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        data = Path(sys.argv[<span style="color: rgb(147, 64, 14);">1</span>]).read_bytes()
         result = parse(data)
 
-        <span>print</span>(json.dumps(
+        <span style="color: rgb(92, 42, 133);">print</span>(json.dumps(
             result,
-            indent=<span>2</span>,
-            ensure_ascii=<span>False</span>
+            indent=<span style="color: rgb(147, 64, 14);">2</span>,
+            ensure_ascii=<span style="color: rgb(92, 42, 133);">False</span>
         ))
 
-    <span>except</span> (OSError, ValueError) as error:
-        <span>raise</span> SystemExit(str(error))</code></pre></div><p><span>実行する。</span></p><div><div>PowerShell</div><pre><code>py parse_data.py samples\base.dat</code></pre></div><p><span>これによって、独自形式のバイナリデータを、人間が読み取れるJSON形式に変換できる。</span></p><p><span>このプログラムでは、単にデータを読み取るだけでなく、ファイルサイズ、識別子、バージョン、データ長、チェックサムを検証している。</span></p><p><span>正常なファイルを読み取れることと、不正な構造を正しく拒否できることは、別々の要件である。</span></p><p><span>パーサーを実装する場合、両方を考慮しなければならない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-13" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-8e7e025c-9f2"><span>13. 解析ツールそのものを検証する</span></h2><p><span>パーサーが正しいかどうかは、正常なファイルを一度読み込んだだけでは判断できない。</span></p><p><span>以下のテストを行う。</span></p><div><div><div class="research-table-scroll"><table><tbody><tr><th><span>テスト条件</span></th><th><span>期待される結果</span></th></tr><tr><td><span>正常なファイル</span></td><td><span>正常に解析</span></td></tr><tr><td><span>先頭識別子が異なる</span></td><td><span>拒否</span></td></tr><tr><td><span>ヘッダーが途中で切れている</span></td><td><span>拒否</span></td></tr><tr><td><span>未対応バージョン</span></td><td><span>拒否</span></td></tr><tr><td><span>データ長と実際の長さが異なる</span></td><td><span>拒否</span></td></tr><tr><td><span>チェックサムが一致しない</span></td><td><span>拒否</span></td></tr><tr><td><span>UTF-8として不正な文字列</span></td><td><span>拒否</span></td></tr></tbody></table></div></div></div><p><span>自作したファイルを対象に、意図的に異常な入力を与えて検証する。</span></p><div><div>Python</div><pre><code><span>from</span> pathlib <span>import</span> Path
-<span>from</span> parse_data <span>import</span> parse
+    <span style="color: rgb(92, 42, 133);">except</span> (OSError, ValueError) as error:
+        <span style="color: rgb(92, 42, 133);">raise</span> SystemExit(str(error))</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py parse_data.py samples\base.dat</code></pre></div><p><span>これによって、独自形式のバイナリデータを、人間が読み取れるJSON形式に変換できる。</span></p><p><span>このプログラムでは、単にデータを読み取るだけでなく、ファイルサイズ、識別子、バージョン、データ長、チェックサムを検証している。</span></p><p><span>正常なファイルを読み取れることと、不正な構造を正しく拒否できることは、別々の要件である。</span></p><p><span>パーサーを実装する場合、両方を考慮しなければならない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 解析ツールそのものを検証する</span></h2><p><span>パーサーが正しいかどうかは、正常なファイルを一度読み込んだだけでは判断できない。</span></p><p><span>以下のテストを行う。</span></p><div aria-label="横にスクロールできる表" class="research-table-scroll research-example-table" data-neko-table="" role="region" tabindex="0"><table><tbody><tr><th><span>テスト条件</span></th><th><span>期待される結果</span></th></tr><tr><td><span>正常なファイル</span></td><td><span>正常に解析</span></td></tr><tr><td><span>先頭識別子が異なる</span></td><td><span>拒否</span></td></tr><tr><td><span>ヘッダーが途中で切れている</span></td><td><span>拒否</span></td></tr><tr><td><span>未対応バージョン</span></td><td><span>拒否</span></td></tr><tr><td><span>データ長と実際の長さが異なる</span></td><td><span>拒否</span></td></tr><tr><td><span>チェックサムが一致しない</span></td><td><span>拒否</span></td></tr><tr><td><span>UTF-8として不正な文字列</span></td><td><span>拒否</span></td></tr></tbody></table></div><p><span>自作したファイルを対象に、意図的に異常な入力を与えて検証する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+<span style="color: rgb(92, 42, 133);">from</span> parse_data <span style="color: rgb(92, 42, 133);">import</span> parse
 
-original = Path(<span>"samples/base.dat"</span>).read_bytes()
+original = Path(<span style="color: rgb(36, 96, 59);">"samples/base.dat"</span>).read_bytes()
 
 cases = {
-    <span>"normal"</span>: original,
-    <span>"truncated"</span>: original[:<span>10</span>],
-    <span>"invalid_magic"</span>: b<span>"XXXX"</span> + original[<span>4</span>:],
-    <span>"extra_byte"</span>: original + b<span>"\x00"</span>,
-    <span>"invalid_crc"</span>: original[:-<span>1</span>] + bytes([
-        original[-<span>1</span>] ^ <span>1</span>
+    <span style="color: rgb(36, 96, 59);">"normal"</span>: original,
+    <span style="color: rgb(36, 96, 59);">"truncated"</span>: original[:<span style="color: rgb(147, 64, 14);">10</span>],
+    <span style="color: rgb(36, 96, 59);">"invalid_magic"</span>: b<span style="color: rgb(36, 96, 59);">"XXXX"</span> + original[<span style="color: rgb(147, 64, 14);">4</span>:],
+    <span style="color: rgb(36, 96, 59);">"extra_byte"</span>: original + b<span style="color: rgb(36, 96, 59);">"\x00"</span>,
+    <span style="color: rgb(36, 96, 59);">"invalid_crc"</span>: original[:-<span style="color: rgb(147, 64, 14);">1</span>] + bytes([
+        original[-<span style="color: rgb(147, 64, 14);">1</span>] ^ <span style="color: rgb(147, 64, 14);">1</span>
     ])
 }
 
-<span>for</span> name, data <span>in</span> cases.items():
-    <span>try</span>:
+<span style="color: rgb(92, 42, 133);">for</span> name, data <span style="color: rgb(92, 42, 133);">in</span> cases.items():
+    <span style="color: rgb(92, 42, 133);">try</span>:
         parse(data)
-        <span>print</span>(name, <span>"ACCEPT"</span>)
-    <span>except</span> ValueError as error:
-        <span>print</span>(name, <span>"REJECT"</span>, str(error))</code></pre></div><p><span>解析対象だけでなく、解析に使用するツールも検証対象になる。</span></p><p><span>ツールの出力が常に正しいという前提で調査を進めると、ツール自身の誤りを対象の仕様だと誤認する可能性があるからだ。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-14" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-b2c0df22-6b7"><span>14. 既存のファイル形式へ応用する</span></h2><p><span>今回の解析方法は、独自の設定ファイルに限定されない。</span></p><p><span>画像、音声、動画、ゲームのセーブデータ、機器のログ、アーカイブ形式などにも共通する考え方がある。</span></p><p><span>例えば、PNG形式にはシグネチャとチャンク構造が存在する。</span></p><p><span>WAV形式ではRIFFチャンクを利用してデータを管理する。</span></p><p><span>MP4形式では、Boxと呼ばれる構造が階層的に配置される。</span></p><p><span>形式ごとの詳細は異なるが、調査する際の着眼点には共通性がある。</span></p><p><span>識別子、長さ、開始位置、終端位置、階層、データ型、バイトオーダー、整合性検証。</span></p><p><span>これらを理解していれば、既知の形式について仕様書を読む際にも、未知の形式を観測する際にも、その知識を利用できる。</span></p><p><span>次の実践課題として、自分で生成した画像や音声ファイルを対象に、解像度や再生時間などの情報を、既存の画像・音声解析ライブラリを使用せずに取得するプログラムを作成してみるとよい。</span></p><p><span>最初から形式全体を解析する必要はない。</span></p><p><span>必要な情報を取り出すために、どの構造まで理解すればよいのかを判断することも技術の一つである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-15" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-db5f7c51-057"><span>15. ファイルを利用する側から、解釈する側へ</span></h2><p><span>通常、利用者はソフトウェアが提供する機能を通じてファイルを扱う。</span></p><p><span>しかし、ファイルの構造と解釈規則が分かれば、そのソフトウェアに依存せず情報を取得できる場合がある。</span></p><p><span>今回行ったのは、以下の一連の作業である。</span></p><div><div>text</div><pre><code>サンプルの取得
+        <span style="color: rgb(92, 42, 133);">print</span>(name, <span style="color: rgb(36, 96, 59);">"ACCEPT"</span>)
+    <span style="color: rgb(92, 42, 133);">except</span> ValueError as error:
+        <span style="color: rgb(92, 42, 133);">print</span>(name, <span style="color: rgb(36, 96, 59);">"REJECT"</span>, str(error))</code></pre></div><p><span>解析対象だけでなく、解析に使用するツールも検証対象になる。</span></p><p><span>ツールの出力が常に正しいという前提で調査を進めると、ツール自身の誤りを対象の仕様だと誤認する可能性があるからだ。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. 既存のファイル形式へ応用する</span></h2><p><span>今回の解析方法は、独自の設定ファイルに限定されない。</span></p><p><span>画像、音声、動画、ゲームのセーブデータ、機器のログ、アーカイブ形式などにも共通する考え方がある。</span></p><p><span>例えば、PNG形式にはシグネチャとチャンク構造が存在する。</span></p><p><span>WAV形式ではRIFFチャンクを利用してデータを管理する。</span></p><p><span>MP4形式では、Boxと呼ばれる構造が階層的に配置される。</span></p><p><span>形式ごとの詳細は異なるが、調査する際の着眼点には共通性がある。</span></p><p><span>識別子、長さ、開始位置、終端位置、階層、データ型、バイトオーダー、整合性検証。</span></p><p><span>これらを理解していれば、既知の形式について仕様書を読む際にも、未知の形式を観測する際にも、その知識を利用できる。</span></p><p><span>次の実践課題として、自分で生成した画像や音声ファイルを対象に、解像度や再生時間などの情報を、既存の画像・音声解析ライブラリを使用せずに取得するプログラムを作成してみるとよい。</span></p><p><span>最初から形式全体を解析する必要はない。</span></p><p><span>必要な情報を取り出すために、どの構造まで理解すればよいのかを判断することも技術の一つである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. ファイルを利用する側から、解釈する側へ</span></h2><p><span>通常、利用者はソフトウェアが提供する機能を通じてファイルを扱う。</span></p><p><span>しかし、ファイルの構造と解釈規則が分かれば、そのソフトウェアに依存せず情報を取得できる場合がある。</span></p><p><span>今回行ったのは、以下の一連の作業である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>サンプルの取得
     ↓
 バイナリデータの観測
     ↓
@@ -233,4 +233,4 @@ cases = {
     ↓
 独自パーサーの実装
     ↓
-解析ツールの検証</code></pre></div><p><span>ファイルは、特定のソフトウェアだけが理解できる不可解な物体ではない。</span></p><p><span>その形式がどの程度解析可能かは、構造、暗号化、利用できるサンプル、観測条件などによって異なる。</span></p><p><span>それでも、既存のソフトウェアが何らかの規則によってデータを解釈しているという事実は変わらない。</span></p><p><span>その規則を調べ、自分自身で実装する。</span></p><p><span>手元に存在していたファイルが、単なる利用対象から、新しいプログラムを作るための技術資料に変わるのである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a id="nekojiro-jump-16" class="nekojiro-toc-anchor" rel="noopener noreferrer"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2 id="section-36239926-064"><span>参考資料</span></h2><ul><li><p><span>Python — struct：バイト列をパックされたバイナリデータとして解釈する</span><br><a href="https://docs.python.org/ja/3/library/struct.html" rel="noopener noreferrer"><span>https://docs.python.org/ja/3/library/struct.html</span></a></p></li><li><p><span>Python — zlib：圧縮ライブラリ</span><br><a href="https://docs.python.org/ja/3/library/zlib.html" rel="noopener noreferrer"><span>https://docs.python.org/ja/3/library/zlib.html</span></a></p></li><li><p><span>Python — hashlib：セキュアハッシュおよびメッセージダイジェスト</span><br><a href="https://docs.python.org/ja/3/library/hashlib.html" rel="noopener noreferrer"><span>https://docs.python.org/ja/3/library/hashlib.html</span></a></p></li><li><p><span>W3C — Portable Network Graphics Specification</span><br><a href="https://www.w3.org/TR/png/" rel="noopener noreferrer"><span>https://www.w3.org/TR/png/</span></a></p></li><li><p><span>Microsoft — Resource Interchange File Format</span><br><a href="https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-" rel="noopener noreferrer"><span>https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
+解析ツールの検証</code></pre></div><p><span>ファイルは、特定のソフトウェアだけが理解できる不可解な物体ではない。</span></p><p><span>その形式がどの程度解析可能かは、構造、暗号化、利用できるサンプル、観測条件などによって異なる。</span></p><p><span>それでも、既存のソフトウェアが何らかの規則によってデータを解釈しているという事実は変わらない。</span></p><p><span>その規則を調べ、自分自身で実装する。</span></p><p><span>手元に存在していたファイルが、単なる利用対象から、新しいプログラムを作るための技術資料に変わるのである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><span>Python — struct：バイト列をパックされたバイナリデータとして解釈する</span><br/><a href="https://docs.python.org/ja/3/library/struct.html" rel="noopener noreferrer" style="overflow-wrap: anywhere !important; white-space: normal !important;"><span>https://docs.python.org/ja/3/library/struct.html</span></a></p></li><li><p><span>Python — zlib：圧縮ライブラリ</span><br/><a href="https://docs.python.org/ja/3/library/zlib.html" rel="noopener noreferrer" style="overflow-wrap: anywhere !important; white-space: normal !important;"><span>https://docs.python.org/ja/3/library/zlib.html</span></a></p></li><li><p><span>Python — hashlib：セキュアハッシュおよびメッセージダイジェスト</span><br/><a href="https://docs.python.org/ja/3/library/hashlib.html" rel="noopener noreferrer" style="overflow-wrap: anywhere !important; white-space: normal !important;"><span>https://docs.python.org/ja/3/library/hashlib.html</span></a></p></li><li><p><span>W3C — Portable Network Graphics Specification</span><br/><a href="https://www.w3.org/TR/png/" rel="noopener noreferrer" style="overflow-wrap: anywhere !important; white-space: normal !important;"><span>https://www.w3.org/TR/png/</span></a></p></li><li><p><span>Microsoft — Resource Interchange File Format</span><br/><a href="https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-" rel="noopener noreferrer" style="overflow-wrap: anywhere !important; white-space: normal !important;"><span>https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
