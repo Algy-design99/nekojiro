@@ -1,15 +1,27 @@
 [
   {
     "site": "research",
+    "id": "1796328198403",
+    "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-03T20:03:53.117Z",
+    "updatedAt": "2026-12-04T13:15:57.078Z",
+    "revision": 7,
+    "publishedAt": "2026-12-04T13:15:57.136Z"
+  },
+  {
+    "site": "research",
     "id": "1796387790000",
     "title": "プログラムは想定外の入力をどこまで処理できるのか ―― 入力空間の探索から潜在的な不具合を発見する",
     "category": "テクノロジー",
     "category_name": "テクノロジー",
     "status": "published",
     "createdAt": "2026-12-04T12:36:30.000Z",
-    "updatedAt": "2026-12-04T12:36:30.000Z",
-    "revision": 1,
-    "publishedAt": "2026-12-04T12:36:30.000Z"
+    "updatedAt": "2026-12-04T13:15:42.255Z",
+    "revision": 3,
+    "publishedAt": "2026-12-04T13:15:42.334Z"
   },
   {
     "site": "research",
@@ -22,18 +34,6 @@
     "updatedAt": "2026-12-04T06:28:36.000Z",
     "revision": 1,
     "publishedAt": "2026-12-04T06:28:36.000Z"
-  },
-  {
-    "site": "research",
-    "id": "1796328198403",
-    "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
-    "category": "歴史",
-    "category_name": "歴史",
-    "status": "published",
-    "createdAt": "2026-12-03T20:03:53.117Z",
-    "updatedAt": "2026-12-04T06:06:40.136Z",
-    "revision": 5,
-    "publishedAt": "2026-12-04T06:06:40.223Z"
   },
   {
     "site": "research",
