@@ -281,6 +281,61 @@ body { font-family: var(--neko-sans); }
 }
 .reading-body .research-table-scroll { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
 
+/* Framed examples in imported research articles. */
+.reading-body .research-example-frame {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 1.2em 0;
+  overflow: hidden;
+  border: 1px solid #a9aaa3;
+  border-radius: 17px;
+  background: #f7f7f7;
+  color: #252525;
+}
+.reading-body .research-diagram-frame { border-color: #87988c; }
+.reading-body .research-example-label {
+  padding: 14px 17px 5px;
+  font: 600 13px / 1.3 system-ui, sans-serif;
+}
+.reading-body .research-example-frame > pre {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 12px 17px 17px;
+  tab-size: 4;
+  font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace;
+  white-space: pre;
+  background: transparent;
+  color: inherit;
+}
+.reading-body .research-example-frame > pre > code {
+  font: inherit;
+  white-space: inherit;
+  background: transparent;
+  color: inherit;
+}
+.reading-body .research-example-table { margin: 1.15em 0; }
+.reading-body .research-example-table > table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  line-height: 1.55;
+}
+.reading-body .research-example-table :is(td, th) {
+  padding: .5em .65em;
+  border: 1px solid #d8d8d8;
+}
+.reading-body .research-inline-code {
+  padding: .08em .3em;
+  border-radius: 4px;
+  background: #f7f7f7;
+  color: #252525;
+  font: .91em Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
 /* Match the source site's reading column for imported research articles. */
 .page-article .reading-page:has(.research-lb-parity) {
   width: 100%;
