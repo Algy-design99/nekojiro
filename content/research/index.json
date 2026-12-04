@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1796328198403",
+    "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
+    "category": "歴史",
+    "category_name": "歴史",
+    "status": "published",
+    "createdAt": "2026-12-03T20:03:53.117Z",
+    "updatedAt": "2026-12-04T06:04:27.577Z",
+    "revision": 4,
+    "publishedAt": "2026-12-04T06:04:27.651Z"
+  },
+  {
+    "site": "research",
     "id": "1796332423824",
     "title": "プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する",
     "category": "歴史",
@@ -22,18 +34,6 @@
     "updatedAt": "2026-12-03T20:59:43.947Z",
     "revision": 4,
     "publishedAt": "2026-12-03T20:59:44.037Z"
-  },
-  {
-    "site": "research",
-    "id": "1796328198403",
-    "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
-    "category": "歴史",
-    "category_name": "歴史",
-    "status": "published",
-    "createdAt": "2026-12-03T20:03:53.117Z",
-    "updatedAt": "2026-12-03T20:34:14.184Z",
-    "revision": 2,
-    "publishedAt": "2026-12-03T20:34:14.265Z"
   },
   {
     "site": "research",
