@@ -1,6 +1,30 @@
 [
   {
     "site": "research",
+    "id": "1796330059854",
+    "title": "ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-03T20:34:40.497Z",
+    "updatedAt": "2026-12-04T13:16:44.950Z",
+    "revision": 6,
+    "publishedAt": "2026-12-04T13:16:45.009Z"
+  },
+  {
+    "site": "research",
+    "id": "1796332423824",
+    "title": "プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-03T21:15:22.236Z",
+    "updatedAt": "2026-12-04T13:16:20.713Z",
+    "revision": 8,
+    "publishedAt": "2026-12-04T13:16:20.774Z"
+  },
+  {
+    "site": "research",
     "id": "1796328198403",
     "title": "ソフトウェアは起動してから何をしているのか ―― 画面に現れない処理を観測する",
     "category": "テクノロジー",
@@ -34,30 +58,6 @@
     "updatedAt": "2026-12-04T06:28:36.000Z",
     "revision": 1,
     "publishedAt": "2026-12-04T06:28:36.000Z"
-  },
-  {
-    "site": "research",
-    "id": "1796332423824",
-    "title": "プログラム同士は何を話しているのか ―― 通信の観測からプロトコルの構造を解明する",
-    "category": "歴史",
-    "category_name": "歴史",
-    "status": "published",
-    "createdAt": "2026-12-03T21:15:22.236Z",
-    "updatedAt": "2026-12-04T06:02:40.780Z",
-    "revision": 6,
-    "publishedAt": "2026-12-04T06:02:40.859Z"
-  },
-  {
-    "site": "research",
-    "id": "1796330059854",
-    "title": "ファイルの中身は誰が決めているのか ―― 仕様書のないデータ構造を読み解く",
-    "category": "歴史",
-    "category_name": "歴史",
-    "status": "published",
-    "createdAt": "2026-12-03T20:34:40.497Z",
-    "updatedAt": "2026-12-03T20:59:43.947Z",
-    "revision": 4,
-    "publishedAt": "2026-12-03T20:59:44.037Z"
   },
   {
     "site": "research",
