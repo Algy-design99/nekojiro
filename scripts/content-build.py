@@ -81,6 +81,10 @@ def render_research():
   filename='managed-'+d['id']+'.html'
   body=d['body']
   body_parts=Parts(body)
+  # Open existing editor-generated outlines without rewriting saved articles.
+  outline_starts=[node['inner']-1 for node in body_parts.nodes if node['tag']=='details' and 'research-toc' in node['attrs'].get('class','').split() and 'open' not in node['attrs']]
+  for start in sorted(outline_starts,reverse=True):
+   body=body[:start]+' open'+body[start:]
   title_image=next((node for node in body_parts.nodes if node['tag']=='figure' and 'research-title-image' in node['attrs'].get('class','').split()),None)
   covers=[node for node in body_parts.nodes if node['tag']=='figure' and 'research-cover' in node['attrs'].get('class','').split()]
   cover=body_parts.inside(title_image or covers[0]) if title_image or covers else ''

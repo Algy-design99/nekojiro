@@ -147,7 +147,7 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
     if (toc.checked && headings.length) {
       const expanded=!!body.querySelector('.research-lb-parity');
       const details=expanded?element('div',undefined,{id:'nekojiro-toc',class:'research-toc'}):
-        element('details', undefined, {class:'research-toc'});
+        element('details', undefined, {class:'research-toc',open:''});
       const list = element('ol');
       details.append(expanded?element('div','目次',{class:'nekojiro-toc-title'}):element('summary','目次'),list);
       for (const heading of headings) {
