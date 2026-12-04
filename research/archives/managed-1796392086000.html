@@ -1,0 +1,1130 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>入力されたデータはプログラムのどこまで影響するのか ―― 情報の伝播を追跡し、処理の依存関係を復元する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=51ff8366fcb7"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796392086000.html"><meta property="og:type" content="article"><meta property="og:title" content="入力されたデータはプログラムのどこまで影響するのか ―― 情報の伝播を追跡し、処理の依存関係を復元する"><meta property="og:description" content="プログラムに入力されたデータは、必ずしも入力時の形を維持しているわけではない。 ファイルから読み込まれたバイト列は整数へ変換され、整数は算術演算に使用され、その結果は条件分岐やメモリ上の位置を決定する。 さらに、その条件分岐によって、別のデータが生成される場合もある。 この過程で"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796392086000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/b/3b50f9c4-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T13:48:06.000Z">2026/12/04</time><h1 itemprop="headline">入力されたデータはプログラムのどこまで影響するのか ―― 情報の伝播を追跡し、処理の依存関係を復元する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/b/3b50f9c4-s.png" alt="入力されたデータはプログラムのどこまで影響するのか ―― 情報の伝播を追跡し、処理の依存関係を復元する" loading="eager"></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. データは処理される過程で姿を変える</a></li><li><a href="#nekojiro-jump-2">2. 値の一致と情報の依存関係は異なる</a></li><li><a href="#nekojiro-jump-3">3. テイント解析とは何か</a></li><li><a href="#nekojiro-jump-4">4. 追跡対象の粒度を決定する</a></li><li><a href="#nekojiro-jump-5">5. テイント集合による情報の表現</a></li><li><a href="#nekojiro-jump-6">6. テイント付き整数を実装する</a></li><li><a href="#nekojiro-jump-7">7. 情報の伝播を観測する</a></li><li><a href="#nekojiro-jump-8">8. バイナリファイルにラベルを付与する</a></li><li><a href="#nekojiro-jump-9">9. 実験用のデータ処理プログラムを構築する</a></li><li><a href="#nekojiro-jump-10">10. 出力から入力フィールドを逆引きする</a></li><li><a href="#nekojiro-jump-11">11. テイント集合はビットマップとして表現できる</a></li><li><a href="#nekojiro-jump-12">12. 単純な伝播規則には過剰近似が存在する</a></li><li><a href="#nekojiro-jump-13">13. 演算の意味を利用してテイントを精密化する</a></li><li><a href="#nekojiro-jump-14">14. 制御フローを介して情報が伝播する</a></li><li><a href="#nekojiro-jump-15">15. 制御依存関係を追跡する</a></li><li><a href="#nekojiro-jump-16">16. ポストドミネータによって条件の影響範囲を調べる</a></li><li><a href="#nekojiro-jump-17">17. ポストドミネータを独自に計算する</a></li><li><a href="#nekojiro-jump-18">18. プログラムスライシングとは何か</a></li><li><a href="#nekojiro-jump-19">19. 値の依存関係をグラフとして保存する</a></li><li><a href="#nekojiro-jump-20">20. 後方スライスと前方スライスを取得する</a></li><li><a href="#nekojiro-jump-21">21. 依存グラフを可視化する</a></li><li><a href="#nekojiro-jump-22">22. メモリ上の位置と値の依存関係を区別する</a></li><li><a href="#nekojiro-jump-23">23. メモリの別名参照という問題</a></li><li><a href="#nekojiro-jump-24">24. シャドウメモリによる追跡</a></li><li><a href="#nekojiro-jump-25">25. レジスタの部分的な更新を考える</a></li><li><a href="#nekojiro-jump-26">26. Pythonバイトコードから処理構造を観測する</a></li><li><a href="#nekojiro-jump-27">27. 抽象構文木から依存関係を取得する</a></li><li><a href="#nekojiro-jump-28">28. ASTから依存グラフを自動生成する</a></li><li><a href="#nekojiro-jump-29">29. 動的解析と静的解析の結果は一致するとは限らない</a></li><li><a href="#nekojiro-jump-30">30. 抽象解釈としてのテイント解析</a></li><li><a href="#nekojiro-jump-31">31. SMTソルバーによって本当の依存関係を検証する</a></li><li><a href="#nekojiro-jump-32">32. ビット単位で意味上の依存関係を調べる</a></li><li><a href="#nekojiro-jump-33">33. 実際のバイナリ解析環境との接続</a></li><li><a href="#nekojiro-jump-34">34. 解析結果の正しさを検証する</a></li><li><a href="#nekojiro-jump-35">35. 解析結果を入力フィールドの推定へ利用する</a></li><li><a href="#nekojiro-jump-36">36. これまでの技術を一つの解析体系として接続する</a></li><li><a href="#nekojiro-jump-37">37. プログラムの内部には値だけでなく関係が存在する</a></li><li><a href="#nekojiro-jump-38">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><br/>1. データは処理される過程で姿を変える</h2><p>プログラムに入力されたデータは、必ずしも入力時の形を維持しているわけではない。</p><p>ファイルから読み込まれたバイト列は整数へ変換され、整数は算術演算に使用され、その結果は条件分岐やメモリ上の位置を決定する。</p><p>さらに、その条件分岐によって、別のデータが生成される場合もある。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">入力されたバイト列
+        ↓
+データ型への変換
+        ↓
+算術演算
+        ↓
+条件判定
+        ↓
+内部状態の変更
+        ↓
+出力データの生成</code></pre></div><p>この過程では、入力されたデータの具体的な値が失われても、そのデータが処理に与えた影響は残る。</p><p>例えば、ある数値を入力した結果として、画面に「正常」という文字列が表示されたとする。</p><p>入力された数値と「正常」という文字列には、バイト列としての共通性は存在しない。</p><p>しかし、その文字列が選択された理由は、入力された数値に依存している。</p><p>プログラムの内部構造を理解するには、値そのものを観測するだけでなく、値と値の間に存在する依存関係を調べる必要がある。</p><p>今回は、その依存関係を機械的に追跡する仕組みを構築する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>2. 値の一致と情報の依存関係は異なる</h2><p>次のコードを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">a = 100
+b = 100
+
+c = a + 20
+d = b + 20</code></pre></div><p>cとdは、どちらも120になる。</p><p>しかし、cはaに依存し、dはbに依存している。</p><p>値が一致していることは、同じ情報から生成されたことを意味しない。</p><p>逆に、以下のような処理も存在する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">a = 100
+b = a * 3
+c = b ^ 0xFF</code></pre></div><p>a、b、cの値は異なる。</p><p>それでも、cは間接的にaへ依存している。</p><p>この関係をグラフとして表現すると、以下のようになる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">a = 100
+    |
+    v
+b = a * 3
+    |
+    v
+c = b XOR 255</code></pre></div><p>プログラム内の値を単なる数値として扱うのではなく、その値が何に由来するのかという情報を付加する。</p><p>これが、情報フロー解析の基本的な考え方である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>3. テイント解析とは何か</h2><p>テイント解析（Taint Analysis）とは、特定のデータに識別情報を付与し、その情報がプログラム内でどのように伝播するのかを追跡する解析手法である。</p><p>一般的には、以下の概念を使用する。</p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">概念</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">意味</th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Source</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">追跡を開始する情報源</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Taint Label</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">情報源を識別するラベル</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Propagation</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">演算などによるラベルの伝播</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Sink</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">情報が到達する観測対象</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Sanitization</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">特定の安全性条件を満たすための処理</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Implicit Flow</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">制御フローを介した間接的な情報伝播</td></tr></tbody></table></div><p>Sourceには、ファイル、ネットワーク通信、ユーザー入力、環境変数などが該当する。</p><p>Sinkには、画面出力、ファイルへの書き込み、外部通信、条件判定などを設定できる。</p><p>ただし、テイントが付与されていること自体は、その値が危険であることを意味しない。</p><p>テイントとは、基本的には情報の由来を表現するための抽象的な属性である。</p><p>また、入力検証が成功したからといって、情報の由来そのものが消滅するわけでもない。</p><p>安全性の判定と、情報源の追跡は区別する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>4. 追跡対象の粒度を決定する</h2><p>例えば、16バイトのファイルを入力した場合、ファイル全体に一つのラベルを付与する方法がある。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Input File → Label A</code></pre></div><p>この方法では、出力が入力ファイルに依存していることは判断できる。</p><p>しかし、ファイル内のどの位置に依存しているのかまでは分からない。</p><p>そこで、各バイトに異なるラベルを付与する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Offset 0x00 → T0
+Offset 0x01 → T1
+Offset 0x02 → T2
+Offset 0x03 → T3
+...
+Offset 0x0F → T15</code></pre></div><p>さらに細かく、ビット単位で追跡することも可能である。</p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">追跡単位</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">特徴</th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">ファイル単位</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">追跡コストが小さい</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">フィールド単位</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">データ構造との対応が容易</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">バイト単位</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">バイナリ解析に適している</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">ビット単位</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">ビット演算の詳細な追跡が可能</td></tr></tbody></table></div><p>追跡の粒度を細かくすると、得られる情報量は増加する。</p><p>一方で、演算ごとに管理する情報も増加する。</p><p>解析精度と計算コストの関係を考慮する必要がある。</p><p>今回の実験では、入力バイト単位のラベルを使用する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>5. テイント集合による情報の表現</h2><p>通常の整数は、値だけを保持する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Value = 100</code></pre></div><p>今回の実験では、値と依存元の集合を組み合わせる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Value = 100
+Sources = {T0, T1}</code></pre></div><p>二つの値を加算した場合を考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">A = (10, {T0})
+B = (20, {T1})</code></pre></div><p>加算結果は以下のように表現できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">A + B = (30, {T0, T1})</code></pre></div><p>具体的な数値演算とは別に、依存元の集合に対して和集合を計算する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Sources(Result) =
+    Sources(A) ∪ Sources(B)</code></pre></div><p>このような規則を、テイント伝播規則と呼ぶ。</p><p>ただし、すべての演算を単純な和集合で処理すると、実際には存在しない依存関係まで残る場合がある。</p><p>この問題については後ほど扱う。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>6. テイント付き整数を実装する</h2><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">taint.py</code> として保存する。</p><p>Pythonの整数に、入力元を表すラベル集合を付加する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from dataclasses import dataclass
+
+MASK32 = 0xFFFFFFFF
+
+
+@dataclass(frozen=True)
+class Taint:
+    value: int
+    sources: frozenset = frozenset()
+
+    def __post_init__(self):
+        object.__setattr__(
+            self,
+            "value",
+            self.value &amp; MASK32
+        )
+
+        object.__setattr__(
+            self,
+            "sources",
+            frozenset(self.sources)
+        )
+
+    @staticmethod
+    def wrap(other):
+        if isinstance(other, Taint):
+            return other
+
+        return Taint(other)
+
+    def combine(self, other, operation):
+        other = self.wrap(other)
+
+        return Taint(
+            operation(
+                self.value,
+                other.value
+            ),
+            self.sources | other.sources
+        )
+
+    def __add__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a + b
+        )
+
+    def __sub__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a - b
+        )
+
+    def __mul__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a * b
+        )
+
+    def __xor__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a ^ b
+        )
+
+    def __and__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a &amp; b
+        )
+
+    def __or__(self, other):
+        return self.combine(
+            other,
+            lambda a, b: a | b
+        )
+
+    def __lshift__(self, count):
+        if not isinstance(count, int):
+            raise TypeError(
+                "Constant shift required"
+            )
+
+        if not 0 &lt;= count &lt; 32:
+            raise ValueError(
+                "Invalid shift count"
+            )
+
+        return Taint(
+            self.value &lt;&lt; count,
+            self.sources
+        )
+
+    def __rshift__(self, count):
+        if not isinstance(count, int):
+            raise TypeError(
+                "Constant shift required"
+            )
+
+        if not 0 &lt;= count &lt; 32:
+            raise ValueError(
+                "Invalid shift count"
+            )
+
+        return Taint(
+            self.value &gt;&gt; count,
+            self.sources
+        )
+
+    def describe(self):
+        return {
+            "value": self.value,
+            "hex": f"0x{self.value:08X}",
+            "sources": sorted(self.sources)
+        }</code></pre></div><p>このクラスでは、整数を符号なし32ビットのビットベクトルとして扱う。</p><p>Pythonの通常の整数は任意精度であるため、各演算結果に対して32ビットのマスクを適用している。</p><p>これは、第4回で扱った機械語上の整数演算と対応付けるためである。</p><p>なお、今回実装したのは限定的な演算モデルであり、Pythonのすべての演算や型を追跡できるものではない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>7. 情報の伝播を観測する</h2><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">experiment.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+a = Taint(10, {0})
+b = Taint(20, {1})
+c = Taint(30, {2})
+
+x = a + b
+y = x * c
+z = y ^ 0xFF
+
+for name, value in (
+    ("a", a),
+    ("b", b),
+    ("c", c),
+    ("x", x),
+    ("y", y),
+    ("z", z)
+):
+    print(name, value.describe())</code></pre></div><p>実行する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">py experiment.py</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">a: Value=10  Sources=[0]
+b: Value=20  Sources=[1]
+c: Value=30  Sources=[2]
+
+x: Value=30  Sources=[0, 1]
+y: Value=900 Sources=[0, 1, 2]
+z: Value=891 Sources=[0, 1, 2]</code></pre></div><p>実際の出力は辞書形式となる。</p><p>定数である <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">0xFF</code> には入力元のラベルが存在しない。</p><p>したがって、XOR演算によって具体的な値は変化するものの、新しい入力元は追加されない。</p><p>値の変化と情報源の変化を、それぞれ独立して観測できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>8. バイナリファイルにラベルを付与する</h2><p>第2回では、バイナリファイルの構造を解析した。</p><p>今回は、ファイル内の位置を保持したまま、そのデータを整数へ変換する。</p><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">tracked_input.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+
+def mark_bytes(data):
+    return [
+        Taint(value, {offset})
+        for offset, value
+        in enumerate(data)
+    ]
+
+
+def read_u16_le(data, offset):
+    if offset &lt; 0 or offset + 2 &gt; len(data):
+        raise ValueError("Invalid offset")
+
+    return (
+        data[offset]
+        | (data[offset + 1] &lt;&lt; 8)
+    )
+
+
+def read_u32_le(data, offset):
+    if offset &lt; 0 or offset + 4 &gt; len(data):
+        raise ValueError("Invalid offset")
+
+    result = Taint(0)
+
+    for i in range(4):
+        result = result | (
+            data[offset + i] &lt;&lt; (i * 8)
+        )
+
+    return result</code></pre></div><p>例えば、以下のバイト列を入力する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">34 12 78 56</code></pre></div><p>16ビット整数として読み取ると、以下の二つの値になる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">0x1234
+0x5678</code></pre></div><p>しかし、今回の実装では値だけでなく、それぞれがファイル内のどの位置に由来するのかも取得できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from tracked_input import (
+    mark_bytes,
+    read_u16_le
+)
+
+data = mark_bytes(
+    bytes.fromhex("34 12 78 56")
+)
+
+a = read_u16_le(data, 0)
+b = read_u16_le(data, 2)
+
+print(a.describe())
+print(b.describe())</code></pre></div><p>期待される依存関係は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">0x1234 → Offsets [0, 1]
+0x5678 → Offsets [2, 3]</code></pre></div><p>バイト列が整数へ変換されても、元のファイル内位置を追跡できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>9. 実験用のデータ処理プログラムを構築する</h2><p>今回は、画像の寸法や表示設定を表現する簡易的なバイナリ形式を定義する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Offset  Size  Field
+-------------------------
+0x00    2     Width
+0x02    2     Height
+0x04    1     Channels
+0x05    1     Quality
+0x06    2     Identifier</code></pre></div><p>サンプルデータを生成する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">import struct
+
+from pathlib import Path
+
+data = struct.pack(
+    "&lt;HHBBH",
+    1920,
+    1080,
+    4,
+    80,
+    123
+)
+
+Path("sample.bin").write_bytes(data)
+
+print(data.hex(" "))</code></pre></div><p>生成されるバイト列は以下となる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">80 07 38 04 04 50 7B 00</code></pre></div><p>このデータから、画素数、展開後のデータサイズ、品質設定を含む評価値を計算する。</p><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">analyze_image.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from pathlib import Path
+
+from tracked_input import (
+    mark_bytes,
+    read_u16_le
+)
+
+raw = Path("sample.bin").read_bytes()
+
+if len(raw) != 8:
+    raise ValueError("Invalid input size")
+
+data = mark_bytes(raw)
+
+width = read_u16_le(data, 0)
+height = read_u16_le(data, 2)
+
+channels = data[4]
+quality = data[5]
+
+identifier = read_u16_le(data, 6)
+
+pixels = width * height
+
+decoded_size = pixels * channels
+
+score = pixels + quality * 1000
+
+results = {
+    "width": width,
+    "height": height,
+    "channels": channels,
+    "quality": quality,
+    "identifier": identifier,
+    "pixels": pixels,
+    "decoded_size": decoded_size,
+    "score": score
+}
+
+for name, value in results.items():
+    print(name, value.describe())</code></pre></div><p>このプログラムは実際の画像を展開するものではない。</p><p>画像のメタデータに相当する値から、依存関係を観測するための実験モデルである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>10. 出力から入力フィールドを逆引きする</h2><p>先ほどのプログラムから得られる依存関係を整理する。</p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">出力</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">計算結果</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">依存する入力オフセット</th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">width</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">1920</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">0, 1</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">height</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">1080</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">2, 3</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">channels</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">4</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">4</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">quality</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">80</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">5</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">identifier</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">123</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">6, 7</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">pixels</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">2073600</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">0, 1, 2, 3</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">decoded_size</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">8294400</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">0, 1, 2, 3, 4</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">score</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">2153600</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">0, 1, 2, 3, 5</td></tr></tbody></table></div><p>例えば、decoded_sizeの値が異常だった場合、調査対象となる入力位置を以下に絞ることができる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">0x00 ～ 0x04</code></pre></div><p>品質設定や識別番号は、今回の計算結果には直接関係していない。</p><p>逆に、入力オフセット5を起点とすれば、その値がqualityとscoreに影響することが分かる。</p><p>このように、情報の伝播を追跡することで、入力と出力の関係を双方向から調査できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>11. テイント集合はビットマップとして表現できる</h2><p>これまでの実装では、入力元をPythonの集合として保持していた。</p><p>しかし、入力元が整数の連番である場合には、ビットマップとして表現することもできる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">T0 = 00000001
+T1 = 00000010
+T2 = 00000100
+T3 = 00001000</code></pre></div><p>T0とT2に依存する値は、以下のようになる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">00000001
+OR
+00000100
+--------
+00000101</code></pre></div><p>集合の和をビット単位のOR演算へ置き換えられる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">def source_mask(offset):
+    if offset &lt; 0:
+        raise ValueError("Invalid offset")
+
+    return 1 &lt;&lt; offset
+
+
+def merge(a, b):
+    return a | b
+
+
+def decode_mask(mask):
+    result = []
+
+    while mask:
+        lowest = mask &amp; -mask
+
+        result.append(
+            lowest.bit_length() - 1
+        )
+
+        mask ^= lowest
+
+    return result
+
+
+a = source_mask(0)
+b = source_mask(5)
+c = source_mask(7)
+
+combined = merge(
+    merge(a, b),
+    c
+)
+
+print(bin(combined))
+print(decode_mask(combined))</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">0b10100001
+[0, 5, 7]</code></pre></div><p>ただし、入力が非常に大きく、依存元が疎に分布する場合には、巨大なビットマップよりも集合や圧縮表現が適している可能性がある。</p><p>テイントの表現方法も、解析対象の規模に応じて選択する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>12. 単純な伝播規則には過剰近似が存在する</h2><p>次のコードを実行する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+a = Taint(123, {0})
+
+b = a ^ a
+c = a - a
+d = a &amp; 0
+
+print(b.describe())
+print(c.describe())
+print(d.describe())</code></pre></div><p>すべての計算結果は0になる。</p><p>しかも、aがどのような値であっても結果は変化しない。</p><p>しかし、今回のテイント伝播規則では、すべての結果に入力元0が残る。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Value = 0
+Sources = [0]</code></pre></div><p>構文上はaを使用しているが、意味上はaの具体的な値に依存していない。</p><p>このように、実際には存在しない依存関係まで保持してしまう現象は、過剰テイント（Overtainting）と呼ばれる。</p><p>逆に、本来追跡すべき依存関係を失う現象は、過少テイント（Undertainting）と呼ばれる。</p><p>テイント解析によって得られたラベル集合は、必ずしも数学的に厳密な依存関係を表しているわけではない。</p><p>どのような伝播規則を使用した結果なのかを理解する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>13. 演算の意味を利用してテイントを精密化する</h2><p>単純な和集合ではなく、演算固有の性質を利用できる場合がある。</p><p>例えば、AND演算の片方が入力に依存しない定数0であれば、結果は必ず0になる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">def precise_and(a, b):
+    from taint import Taint
+
+    a = Taint.wrap(a)
+    b = Taint.wrap(b)
+
+    if not a.sources and a.value == 0:
+        return Taint(0)
+
+    if not b.sources and b.value == 0:
+        return Taint(0)
+
+    return a &amp; b</code></pre></div><p>ここで重要なのは、単に現在の値が0であるかどうかではなく、その値が入力に依存していないことも確認している点である。</p><p>入力された値が偶然0だった場合、別の入力では0以外になる可能性がある。</p><p>現在の具体値だけを理由に依存元を削除すると、解析結果が不正確になる。</p><p>同様に、同一の値を自分自身とXORする場合には、結果が常に0になる。</p><p>ただし、二つの値が現在一致していることや、同じテイント集合を持っていることだけでは、両者が同じ式を表しているとは限らない。</p><p>より厳密に処理するには、値の生成過程を表す式そのものを管理する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>14. 制御フローを介して情報が伝播する</h2><p>次のコードを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">if input_value &gt; 100:
+    result = 1
+else:
+    result = 0</code></pre></div><p>resultに代入される値は、定数1または定数0である。</p><p>単純なデータ伝播規則では、どちらの定数にも入力元のラベルは存在しない。</p><p>しかし、どちらの定数が選択されるのかは、input_valueに依存している。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Input
+  |
+  v
+Condition
+  |
+  +------ True  → result = 1
+  |
+  +------ False → result = 0</code></pre></div><p>このような情報の伝播を、暗黙的情報フロー（Implicit Information Flow）という。</p><p>明示的なデータ依存関係だけを追跡する実装では、この影響を観測できない。</p><p>例えば、以下のような処理でも同じ問題が発生する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">if temperature &gt; 30:
+    message = "HOT"
+else:
+    message = "NORMAL"</code></pre></div><p>messageにはtemperatureの数値が含まれていない。</p><p>それでも、messageを観測することで、temperatureに関する情報を得られる。</p><p>情報の伝播は、値のコピーや算術演算だけで発生するものではない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>15. 制御依存関係を追跡する</h2><p>今回は、条件判定の依存元を結果へ明示的に付加する方法を実装する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+
+def select_gt(value, limit, yes, no):
+    value = Taint.wrap(value)
+    limit = Taint.wrap(limit)
+
+    yes = Taint.wrap(yes)
+    no = Taint.wrap(no)
+
+    condition_sources = (
+        value.sources | limit.sources
+    )
+
+    selected = (
+        yes
+        if value.value &gt; limit.value
+        else no
+    )
+
+    return Taint(
+        selected.value,
+        selected.sources
+        | condition_sources
+    )
+
+
+temperature = Taint(35, {0})
+
+result = select_gt(
+    temperature,
+    30,
+    1,
+    0
+)
+
+print(result.describe())</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Value = 1
+Sources = [0]</code></pre></div><p>この実装では、選択された値だけでなく、選択条件の依存元も保持している。</p><p>ただし、両方の分岐が同じ値を返す場合などには、不要な依存関係が追加される可能性がある。</p><p>また、実際のプログラムでは条件分岐が入れ子になり、ループや例外処理も存在する。</p><p>制御依存関係を適切に追跡するには、条件の影響がどの範囲まで継続するのかを決定する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>16. ポストドミネータによって条件の影響範囲を調べる</h2><p>以下の制御フローグラフを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">        [A: 条件判定]
+           /     \
+          /       \
+       [B]        [C]
+          \       /
+           \     /
+            [D]
+             |
+            [E]</code></pre></div><p>BとCのどちらを通過しても、最終的にはDへ到達する。</p><p>あるノードXから終了ノードへ至るすべての経路がYを通過する場合、YはXをポストドミネートするという。</p><p>この例では、DはAをポストドミネートする。</p><p>Dは条件分岐の合流地点として利用できる。</p><p>単純化した制御依存追跡では、条件判定のラベルをBまたはCの実行中に保持し、Dへ到達した時点で制御コンテキストから取り除く方法が考えられる。</p><p>ただし、BやCで生成された値に付与された依存情報は、Dへ到達しても残る。</p><p>また、例外、早期リターン、終了しないループなどが存在する場合には、単純な合流地点だけで制御依存関係を処理できない。</p><p>実際の解析では、制御フローグラフの構造そのものを調査する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>17. ポストドミネータを独自に計算する</h2><p>以下は、すべてのノードが単一の終了ノードへ到達できる有限グラフを対象とした実装である。</p><p><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">postdom.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">graph = {
+    "A": {"B", "C"},
+    "B": {"D"},
+    "C": {"D"},
+    "D": {"E"},
+    "E": set()
+}
+
+nodes = set(graph)
+exit_node = "E"
+
+postdom = {
+    node: (
+        {node}
+        if node == exit_node
+        else set(nodes)
+    )
+    for node in nodes
+}
+
+changed = True
+
+while changed:
+    changed = False
+
+    for node in sorted(nodes):
+        if node == exit_node:
+            continue
+
+        successors = graph[node]
+
+        common = set.intersection(
+            *[
+                postdom[successor]
+                for successor in successors
+            ]
+        )
+
+        updated = {node} | common
+
+        if updated != postdom[node]:
+            postdom[node] = updated
+            changed = True
+
+for node in sorted(nodes):
+    print(
+        node,
+        sorted(postdom[node])
+    )</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">A ['A', 'D', 'E']
+B ['B', 'D', 'E']
+C ['C', 'D', 'E']
+D ['D', 'E']
+E ['E']</code></pre></div><p>初期状態では、終了ノード以外のすべてのノードに対して、全ノードを候補として設定する。</p><p>その後、後続ノードの集合の共通部分を計算し、候補を絞り込む。</p><p>集合が変化しなくなるまで反復する。</p><p>このように、解析結果が変化しなくなる状態を求める計算は、不動点計算（Fixed-point Computation）と呼ばれる。</p><p>コンパイラや静的解析器では、制御フローやデータフローの解析に、この種の反復計算が利用される。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>18. プログラムスライシングとは何か</h2><p>大規模なプログラムには、調査対象の出力に関係しない処理が大量に存在する。</p><p>例えば、以下の処理を考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">width = read_width()
+height = read_height()
+
+quality = read_quality()
+identifier = read_identifier()
+
+pixels = width * height
+
+size = pixels * 4
+
+display(identifier)
+display(quality)
+display(size)</code></pre></div><p>sizeの計算だけを理解したい場合、qualityやidentifierに関する処理は直接必要ない。</p><p>対象となる値に影響する命令だけを抽出する方法を、後方スライシング（Backward Slicing）という。</p><p>逆に、特定の入力や命令が、どの後続処理へ影響するのかを抽出する方法を、前方スライシング（Forward Slicing）という。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Backward Slicing
+
+出力
+  ↑
+依存する演算
+  ↑
+依存する入力</code></pre></div><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Forward Slicing
+
+入力
+  ↓
+影響を受ける演算
+  ↓
+影響を受ける出力</code></pre></div><p>スライシングを利用することで、プログラム全体ではなく、調査対象に関連する部分へ分析を集中させることができる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>19. 値の依存関係をグラフとして保存する</h2><p>テイント集合だけでは、どのような演算を経由して情報が伝播したのかまでは分からない。</p><p>そこで、各演算をグラフ上のノードとして保存する。</p><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">dependency.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Node:
+    name: str
+    operation: str
+    parents: tuple
+
+
+class DependencyGraph:
+    def __init__(self):
+        self.nodes = {}
+
+    def add(
+        self,
+        name,
+        operation,
+        parents=()
+    ):
+        if name in self.nodes:
+            raise ValueError(
+                "Duplicate node"
+            )
+
+        for parent in parents:
+            if parent not in self.nodes:
+                raise ValueError(
+                    f"Unknown parent: {parent}"
+                )
+
+        self.nodes[name] = Node(
+            name,
+            operation,
+            tuple(parents)
+        )
+
+    def backward_slice(self, target):
+        if target not in self.nodes:
+            raise KeyError(target)
+
+        visited = set()
+        pending = [target]
+
+        while pending:
+            current = pending.pop()
+
+            if current in visited:
+                continue
+
+            visited.add(current)
+
+            pending.extend(
+                self.nodes[current].parents
+            )
+
+        return visited
+
+    def forward_slice(self, source):
+        if source not in self.nodes:
+            raise KeyError(source)
+
+        children = {
+            name: set()
+            for name in self.nodes
+        }
+
+        for name, node in self.nodes.items():
+            for parent in node.parents:
+                children[parent].add(name)
+
+        visited = set()
+        pending = [source]
+
+        while pending:
+            current = pending.pop()
+
+            if current in visited:
+                continue
+
+            visited.add(current)
+
+            pending.extend(
+                children[current]
+            )
+
+        return visited</code></pre></div><p>この実装では、各ノードを一度だけ定義できる。</p><p>同一の変数へ複数回代入する場合には、それぞれ異なるノード名を与える必要がある。</p><p>これは、第4回で扱ったSSA形式に近い考え方である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>20. 後方スライスと前方スライスを取得する</h2><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from dependency import DependencyGraph
+
+graph = DependencyGraph()
+
+graph.add("width", "INPUT")
+graph.add("height", "INPUT")
+graph.add("channels", "INPUT")
+graph.add("quality", "INPUT")
+graph.add("identifier", "INPUT")
+
+graph.add(
+    "pixels",
+    "MUL",
+    ("width", "height")
+)
+
+graph.add(
+    "decoded_size",
+    "MUL",
+    ("pixels", "channels")
+)
+
+graph.add(
+    "quality_score",
+    "MUL",
+    ("quality",)
+)
+
+graph.add(
+    "score",
+    "ADD",
+    ("pixels", "quality_score")
+)
+
+print(
+    "Backward:",
+    sorted(
+        graph.backward_slice(
+            "decoded_size"
+        )
+    )
+)
+
+print(
+    "Forward:",
+    sorted(
+        graph.forward_slice(
+            "width"
+        )
+    )
+)</code></pre></div><p>期待される結果は以下となる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Backward:
+channels
+decoded_size
+height
+pixels
+width
+
+Forward:
+decoded_size
+pixels
+score
+width</code></pre></div><p>後方スライスでは、decoded_sizeを生成するために必要なノードを抽出している。</p><p>前方スライスでは、widthから影響が伝播するノードを抽出している。</p><p>今回の実装は明示的なデータ依存グラフを対象としており、条件分岐の制御依存関係やメモリの別名参照までは自動的に解析していない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>21. 依存グラフを可視化する</h2><p>依存関係をテキストだけで管理するのではなく、グラフとして出力する。</p><p>以下のメソッドをDependencyGraphクラスへ追加する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">def to_dot(self):
+    import json
+
+    lines = [
+        "digraph Dependency {",
+        "  rankdir=LR;"
+    ]
+
+    for name, node in self.nodes.items():
+        quoted_name = json.dumps(name)
+
+        label = json.dumps(
+            name + "\n" + node.operation
+        )
+
+        lines.append(
+            f"  {quoted_name} "
+            f"[label={label}];"
+        )
+
+        for parent in node.parents:
+            quoted_parent = json.dumps(parent)
+
+            lines.append(
+                f"  {quoted_parent} "
+                f"-&gt; {quoted_name};"
+            )
+
+    lines.append("}")
+
+    return "\n".join(lines)</code></pre></div><p>グラフを保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from pathlib import Path
+
+Path("dependency.dot").write_text(
+    graph.to_dot(),
+    encoding="utf-8"
+)</code></pre></div><p>Graphvizを導入している環境では、DOT形式からSVGを生成できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">dot -Tsvg dependency.dot -o dependency.svg</code></pre></div><p>依存関係は概念的に以下のようになる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">width ───┐
+         ├─ pixels ──┬─ decoded_size
+height ──┘           │        ↑
+                     │     channels
+                     │
+                     └─ score
+                          ↑
+quality ── quality_score ─┘
+
+identifier</code></pre></div><p>identifierが他の演算から独立していることも視覚的に確認できる。</p><p>このようなグラフは、複数の出力を持つ処理の構造を調査する際に有効である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>22. メモリ上の位置と値の依存関係を区別する</h2><p>次のコードを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">table = [10, 20, 30, 40]
+
+index = input_value &amp; 3
+
+result = table[index]</code></pre></div><p>resultに格納される値は、tableに存在する定数である。</p><p>しかし、どの要素が読み取られるかはinput_valueに依存している。</p><p>ここでは、値そのものではなく、メモリ上の参照位置を通じて情報が伝播している。</p><p>ネイティブプログラムでは、以下のような命令として現れる場合がある。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">asm</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">mov eax, [rbx + rcx*4]</code></pre></div><p>この命令の結果を正確に追跡するには、読み取られたメモリ内容だけでなく、アドレス計算に使用されたレジスタも考慮する必要がある。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Base Address
+      +
+Index × Scale
+      ↓
+Effective Address
+      ↓
+Memory Load
+      ↓
+Result</code></pre></div><p>アドレス依存関係を無視すると、入力が参照先の選択に与える影響を失う可能性がある。</p><p>一方、アドレスのテイントをすべて読み取り結果へ伝播させると、不要な依存関係まで増加する場合がある。</p><p>どの種類の依存関係を追跡するかは、解析目的によって異なる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>23. メモリの別名参照という問題</h2><p>以下のコードを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">a = bytearray(b"ABCD")
+b = a
+
+b[0] = 90
+
+print(a)</code></pre></div><p>aとbは異なる変数名を持っている。</p><p>しかし、両者は同じオブジェクトを参照している。</p><p>そのため、bを通じて行われた変更がaからも観測される。</p><p>これを別名参照（Aliasing）という。</p><p>ネイティブコードでも、複数のポインタが同一のメモリ領域を参照する場合に同様の問題が発生する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">c</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">uint32_t value = 10;
+
+uint32_t* p = &amp;value;
+uint32_t* q = &amp;value;
+
+*p = 20;</code></pre></div><p>qを通じて値を読み取れば20が得られる。</p><p>変数名やレジスタ名だけを追跡していては、この関係を正確に把握できない。</p><p>メモリ上の実体と、それを参照する値を区別する必要がある。</p><p>静的解析において、複数の参照が同一の領域を指す可能性を調べる技術は、エイリアス解析と呼ばれる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>24. シャドウメモリによる追跡</h2><p>実際のメモリとは別に、各メモリ位置の属性を管理する領域を構築する方法がある。</p><p>これをシャドウメモリという。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">実メモリ
+
+Address     Value
+0x1000      0x41
+0x1001      0x42
+0x1002      0x43
+
+シャドウメモリ
+
+Address     Sources
+0x1000      {T0}
+0x1001      {T1}
+0x1002      {T2}</code></pre></div><p>メモリへの書き込みが発生した場合、実際の値とともに対応するテイント情報を更新する。</p><p>以下は、Python上で構築する簡易的なメモリモデルである。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+
+class ShadowMemory:
+    def __init__(self, size):
+        self.memory = bytearray(size)
+        self.shadow = {}
+
+    def check(self, address, size):
+        if (
+            address &lt; 0
+            or size &lt; 0
+            or address + size &gt; len(self.memory)
+        ):
+            raise ValueError(
+                "Invalid memory access"
+            )
+
+    def store8(self, address, value):
+        self.check(address, 1)
+
+        value = Taint.wrap(value)
+
+        self.memory[address] = (
+            value.value &amp; 0xFF
+        )
+
+        if value.sources:
+            self.shadow[address] = (
+                value.sources
+            )
+        else:
+            self.shadow.pop(
+                address, None
+            )
+
+    def load8(self, address):
+        self.check(address, 1)
+
+        return Taint(
+            self.memory[address],
+            self.shadow.get(
+                address,
+                frozenset()
+            )
+        )
+
+    def load32(self, address):
+        self.check(address, 4)
+
+        result = Taint(0)
+
+        for i in range(4):
+            result = result | (
+                self.load8(address + i)
+                &lt;&lt; (i * 8)
+            )
+
+        return result</code></pre></div><p>実験する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">memory = ShadowMemory(256)
+
+memory.store8(16, Taint(0x78, {0}))
+memory.store8(17, Taint(0x56, {1}))
+memory.store8(18, Taint(0x34, {2}))
+memory.store8(19, Taint(0x12, {3}))
+
+result = memory.load32(16)
+
+print(result.describe())</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Value = 305419896
+Hex = 0x12345678
+Sources = [0, 1, 2, 3]</code></pre></div><p>このモデルは、実際のWindowsプロセスのメモリを監視するものではない。</p><p>メモリ操作とテイント情報を対応付ける仕組みを理解するために構築した、独立した実験用メモリ空間である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>25. レジスタの部分的な更新を考える</h2><p>x86-64では、一つのレジスタに対して複数の幅でアクセスできる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">RAX : 64 bits
+EAX : 下位32 bits
+AX  : 下位16 bits
+AL  : 下位8 bits
+AH  : Bits 8–15</code></pre></div><p>これらは完全に独立したレジスタではない。</p><p>例えば、ALへの書き込みはRAXの下位8ビットを変更する。</p><p>一方、64ビットモードでEAXへ書き込むと、RAXの上位32ビットはゼロになる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">asm</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">mov rax, 0x1122334455667788
+mov al,  0xFF</code></pre></div><p>結果は以下となる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">RAX = 0x11223344556677FF</code></pre></div><p>しかし、次の処理では結果が異なる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">asm</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">mov rax, 0x1122334455667788
+mov eax, 0x12345678</code></pre></div><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">RAX = 0x0000000012345678</code></pre></div><p>レジスタ全体に一つのテイント集合を付与するだけでは、部分的な上書きによって消滅した依存関係を正確に処理できない。</p><p>ネイティブコードのテイント解析では、レジスタの重複構造や命令固有の更新規則まで考慮する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>26. Pythonバイトコードから処理構造を観測する</h2><p>ここまでの実験では、追跡用のクラスを使用するよう対象コードを変更してきた。</p><p>しかし、実際には、対象コードを変更せずに命令の実行を観測したい場合もある。</p><p>CPythonでは、disモジュールを使用して、Python関数のバイトコードを確認できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">import dis
+
+
+def calculate(width, height, channels):
+    pixels = width * height
+
+    return pixels * channels
+
+
+dis.dis(calculate)</code></pre></div><p>命令の詳細を取得することもできる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">for instruction in dis.get_instructions(
+    calculate
+):
+    print(
+        instruction.offset,
+        instruction.opname,
+        instruction.argrepr
+    )</code></pre></div><p>概念的には、以下の処理が存在する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">widthを取得
+heightを取得
+乗算
+pixelsへ保存
+pixelsを取得
+channelsを取得
+乗算
+結果を返す</code></pre></div><p>実際の命令名や命令配置は、CPythonのバージョンによって変化する。</p><p>Pythonバイトコードは固定された共通仕様ではなく、CPythonの実装詳細である。</p><p>したがって、バイトコードを対象とする解析器を構築する場合には、対応するPythonのバージョンを明確にする必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>27. 抽象構文木から依存関係を取得する</h2><p>Pythonのソースコードが存在する場合には、バイトコードより高水準の表現を利用できる。</p><p>その一つがAST（Abstract Syntax Tree）である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">import ast
+
+source = """
+pixels = width * height
+size = pixels * channels
+score = pixels + quality * 1000
+"""
+
+tree = ast.parse(source)
+
+print(
+    ast.dump(
+        tree,
+        indent=2
+    )
+)</code></pre></div><p>ASTでは、代入、変数参照、乗算、加算などが、それぞれ異なる種類のノードとして表現される。</p><p>例えば、以下の式は、</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">size = pixels * channels</code></pre></div><p>概念的に次の構造となる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Assign
+  |
+  +-- Target: size
+  |
+  +-- BinaryOperation: Multiply
+          |
+          +-- pixels
+          |
+          +-- channels</code></pre></div><p>この構造を利用すれば、式の文字列を直接解析することなく、変数間の依存関係を抽出できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-28" name="nekojiro-jump-28"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>28. ASTから依存グラフを自動生成する</h2><p>以下は、直線的な代入文と限定的な整数演算を対象とした解析器である。</p><p><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">ast_dependency.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">import ast
+
+from dependency import DependencyGraph
+
+
+source = """
+pixels = width * height
+size = pixels * channels
+score = pixels + quality * 1000
+"""
+
+graph = DependencyGraph()
+
+environment = {}
+counter = 0
+
+
+def temporary():
+    global counter
+
+    counter += 1
+
+    return f"tmp_{counter}"
+
+
+def resolve(node):
+    if isinstance(node, ast.Name):
+        name = node.id
+
+        if name not in environment:
+            identifier = temporary()
+
+            graph.add(
+                identifier,
+                f"INPUT:{name}"
+            )
+
+            environment[name] = identifier
+
+        return environment[name]
+
+    if isinstance(node, ast.Constant):
+        if type(node.value) is not int:
+            raise ValueError(
+                "Integer constant required"
+            )
+
+        identifier = temporary()
+
+        graph.add(
+            identifier,
+            f"CONST:{node.value}"
+        )
+
+        return identifier
+
+    if isinstance(node, ast.BinOp):
+        operations = {
+            ast.Add: "ADD",
+            ast.Sub: "SUB",
+            ast.Mult: "MUL",
+            ast.BitXor: "XOR",
+            ast.BitAnd: "AND",
+            ast.BitOr: "OR"
+        }
+
+        operation = operations.get(
+            type(node.op)
+        )
+
+        if operation is None:
+            raise ValueError(
+                "Unsupported operation"
+            )
+
+        left = resolve(node.left)
+        right = resolve(node.right)
+
+        identifier = temporary()
+
+        graph.add(
+            identifier,
+            operation,
+            (left, right)
+        )
+
+        return identifier
+
+    raise ValueError(
+        f"Unsupported node: {type(node)}"
+    )
+
+
+tree = ast.parse(source)
+
+for statement in tree.body:
+    if not isinstance(
+        statement,
+        ast.Assign
+    ):
+        raise ValueError(
+            "Unsupported statement"
+        )
+
+    if len(statement.targets) != 1:
+        raise ValueError(
+            "Single target required"
+        )
+
+    target = statement.targets[0]
+
+    if not isinstance(target, ast.Name):
+        raise ValueError(
+            "Simple variable required"
+        )
+
+    result = resolve(statement.value)
+
+    environment[target.id] = result
+
+
+target = environment["size"]
+
+for name in sorted(
+    graph.backward_slice(target)
+):
+    print(
+        graph.nodes[name]
+    )</code></pre></div><p>この解析器では、変数への再代入が発生しても、各演算に異なるノード名を付与する。</p><p>変数名は現在参照しているノードを管理するために使用し、過去の値の依存関係はグラフ上に残る。</p><p>この構造は、簡易的なSSA風の中間表現として利用できる。</p><p>ただし、関数呼び出し、条件分岐、ループ、属性参照、動的な型変換などは対象外である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-29" name="nekojiro-jump-29"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>29. 動的解析と静的解析の結果は一致するとは限らない</h2><p>以下のプログラムを考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">if mode == 1:
+    result = a + b
+else:
+    result = c + d</code></pre></div><p>modeが1の状態で動的解析を行った場合、実際に実行された計算はaとbの加算である。</p><p>一方、静的解析では、aとbの加算だけでなく、cとdの加算も候補として扱う。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">動的解析
+
+result ← a, b</code></pre></div><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">静的解析
+
+result ← a, b, c, d</code></pre></div><p>制御依存関係まで追跡するなら、modeも考慮する必要がある。</p><p>動的解析は実際に観測された実行に基づくため、実行されなかった経路については情報を得られない。</p><p>静的解析は未実行の経路も対象にできるが、実際には成立しない経路まで候補に含める場合がある。</p><p>両者の結果が異なることは、必ずしもどちらかの解析が誤っていることを意味しない。</p><p>何を対象とする依存関係なのかが異なっているのである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-30" name="nekojiro-jump-30"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>30. 抽象解釈としてのテイント解析</h2><p>プログラムの実際の状態には、具体的な数値、メモリ内容、レジスタ、実行位置などが存在する。</p><p>しかし、解析目的によっては、それらすべてを保持する必要はない。</p><p>例えば、ある値が入力に依存しているかどうかだけを調べたい場合には、以下の二つの状態へ抽象化できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Untainted
+Tainted</code></pre></div><p>さらに、入力元を区別する場合には、ラベル集合へ抽象化できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">{}
+{T0}
+{T1}
+{T0, T1}</code></pre></div><p>集合の包含関係によって、情報の大小関係を定義できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">       {T0, T1}
+        /    \
+      {T0}  {T1}
+        \    /
+           {}</code></pre></div><p>このような構造は、束（Lattice）として扱うことができる。</p><p>異なる実行経路から得られた情報を合流させる場合、和集合を結合演算として使用する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Join({T0}, {T1})
+    = {T0, T1}</code></pre></div><p>ループを含むプログラムでは、情報を繰り返し伝播させ、解析結果が変化しなくなるまで計算する。</p><p>有限のラベル集合を使用し、単調な伝播規則を適用する場合には、この反復計算を有限の状態変化として扱える。</p><p>これは、抽象解釈に基づくデータフロー解析の考え方に接続する。</p><p>ただし、動的テイント解析の実装すべてが、静的解析における健全性を備えた抽象解釈器であるわけではない。</p><p>解析モデルと、そのモデルが保証できる性質は区別する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-31" name="nekojiro-jump-31"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>31. SMTソルバーによって本当の依存関係を検証する</h2><p>第4回では、Z3を使用して二つの処理の等価性を検証した。</p><p>今回は、その方法を入力依存関係の検証へ応用する。</p><p>ある関数Fについて、入力xだけを変更したときに出力が変化する可能性が存在するなら、Fはxに意味上依存していると判断できる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">F(x1, y) ≠ F(x2, y)</code></pre></div><p>この条件を満たす入力が存在するかを調べる。</p><p>Z3を導入する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">py -m pip install z3-solver</code></pre></div><p>以下を <code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere">semantic_dependency.py</code> として保存する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from z3 import (
+    BitVec,
+    Solver,
+    sat,
+    unsat
+)
+
+
+def depends_on_x(function):
+    x1 = BitVec("x1", 32)
+    x2 = BitVec("x2", 32)
+    y = BitVec("y", 32)
+
+    solver = Solver()
+
+    solver.add(x1 != x2)
+
+    solver.add(
+        function(x1, y)
+        != function(x2, y)
+    )
+
+    result = solver.check()
+
+    if result == sat:
+        return (
+            "DEPENDENT",
+            solver.model()
+        )
+
+    if result == unsat:
+        return (
+            "INDEPENDENT",
+            None
+        )
+
+    return (
+        "UNKNOWN",
+        None
+    )
+
+
+functions = {
+    "addition":
+        lambda x, y: x + y,
+
+    "xor_self":
+        lambda x, y: (x ^ x) + y,
+
+    "and_zero":
+        lambda x, y: (x &amp; 0) + y,
+
+    "low_byte":
+        lambda x, y: (x &amp; 0xFF) + y
+}
+
+for name, function in functions.items():
+    status, model = depends_on_x(
+        function
+    )
+
+    print(name, status)
+
+    if model is not None:
+        print(model)</code></pre></div><p>期待される判定は以下となる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">addition  DEPENDENT
+xor_self  INDEPENDENT
+and_zero  INDEPENDENT
+low_byte  DEPENDENT</code></pre></div><p>単純なテイント集合では、xを使用するすべての演算にxのラベルが残る可能性がある。</p><p>しかし、SMTソルバーを利用することで、モデル化された式において、xを変化させても結果が変化しないことを検証できる。</p><p>ただし、この検証は戻り値の依存関係を対象としている。</p><p>処理時間、メモリアクセス、例外、外部状態への副作用などについては、別のモデルが必要になる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-32" name="nekojiro-jump-32"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>32. ビット単位で意味上の依存関係を調べる</h2><p>次の式を考える。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">F(x) = x &amp; 0xFF</code></pre></div><p>32ビットの入力xを使用しているが、出力に影響するのは下位8ビットだけである。</p><p>この関係をZ3によって検証する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from z3 import (
+    BitVec,
+    BitVecVal,
+    Solver,
+    sat
+)
+
+x = BitVec("x", 32)
+
+
+def function(value):
+    return value &amp; 0xFF
+
+
+dependent_bits = []
+unknown_bits = []
+
+for bit in range(32):
+    mask = BitVecVal(
+        1 &lt;&lt; bit,
+        32
+    )
+
+    modified = x ^ mask
+
+    solver = Solver()
+
+    solver.add(
+        function(x)
+        != function(modified)
+    )
+
+    result = solver.check()
+
+    if result == sat:
+        dependent_bits.append(bit)
+
+    elif str(result) == "unknown":
+        unknown_bits.append(bit)
+
+print("Dependent:", dependent_bits)
+print("Unknown:", unknown_bits)</code></pre></div><p>期待される結果は以下である。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Dependent: [0, 1, 2, 3, 4, 5, 6, 7]
+Unknown: []</code></pre></div><p>ここでは、他のビットを固定したまま、特定の1ビットだけを反転させている。</p><p>その変化によって出力が異なる入力が存在するかを調べている。</p><p>バイト単位のテイント解析では区別できなかった依存関係を、ビット単位で検証できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-33" name="nekojiro-jump-33"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>33. 実際のバイナリ解析環境との接続</h2><p>ここまで構築した仕組みは、既存のバイナリ解析技術を理解するための実験モデルである。</p><p>実際のネイティブコードを対象とする解析環境には、以下のようなものが存在する。</p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">ツール</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">主な技術領域</th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Ghidra</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">逆アセンブル、デコンパイル、中間表現</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Triton</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">動的バイナリ解析、テイント解析、シンボリック実行</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">angr</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">バイナリ解析、制御フロー解析、シンボリック実行</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">Z3</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">論理式、ビットベクトル、制約条件の検証</td></tr></tbody></table></div><p>例えば、<a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">Ghidra</a>では、CPU固有の命令をP-codeと呼ばれる中間表現へ変換する。</p><p>CPUアーキテクチャごとに異なる命令を共通の表現へ変換することで、その後のデータフロー解析などを実装しやすくなる。</p><p><a href="https://github.com/JonathanSalwan/Triton" rel="noopener noreferrer">Triton</a>は、機械語の意味を扱いながら、テイント解析やシンボリック実行を組み合わせるためのライブラリである。</p><p><a href="https://angr.io/" rel="noopener noreferrer">angr</a>は、バイナリの構造や実行状態をPythonから解析するためのフレームワークである。</p><p>これらのツールが扱う問題は、今回の実験で構築したラベル集合、依存グラフ、メモリモデル、制約式などと接続している。</p><p>ただし、今回の簡易実装が、それらの解析エンジンと同等の精度や対応範囲を持つわけではない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-34" name="nekojiro-jump-34"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>34. 解析結果の正しさを検証する</h2><p>テイント解析器を構築した場合、その解析器自体が正しく動作しているかを調べる必要がある。</p><p>例えば、以下のテストを作成する。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">from taint import Taint
+
+from tracked_input import (
+    mark_bytes,
+    read_u16_le
+)
+
+a = Taint(10, {0})
+b = Taint(20, {1})
+
+result = a + b
+
+assert result.value == 30
+
+assert result.sources == frozenset(
+    {0, 1}
+)
+
+wrapped = Taint(0xFFFFFFFF) + 1
+
+assert wrapped.value == 0
+
+data = mark_bytes(
+    bytes.fromhex("34 12")
+)
+
+value = read_u16_le(data, 0)
+
+assert value.value == 0x1234
+
+assert value.sources == frozenset(
+    {0, 1}
+)
+
+print("All tests passed")</code></pre></div><p>ここで検証しているのは、具体的な値の計算と、定義したテイント伝播規則の両方である。</p><p>さらに、第5回で扱ったプロパティベーステストや差分テストを応用することもできる。</p><p>解析対象のプログラムだけでなく、解析器そのものも検証対象になるのである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-35" name="nekojiro-jump-35"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>35. 解析結果を入力フィールドの推定へ利用する</h2><p>これまでの実験では、バイナリ形式の構造を事前に把握していた。</p><p>しかし、情報の伝播を観測することによって、構造が未知のデータに対する仮説を構築することもできる。</p><p>例えば、自作プログラムに入力したバイト列について、次の依存関係が観測されたとする。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">出力A ← Offset 0, 1
+出力B ← Offset 2, 3
+
+出力C ← Offset 0, 1, 2, 3
+
+出力D ← Offset 0, 1, 2, 3, 4</code></pre></div><p>出力CがAとBの積に相当し、出力DがさらにOffset 4を乗算した値であるなら、以下の構造を仮説として考えられる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">Offset 0–1 : Dimension A
+Offset 2–3 : Dimension B
+Offset 4   : Element Size</code></pre></div><p>ただし、依存関係だけでは、それらが画像の幅、高さ、チャンネル数なのか、別のデータ構造なのかは確定できない。</p><p>具体的な値、命令の種類、出力先、既知の仕様などと照合する必要がある。</p><p>情報フロー解析は、データ構造の意味を自動的に確定する技術ではない。</p><p>意味を推定するための証拠を生成する技術でもある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-36" name="nekojiro-jump-36"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>36. これまでの技術を一つの解析体系として接続する</h2><p>第1回から今回までの技術は、それぞれ異なる方向からプログラムを観測している。</p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">回</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">観測対象</th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">得られる情報</th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第1回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">OS上の動作</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">プロセスと外部資源の関係</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第2回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">バイナリデータ</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">データ形式とフィールド構造</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第3回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">通信</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">メッセージと状態遷移</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第4回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">機械語</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">命令と処理の意味</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第5回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">入力空間</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">未探索の経路と不具合</td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">第6回</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">情報フロー</td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216)">入力と処理結果の依存関係</td></tr></tbody></table></div><p>例えば、自作のファイル処理プログラムを調査する場合、以下のように組み合わせられる。</p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit">OS上の動作を観測する
+        ↓
+入力ファイルの構造を調べる
+        ↓
+命令と制御フローを復元する
+        ↓
+入力を変化させて経路を探索する
+        ↓
+各入力バイトの影響範囲を追跡する
+        ↓
+関連する処理だけを抽出する
+        ↓
+復元した依存関係を論理的に検証する</code></pre></div><p>個別のツールを使用できることと、複数の解析結果を統合してプログラムの構造を説明できることは異なる。</p><p>ここで扱っているのは、後者に必要となる技術体系である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-37" name="nekojiro-jump-37"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>37. プログラムの内部には値だけでなく関係が存在する</h2><p>通常、プログラムの実行結果として観測されるのは、画面に表示された文字列、生成されたファイル、計算結果などである。</p><p>しかし、その結果が生成されるまでには、膨大な数の演算と状態変化が存在する。</p><p>そのすべてを個別に観測しても、処理全体の意味を理解できるとは限らない。</p><p>重要なのは、それらの演算がどのような関係によって接続されているのかである。</p><p>入力された一つのバイトが、どの整数へ変換され、どの演算に使用され、どの条件判定へ影響し、最終的にどの出力へ到達するのか。</p><p>その経路を追跡することで、プログラムを単なる命令の集合ではなく、情報が伝播する構造として捉えられる。</p><p>実行ファイルの内部に存在するのは、機械語だけではない。</p><p>機械語によって形成される制御の関係、値の関係、メモリの関係、そして入力と出力の間に存在する依存関係である。</p><p>それらは、通常の操作画面には表示されない。</p><p>しかし、適切な観測モデルを構築すれば、抽出し、可視化し、検証することができる。</p><p>プログラムを理解するという行為は、そこに存在する値を知ることだけではなく、値と値の間に存在する関係を復元することでもある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-38" name="nekojiro-jump-38"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>参考資料</h2><ul><li><p>Python — dis: Disassembler for Python bytecode<br/><a href="https://docs.python.org/3/library/dis.html" rel="noopener noreferrer">https://docs.python.org/3/library/dis.html</a></p></li><li><p>Python — ast: Abstract Syntax Trees<br/><a href="https://docs.python.org/3/library/ast.html" rel="noopener noreferrer">https://docs.python.org/3/library/ast.html</a></p></li><li><p>Triton — Dynamic Binary Analysis Library<br/><a href="https://github.com/JonathanSalwan/Triton" rel="noopener noreferrer">https://github.com/JonathanSalwan/Triton</a></p></li><li><p>angr — Binary Analysis Platform<br/><a href="https://angr.io/" rel="noopener noreferrer">https://angr.io/</a></p></li><li><p>NSA — Ghidra Software Reverse Engineering Framework<br/><a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer">https://github.com/NationalSecurityAgency/ghidra</a></p></li><li><p>Microsoft Research — Z3 Theorem Prover<br/><a href="https://github.com/Z3Prover/z3" rel="noopener noreferrer">https://github.com/Z3Prover/z3</a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
