@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1795716199773",
+    "title": "【誰が最初に謝ったの？】日本人がお辞儀をする文化はどこから来たのか",
+    "category": "歴史",
+    "category_name": "歴史",
+    "status": "published",
+    "createdAt": "2026-11-26T18:06:43.439Z",
+    "updatedAt": "2026-12-04T13:56:40.478Z",
+    "revision": 2,
+    "publishedAt": "2026-12-04T13:56:40.568Z"
+  },
+  {
+    "site": "research",
     "id": "1796392086000",
     "title": "入力されたデータはプログラムのどこまで影響するのか ―― 情報の伝播を追跡し、処理の依存関係を復元する",
     "category": "テクノロジー",
@@ -154,18 +166,6 @@
     "updatedAt": "2026-11-26T19:03:17.140Z",
     "revision": 6,
     "publishedAt": "2026-11-26T19:03:17.232Z"
-  },
-  {
-    "site": "research",
-    "id": "1795716199773",
-    "title": "【誰が最初に謝ったの？】日本人がお辞儀をする文化はどこから来たのか",
-    "category": "歴史",
-    "category_name": "歴史",
-    "status": "published",
-    "createdAt": "2026-11-26T18:06:43.439Z",
-    "updatedAt": "2026-11-26T18:06:43.439Z",
-    "revision": 1,
-    "publishedAt": "2026-11-26T18:06:43.502Z"
   },
   {
     "site": "research",
