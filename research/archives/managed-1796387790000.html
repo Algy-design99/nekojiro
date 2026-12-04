@@ -1,0 +1,961 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プログラムは想定外の入力をどこまで処理できるのか ―― 入力空間の探索から潜在的な不具合を発見する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8abf5a5d49e4"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796387790000.html"><meta property="og:type" content="article"><meta property="og:title" content="プログラムは想定外の入力をどこまで処理できるのか ―― 入力空間の探索から潜在的な不具合を発見する"><meta property="og:description" content="プログラムを作成するとき、開発者は入力に対して期待される処理を記述する。 画像ファイルを開く。 文字列を数値に変換する。 通信相手から受け取ったデータを解釈する。 設定ファイルに記述された値を読み込む。 しかし、プログラムが実際に受け取る可能性のある入力は、開発者が想定したものだ"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796387790000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/8/3879b01c-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T12:36:30.000Z">2026/12/04</time><h1 itemprop="headline">プログラムは想定外の入力をどこまで処理できるのか ―― 入力空間の探索から潜在的な不具合を発見する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/8/3879b01c-s.png" alt="プログラムは想定外の入力をどこまで処理できるのか ―― 入力空間の探索から潜在的な不具合を発見する" loading="eager"></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><h2><span><br/>1. プログラムの動作は、正常な入力だけでは定義できない</span></h2><p><span>プログラムを作成するとき、開発者は入力に対して期待される処理を記述する。</span></p><p><span>画像ファイルを開く。</span></p><p><span>文字列を数値に変換する。</span></p><p><span>通信相手から受け取ったデータを解釈する。</span></p><p><span>設定ファイルに記述された値を読み込む。</span></p><p><span>しかし、プログラムが実際に受け取る可能性のある入力は、開発者が想定したものだけではない。</span></p><p><span>例えば、画像ファイルの幅を格納する領域が32ビットであれば、その領域だけで約43億通りのビットパターンを表現できる。</span></p><p><span>ファイル全体が32バイトなら、その組み合わせは2の256乗通りになる。</span></p><p><span>その大部分は、仕様上の正常なデータではない。</span></p><p><span>それでも、プログラムにはそれらのバイト列を受け取る可能性が存在する。</span></p><p><span>プログラムの品質を考える際には、正常な入力に対して正しい結果を返すことだけでなく、異常な入力に対してどのような状態へ遷移するのかを理解する必要がある。</span></p><p><span>今回は、自作のバイナリパーサーを対象として、その未知の挙動を探索する。</span></p><h2><span>2. 入力空間と実行経路の関係</span></h2><p><span>プログラムを、入力を受け取って状態を変化させる関数として考える。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">F(Input, State) → (Output, NextState)</code></pre></div><p><span>入力が異なれば、出力だけでなく、内部で実行される処理も変化する。</span></p><p><span>例えば、バイナリファイルを解析するプログラムには、以下のような処理が存在する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">入力を受け取る
+    ↓
+識別子を検証する
+    ↓
+バージョンを検証する
+    ↓
+レコード数を取得する
+    ↓
+レコードを解析する
+    ↓
+整合性を検証する
+    ↓
+結果を返す</code></pre></div><p><span>正常なファイルだけを入力した場合、エラー処理の大部分は実行されない。</span></p><p><span>逆に、完全に無作為なバイト列を入力すると、識別子の検証段階で拒否され、後続処理へ到達できない場合が多い。</span></p><p><span>したがって、単純に大量の入力を生成するだけでは、内部構造を十分に探索できない。</span></p><p><span>重要なのは、入力の変化が実行経路にどのような影響を与えるのかを観測することである。</span></p><h2><span>3. ファジングとは何を探索する技術なのか</span></h2><p><span>ファジング（Fuzzing）とは、さまざまな入力を対象プログラムへ与え、その挙動を自動的に検査する技術である。</span></p><p><span>その目的は、単にプログラムを異常終了させることではない。</span></p><p><span>探索対象には、以下のような状態が含まれる。</span></p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px;"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%;"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>異常の種類</span></th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>観測対象</span></th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>クラッシュ</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>プロセスの異常終了</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>ハング</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>処理が一定時間内に終了しない</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>メモリ異常</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>不正な領域へのアクセス</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>論理的不整合</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>仕様と異なる結果</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>資源消費</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>過剰なメモリやCPU時間の使用</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>非決定性</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>同一入力に対する結果の不一致</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>状態不整合</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>エラー後に内部状態が破損する</span></td></tr></tbody></table></div><p><span>ファジングの本質は、入力空間を探索しながら、プログラムが到達する状態を調べることにある。</span></p><h2><span>4. 実験用のバイナリ形式を定義する</span></h2><p><span>今回はNRECという独自のレコード形式を作成する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">NREC Binary Format
+
+Offset  Size  Field
+--------------------------------
+0x00    <span style="color: rgb(147, 64, 14);">4</span>     Magic: NREC
+0x04    <span style="color: rgb(147, 64, 14);">1</span>     Version
+0x05    <span style="color: rgb(147, 64, 14);">1</span>     Flags
+0x06    <span style="color: rgb(147, 64, 14);">2</span>     Record Count
+0x08    N     Records</code></pre></div><p><span>各レコードは以下の構造を持つ。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Offset  Size  Field
+--------------------------------
+0x00    <span style="color: rgb(147, 64, 14);">1</span>     Record Type
+0x01    <span style="color: rgb(147, 64, 14);">2</span>     Payload Length
+0x03    N     Payload</code></pre></div><p><span>整数はリトルエンディアンで格納する。</span></p><p><span>レコードタイプは次の三種類とする。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">0x01 : UTF-<span style="color: rgb(147, 64, 14);">8</span>文字列
+0x02 : <span style="color: rgb(147, 64, 14);">32</span>ビット符号なし整数
+0x03 : 任意のバイナリデータ</code></pre></div><p><span>仕様上の制約も定義する。</span></p><ul><li><p><span>Versionは1のみ。</span></p></li><li><p><span>Flagsは0のみ。</span></p></li><li><p><span>Record Countは64以下。</span></p></li><li><p><span>各Payloadは4096バイト以下。</span></p></li><li><p><span>入力全体は65536バイト以下。</span></p></li><li><p><span>すべてのレコードを読み取った後に余剰データが存在してはならない。</span></p></li></ul><p><span>これらの制約は、後から不具合を判断するための基準となる。</span></p><p><span>仕様が存在しなければ、観測された挙動が異常なのか、単に開発者が意図した処理なのかを区別できないからである。</span></p><h2><span>5. 実験対象のパーサーを実装する</span></h2><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>nrec.py</span></code><span> として保存する。</span></p><p><span>このパーサーには、実験のために意図的な論理的不具合を一つ残している。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> struct
+
+HEADER = struct.Struct(<span style="color: rgb(36, 96, 59);">"&lt;4sBBH"</span>)
+RECORD = struct.Struct(<span style="color: rgb(36, 96, 59);">"&lt;BH"</span>)
+
+MAX_INPUT = <span style="color: rgb(147, 64, 14);">65536</span>
+MAX_RECORDS = <span style="color: rgb(147, 64, 14);">64</span>
+MAX_PAYLOAD = <span style="color: rgb(147, 64, 14);">4096</span>
+
+
+<span style="color: rgb(92, 42, 133);">class</span> ParseError(ValueError):
+    pass
+
+
+<span style="color: rgb(92, 42, 133);">def</span> parse(data):
+    <span style="color: rgb(92, 42, 133);">if</span> len(data) &gt; MAX_INPUT:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Input too large"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(data) &lt; HEADER.size:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Truncated header"</span>)
+
+    magic, version, flags, count = (
+        HEADER.unpack_from(data)
+    )
+
+    <span style="color: rgb(92, 42, 133);">if</span> magic != b<span style="color: rgb(36, 96, 59);">"NREC"</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Invalid magic"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> version != <span style="color: rgb(147, 64, 14);">1</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Invalid version"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> flags != <span style="color: rgb(147, 64, 14);">0</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Invalid flags"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> count &gt; MAX_RECORDS:
+        <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Too many records"</span>)
+
+    offset = HEADER.size
+    records = []
+
+    <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(count):
+        <span style="color: rgb(92, 42, 133);">if</span> offset + RECORD.size &gt; len(data):
+            <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Truncated record"</span>)
+
+        kind, size = RECORD.unpack_from(
+            data, offset
+        )
+
+        offset += RECORD.size
+
+        <span style="color: rgb(92, 42, 133);">if</span> size &gt; MAX_PAYLOAD:
+            <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Payload too large"</span>)
+
+        end = offset + size
+
+        <span style="color: rgb(92, 42, 133);">if</span> end &gt; len(data):
+            <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Truncated payload"</span>)
+
+        payload = data[offset:end]
+        offset = end
+
+        <span style="color: rgb(92, 42, 133);">if</span> kind == <span style="color: rgb(147, 64, 14);">1</span>:
+            <span style="color: rgb(92, 42, 133);">try</span>:
+                value = payload.decode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
+            <span style="color: rgb(92, 42, 133);">except</span> UnicodeDecodeError as exc:
+                <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Invalid UTF-8"</span>) <span style="color: rgb(92, 42, 133);">from</span> exc
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind == <span style="color: rgb(147, 64, 14);">2</span>:
+            <span style="color: rgb(92, 42, 133);">if</span> size != <span style="color: rgb(147, 64, 14);">4</span>:
+                <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Invalid integer size"</span>)
+
+            value = struct.unpack(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>, payload)[<span style="color: rgb(147, 64, 14);">0</span>]
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind == <span style="color: rgb(147, 64, 14);">3</span>:
+            value = payload
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Unknown record type"</span>)
+
+        records.append((kind, value))
+
+    <span style="color: rgb(92, 42, 133);">return</span> records</code></pre></div><p><span>通常の入力に対して、このプログラムは期待どおりに動作する。</span></p><p><span>しかし、正常な入力を処理できることは、仕様全体を満たしていることを意味しない。</span></p><h2><span>6. 正常な入力を生成する</span></h2><p><span>ファジングを開始する前に、正常な入力を生成するためのエンコーダーを作成する。</span></p><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>encoder.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> struct
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> (
+    HEADER,
+    RECORD,
+    MAX_RECORDS,
+    MAX_PAYLOAD,
+    MAX_INPUT
+)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> encode(records):
+    <span style="color: rgb(92, 42, 133);">if</span> len(records) &gt; MAX_RECORDS:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Too many records"</span>)
+
+    output = bytearray(
+        HEADER.pack(
+            b<span style="color: rgb(36, 96, 59);">"NREC"</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>, len(records)
+        )
+    )
+
+    <span style="color: rgb(92, 42, 133);">for</span> kind, value <span style="color: rgb(92, 42, 133);">in</span> records:
+        <span style="color: rgb(92, 42, 133);">if</span> kind == <span style="color: rgb(147, 64, 14);">1</span>:
+            payload = value.encode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind == <span style="color: rgb(147, 64, 14);">2</span>:
+            payload = struct.pack(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>, value)
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind == <span style="color: rgb(147, 64, 14);">3</span>:
+            payload = bytes(value)
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unknown record type"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> len(payload) &gt; MAX_PAYLOAD:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Payload too large"</span>)
+
+        output.extend(
+            RECORD.pack(kind, len(payload))
+        )
+
+        output.extend(payload)
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(output) &gt; MAX_INPUT:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Input too large"</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> bytes(output)</code></pre></div><p><span>続いて、正常なサンプルを生成する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+
+directory = Path(<span style="color: rgb(36, 96, 59);">"corpus"</span>)
+directory.mkdir(exist_ok=<span style="color: rgb(92, 42, 133);">True</span>)
+
+samples = [
+    [],
+    [(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(36, 96, 59);">"sample"</span>)],
+    [(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">12345</span>)],
+    [(<span style="color: rgb(147, 64, 14);">3</span>, b<span style="color: rgb(36, 96, 59);">"\x00\x01\x02"</span>)],
+    [
+        (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(36, 96, 59);">"猫"</span>),
+        (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">100</span>),
+        (<span style="color: rgb(147, 64, 14);">3</span>, b<span style="color: rgb(36, 96, 59);">"\xFF\x00"</span>)
+    ]
+]
+
+<span style="color: rgb(92, 42, 133);">for</span> i, records <span style="color: rgb(92, 42, 133);">in</span> enumerate(samples):
+    data = encode(records)
+
+    path = directory / f<span style="color: rgb(36, 96, 59);">"seed_{i:03}.bin"</span>
+    path.write_bytes(data)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(path, data.hex(<span style="color: rgb(36, 96, 59);">" "</span>))</code></pre></div><p><span>これらの入力は、ファジングにおけるシードコーパスとして利用できる。</span></p><p><span>コーパスとは、探索の出発点となる入力データの集合である。</span></p><h2><span>7. 無作為な入力では内部処理へ到達しにくい</span></h2><p><span>NRECの先頭には4バイトの識別子が存在する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">4E <span style="color: rgb(147, 64, 14);">52</span> <span style="color: rgb(147, 64, 14);">45</span> <span style="color: rgb(147, 64, 14);">43</span></code></pre></div><p><span>完全に無作為なバイト列が、この識別子と一致する確率は、各バイトが独立かつ一様に生成される場合、以下となる。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(147, 64, 14);">1</span> / <span style="color: rgb(147, 64, 14);">256</span>^<span style="color: rgb(147, 64, 14);">4</span>
+= <span style="color: rgb(147, 64, 14);">1</span> / <span style="color: rgb(147, 64, 14);">4</span>,<span style="color: rgb(147, 64, 14);">294</span>,<span style="color: rgb(147, 64, 14);">967</span>,<span style="color: rgb(147, 64, 14);">296</span></code></pre></div><p><span>さらにVersionやFlagsの検証が続く。</span></p><p><span>したがって、無作為なバイト列を大量に生成しても、パーサーの深い部分へ到達する確率は極めて低い。</span></p><p><span>この問題に対して、正常な入力を起点として一部を変化させる方法が利用できる。</span></p><p><span>これをミューテーションベースのファジングという。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">正常な入力
+    ↓
+一部のバイトを変化させる
+    ↓
+対象プログラムへ入力
+    ↓
+実行結果を観測する
+    ↓
+新しい入力の生成に利用する</code></pre></div><p><span>正常な構造を部分的に維持することで、初期検証を通過しながら、その先の処理を探索できる。</span></p><h2><span>8. ミューテーションエンジンを実装する</span></h2><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>mutator.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> random
+
+BOUNDARY_VALUES = [
+    0x00,
+    0x01,
+    0x7F,
+    0x80,
+    0xFE,
+    0xFF
+]
+
+
+<span style="color: rgb(92, 42, 133);">def</span> mutate(data, rng):
+    result = bytearray(data)
+
+    operation = rng.randrange(<span style="color: rgb(147, 64, 14);">6</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> operation == <span style="color: rgb(147, 64, 14);">0</span> and result:
+        <span style="color: rgb(86, 102, 91);"># 1ビット反転</span>
+        index = rng.randrange(len(result))
+        bit = rng.randrange(<span style="color: rgb(147, 64, 14);">8</span>)
+
+        result[index] ^= <span style="color: rgb(147, 64, 14);">1</span> &lt;&lt; bit
+
+    <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(147, 64, 14);">1</span> and result:
+        <span style="color: rgb(86, 102, 91);"># 境界値への置換</span>
+        index = rng.randrange(len(result))
+
+        result[index] = rng.choice(
+            BOUNDARY_VALUES
+        )
+
+    <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(86, 102, 91);"># バイトの挿入</span>
+        index = rng.randrange(len(result) + <span style="color: rgb(147, 64, 14);">1</span>)
+
+        result[index:index] = bytes([
+            rng.randrange(<span style="color: rgb(147, 64, 14);">256</span>)
+        ])
+
+    <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(147, 64, 14);">3</span> and result:
+        <span style="color: rgb(86, 102, 91);"># バイトの削除</span>
+        index = rng.randrange(len(result))
+        del result[index]
+
+    <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(147, 64, 14);">4</span> and result:
+        <span style="color: rgb(86, 102, 91);"># 末尾の切り詰め</span>
+        size = rng.randrange(len(result))
+        result = result[:size]
+
+    <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(147, 64, 14);">5</span>:
+        <span style="color: rgb(86, 102, 91);"># 末尾への追加</span>
+        size = rng.randint(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">8</span>)
+
+        result.extend(
+            rng.randrange(<span style="color: rgb(147, 64, 14);">256</span>)
+            <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(size)
+        )
+
+    <span style="color: rgb(92, 42, 133);">return</span> bytes(result)</code></pre></div><p><span>ここでは、バイト単位の変化を生成している。</span></p><p><span>乱数生成器を外部から受け取る構造にしているのは、実験の再現性を確保するためである。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">rng = random.Random(<span style="color: rgb(147, 64, 14);">2026</span>)</code></pre></div><p><span>同一の実装、シード、入力選択順序を使用すれば、生成される入力系列を再現できる。</span></p><p><span>不具合を発見した後に同じ条件を再現できなければ、原因の分析が難しくなる。</span></p><h2><span>9. クラッシュの有無だけでは正しさを判定できない</span></h2><p><span>次の入力を考える。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">4E <span style="color: rgb(147, 64, 14);">52</span> <span style="color: rgb(147, 64, 14);">45</span> <span style="color: rgb(147, 64, 14);">43</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> FF</code></pre></div><p><span>先頭8バイトは、レコード数0の正常なヘッダーである。</span></p><p><span>最後の </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>FF</span></code><span> は、仕様上許可されていない余剰データである。</span></p><p><span>しかし、先ほど実装したパーサーでは、レコード数が0であればループを実行せず、そのまま空のリストを返す。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse
+
+data = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"4E 52 45 43 01 00 00 00 FF"</span>
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(parse(data))</code></pre></div><p><span>期待される観測結果は以下である。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">[]</code></pre></div><p><span>プログラムはクラッシュしていない。</span></p><p><span>例外も発生していない。</span></p><p><span>しかし、仕様に違反する入力を正常なデータとして受理している。</span></p><p><span>これが論理的不具合である。</span></p><p><span>ファジングによって発見できる問題は、異常終了に限られない。</span></p><p><span>何を正常と判断するのかを定義する仕組みが必要になる。</span></p><h2><span>10. テストオラクルを構築する</span></h2><p><span>テストオラクルとは、対象プログラムの結果が正しいかどうかを判断するための基準である。</span></p><p><span>今回の形式では、正常なデータを解析し、その結果を再びエンコードした場合、元のバイト列と一致することが期待される。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">encode(parse(data)) == data</code></pre></div><p><span>この性質をラウンドトリップ不変条件として利用する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+
+
+<span style="color: rgb(92, 42, 133);">def</span> oracle(data):
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        records = parse(data)
+
+    <span style="color: rgb(92, 42, 133);">except</span> ParseError:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"rejected"</span>
+
+    reconstructed = encode(records)
+
+    <span style="color: rgb(92, 42, 133);">if</span> reconstructed != data:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"invariant_violation"</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"accepted"</span></code></pre></div><p><span>この判定が成立するのは、今回の形式が正規化された単一のエンコード表現を持つよう設計されているからである。</span></p><p><span>例えば、同じ内容を複数の異なるバイト列で表現できる形式では、単純なバイト列比較を不変条件として使用できない場合がある。</span></p><p><span>JSONにおける空白やオブジェクトのキー順序などが、その例である。</span></p><p><span>テストオラクルは、対象の仕様に合わせて設計する必要がある。</span></p><h2><span>11. 自動探索を実装する</span></h2><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>fuzz.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> hashlib
+<span style="color: rgb(92, 42, 133);">import</span> random
+
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+<span style="color: rgb(92, 42, 133);">from</span> mutator <span style="color: rgb(92, 42, 133);">import</span> mutate
+
+rng = random.Random(<span style="color: rgb(147, 64, 14);">2026</span>)
+
+corpus = [
+    path.read_bytes()
+    <span style="color: rgb(92, 42, 133);">for</span> path <span style="color: rgb(92, 42, 133);">in</span> sorted(
+        Path(<span style="color: rgb(36, 96, 59);">"corpus"</span>).glob(<span style="color: rgb(36, 96, 59);">"*.bin"</span>)
+    )
+]
+
+<span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> corpus:
+    <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Empty corpus"</span>)
+
+findings = Path(<span style="color: rgb(36, 96, 59);">"findings"</span>)
+findings.mkdir(exist_ok=<span style="color: rgb(92, 42, 133);">True</span>)
+
+stats = {
+    <span style="color: rgb(36, 96, 59);">"accepted"</span>: <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(36, 96, 59);">"rejected"</span>: <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(36, 96, 59);">"invariant_violation"</span>: <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(36, 96, 59);">"unexpected_exception"</span>: <span style="color: rgb(147, 64, 14);">0</span>
+}
+
+
+<span style="color: rgb(92, 42, 133);">def</span> save_finding(data, category):
+    digest = hashlib.sha256(data).hexdigest()
+
+    path = findings / (
+        f<span style="color: rgb(36, 96, 59);">"{category}_{digest[:16]}.bin"</span>
+    )
+
+    path.write_bytes(data)
+
+    <span style="color: rgb(92, 42, 133);">return</span> path
+
+
+<span style="color: rgb(92, 42, 133);">def</span> classify(data):
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        records = parse(data)
+
+    <span style="color: rgb(92, 42, 133);">except</span> ParseError:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"rejected"</span>
+
+    <span style="color: rgb(92, 42, 133);">except</span> Exception:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"unexpected_exception"</span>
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        rebuilt = encode(records)
+
+    <span style="color: rgb(92, 42, 133);">except</span> Exception:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"unexpected_exception"</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> rebuilt != data:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"invariant_violation"</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"accepted"</span>
+
+
+<span style="color: rgb(92, 42, 133);">for</span> iteration <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">10000</span>):
+    seed = rng.choice(corpus)
+    data = mutate(seed, rng)
+
+    category = classify(data)
+    stats[category] += <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> category <span style="color: rgb(92, 42, 133);">in</span> (
+        <span style="color: rgb(36, 96, 59);">"invariant_violation"</span>,
+        <span style="color: rgb(36, 96, 59);">"unexpected_exception"</span>
+    ):
+        save_finding(data, category)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Iterations:"</span>, sum(stats.values()))
+
+<span style="color: rgb(92, 42, 133);">for</span> key, value <span style="color: rgb(92, 42, 133);">in</span> stats.items():
+    <span style="color: rgb(92, 42, 133);">print</span>(key, value)</code></pre></div><p><span>この実験では、1万回の入力変化を生成し、それぞれを分類する。</span></p><p><span>不具合が発生した入力は、SHA-256に基づくファイル名で保存する。</span></p><p><span>これによって、同一の入力が繰り返し発見された場合の重複保存を抑制できる。</span></p><p><span>ただし、異なる入力が同一の原因による不具合を発生させる場合は区別される。</span></p><p><span>入力の重複排除と、不具合の原因単位での重複排除は異なる処理である。</span></p><h2><span>12. カバレッジを探索の指標として利用する</span></h2><p><span>前述のファザーは、入力を変化させるものの、対象プログラムのどの部分が実行されたのかを考慮していない。</span></p><p><span>そこで、実行されたコードの位置を観測する。</span></p><p><span>Pythonでは、sys.settraceを利用して行単位の実行イベントを取得できる。</span></p><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>coverage_probe.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> sys
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+
+
+<span style="color: rgb(92, 42, 133);">def</span> observe(data):
+    edges = set()
+    previous = <span style="color: rgb(92, 42, 133);">None</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> tracer(frame, event, arg):
+        nonlocal previous
+
+        <span style="color: rgb(92, 42, 133);">if</span> frame.f_code is <span style="color: rgb(92, 42, 133);">not</span> parse.__code__:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> event == <span style="color: rgb(36, 96, 59);">"line"</span>:
+            current = frame.f_lineno
+
+            <span style="color: rgb(92, 42, 133);">if</span> previous is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span>:
+                edges.add(
+                    (previous, current)
+                )
+
+            previous = current
+
+        <span style="color: rgb(92, 42, 133);">return</span> tracer
+
+    old_trace = sys.gettrace()
+
+    sys.settrace(tracer)
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        parse(data)
+
+    <span style="color: rgb(92, 42, 133);">except</span> ParseError:
+        pass
+
+    finally:
+        sys.settrace(old_trace)
+
+    <span style="color: rgb(92, 42, 133);">return</span> frozenset(edges)</code></pre></div><p><span>このプログラムは、parse関数内で観測された行番号の遷移を記録する。</span></p><p><span>例えば、以下のような遷移が取得される。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Line <span style="color: rgb(147, 64, 14);">18</span> → Line <span style="color: rgb(147, 64, 14);">21</span>
+Line <span style="color: rgb(147, 64, 14);">21</span> → Line <span style="color: rgb(147, 64, 14);">24</span>
+Line <span style="color: rgb(147, 64, 14);">24</span> → Line <span style="color: rgb(147, 64, 14);">27</span></code></pre></div><p><span>これらは説明用の例であり、実際の行番号は保存したソースコードによって変化する。</span></p><p><span>また、ここで取得しているのはPythonの行イベントであり、CPU命令レベルの完全な制御フローではない。</span></p><p><span>同一行内の条件評価や、一部の内部処理は区別できない。</span></p><p><span>それでも、異なる入力が異なる処理へ到達したかを調べる簡易的な指標として利用できる。</span></p><h2><span>13. カバレッジ誘導型ファジング</span></h2><p><span>新しい実行経路へ到達した入力をコーパスへ追加する。</span></p><p><span>この仕組みを導入することで、探索は単なる無作為な入力生成から、実行結果に基づくフィードバック型の処理へ変化する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">コーパスから入力を選択
+          ↓
+       変異生成
+          ↓
+       対象実行
+          ↓
+   カバレッジを取得
+          ↓
+    新しい経路か？
+       /      \
+     Yes       No
+      |         |
+ コーパス追加   破棄
+      |
+ 次の探索に利用</code></pre></div><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>guided_fuzz.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> random
+
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+<span style="color: rgb(92, 42, 133);">from</span> mutator <span style="color: rgb(92, 42, 133);">import</span> mutate
+<span style="color: rgb(92, 42, 133);">from</span> coverage_probe <span style="color: rgb(92, 42, 133);">import</span> observe
+
+rng = random.Random(<span style="color: rgb(147, 64, 14);">2026</span>)
+
+corpus = [
+    path.read_bytes()
+    <span style="color: rgb(92, 42, 133);">for</span> path <span style="color: rgb(92, 42, 133);">in</span> sorted(
+        Path(<span style="color: rgb(36, 96, 59);">"corpus"</span>).glob(<span style="color: rgb(36, 96, 59);">"*.bin"</span>)
+    )
+]
+
+<span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> corpus:
+    <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Empty corpus"</span>)
+
+known_edges = set()
+
+<span style="color: rgb(92, 42, 133);">for</span> seed <span style="color: rgb(92, 42, 133);">in</span> corpus:
+    known_edges.update(observe(seed))
+
+initial_edges = len(known_edges)
+
+<span style="color: rgb(92, 42, 133);">for</span> iteration <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">10000</span>):
+    seed = rng.choice(corpus)
+    data = mutate(seed, rng)
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(data) &gt; <span style="color: rgb(147, 64, 14);">65536</span>:
+        <span style="color: rgb(92, 42, 133);">continue</span>
+
+    edges = observe(data)
+    novel = edges - known_edges
+
+    <span style="color: rgb(92, 42, 133);">if</span> novel:
+        known_edges.update(novel)
+        corpus.append(data)
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            <span style="color: rgb(36, 96, 59);">"Iteration:"</span>, iteration,
+            <span style="color: rgb(36, 96, 59);">"New edges:"</span>, len(novel),
+            <span style="color: rgb(36, 96, 59);">"Total edges:"</span>, len(known_edges),
+            <span style="color: rgb(36, 96, 59);">"Corpus:"</span>, len(corpus)
+        )
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Initial edges:"</span>, initial_edges)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Final edges:"</span>, len(known_edges))
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Final corpus:"</span>, len(corpus))</code></pre></div><p><span>このプログラムでは、新しい行遷移を発生させた入力が、以降の探索に利用される。</span></p><p><span>例えば、これまで正常なUTF-8文字列だけを処理していた場合、不正なUTF-8を含む入力が例外処理へ到達すると、新しい遷移が観測される可能性がある。</span></p><p><span>その入力を保存しておくことで、異常な文字列処理の周辺をさらに探索できる。</span></p><p><span>ただし、カバレッジが増加することと、不具合を発見できることは同義ではない。</span></p><p><span>今回の余剰データの受理は、正常な入力と同じ実行経路を通る場合がある。</span></p><p><span>カバレッジとテストオラクルを組み合わせる必要がある理由である。</span></p><h2><span>14. コードカバレッジには異なる粒度が存在する</span></h2><p><span>カバレッジという用語は、単一の測定方法を意味するものではない。</span></p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px;"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%;"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>種類</span></th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>測定対象</span></th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Function Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>実行された関数</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Statement Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>実行された文</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Branch Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>条件分岐の各方向</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Edge Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>制御フローグラフ上の遷移</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Path Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>実行された経路</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>Condition Coverage</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>条件式を構成する各条件</span></td></tr></tbody></table></div><p><span>例えば、次のコードを考える。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">if</span> x &gt; <span style="color: rgb(147, 64, 14);">0</span> and y &gt; <span style="color: rgb(147, 64, 14);">0</span>:
+    process()</code></pre></div><p><span>条件式全体が真になる入力と偽になる入力を与えれば、分岐の両方向を実行できる。</span></p><p><span>しかし、それだけでは、xとyの各条件が独立してどのように評価されたのかを十分に調べたとは限らない。</span></p><p><span>短絡評価によって、yの比較自体が実行されない場合もある。</span></p><p><span>さらに、ループや再帰が存在すると、実行経路の総数が非常に大きくなる。</span></p><p><span>すべての実行経路を列挙することが現実的ではない場合も多い。</span></p><p><span>カバレッジは探索の進捗を示す指標であり、完全な正しさを保証する証明ではない。</span></p><h2><span>15. 入力の最小化によって原因を分離する</span></h2><p><span>ファジングによって不具合を発見しても、保存された入力が数千バイト存在すれば、どの部分が原因なのかを特定することは難しい。</span></p><p><span>そこで、不具合を再現できる性質を維持しながら、入力を縮小する。</span></p><p><span>この処理はテストケースの最小化と呼ばれる。</span></p><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>minimize.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> sys
+<span style="color: rgb(92, 42, 133);">import</span> math
+
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+
+
+<span style="color: rgb(92, 42, 133);">def</span> reproduces(data):
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        records = parse(data)
+        rebuilt = encode(records)
+
+    <span style="color: rgb(92, 42, 133);">except</span> (ParseError, ValueError):
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> rebuilt != data
+
+
+<span style="color: rgb(92, 42, 133);">def</span> minimize(data):
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> reproduces(data):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(
+            <span style="color: rgb(36, 96, 59);">"Input does not reproduce finding"</span>
+        )
+
+    granularity = <span style="color: rgb(147, 64, 14);">2</span>
+
+    <span style="color: rgb(92, 42, 133);">while</span> len(data) &gt;= <span style="color: rgb(147, 64, 14);">2</span>:
+        chunk = math.ceil(
+            len(data) / granularity
+        )
+
+        reduced = <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">for</span> start <span style="color: rgb(92, 42, 133);">in</span> range(
+            <span style="color: rgb(147, 64, 14);">0</span>, len(data), chunk
+        ):
+            candidate = (
+                data[:start]
+                + data[start + chunk:]
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> reproduces(candidate):
+                data = candidate
+
+                granularity = max(
+                    <span style="color: rgb(147, 64, 14);">2</span>, granularity - <span style="color: rgb(147, 64, 14);">1</span>
+                )
+
+                reduced = <span style="color: rgb(92, 42, 133);">True</span>
+                <span style="color: rgb(92, 42, 133);">break</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> reduced:
+            <span style="color: rgb(92, 42, 133);">continue</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> granularity &gt;= len(data):
+            <span style="color: rgb(92, 42, 133);">break</span>
+
+        granularity = min(
+            len(data), granularity * <span style="color: rgb(147, 64, 14);">2</span>
+        )
+
+    <span style="color: rgb(92, 42, 133);">return</span> data
+
+
+original = Path(sys.argv[<span style="color: rgb(147, 64, 14);">1</span>]).read_bytes()
+
+result = minimize(original)
+
+Path(<span style="color: rgb(36, 96, 59);">"minimized.bin"</span>).write_bytes(result)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Original:"</span>, len(original))
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Minimized:"</span>, len(result))
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Hex:"</span>, result.hex(<span style="color: rgb(36, 96, 59);">" "</span>))</code></pre></div><p><span>この実装は、入力の一部分を削除し、不具合が維持されるかを調べる。</span></p><p><span>削除しても不具合が再現する場合、その部分は今回の再現条件において不要だったと判断できる。</span></p><p><span>ただし、この方法で得られる結果が、すべての可能な入力の中で最も短いものになるとは限らない。</span></p><p><span>また、複数の異なる不具合が同じ判定条件を満たす場合、最小化の途中で別の不具合へ移行する可能性もある。</span></p><p><span>実際の解析では、例外の種類やスタックトレース、失敗した不変条件などを組み合わせ、同じ問題が再現されていることを確認する。</span></p><h2><span>16. 境界値は入力の意味が変化する場所に存在する</span></h2><p><span>NRECのPayload Lengthは16ビット整数である。</span></p><p><span>したがって、表現可能な値は0から65535までとなる。</span></p><p><span>一方、仕様上の最大値は4096である。</span></p><p><span>この二つは異なる制約である。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">表現可能範囲 : <span style="color: rgb(147, 64, 14);">0</span> ～ <span style="color: rgb(147, 64, 14);">65535</span>
+仕様上の範囲 : <span style="color: rgb(147, 64, 14);">0</span> ～ <span style="color: rgb(147, 64, 14);">4096</span></code></pre></div><p><span>この場合、特に観測すべき値は以下になる。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(147, 64, 14);">0</span>
+<span style="color: rgb(147, 64, 14);">1</span>
+<span style="color: rgb(147, 64, 14);">4095</span>
+<span style="color: rgb(147, 64, 14);">4096</span>
+<span style="color: rgb(147, 64, 14);">4097</span>
+<span style="color: rgb(147, 64, 14);">32767</span>
+<span style="color: rgb(147, 64, 14);">32768</span>
+<span style="color: rgb(147, 64, 14);">65534</span>
+<span style="color: rgb(147, 64, 14);">65535</span></code></pre></div><p><span>4096と4097の間には、仕様上の境界が存在する。</span></p><p><span>32767と32768の間には、符号付き16ビット整数として解釈した場合の符号境界が存在する。</span></p><p><span>65535は、16ビット符号なし整数の最大値である。</span></p><p><span>無作為な入力生成では、これらの値が均等に探索されるとは限らない。</span></p><p><span>そのため、境界値を意識的に生成することには意味がある。</span></p><p><span>第4回で扱った符号付き整数と符号なし整数の違いは、ここでも直接関係している。</span></p><h2><span>17. 整数演算とメモリの境界</span></h2><p><span>CやC++で実装されたパーサーでは、入力から取得した長さを使用してメモリ操作を行うことがある。</span></p><p><span>ここでは、安全な境界検証の方法を考える。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">c</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">if</span> (offset + length &gt; size) {
+    <span style="color: rgb(92, 42, 133);">return</span> ERROR;
+}</code></pre></div><p><span>一見すると、入力の終端を超えないことを確認している。</span></p><p><span>しかし、offsetとlengthの加算が整数型の表現可能範囲を超える場合、加算結果が期待した値にならない可能性がある。</span></p><p><span>符号なし整数では剰余演算によるラップアラウンドが発生する。</span></p><p><span>符号付き整数のオーバーフローは、C言語では未定義動作となる。</span></p><p><span>この問題を避けるため、加算を行う前に境界を検証する方法がある。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">c</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">if</span> (offset &gt; size) {
+    <span style="color: rgb(92, 42, 133);">return</span> ERROR;
+}
+
+<span style="color: rgb(92, 42, 133);">if</span> (length &gt; size - offset) {
+    <span style="color: rgb(92, 42, 133);">return</span> ERROR;
+}</code></pre></div><p><span>offsetがsize以下であることを確認してから減算する。</span></p><p><span>その残りの領域に対してlengthを比較する。</span></p><p><span>この形であれば、境界確認のために危険な加算を先に行う必要がない。</span></p><p><span>重要なのは、境界検証そのものが、整数型の演算規則に依存している点である。</span></p><h2><span>18. メモリ異常を観測するサニタイザー</span></h2><p><span>CやC++では、メモリ操作の誤りが発生しても、必ずしもその場で異常終了するとは限らない。</span></p><p><span>不正なメモリアクセスが、通常の実行環境では目立った結果を発生させない場合もある。</span></p><p><span>そこで、コンパイラによって検査処理を追加する方法が利用される。</span></p><p><span>代表的なものがAddressSanitizer（ASan）である。</span></p><p><span>AddressSanitizerは、メモリアクセスに関連する検査を実行コードへ追加し、シャドウメモリなどを利用して、アクセス先が有効な領域かどうかを判断する。</span></p><p><span>検出対象には以下のようなものがある。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Heap Buffer Overflow
+Stack Buffer Overflow
+Global Buffer Overflow
+Use After Free</code></pre></div><p><span>UndefinedBehaviorSanitizer（UBSan）は、特定の未定義動作を実行時に検査する。</span></p><p><span>ただし、サニタイザーはすべてのメモリ異常や未定義動作を検出できるわけではない。</span></p><p><span>検査対象として実装されている条件に限られる。</span></p><p><span>また、計測コードが追加されるため、通常のビルドとは実行速度やメモリ使用量が変化する。</span></p><h2><span>19. ネイティブパーサーを検査可能な形にする</span></h2><p><span>以下は、NREC形式のヘッダーとレコード境界を検証する、自作のC++パーサーである。</span></p><p><span>Python版とは異なり、文字列のUTF-8妥当性までは検査しない。</span></p><p><span>この実験では、ネイティブコードの構造検証とメモリ安全性の観測に対象を限定する。</span></p><p><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>nrec_native.cpp</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">cpp</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(86, 102, 91);">#include &lt;cstddef&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;cstdint&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;cstring&gt;</span>
+
+static uint16_t read_u16(
+    <span style="color: rgb(92, 42, 133);">const</span> uint8_t* p
+) {
+    <span style="color: rgb(92, 42, 133);">return</span> static_cast&lt;uint16_t&gt;(
+        static_cast&lt;uint16_t&gt;(p[<span style="color: rgb(147, 64, 14);">0</span>])
+        | (static_cast&lt;uint16_t&gt;(p[<span style="color: rgb(147, 64, 14);">1</span>]) &lt;&lt; <span style="color: rgb(147, 64, 14);">8</span>)
+    );
+}
+
+static bool validate(
+    <span style="color: rgb(92, 42, 133);">const</span> uint8_t* data,
+    size_t size
+) {
+    <span style="color: rgb(92, 42, 133);">if</span> (size &lt; <span style="color: rgb(147, 64, 14);">8</span> || size &gt; <span style="color: rgb(147, 64, 14);">65536</span>) {
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+    }
+
+    <span style="color: rgb(92, 42, 133);">if</span> (std::memcmp(data, <span style="color: rgb(36, 96, 59);">"NREC"</span>, <span style="color: rgb(147, 64, 14);">4</span>) != <span style="color: rgb(147, 64, 14);">0</span>) {
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+    }
+
+    <span style="color: rgb(92, 42, 133);">if</span> (data[<span style="color: rgb(147, 64, 14);">4</span>] != <span style="color: rgb(147, 64, 14);">1</span> || data[<span style="color: rgb(147, 64, 14);">5</span>] != <span style="color: rgb(147, 64, 14);">0</span>) {
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+    }
+
+    uint16_t count = read_u16(data + <span style="color: rgb(147, 64, 14);">6</span>);
+
+    <span style="color: rgb(92, 42, 133);">if</span> (count &gt; <span style="color: rgb(147, 64, 14);">64</span>) {
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+    }
+
+    size_t offset = <span style="color: rgb(147, 64, 14);">8</span>;
+
+    <span style="color: rgb(92, 42, 133);">for</span> (uint16_t i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; count; ++i) {
+        <span style="color: rgb(92, 42, 133);">if</span> (offset &gt; size) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        <span style="color: rgb(92, 42, 133);">if</span> (size - offset &lt; <span style="color: rgb(147, 64, 14);">3</span>) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        uint8_t kind = data[offset];
+
+        uint16_t length = read_u16(
+            data + offset + <span style="color: rgb(147, 64, 14);">1</span>
+        );
+
+        offset += <span style="color: rgb(147, 64, 14);">3</span>;
+
+        <span style="color: rgb(92, 42, 133);">if</span> (length &gt; <span style="color: rgb(147, 64, 14);">4096</span>) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        <span style="color: rgb(92, 42, 133);">if</span> (length &gt; size - offset) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        <span style="color: rgb(92, 42, 133);">if</span> (kind &lt; <span style="color: rgb(147, 64, 14);">1</span> || kind &gt; <span style="color: rgb(147, 64, 14);">3</span>) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        <span style="color: rgb(92, 42, 133);">if</span> (kind == <span style="color: rgb(147, 64, 14);">2</span> &amp;&amp; length != <span style="color: rgb(147, 64, 14);">4</span>) {
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">false</span>;
+        }
+
+        offset += length;
+    }
+
+    <span style="color: rgb(92, 42, 133);">return</span> offset == size;
+}
+
+extern <span style="color: rgb(36, 96, 59);">"C"</span>
+int LLVMFuzzerTestOneInput(
+    <span style="color: rgb(92, 42, 133);">const</span> uint8_t* data,
+    size_t size
+) {
+    <span style="color: rgb(86, 102, 91);">// 最適化による検証処理の消去を防ぐ</span>
+    volatile bool accepted = validate(
+        data, size
+    );
+
+    (void)accepted;
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(147, 64, 14);">0</span>;
+}</code></pre></div><p><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>LLVMFuzzerTestOneInput</span></code><span> は、libFuzzerが生成した入力を対象コードへ渡すためのエントリーポイントである。</span></p><p><span>通常のアプリケーションのmain関数とは異なり、入力ごとに繰り返し呼び出されることを前提としている。</span></p><p><span>ファジング用の対象関数は、可能な限り外部状態への依存を減らし、短時間で処理が完了するよう設計することが望ましい。</span></p><h2><span>20. libFuzzerによるカバレッジ誘導型の探索</span></h2><p><span>ClangとlibFuzzerが利用できるLinux環境、またはWindows上のWSL環境を使用する。</span></p><p><span>Ubuntu系のWSL環境では、必要に応じてClangと対応するコンパイラランタイムを導入する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Bash</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">sudo apt update
+sudo apt install clang libclang-rt-dev</code></pre></div><p><span>以下のコマンドでビルドする。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Bash</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">clang++ -O1 -g \
+  -fsanitize=fuzzer,address,undefined \
+  -fno-omit-frame-pointer \
+  nrec_native.cpp \
+  -o nrec_fuzzer</code></pre></div><p><span>このビルドでは、以下の機能を組み合わせている。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">libFuzzer
+    入力生成とカバレッジ誘導
+
+AddressSanitizer
+    メモリアクセスの検査
+
+UndefinedBehaviorSanitizer
+    特定の未定義動作の検査</code></pre></div><p><span>シードコーパスを指定して実行する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Bash</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">mkdir -p artifacts
+
+./nrec_fuzzer corpus \
+  -max_total_time=<span style="color: rgb(147, 64, 14);">60</span> \
+  -max_len=<span style="color: rgb(147, 64, 14);">65536</span> \
+  -timeout=<span style="color: rgb(147, 64, 14);">2</span> \
+  -artifact_prefix=artifacts/</code></pre></div><p><span>実行時間は60秒を上限とする。</span></p><p><span>この間、libFuzzerは入力の生成、実行、カバレッジの観測、コーパスの更新を繰り返す。</span></p><p><span>出力には、実行回数、カバレッジに関連する値、コーパスの規模などが含まれる。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">cov:
+ft:
+corp:
+exec/s:</code></pre></div><p><span>これらの値の具体的な意味や表示形式は、使用するバージョンによって異なる場合がある。</span></p><p><span>今回のC++コードは境界検証を実装したものであり、クラッシュが発見されることを前提としていない。</span></p><p><span>一定時間クラッシュが発生しなかったとしても、メモリ安全性が完全に証明されたわけではない。</span></p><h2><span>21. 差分テストによって実装間の不整合を発見する</span></h2><p><span>同じ仕様を実装した複数のプログラムが存在する場合、それらへ同一の入力を与えて結果を比較できる。</span></p><p><span>これを差分テスト（Differential Testing）という。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">            入力
+           /    \
+          /      \
+    実装A         実装B
+       |            |
+     結果A        結果B
+          \       /
+           比較</code></pre></div><p><span>両者の結果が異なれば、少なくとも実装間に不整合が存在する。</span></p><p><span>ただし、どちらが正しいかは、その比較だけでは判断できない。</span></p><p><span>また、両者が同じ誤りを持っている場合には、差分が発生しない。</span></p><p><span>今回はPython版とC++版でUTF-8検証の範囲が異なるため、両者をそのまま比較すると、意図された仕様差まで不具合として検出してしまう。</span></p><p><span>比較対象となる仕様の範囲を揃える必要がある。</span></p><p><span>この問題を避けるため、Pythonで独立した構造検証器を実装する。</span></p><h2><span>22. 独立した参照実装を作成する</span></h2><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>reference.py</span></code><span> として保存する。</span></p><p><span>既存のパーサーと同じstruct定義を再利用せず、バイト列を直接解釈する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">def</span> validate_reference(data):
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">8</span> &lt;= len(data) &lt;= <span style="color: rgb(147, 64, 14);">65536</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> data[:<span style="color: rgb(147, 64, 14);">4</span>] != b<span style="color: rgb(36, 96, 59);">"NREC"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> data[<span style="color: rgb(147, 64, 14);">4</span>:<span style="color: rgb(147, 64, 14);">6</span>] != b<span style="color: rgb(36, 96, 59);">"\x01\x00"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    count = int.from_bytes(
+        data[<span style="color: rgb(147, 64, 14);">6</span>:<span style="color: rgb(147, 64, 14);">8</span>], <span style="color: rgb(36, 96, 59);">"little"</span>
+    )
+
+    <span style="color: rgb(92, 42, 133);">if</span> count &gt; <span style="color: rgb(147, 64, 14);">64</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    remaining = data[<span style="color: rgb(147, 64, 14);">8</span>:]
+
+    <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(count):
+        <span style="color: rgb(92, 42, 133);">if</span> len(remaining) &lt; <span style="color: rgb(147, 64, 14);">3</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        kind = remaining[<span style="color: rgb(147, 64, 14);">0</span>]
+
+        length = int.from_bytes(
+            remaining[<span style="color: rgb(147, 64, 14);">1</span>:<span style="color: rgb(147, 64, 14);">3</span>], <span style="color: rgb(36, 96, 59);">"little"</span>
+        )
+
+        <span style="color: rgb(92, 42, 133);">if</span> length &gt; <span style="color: rgb(147, 64, 14);">4096</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        remaining = remaining[<span style="color: rgb(147, 64, 14);">3</span>:]
+
+        <span style="color: rgb(92, 42, 133);">if</span> len(remaining) &lt; length:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        payload = remaining[:length]
+        remaining = remaining[length:]
+
+        <span style="color: rgb(92, 42, 133);">if</span> kind == <span style="color: rgb(147, 64, 14);">1</span>:
+            <span style="color: rgb(92, 42, 133);">try</span>:
+                payload.decode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
+            <span style="color: rgb(92, 42, 133);">except</span> UnicodeDecodeError:
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind == <span style="color: rgb(147, 64, 14);">2</span>:
+            <span style="color: rgb(92, 42, 133);">if</span> length != <span style="color: rgb(147, 64, 14);">4</span>:
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">elif</span> kind != <span style="color: rgb(147, 64, 14);">3</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> len(remaining) == <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>続いて、元の実装との比較を行う。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+<span style="color: rgb(92, 42, 133);">from</span> reference <span style="color: rgb(92, 42, 133);">import</span> validate_reference
+
+
+<span style="color: rgb(92, 42, 133);">def</span> accepted_by_parser(data):
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        parse(data)
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">True</span>
+
+    <span style="color: rgb(92, 42, 133);">except</span> ParseError:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+
+data = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"4E 52 45 43 01 00 00 00 FF"</span>
+)
+
+a = accepted_by_parser(data)
+b = validate_reference(data)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Parser:"</span>, a)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Reference:"</span>, b)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Mismatch:"</span>, a != b)</code></pre></div><p><span>期待される結果は以下である。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Parser: <span style="color: rgb(92, 42, 133);">True</span>
+Reference: <span style="color: rgb(92, 42, 133);">False</span>
+Mismatch: <span style="color: rgb(92, 42, 133);">True</span></code></pre></div><p><span>ここで初めて、元の実装が正常と判断した入力を、独立した実装が異常と判断することを確認できる。</span></p><p><span>ラウンドトリップ不変条件による検査と、差分テストによる検査は、異なる方法で同じ問題を指摘している。</span></p><h2><span>23. プロパティベーステストによる仕様の検証</span></h2><p><span>個別の入力に対して期待値を記述する方法とは別に、入力全体が満たすべき性質を定義する方法がある。</span></p><p><span>これをプロパティベーステストという。</span></p><p><span>PythonではHypothesisを利用できる。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">py -m pip install hypothesis pytest</code></pre></div><p><span>以下を </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>test_nrec.py</span></code><span> として保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> hypothesis <span style="color: rgb(92, 42, 133);">import</span> given
+<span style="color: rgb(92, 42, 133);">from</span> hypothesis <span style="color: rgb(92, 42, 133);">import</span> strategies as st
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+<span style="color: rgb(92, 42, 133);">from</span> reference <span style="color: rgb(92, 42, 133);">import</span> validate_reference
+
+<span style="color: rgb(92, 42, 133);">import</span> pytest
+
+
+record_strategy = st.one_of(
+    st.tuples(
+        st.just(<span style="color: rgb(147, 64, 14);">1</span>),
+        st.text(
+            alphabet=st.characters(
+                codec=<span style="color: rgb(36, 96, 59);">"utf-8"</span>
+            ),
+            max_size=<span style="color: rgb(147, 64, 14);">32</span>
+        )
+    ),
+
+    st.tuples(
+        st.just(<span style="color: rgb(147, 64, 14);">2</span>),
+        st.integers(
+            min_value=<span style="color: rgb(147, 64, 14);">0</span>,
+            max_value=<span style="color: rgb(147, 64, 14);">2</span>**<span style="color: rgb(147, 64, 14);">32</span> - <span style="color: rgb(147, 64, 14);">1</span>
+        )
+    ),
+
+    st.tuples(
+        st.just(<span style="color: rgb(147, 64, 14);">3</span>),
+        st.binary(max_size=<span style="color: rgb(147, 64, 14);">128</span>)
+    )
+)
+
+records_strategy = st.lists(
+    record_strategy,
+    max_size=<span style="color: rgb(147, 64, 14);">16</span>
+)
+
+
+@given(records_strategy)
+<span style="color: rgb(92, 42, 133);">def</span> test_roundtrip(records):
+    data = encode(records)
+
+    assert parse(data) == records
+
+
+@given(
+    records_strategy,
+    st.binary(min_size=<span style="color: rgb(147, 64, 14);">1</span>, max_size=<span style="color: rgb(147, 64, 14);">16</span>)
+)
+<span style="color: rgb(92, 42, 133);">def</span> test_trailing_data(records, suffix):
+    data = encode(records) + suffix
+
+    with pytest.raises(ParseError):
+        parse(data)
+
+
+@given(st.binary(max_size=<span style="color: rgb(147, 64, 14);">256</span>))
+<span style="color: rgb(92, 42, 133);">def</span> test_reference_agreement(data):
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        parse(data)
+        accepted = <span style="color: rgb(92, 42, 133);">True</span>
+
+    <span style="color: rgb(92, 42, 133);">except</span> ParseError:
+        accepted = <span style="color: rgb(92, 42, 133);">False</span>
+
+    assert accepted == validate_reference(data)</code></pre></div><p><span>実行する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">py -m pytest -q</code></pre></div><p><span>今回の不具合が残っている状態では、余剰データを拒否するテストが失敗することが期待される。</span></p><p><span>Hypothesisには、失敗した入力をより単純な形へ縮小する機能も存在する。</span></p><p><span>例えば、複数のレコードと長い余剰データによって発見された問題が、レコード数0と1バイトの余剰データだけで再現できることを示す場合がある。</span></p><p><span>ここでは、入力を無作為に生成するだけでなく、入力の構造と満たすべき性質を定義している。</span></p><h2><span>24. 不具合を修正し、回帰テストへ変換する</span></h2><p><span>今回のパーサーでは、レコードをすべて処理した後、入力全体を消費したかどうかを検証していなかった。</span></p><p><span>修正するには、parse関数の最後に以下の処理を追加する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">if</span> offset != len(data):
+    <span style="color: rgb(92, 42, 133);">raise</span> ParseError(<span style="color: rgb(36, 96, 59);">"Trailing data"</span>)
+
+<span style="color: rgb(92, 42, 133);">return</span> records</code></pre></div><p><span>これによって、レコード数が0の場合でも、余剰データが存在すれば拒否される。</span></p><p><span>発見された最小入力は、回帰テストとして保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> pytest
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+
+
+<span style="color: rgb(92, 42, 133);">def</span> test_regression_trailing_byte():
+    data = bytes.fromhex(
+        <span style="color: rgb(36, 96, 59);">"4E 52 45 43 01 00 00 00 FF"</span>
+    )
+
+    with pytest.raises(ParseError):
+        parse(data)</code></pre></div><p><span>不具合の発見だけで作業を終了すると、将来の変更によって同じ問題が再発する可能性がある。</span></p><p><span>発見した入力をテストへ変換することで、解析結果を継続的な品質管理へ接続できる。</span></p><p><span>ファジングは、一度だけ実行する調査ではなく、ソフトウェアの変更に追従する検証工程として利用できる。</span></p><h2><span>25. 実行時間の異常を検査する</span></h2><p><span>クラッシュや論理的不整合とは別に、特定の入力によって処理時間が大幅に増加する場合がある。</span></p><p><span>例えば、入力サイズが2倍になったとき、処理時間が4倍になるなら、二次的な計算量を持つ処理が存在する可能性がある。</span></p><p><span>ただし、実測値にはOSのスケジューリング、CPUキャッシュ、メモリアロケーションなどの影響も含まれる。</span></p><p><span>以下は、Python版パーサーの処理時間を測定する実験である。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> statistics
+<span style="color: rgb(92, 42, 133);">import</span> time
+
+<span style="color: rgb(92, 42, 133);">from</span> encoder <span style="color: rgb(92, 42, 133);">import</span> encode
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse
+
+<span style="color: rgb(92, 42, 133);">for</span> count <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">16</span>, <span style="color: rgb(147, 64, 14);">32</span>, <span style="color: rgb(147, 64, 14);">64</span>):
+    data = encode([
+        (<span style="color: rgb(147, 64, 14);">3</span>, b<span style="color: rgb(36, 96, 59);">"A"</span> * <span style="color: rgb(147, 64, 14);">128</span>)
+        <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(count)
+    ])
+
+    measurements = []
+
+    <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">10</span>):
+        parse(data)
+
+    <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">100</span>):
+        start = time.perf_counter_ns()
+
+        parse(data)
+
+        elapsed = (
+            time.perf_counter_ns() - start
+        )
+
+        measurements.append(elapsed)
+
+    median = statistics.median(
+        measurements
+    )
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        <span style="color: rgb(36, 96, 59);">"Records:"</span>, count,
+        <span style="color: rgb(36, 96, 59);">"Bytes:"</span>, len(data),
+        <span style="color: rgb(36, 96, 59);">"Median ns:"</span>, median
+    )</code></pre></div><p><span>単一の測定結果ではなく、複数回の実行結果から中央値を取得する。</span></p><p><span>この実験だけで厳密な計算量を証明することはできない。</span></p><p><span>しかし、入力規模の変化に対して処理時間がどのように増加するかを観測し、異常な増加が存在する場合の調査に利用できる。</span></p><h2><span>26. プロセス分離によって観測環境を保護する</span></h2><p><span>これまでのPython実験では、対象関数をファザーと同じプロセス内で実行している。</span></p><p><span>この方式には、実行速度が高いという利点がある。</span></p><p><span>一方、対象処理が無限ループへ入った場合や、ネイティブ拡張が異常終了した場合には、ファザー自体が影響を受ける可能性がある。</span></p><p><span>そのため、実際の解析では対象を別プロセスとして実行する方法も利用される。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">監視プロセス
+    |
+    | 入力を渡す
+    ↓
+対象プロセス
+    |
+    | 終了コード・出力
+    ↓
+監視プロセス</code></pre></div><p><span>Pythonではsubprocessを使用して、実行時間の上限を設定できる。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> subprocess
+<span style="color: rgb(92, 42, 133);">import</span> sys
+
+data = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"4E 52 45 43 01 00 00 00"</span>
+)
+
+<span style="color: rgb(92, 42, 133);">try</span>:
+    result = subprocess.run(
+        [sys.executable, <span style="color: rgb(36, 96, 59);">"worker.py"</span>],
+        input=data,
+        capture_output=<span style="color: rgb(92, 42, 133);">True</span>,
+        timeout=<span style="color: rgb(147, 64, 14);">2</span>
+    )
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Exit code:"</span>, result.returncode)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Output:"</span>, result.stdout)
+
+<span style="color: rgb(92, 42, 133);">except</span> subprocess.TimeoutExpired:
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Execution timeout"</span>)</code></pre></div><p><span>対象となる </span><code style="font-family: Consolas, monospace; font-size: 0.91em; color: rgb(37, 37, 37); background: rgb(247, 247, 247); padding: 0.08em 0.3em; border-radius: 4px; overflow-wrap: anywhere;"><span>worker.py</span></code><span> は以下である。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">import</span> sys
+
+<span style="color: rgb(92, 42, 133);">from</span> nrec <span style="color: rgb(92, 42, 133);">import</span> parse, ParseError
+
+data = sys.stdin.buffer.read(<span style="color: rgb(147, 64, 14);">65537</span>)
+
+<span style="color: rgb(92, 42, 133);">try</span>:
+    records = parse(data)
+
+<span style="color: rgb(92, 42, 133);">except</span> ParseError:
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"REJECTED"</span>)
+    sys.exit(<span style="color: rgb(147, 64, 14);">0</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"ACCEPTED"</span>, len(records))</code></pre></div><p><span>この方式では、正常な入力拒否と予期しない異常終了を区別できる。</span></p><p><span>ただし、別プロセスで実行すること自体は、完全なサンドボックス化を意味しない。</span></p><p><span>ファイルアクセス、ネットワークアクセス、子プロセスの生成、メモリ使用量などを制限するには、別途OSや仮想化環境の機能が必要になる。</span></p><p><span>今回の実験対象は、自作のローカルプログラムに限定している。</span></p><h2><span>27. ファジングとシンボリック実行の違い</span></h2><p><span>ファジングでは、具体的な入力を生成し、その実行結果を観測する。</span></p><p><span>一方、シンボリック実行では、入力を具体的な値ではなく記号変数として扱う。</span></p><p><span>例えば、以下の条件を考える。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">if</span> x == <span style="color: rgb(147, 64, 14);">123456789</span>:
+    special_path()</code></pre></div><p><span>32ビットの値を一様に生成する場合、この条件に一致する確率は1回あたり2の32乗分の1である。</span></p><p><span>しかし、条件式を論理式として扱うなら、条件を満たす入力を直接求められる。</span></p><p><span>第4回で使用したZ3を利用する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">Python</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;"><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> BitVec, Solver, sat
+
+x = BitVec(<span style="color: rgb(36, 96, 59);">"x"</span>, <span style="color: rgb(147, 64, 14);">32</span>)
+
+solver = Solver()
+
+solver.add(x == <span style="color: rgb(147, 64, 14);">123456789</span>)
+
+<span style="color: rgb(92, 42, 133);">if</span> solver.check() == sat:
+    model = solver.model()
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        model.eval(x).as_long()
+    )</code></pre></div><p><span>この実験では、特定の実行経路へ到達するための条件を、制約として表現している。</span></p><p><span>ただし、実際のプログラム全体をシンボリックに解析する場合、条件分岐、ループ、外部関数、メモリ状態などの取り扱いが必要になる。</span></p><p><span>分岐が増加するにつれて探索対象の経路数が急激に増える問題は、パス爆発と呼ばれる。</span></p><p><span>ファジングとシンボリック実行には、それぞれ異なる探索上の長所と制約が存在する。</span></p><p><span>両者を組み合わせることで、無作為な変異だけでは到達しにくい処理を探索する研究も行われている。</span></p><h2><span>28. 探索結果を技術的な証拠として保存する</span></h2><p><span>不具合を発見した際には、単に「異常が発生した」と記録するだけでは不十分である。</span></p><p><span>再現に必要な情報を保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Finding ID
+    NREC-<span style="color: rgb(147, 64, 14);">001</span>
+
+Target
+    nrec.py
+
+Input
+    4E <span style="color: rgb(147, 64, 14);">52</span> <span style="color: rgb(147, 64, 14);">45</span> <span style="color: rgb(147, 64, 14);">43</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> FF
+
+Input Size
+    <span style="color: rgb(147, 64, 14);">9</span> bytes
+
+Expected Behavior
+    Reject trailing data
+
+Observed Behavior
+    Accepted as empty record list
+
+Classification
+    Logical invariant violation
+
+Root Cause
+    Missing final offset validation
+
+Regression Test
+    test_regression_trailing_byte</code></pre></div><p><span>実際の調査では、さらに対象プログラムのハッシュ値、バージョン、コンパイラ設定、実行環境、乱数シード、使用したツールのバージョンなどを記録する。</span></p><p><span>観測結果が特定の環境に依存している場合、それらの情報が再現性を左右する。</span></p><p><span>入力ファイルそのものも保存する。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">PowerShell</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">Get-FileHash .\minimized.bin -Algorithm SHA256</code></pre></div><p><span>同一の入力であることを確認できれば、修正前後の比較が可能になる。</span></p><p><span>解析結果は、説明だけでなく、再実行可能な証拠として残すことが望ましい。</span></p><h2><span>29. 不具合が発見されないことは何を意味するのか</span></h2><p><span>ファジングを1時間実行しても異常が発生しなかったとする。</span></p><p><span>その結果から確実に述べられるのは、実行した入力と観測条件の範囲において、設定した判定基準に該当する異常を発見できなかったということである。</span></p><p><span>不具合が存在しないことを証明したわけではない。</span></p><p><span>観測されていない実行経路が存在する可能性がある。</span></p><p><span>テストオラクルが不十分な可能性もある。</span></p><p><span>実行環境が異なれば、別の挙動が発生する可能性もある。</span></p><p><span>したがって、探索結果を評価する際には、以下の情報を区別する必要がある。</span></p><div class="research-table-scroll" style="max-width: 100%; overflow-x: auto; margin: 1.15em 0px;"><table style="border-collapse: collapse; line-height: 1.55; color: inherit; margin: 0px; width: 100%;"><tbody><tr><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>情報</span></th><th style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>意味</span></th></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>実行回数</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>何回入力を処理したか</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>カバレッジ</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>どの範囲の処理を観測したか</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>発見件数</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>判定基準に該当した異常の数</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>再現性</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>同一条件で再現できるか</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>オラクルの範囲</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>どの種類の異常を検出できるか</span></td></tr><tr><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>未探索領域</span></td><td style="padding: 0.5em 0.65em; border: 1px solid rgb(216, 216, 216);"><span>まだ観測していない可能性のある処理</span></td></tr></tbody></table></div><p><span>大量のテストを実行したという事実だけでは、検証の十分性を判断できない。</span></p><p><span>何を探索し、何を観測し、何を異常と判断したのかが重要になる。</span></p><h2><span>30. プログラムが持つ未知の挙動を探索する</span></h2><p><span>今回の実験では、一つの小さなバイナリパーサーを対象として、以下の技術を接続した。</span></p><div style="background: rgb(247, 247, 247); color: rgb(37, 37, 37); border: 1px solid rgb(216, 216, 216); border-radius: 17px; margin: 1.2em 0px; overflow: hidden; max-width: 100%;"><div style="font: 600 13px / 1.3 system-ui, sans-serif; padding: 14px 17px 5px;">text</div><pre style='max-width: 100%; overflow: auto; tab-size: 4; font: 13px / 1.62 Consolas, "BIZ UDGothic", monospace; margin: 0px !important; padding: 12px 17px 17px !important; white-space: pre !important; background: transparent !important; color: inherit !important;'><code style="color: inherit; background: transparent; font: inherit; white-space: inherit;">バイナリ形式の定義
+        ↓
+正常な入力の生成
+        ↓
+ミューテーション
+        ↓
+実行結果の分類
+        ↓
+カバレッジの観測
+        ↓
+フィードバック型探索
+        ↓
+不変条件による検査
+        ↓
+差分テスト
+        ↓
+入力の最小化
+        ↓
+サニタイザーによる検査
+        ↓
+回帰テスト</code></pre></div><p><span>通常の利用方法では、プログラムが提供する機能の一部分しか観測できない。</span></p><p><span>しかし、入力の生成方法を変更し、実行経路を観測し、その結果を次の入力へ反映させることで、プログラムが持つ未知の挙動を体系的に探索できる。</span></p><p><span>ここで重要なのは、異常な入力を与えること自体ではない。</span></p><p><span>異常を定義し、観測し、再現し、原因を分離し、その結果を検証可能な形へ変換することである。</span></p><p><span>プログラムは、開発者が想定した正常な利用方法だけによって、その性質が決定されるわけではない。</span></p><p><span>想定されなかった入力に対してどのように振る舞うのかも、そのプログラムが実際に持つ性質の一部である。</span></p><p><span>手元にあるソフトウェアを理解するためには、既知の処理を読むだけでなく、まだ観測されていない処理を発見するという方向から接近することもできるのである。</span></p><h2><span>参考資料</span></h2><ul><li><p><span>LLVM — libFuzzer</span><br/><a href="https://llvm.org/docs/LibFuzzer.html" rel="noopener noreferrer"><span>https://llvm.org/docs/LibFuzzer.html</span></a></p></li><li><p><span>Clang — AddressSanitizer</span><br/><a href="https://clang.llvm.org/docs/AddressSanitizer.html" rel="noopener noreferrer"><span>https://clang.llvm.org/docs/AddressSanitizer.html</span></a></p></li><li><p><span>Clang — UndefinedBehaviorSanitizer</span><br/><a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html" rel="noopener noreferrer"><span>https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html</span></a></p></li><li><p><span>Python — sys.settrace</span><br/><a href="https://docs.python.org/3/library/sys.html#sys.settrace" rel="noopener noreferrer"><span>https://docs.python.org/3/library/sys.html#sys.settrace</span></a></p></li><li><p><span>Python — subprocess</span><br/><a href="https://docs.python.org/3/library/subprocess.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/subprocess.html</span></a></p></li><li><p><span>Hypothesis — Documentation</span><br/><a href="https://hypothesis.readthedocs.io/" rel="noopener noreferrer"><span>https://hypothesis.readthedocs.io/</span></a></p></li><li><p><span>The Fuzzing Book</span><br/><a href="https://www.fuzzingbook.org/" rel="noopener noreferrer"><span>https://www.fuzzingbook.org/</span></a></p></li><li><p><span>Google — FuzzTest</span><br/><a href="https://github.com/google/fuzztest" rel="noopener noreferrer"><span>https://github.com/google/fuzztest</span></a></p></li><li><p><span>Microsoft Research — Z3</span><br/><a href="https://github.com/Z3Prover/z3" rel="noopener noreferrer"><span>https://github.com/Z3Prover/z3</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
