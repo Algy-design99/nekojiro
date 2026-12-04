@@ -1,0 +1,977 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796393687000.html"><meta property="og:type" content="article"><meta property="og:title" content="同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する"><meta property="og:description" content="この関係は、プログラムを数学的な関数として扱う場合には自然なものである。 しかし、実際のコンピューター上で動作するプログラムには、入力以外にも結果を左右する要素が存在する。 複数のスレッドが実行される順序。 共有メモリが読み取られるタイミング。 OSによるスケジューリング。 外部"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796393687000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/e/eeef0425-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T14:14:47.000Z">2026/12/04</time><h1 itemprop="headline">同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/e/eeef0425.png" target="_blank" title="3aa41618196-09310-462f-801d-437927cfa405"><img alt="同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/e/e/eeef0425-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><p></p><br/>同じプログラムに同じ入力を与えれば、同じ結果が返される。<p></p><p>この関係は、プログラムを数学的な関数として扱う場合には自然なものである。</p><p>しかし、実際のコンピューター上で動作するプログラムには、入力以外にも結果を左右する要素が存在する。</p><p>複数のスレッドが実行される順序。</p><p>共有メモリが読み取られるタイミング。</p><p>OSによるスケジューリング。</p><p>外部から発生するイベント。</p><p>CPUやコンパイラによる命令の並べ替え。</p><p>これらは、通常の入力データには含まれていない。</p><p>それでも、プログラムの内部状態を変化させる要因になる。</p><p>従来のモデルを以下のように拡張する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Output = F(Input, InitialState, Schedule, Environment)</code></pre></div><p>Scheduleとは、複数の処理がどのような順序で実行されるのかを表す情報である。</p><p>同一の入力と初期状態を使用していても、Scheduleが異なれば、結果が変化する可能性がある。</p><p>今回は、この実行順序を独立した解析対象として扱う。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">2. 並行処理と並列処理は異なる</a></li><li><a href="#nekojiro-jump-2">3. 一つの処理は複数の操作に分解される</a></li><li><a href="#nekojiro-jump-3">4. 競合状態を意図的に再現する</a></li><li><a href="#nekojiro-jump-4">5. Race ConditionとData Raceを区別する</a></li><li><a href="#nekojiro-jump-5">6. 実行順序を入力データとして扱う</a></li><li><a href="#nekojiro-jump-6">7. 実行順序を列挙するエンジンを実装する</a></li><li><a href="#nekojiro-jump-7">8. すべての実行順序を検査する</a></li><li><a href="#nekojiro-jump-8">9. 実行トレースを保存する</a></li><li><a href="#nekojiro-jump-9">10. クリティカルセクションを定義する</a></li><li><a href="#nekojiro-jump-10">11. アトミック操作と複合操作の違い</a></li><li><a href="#nekojiro-jump-11">12. 機械語上のアトミック操作</a></li><li><a href="#nekojiro-jump-12">13. アトミック性とメモリオーダリングは異なる</a></li><li><a href="#nekojiro-jump-13">14. ReleaseとAcquireによる情報の公開</a></li><li><a href="#nekojiro-jump-14">15. C++のメモリオーダリング</a></li><li><a href="#nekojiro-jump-15">16. CPUが持つメモリモデル</a></li><li><a href="#nekojiro-jump-16">17. Store Bufferingという観測問題</a></li><li><a href="#nekojiro-jump-17">18. メモリオーダリングのLitmus Testを実装する</a></li><li><a href="#nekojiro-jump-18">19. 時刻と因果関係を区別する</a></li><li><a href="#nekojiro-jump-19">20. Happens-before関係をグラフとして扱う</a></li><li><a href="#nekojiro-jump-20">21. Lamport Clockによる論理時刻</a></li><li><a href="#nekojiro-jump-21">22. Vector Clockによって並行イベントを識別する</a></li><li><a href="#nekojiro-jump-22">23. 競合検出器の基本原理</a></li><li><a href="#nekojiro-jump-23">24. ThreadSanitizerによって実際の競合を観測する</a></li><li><a href="#nekojiro-jump-24">25. デッドロックをグラフとして解析する</a></li><li><a href="#nekojiro-jump-25">26. デッドロック以外の進行上の問題</a></li><li><a href="#nekojiro-jump-26">27. SafetyとLiveness</a></li><li><a href="#nekojiro-jump-27">28. 線形化可能性という正しさの基準</a></li><li><a href="#nekojiro-jump-28">29. 小規模な線形化可能性検査器を実装する</a></li><li><a href="#nekojiro-jump-29">30. 実行順序を制御するスケジューラー</a></li><li><a href="#nekojiro-jump-30">31. スケジュールファジング</a></li><li><a href="#nekojiro-jump-31">32. 状態空間の探索</a></li><li><a href="#nekojiro-jump-32">33. 小規模なモデル検査器を実装する</a></li><li><a href="#nekojiro-jump-33">34. 状態空間爆発と探索の削減</a></li><li><a href="#nekojiro-jump-34">35. TLA+によって並行処理を記述する</a></li><li><a href="#nekojiro-jump-35">36. 決定的リプレイによって過去の実行を再現する</a></li><li><a href="#nekojiro-jump-36">37. 観測する行為が実行順序を変化させる</a></li><li><a href="#nekojiro-jump-37">38. データ依存関係と時間的依存関係を統合する</a></li><li><a href="#nekojiro-jump-38">39. 並行処理の解析結果を評価する</a></li><li><a href="#nekojiro-jump-39">40. プログラムの内部には時間的な構造が存在する</a></li><li><a href="#nekojiro-jump-40">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2>2. 並行処理と並列処理は異なる</h2><p>並行処理（Concurrency）とは、複数の処理が時間的に重なりながら進行する構造を指す。</p><p>並列処理（Parallelism）とは、複数の処理が実際に同時に実行されることを指す。</p><p>例えば、単一のCPUコアで二つのスレッドを交互に実行する場合、並列処理ではないが並行処理は成立する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A : AAAA      AAAA
+Thread B :     BBBBBB    BBBB
+時間     : -----------------&gt;</code></pre></div><p>複数のCPUコアを使用する場合には、実行期間そのものが重なる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core 0 / Thread A : AAAAAAAAAAAA
+Core 1 / Thread B : BBBBBBBBBBBB
+時間              : -----------&gt;</code></pre></div><p>重要なのは、競合状態が複数のCPUコアを必要とするわけではないという点である。</p><p>単一コアでも、処理の途中で別のスレッドへ実行が切り替われば、共有状態に対する操作順序が変化する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>3. 一つの処理は複数の操作に分解される</h2><p>以下のコードを考える。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>counter = counter + 1</code></pre></div><p>ソースコード上では、一つの代入文である。</p><p>しかし、その意味は複数の操作に分解できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>READ counter
+ADD 1
+WRITE counter</code></pre></div><p>初期値を0とし、二つのスレッドがそれぞれ一度ずつ加算する。</p><p>直列に実行した場合、最終値は2になる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A: READ  0
+Thread A: ADD   1
+Thread A: WRITE 1
+
+Thread B: READ  1
+Thread B: ADD   2
+Thread B: WRITE 2</code></pre></div><p>しかし、以下の順序も考えられる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A: READ  0
+Thread B: READ  0
+
+Thread A: ADD   1
+Thread B: ADD   1
+
+Thread A: WRITE 1
+Thread B: WRITE 1</code></pre></div><p>二つの加算が実行されているにもかかわらず、最終値は1になる。</p><p>この現象はLost Updateと呼ばれる。</p><p>問題は、加算という演算そのものではない。</p><p>読み取りから書き込みまでの間に、別の処理が共有状態へ介入できることである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>4. 競合状態を意図的に再現する</h2><p>通常のスレッド実験では、競合状態が毎回発生するとは限らない。</p><p>そこで、スレッドの実行位置を同期機構によって制御する。</p><p>以下を <code class="research-inline-code">lost_update.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>import threading
+
+counter = 0
+
+barrier = threading.Barrier(2)
+
+
+def increment():
+    global counter
+
+    local = counter
+
+    barrier.wait(timeout=5)
+
+    counter = local + 1
+
+
+threads = [
+    threading.Thread(target=increment)
+    for _ in range(2)
+]
+
+for thread in threads:
+    thread.start()
+
+for thread in threads:
+    thread.join()
+
+print("Expected:", 2)
+print("Actual:", counter)</code></pre></div><p>実行する。</p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py lost_update.py</code></pre></div><p>正常に両スレッドがバリアへ到達した場合、期待される出力は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Expected: 2
+Actual: 1</code></pre></div><p>Barrierによって、両方のスレッドがcounterを読み取るまで、書き込みを開始できないようにしている。</p><p>この実験では、OSの偶然のスケジューリングに依存せず、特定の競合条件を構成している。</p><p>CPythonのGILが存在する環境でも、この論理的な競合は成立する。</p><p>GILは、複数の操作から構成される処理全体の不可分性を保証するものではない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>5. Race ConditionとData Raceを区別する</h2><p>競合状態を表す用語には、異なる意味が存在する。</p><p>Race Conditionは、処理の結果が複数の操作の相対的な実行順序に依存し、その順序によって意図しない結果が生じる問題を広く指す。</p><p>一方、C++のメモリモデルにおけるData Raceには、より厳密な定義が存在する。</p><p>概略として、以下の条件が問題になる。</p><ul><li><p>複数のスレッドによる競合するメモリアクセスが存在する。</p></li><li><p>少なくとも一方が書き込みなどの変更操作である。</p></li><li><p>少なくとも一方が非アトミック操作である。</p></li><li><p>必要なHappens-before関係が成立していない。</p></li></ul><p>C++において、このようなData Raceは未定義動作となる。</p><p>一方、すべての共有メモリアクセスをアトミック操作に置き換えても、処理全体の論理的な競合が消滅するとは限らない。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Data Raceが存在しない
+        ≠
+プログラムの並行処理が正しい</code></pre></div><p>この違いは、後述する解析ツールの検出能力を理解する際にも重要になる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>6. 実行順序を入力データとして扱う</h2><p>第5回では、入力バイト列を変化させることで未知の実行経路を探索した。</p><p>並行処理では、入力データだけでなく、実行順序も探索対象になる。</p><p>二つのスレッドが、それぞれ三つの操作を持つとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A = [A1, A2, A3]
+Thread B = [B1, B2, B3]</code></pre></div><p>各スレッド内部の順序は維持する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 &lt; A2 &lt; A3
+B1 &lt; B2 &lt; B3</code></pre></div><p>その制約の下で、二つのスレッドの操作を組み合わせる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 A2 A3 B1 B2 B3
+
+A1 B1 A2 B2 A3 B3
+
+B1 A1 B2 A2 B3 A3</code></pre></div><p>このような組み合わせをInterleavingと呼ぶ。</p><p>それぞれのスレッドがn個、m個の操作を持つ場合、追加の同期制約が存在しなければ、組み合わせの総数は以下になる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>C(n + m, n)</code></pre></div><p>具体的には次のようになる。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>Thread A</th><th>Thread B</th><th>実行順序の組み合わせ</th></tr><tr><td>3操作</td><td>3操作</td><td>20</td></tr><tr><td>5操作</td><td>5操作</td><td>252</td></tr><tr><td>10操作</td><td>10操作</td><td>184756</td></tr><tr><td>20操作</td><td>20操作</td><td>137846528820</td></tr></tbody></table></div><p>わずか40個の操作でも、組み合わせは約1378億通りになる。</p><p>この増加は、並行プログラムの検証が難しい理由の一つである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>7. 実行順序を列挙するエンジンを実装する</h2><p>以下を <code class="research-inline-code">interleavings.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>def interleave(a, b):
+    if not a:
+        yield tuple(b)
+        return
+
+    if not b:
+        yield tuple(a)
+        return
+
+    for suffix in interleave(a[1:], b):
+        yield (a[0],) + suffix
+
+    for suffix in interleave(a, b[1:]):
+        yield (b[0],) + suffix
+
+
+if __name__ == "__main__":
+    a = ("A1", "A2", "A3")
+    b = ("B1", "B2", "B3")
+
+    count = 0
+
+    for schedule in interleave(a, b):
+        print(" ".join(schedule))
+        count += 1
+
+    print("Total:", count)</code></pre></div><p>実行する。</p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py interleavings.py</code></pre></div><p>期待される組み合わせの総数は20である。</p><p>この実装では、実際のOSスレッドを使用していない。</p><p>各スレッド内部の操作順序を維持しながら、可能な実行順序を数学的に生成している。</p><p>実行環境の偶然性を排除し、Scheduleそのものを明示的に扱うためである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>8. すべての実行順序を検査する</h2><p>先ほどの列挙エンジンを使用して、Lost Updateが発生する条件を調べる。</p><p>以下を <code class="research-inline-code">schedule_model.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>from collections import Counter
+
+from interleavings import interleave
+
+
+def execute(schedule):
+    shared = 0
+
+    local = {
+        "A": None,
+        "B": None
+    }
+
+    trace = []
+
+    for event in schedule:
+        thread = event[0]
+        operation = event[1:]
+
+        if operation == "READ":
+            local[thread] = shared
+
+        elif operation == "ADD":
+            local[thread] += 1
+
+        elif operation == "WRITE":
+            shared = local[thread]
+
+        else:
+            raise ValueError(event)
+
+        trace.append({
+            "event": event,
+            "shared": shared,
+            "local": dict(local)
+        })
+
+    return shared, trace
+
+
+a = ("AREAD", "AADD", "AWRITE")
+b = ("BREAD", "BADD", "BWRITE")
+
+results = Counter()
+
+for schedule in interleave(a, b):
+    value, trace = execute(schedule)
+
+    results[value] += 1
+
+    if value != 2:
+        print(
+            "Violation:",
+            " ".join(schedule),
+            "=&gt;",
+            value
+        )
+
+print("Distribution:", dict(results))</code></pre></div><p>このモデルから導かれる結果は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Final Value 1 : 18 schedules
+Final Value 2 :  2 schedules</code></pre></div><p>正常な結果になるのは、片方のスレッドが書き込みまで完了した後に、もう片方が読み取りを開始する二つの順序だけである。</p><p>ただし、18通りの異常な順序が存在することは、実際のOS上で90%の確率で不具合が発生することを意味しない。</p><p>実際のスケジューリングでは、各順序が均等な確率で発生するとは限らないからである。</p><p>可能性の列挙と、発生確率の推定は別の問題である。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>9. 実行トレースを保存する</h2><p>不具合が発生した場合、最終値だけでは原因を説明できない。</p><p>どの操作によって内部状態が変化したのかを保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>import json
+
+from pathlib import Path
+
+from schedule_model import execute
+
+schedule = (
+    "AREAD",
+    "BREAD",
+    "AADD",
+    "BADD",
+    "AWRITE",
+    "BWRITE"
+)
+
+result, trace = execute(schedule)
+
+Path("trace.json").write_text(
+    json.dumps(
+        {
+            "schedule": schedule,
+            "result": result,
+            "events": trace
+        },
+        indent=2
+    ),
+    encoding="utf-8"
+)</code></pre></div><p>トレースには、各操作の直後における共有変数とスレッド固有のローカル変数が記録される。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Event       Shared   Local A   Local B
+---------------------------------------
+AREAD       0        0         -
+BREAD       0        0         0
+AADD        0        1         0
+BADD        0        1         1
+AWRITE      1        1         1
+BWRITE      1        1         1</code></pre></div><p>この記録から、最後の書き込みが失敗したのではなく、二つの加算が同じ初期値を使用していたことが分かる。</p><p>第6回で扱ったデータ依存関係に、実行時点の情報が追加されている。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>10. クリティカルセクションを定義する</h2><p>共有状態に対する複数の操作を、他のスレッドから介入されないように実行する領域をクリティカルセクションという。</p><p>PythonではLockを利用できる。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>import threading
+
+counter = 0
+
+lock = threading.Lock()
+
+
+def increment():
+    global counter
+
+    for _ in range(10000):
+        with lock:
+            local = counter
+            local += 1
+            counter = local
+
+
+threads = [
+    threading.Thread(target=increment)
+    for _ in range(2)
+]
+
+for thread in threads:
+    thread.start()
+
+for thread in threads:
+    thread.join()
+
+assert counter == 20000
+
+print(counter)</code></pre></div><p>すべてのスレッドが同じLockを使用することで、読み取りから書き込みまでの一連の操作が、他の同じクリティカルセクションと重ならなくなる。</p><p>ただし、Lockを使用しているという事実だけでは十分ではない。</p><p>共有状態に対するすべての関連操作が、同じ同期規則に従っている必要がある。</p><p>一部の処理だけがLockを使用していても、別の処理が同期を無視してアクセスするなら、保護は成立しない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>11. アトミック操作と複合操作の違い</h2><p>アトミック操作とは、他のスレッドから見た場合に、その操作の途中状態が観測されないよう定義された操作である。</p><p>C++ではstd::atomicを利用できる。</p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>#include &lt;atomic&gt;
+#include &lt;thread&gt;
+#include &lt;iostream&gt;
+
+std::atomic&lt;int&gt; counter{0};
+
+void increment() {
+    for (int i = 0; i &lt; 100000; ++i) {
+        counter.fetch_add(
+            1,
+            std::memory_order_relaxed
+        );
+    }
+}
+
+int main() {
+    std::thread a(increment);
+    std::thread b(increment);
+
+    a.join();
+    b.join();
+
+    std::cout &lt;&lt; counter.load() &lt;&lt; '\n';
+}</code></pre></div><p>この例では、fetch_addによって読み取り、加算、書き込みが一つのアトミックなRead-Modify-Write操作として扱われる。</p><p>正常に実行が完了した場合、最終値は200000となる。</p><p>一方、以下のように書いた場合は異なる。</p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>int local = counter.load(
+    std::memory_order_relaxed
+);
+
+counter.store(
+    local + 1,
+    std::memory_order_relaxed
+);</code></pre></div><p>loadとstoreは、それぞれアトミック操作である。</p><p>しかし、その二つを組み合わせた処理全体がアトミックになるわけではない。</p><p>Data Raceが存在しなくても、Lost Updateは発生し得る。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>12. 機械語上のアトミック操作</h2><p>x86-64では、アトミックなRead-Modify-Write操作が、LOCKプレフィックスを伴う命令などへ変換される場合がある。</p><p>例えば、加算結果の取得が必要な場合、以下のような命令が利用されることがある。</p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>mov eax, 1
+lock xadd dword ptr [rcx], eax</code></pre></div><p>XADDは、メモリ上の値とレジスタの値を使用して加算を行い、元のメモリ値をレジスタへ返す。</p><p>LOCKプレフィックスは、対応するメモリ操作に対してアトミック性を成立させるために使用される。</p><p>加算前の値を必要としない場合には、別の命令列が選択されることもある。</p><p>実際の命令列は、コンパイラ、最適化設定、CPUアーキテクチャ、戻り値の使用状況などによって異なる。</p><p>また、アトミック操作が必ずハードウェア上の単一命令として実装されるわけでもない。</p><p>型や実行環境によっては、ライブラリ内部のLockなどを利用する場合もある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>13. アトミック性とメモリオーダリングは異なる</h2><p>ある変数への操作がアトミックであることと、他の変数への操作がどの順序で観測されるのかは別の問題である。</p><p>以下の処理を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A
+
+data = 42
+ready = true</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread B
+
+if ready:
+    read data</code></pre></div><p>Thread Aは、dataを書き込んだ後にreadyを変更している。</p><p>しかし、異なるスレッド間でその関係を保証するには、言語のメモリモデルに従った同期が必要である。</p><p>ソースコード上の記述順序だけを理由に、別スレッドからも同じ順序で観測できると判断してはならない。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>14. ReleaseとAcquireによる情報の公開</h2><p>C++では、Release操作とAcquire操作を組み合わせることで、スレッド間の同期関係を構築できる。</p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>#include &lt;atomic&gt;
+#include &lt;thread&gt;
+#include &lt;iostream&gt;
+
+int data = 0;
+
+std::atomic&lt;bool&gt; ready{false};
+
+void producer() {
+    data = 42;
+
+    ready.store(
+        true,
+        std::memory_order_release
+    );
+}
+
+void consumer() {
+    while (!ready.load(
+        std::memory_order_acquire
+    )) {
+        std::this_thread::yield();
+    }
+
+    std::cout &lt;&lt; data &lt;&lt; '\n';
+}
+
+int main() {
+    std::thread a(producer);
+    std::thread b(consumer);
+
+    a.join();
+    b.join();
+}</code></pre></div><p>consumerのAcquireロードがproducerのReleaseストアによって書き込まれた値を読み取ることで、両者の間に同期関係が成立する。</p><p>概念的には以下の構造となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Producer
+
+WRITE data = 42
+       |
+       v
+RELEASE ready = true
+       |
+       | synchronizes-with
+       v
+ACQUIRE ready == true
+       |
+       v
+READ data
+
+Consumer</code></pre></div><p>この実験では、data自体は非アトミック変数である。</p><p>それでも、適切な同期関係によって、producerの書き込みとconsumerの読み取りの間にHappens-before関係が成立する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>15. C++のメモリオーダリング</h2><p>代表的なメモリオーダリングを整理する。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>メモリオーダー</th><th>主な性質</th></tr><tr><td>relaxed</td><td>対象操作のアトミック性を維持するが、他の操作との同期を追加しない</td></tr><tr><td>acquire</td><td>対応するRelease操作から公開された情報を取得する</td></tr><tr><td>release</td><td>先行する処理の結果を対応するAcquire操作へ公開する</td></tr><tr><td>acq_rel</td><td>Read-Modify-Write操作などでAcquireとReleaseを組み合わせる</td></tr><tr><td>seq_cst</td><td>Acquire/Release相当の性質に加え、逐次一貫な操作間の全順序を要求する</td></tr></tbody></table></div><p>これは簡略化した整理であり、実際には各操作に適用できるメモリオーダーが異なる。</p><p>また、relaxedが常に不適切であるわけではない。</p><p>前述の独立したカウンターでは、他のメモリ内容を公開する必要がないため、relaxedで目的を達成できる。</p><p>メモリオーダーは、単純に強いものを選択すればよいという問題ではなく、必要な同期関係を表現するための仕組みである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>16. CPUが持つメモリモデル</h2><p>CPU内部では、命令がソースコードの記述順序と同じ形で処理されるとは限らない。</p><p>現代のCPUには、以下のような機構が存在する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Out-of-order Execution
+Store Buffer
+Load Queue
+Cache Coherence
+Speculative Execution
+Memory Barrier</code></pre></div><p>ただし、CPU内部で命令が順序外に実行されることと、プログラムから観測可能なメモリ操作の順序が変化することは同一ではない。</p><p>CPUは、アーキテクチャが定めるメモリモデルの制約を満たす必要がある。</p><p>x86-64のメモリモデルとARM系CPUのメモリモデルには、許容されるメモリ操作順序に違いが存在する。</p><p>さらに、C++のメモリモデルは、特定のCPUの動作規則そのものではない。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>C++ Memory Model
+        ↓
+Compiler Transformation
+        ↓
+Machine Instructions
+        ↓
+CPU Memory Model
+        ↓
+Observable Behavior</code></pre></div><p>並行処理の解析では、この複数の階層を区別する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>17. Store Bufferingという観測問題</h2><p>初期状態を以下とする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = 0
+y = 0</code></pre></div><p>二つのスレッドが次の操作を実行する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A
+
+x = 1
+r1 = y</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread B
+
+y = 1
+r2 = x</code></pre></div><p>逐次一貫性を前提とした場合、以下の結果は成立しない。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>r1 = 0
+r2 = 0</code></pre></div><p>なぜなら、両方の読み取りが相手の書き込みより先に行われるためには、各スレッド内部の順序制約と矛盾するからである。</p><p>しかし、より弱いメモリオーダリングでは、この結果が許容される場合がある。</p><p>例えば、書き込みがStore Bufferに存在し、別のCPUコアからまだ観測できない状態で後続の読み取りが行われる場合である。</p><p>この問題を観測する小規模な実験は、Litmus Testと呼ばれる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>18. メモリオーダリングのLitmus Testを実装する</h2><p>以下を <code class="research-inline-code">store_buffering.cpp</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>#include &lt;atomic&gt;
+#include &lt;barrier&gt;
+#include &lt;thread&gt;
+#include &lt;iostream&gt;
+#include &lt;array&gt;
+
+#ifdef USE_SC
+constexpr auto order =
+    std::memory_order_seq_cst;
+#else
+constexpr auto order =
+    std::memory_order_relaxed;
+#endif
+
+int main() {
+    constexpr int rounds = 100000;
+
+    std::atomic&lt;int&gt; x{0};
+    std::atomic&lt;int&gt; y{0};
+
+    int r1 = 0;
+    int r2 = 0;
+
+    std::barrier begin(3);
+    std::barrier end(3);
+
+    std::array&lt;unsigned long, 4&gt; counts{};
+
+    std::thread a([&amp;] {
+        for (int i = 0; i &lt; rounds; ++i) {
+            begin.arrive_and_wait();
+
+            x.store(1, order);
+            r1 = y.load(order);
+
+            end.arrive_and_wait();
+        }
+    });
+
+    std::thread b([&amp;] {
+        for (int i = 0; i &lt; rounds; ++i) {
+            begin.arrive_and_wait();
+
+            y.store(1, order);
+            r2 = x.load(order);
+
+            end.arrive_and_wait();
+        }
+    });
+
+    for (int i = 0; i &lt; rounds; ++i) {
+        x.store(0, std::memory_order_relaxed);
+        y.store(0, std::memory_order_relaxed);
+
+        begin.arrive_and_wait();
+        end.arrive_and_wait();
+
+        ++counts[r1 * 2 + r2];
+    }
+
+    a.join();
+    b.join();
+
+    for (int i = 0; i &lt; 4; ++i) {
+        std::cout
+            &lt;&lt; '(' &lt;&lt; i / 2
+            &lt;&lt; ',' &lt;&lt; i % 2
+            &lt;&lt; "): "
+            &lt;&lt; counts[i]
+            &lt;&lt; '\n';
+    }
+}</code></pre></div><p>C++20に対応したコンパイラと標準ライブラリを使用する。</p><p>Linuxまたは対応するWSL環境では、以下のようにビルドできる。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>g++ -std=c++20 -O2 -pthread \
+    store_buffering.cpp -o sb_relaxed</code></pre></div><p>逐次一貫性を要求する版も作成する。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>g++ -std=c++20 -O2 -pthread -DUSE_SC \
+    store_buffering.cpp -o sb_sc</code></pre></div><p>実行する。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>./sb_relaxed
+./sb_sc</code></pre></div><p>観測対象は、以下の四種類の結果である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(0,0)
+(0,1)
+(1,0)
+(1,1)</code></pre></div><p>relaxed版では、メモリモデル上、(0,0)が許容される。</p><p>seq_cst版では、今回の構造における(0,0)は許容されない。</p><p>ただし、relaxed版で実際に(0,0)が観測されるとは限らない。</p><p>CPU、コンパイラ、同期機構の実装、スケジューリングなどが観測頻度に影響する。</p><p>観測されなかったことと、発生が禁止されていることを区別する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>19. 時刻と因果関係を区別する</h2><p>複数のスレッドのイベントを記録する際、一般的にはタイムスタンプが使用される。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10:00:00.001 Thread A: WRITE
+10:00:00.002 Thread B: READ</code></pre></div><p>しかし、タイムスタンプだけでは、二つの操作の間に必要な同期関係が成立していることを証明できない。</p><p>物理的に先に発生したことと、プログラムのメモリモデル上で先行関係が成立していることは異なる。</p><p>分散システムでは、複数のコンピューターが異なる時計を持つため、この問題がさらに顕著になる。</p><p>そこで、イベント間の因果関係を論理的に表現する方法が利用される。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>20. Happens-before関係をグラフとして扱う</h2><p>Happens-beforeは、イベント間の先行関係を表現する概念である。</p><p>例えば、次の関係が存在するとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 → A2
+A2 → B1
+B1 → B2</code></pre></div><p>推移性によって、以下の関係も成立する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 → B2</code></pre></div><p>一方、次のようなイベントが存在する場合を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 → A2
+
+B1 → B2</code></pre></div><p>二つの系列の間に同期関係が存在しなければ、A2とB2のどちらが論理的に先行するかは、このグラフからは決定できない。</p><p>第6回で扱ったデータ依存グラフに対して、今回は時間的・因果的な依存関係を表現するグラフを構築している。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>21. Lamport Clockによる論理時刻</h2><p>Lamport Clockは、イベント間の因果的な順序を整数によって表現する方法である。</p><p>各実行主体は独立したカウンターを保持する。</p><p>ローカルイベントが発生するたびにカウンターを増加させる。</p><p>メッセージを受信した場合には、自身のカウンターと受信したカウンターの大きい方に1を加える。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>class LamportClock:
+    def __init__(self):
+        self.clock = 0
+
+    def event(self):
+        self.clock += 1
+        return self.clock
+
+    def send(self):
+        return self.event()
+
+    def receive(self, timestamp):
+        self.clock = max(
+            self.clock,
+            timestamp
+        ) + 1
+
+        return self.clock</code></pre></div><p>実験する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>a = LamportClock()
+b = LamportClock()
+
+print("A1:", a.event())
+print("A2:", a.event())
+
+message = a.send()
+
+print("Send:", message)
+
+print("B1:", b.event())
+print("Receive:", b.receive(message))
+print("B2:", b.event())</code></pre></div><p>期待される結果は以下となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1: 1
+A2: 2
+Send: 3
+
+B1: 1
+Receive: 4
+B2: 5</code></pre></div><p>因果的に先行するイベントは、後続イベントより小さい論理時刻を持つ。</p><p>ただし、論理時刻が小さいという事実だけでは、二つのイベントに因果関係が存在することを証明できない。</p><p>独立したイベントにも異なる論理時刻が付与されるからである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>22. Vector Clockによって並行イベントを識別する</h2><p>Lamport Clockの制約を補う方法の一つがVector Clockである。</p><p>実行主体ごとにカウンターを保持する。</p><p>二つの実行主体が存在する場合、以下のようなベクトルを使用する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[Aの論理時刻, Bの論理時刻]</code></pre></div><p>以下を <code class="research-inline-code">vector_clock.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>class VectorClock:
+    def __init__(self, size, index):
+        if not 0 &lt;= index &lt; size:
+            raise ValueError("Invalid index")
+
+        self.values = [0] * size
+        self.index = index
+
+    def event(self):
+        self.values[self.index] += 1
+        return tuple(self.values)
+
+    def send(self):
+        return self.event()
+
+    def receive(self, remote):
+        if len(remote) != len(self.values):
+            raise ValueError("Invalid vector")
+
+        self.values = [
+            max(a, b)
+            for a, b in zip(
+                self.values,
+                remote
+            )
+        ]
+
+        return self.event()
+
+
+def happens_before(a, b):
+    if len(a) != len(b):
+        raise ValueError("Different dimensions")
+
+    return (
+        all(x &lt;= y for x, y in zip(a, b))
+        and any(x &lt; y for x, y in zip(a, b))
+    )
+
+
+def concurrent(a, b):
+    return (
+        a != b
+        and not happens_before(a, b)
+        and not happens_before(b, a)
+    )</code></pre></div><p>実験する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>from vector_clock import (
+    VectorClock,
+    happens_before,
+    concurrent
+)
+
+a = VectorClock(2, 0)
+b = VectorClock(2, 1)
+
+a1 = a.event()
+b1 = b.event()
+
+message = a.send()
+
+b2 = b.receive(message)
+
+print("A1:", a1)
+print("B1:", b1)
+print("B2:", b2)
+
+print(
+    "A1 concurrent B1:",
+    concurrent(a1, b1)
+)
+
+print(
+    "A1 before B2:",
+    happens_before(a1, b2)
+)</code></pre></div><p>期待される結果は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1: (1, 0)
+B1: (0, 1)
+B2: (2, 2)
+
+A1 concurrent B1: True
+A1 before B2: True</code></pre></div><p>Vector Clockでは、適切にモデル化されたイベントについて、因果的な先行関係と並行関係を区別できる。</p><p>この考え方は、分散システムのイベント解析だけでなく、動的なData Race検出アルゴリズムにも関係している。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>23. 競合検出器の基本原理</h2><p>ある共有メモリ位置に対して、次の情報を記録するとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Memory Address
+Access Type
+Thread ID
+Logical Timestamp</code></pre></div><p>二つのアクセスが同じメモリ位置を対象としており、少なくとも一方が書き込みで、必要な因果関係が成立していない場合、競合の候補として扱える。</p><p>以下は、すべての対象アクセスが非アトミックであると仮定した簡易モデルである。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>from dataclasses import dataclass
+
+from vector_clock import concurrent
+
+
+@dataclass(frozen=True)
+class Access:
+    address: int
+    thread: str
+    write: bool
+    clock: tuple
+
+
+def conflicting(a, b):
+    return (
+        a.address == b.address
+        and a.thread != b.thread
+        and (a.write or b.write)
+        and concurrent(a.clock, b.clock)
+    )
+
+
+a = Access(
+    address=0x1000,
+    thread="A",
+    write=True,
+    clock=(1, 0)
+)
+
+b = Access(
+    address=0x1000,
+    thread="B",
+    write=False,
+    clock=(0, 1)
+)
+
+print(conflicting(a, b))</code></pre></div><p>期待される結果はTrueである。</p><p>ただし、このモデルは実際のCPUやOS上のメモリアクセスを監視していない。</p><p>また、部分的に重複するメモリ領域、アトミック操作、Lock、メモリの寿命、同期プリミティブなどを完全に処理するものでもない。</p><p>競合検出器が内部で扱う情報の一部分を表現したものである。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>24. ThreadSanitizerによって実際の競合を観測する</h2><p>第5回では、AddressSanitizerとUndefinedBehaviorSanitizerを扱った。</p><p>今回は、並行処理におけるData Raceの検出を目的とするThreadSanitizer（TSan）を使用する。</p><p>以下は、自作プログラムに対して検出機能を確認するための実験コードである。</p><p><code class="research-inline-code">race.cpp</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>#include &lt;thread&gt;
+#include &lt;iostream&gt;
+
+int counter = 0;
+
+void increment() {
+    ++counter;
+}
+
+int main() {
+    std::thread a(increment);
+    std::thread b(increment);
+
+    a.join();
+    b.join();
+
+    std::cout &lt;&lt; counter &lt;&lt; '\n';
+}</code></pre></div><p>TSanが利用できるLinux環境でビルドする。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>clang++ -O1 -g -pthread \
+    -fsanitize=thread \
+    race.cpp -o race</code></pre></div><p>実行する。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>./race</code></pre></div><p>検出された場合、レポートには概ね以下のような情報が含まれる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>WARNING: ThreadSanitizer: data race
+
+Write of size 4
+    Thread T1
+    increment()
+
+Previous write of size 4
+    Thread T2
+    increment()</code></pre></div><p>これは説明用に簡略化した出力であり、実際のスタックトレースやアドレスは実行環境によって異なる。</p><p>また、元のプログラムにはC++の未定義動作が存在するため、通常ビルドにおける出力値を特定の値に限定することはできない。</p><p>TSanはすべての競合状態を検出するものではない。</p><p>特に、アトミック操作だけで構成された論理的なLost Updateなどは、Data Raceとして報告されない場合がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>25. デッドロックをグラフとして解析する</h2><p>複数のLockを使用する場合、各スレッドが相手の保持しているLockを待ち続ける状態が発生する可能性がある。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A
+
+Lock Xを取得
+Lock Yを待機</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread B
+
+Lock Yを取得
+Lock Xを待機</code></pre></div><p>この関係をWait-for Graphとして表現する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A → Thread B
+Thread B → Thread A</code></pre></div><p>循環が存在する。</p><p>今回のように、各Lockが単一の所有者を持ち、待機が解除されないモデルでは、この循環はデッドロックを表す。</p><p>以下は、グラフ上の循環を検出する実装である。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>def find_cycle(graph):
+    visiting = set()
+    visited = set()
+    path = []
+
+    def visit(node):
+        if node in visiting:
+            start = path.index(node)
+            return path[start:] + [node]
+
+        if node in visited:
+            return None
+
+        visiting.add(node)
+        path.append(node)
+
+        for successor in graph.get(node, ()):
+            result = visit(successor)
+
+            if result is not None:
+                return result
+
+        path.pop()
+        visiting.remove(node)
+        visited.add(node)
+
+        return None
+
+    for node in graph:
+        result = visit(node)
+
+        if result is not None:
+            return result
+
+    return None
+
+
+graph = {
+    "Thread A": ["Thread B"],
+    "Thread B": ["Thread A"]
+}
+
+print(find_cycle(graph))</code></pre></div><p>期待される結果は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>['Thread A', 'Thread B', 'Thread A']</code></pre></div><p>この実験では、実際にスレッドを停止させる必要がない。</p><p>待機関係を抽象化したグラフから、停止状態を解析している。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>26. デッドロック以外の進行上の問題</h2><p>並行処理の異常は、デッドロックだけではない。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>現象</th><th>状態</th></tr><tr><td>Deadlock</td><td>複数の処理が相互に待機し、進行できない</td></tr><tr><td>Livelock</td><td>処理は動作しているが、有効な進展が発生しない</td></tr><tr><td>Starvation</td><td>特定の処理が必要な実行機会や資源を得られない</td></tr><tr><td>Priority Inversion</td><td>高優先度の処理が低優先度の処理などの影響で待機する</td></tr></tbody></table></div><p>例えば、二つのスレッドが互いに資源を譲り続ける場合、どちらも停止していないにもかかわらず、目的の処理が完了しない可能性がある。</p><p>CPU使用率が高いことは、処理が有効に進行していることを意味しない。</p><p>並行プログラムの解析では、状態の正しさだけでなく、処理が将来的に完了するかどうかも調べる必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>27. SafetyとLiveness</h2><p>並行システムの性質は、大きく二種類に分けて考えられる。</p><p>Safetyは、望ましくない状態が発生しないことを表す。</p><p>Livenessは、望ましい状態へ将来的に到達することを表す。</p><p>例えば、共有カウンターについて考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Safety:
+    加算結果が失われない。
+
+Liveness:
+    開始された加算処理が
+    最終的に完了する。</code></pre></div><p>LockによってLost Updateを防止できても、Lockを取得したスレッドが永久に停止すれば、他のスレッドは処理を完了できない。</p><p>Safetyを満たしていることは、Livenessを満たしていることを意味しない。</p><p>Livenessを検証する際には、スケジューリングの公平性など、実行環境に対する仮定も重要になる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>28. 線形化可能性という正しさの基準</h2><p>並行処理におけるデータ構造の正しさを評価するために、線形化可能性（Linearizability）という概念が利用される。</p><p>複数の操作が時間的に重なって実行された場合でも、各操作が呼び出しから応答までの間のある一点で不可分に実行されたとみなせるかを調べる。</p><p>例えば、共有レジスタに対して以下の操作が存在する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A: WRITE(1)
+Thread B: READ() → 1</code></pre></div><p>二つの操作が重なっていれば、WRITEが先に成立した直列履歴として説明できる。</p><p>一方、WRITEが完全に終了した後にREADが開始されたにもかかわらず、READが初期値0を返した場合、その間に別の書き込みが存在しなければ、直列履歴として説明できない。</p><p>線形化可能性では、単に最終結果が一致することだけでなく、実時間上の操作順序も維持する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-28" name="nekojiro-jump-28"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>29. 小規模な線形化可能性検査器を実装する</h2><p>共有レジスタのREADとWRITEだけを対象とする。</p><p>すべての操作が完了しており、開始時刻と終了時刻が正しく記録されていると仮定する。</p><p>以下を <code class="research-inline-code">linearizability.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>from dataclasses import dataclass
+from itertools import permutations
+
+
+@dataclass(frozen=True)
+class Operation:
+    name: str
+    kind: str
+    start: int
+    end: int
+    value: int
+
+
+def respects_real_time(order):
+    positions = {
+        op.name: i
+        for i, op in enumerate(order)
+    }
+
+    for a in order:
+        for b in order:
+            if a.name == b.name:
+                continue
+
+            if a.end &lt; b.start:
+                if positions[a.name] &gt; positions[b.name]:
+                    return False
+
+    return True
+
+
+def valid_register_history(order, initial):
+    current = initial
+
+    for op in order:
+        if op.kind == "WRITE":
+            current = op.value
+
+        elif op.kind == "READ":
+            if current != op.value:
+                return False
+
+        else:
+            raise ValueError(op.kind)
+
+    return True
+
+
+def check(history, initial=0):
+    for order in permutations(history):
+        if not respects_real_time(order):
+            continue
+
+        if valid_register_history(order, initial):
+            return tuple(
+                op.name for op in order
+            )
+
+    return None</code></pre></div><p>正常な履歴を検査する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>history = [
+    Operation("W1", "WRITE", 1, 5, 1),
+    Operation("R1", "READ", 2, 6, 1)
+]
+
+print(check(history))</code></pre></div><p>期待される結果は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>('W1', 'R1')</code></pre></div><p>続いて、異常な履歴を検査する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>history = [
+    Operation("W1", "WRITE", 1, 2, 1),
+    Operation("R1", "READ", 3, 4, 0)
+]
+
+print(check(history))</code></pre></div><p>期待される結果はNoneである。</p><p>この検査器は、操作数に対して階乗規模の探索を行うため、大規模な履歴には適していない。</p><p>また、未完了の操作や複数のオブジェクト、特殊な操作の戻り値などは対象外である。</p><p>それでも、並行データ構造の正しさを、単なる結果の比較ではなく、成立可能な直列履歴の存在として検査できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-29" name="nekojiro-jump-29"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>30. 実行順序を制御するスケジューラー</h2><p>通常のデバッグでは、スレッドの実行順序をOSに委ねる。</p><p>しかし、特定の競合状態を調査する場合には、実行順序を解析器側で制御できると便利である。</p><p>Pythonのジェネレーターを利用して、操作単位で中断可能な処理を構築する。</p><p>以下を <code class="research-inline-code">controlled_scheduler.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>def worker(shared, name):
+    local = shared["counter"]
+
+    yield f"{name}: READ {local}"
+
+    local += 1
+
+    yield f"{name}: ADD {local}"
+
+    shared["counter"] = local
+
+    yield f"{name}: WRITE {local}"
+
+
+def run(schedule):
+    shared = {"counter": 0}
+
+    workers = {
+        "A": worker(shared, "A"),
+        "B": worker(shared, "B")
+    }
+
+    for name in schedule:
+        event = next(workers[name])
+
+        print(event)
+
+    return shared["counter"]
+
+
+schedule = (
+    "A", "B",
+    "A", "B",
+    "A", "B"
+)
+
+print("Result:", run(schedule))</code></pre></div><p>この実装では、実際のOSスレッドを使用していない。</p><p>ジェネレーターの中断位置を、スケジューリング可能な操作境界として利用している。</p><p>同じScheduleを指定すれば、同じ操作順序を再現できる。</p><p>このように、並行処理の実行順序を明示的な入力として扱うことで、特定の不具合を再現可能なテストへ変換できる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-30" name="nekojiro-jump-30"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>31. スケジュールファジング</h2><p>第5回のファジングでは、バイナリ入力に変異を加えた。</p><p>今回は、実行順序に変異を加える。</p><p>ただし、各スレッド内部の順序制約を維持する必要がある。</p><p>例えば、以下のScheduleを考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A A A B B B</code></pre></div><p>隣接する異なるスレッドの操作を交換する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A A B A B B</code></pre></div><p>さらに交換する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A B A A B B</code></pre></div><p>この方法では、Aの操作数とBの操作数を維持したまま、異なるInterleavingを生成できる。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>import random
+
+
+def mutate_schedule(schedule, rng):
+    result = list(schedule)
+
+    candidates = [
+        i
+        for i in range(len(result) - 1)
+        if result[i] != result[i + 1]
+    ]
+
+    if not candidates:
+        return tuple(result)
+
+    index = rng.choice(candidates)
+
+    result[index], result[index + 1] = (
+        result[index + 1],
+        result[index]
+    )
+
+    return tuple(result)
+
+
+rng = random.Random(2026)
+
+schedule = tuple("AAABBB")
+
+for _ in range(10):
+    schedule = mutate_schedule(
+        schedule,
+        rng
+    )
+
+    print("".join(schedule))</code></pre></div><p>この実験は、同期による追加制約を持たない単純なモデルを対象としている。</p><p>実際の並行プログラムでは、Lockの取得、イベント待機、条件変数などによって、実行可能な操作が制限される。</p><p>したがって、実用的なスケジューラーには、各操作が現在実行可能であるかを判定する機構も必要になる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-31" name="nekojiro-jump-31"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>32. 状態空間の探索</h2><p>並行プログラムを、状態と遷移の集合として表現する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>State =
+    Shared Memory
+    Thread A Local State
+    Thread B Local State
+    Thread A Program Counter
+    Thread B Program Counter</code></pre></div><p>各状態から、現在実行可能なスレッドの操作を一つ選択する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Initial State
+     |
+     +---- Execute A ---- State 1
+     |
+     +---- Execute B ---- State 2</code></pre></div><p>それぞれの状態から、さらに後続状態を生成する。</p><p>この方法では、実行順序そのものではなく、到達可能な内部状態を探索できる。</p><p>異なる実行順序が同じ状態へ到達した場合、以降の処理を重複して探索する必要がない場合もある。</p><p>ただし、そのためには、将来の挙動を決定する情報が状態表現に十分含まれている必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-32" name="nekojiro-jump-32"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>33. 小規模なモデル検査器を実装する</h2><p>以下を <code class="research-inline-code">model_check.py</code> として保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>from dataclasses import dataclass, replace
+from collections import deque
+
+
+@dataclass(frozen=True)
+class State:
+    shared: int = 0
+
+    pc_a: int = 0
+    pc_b: int = 0
+
+    local_a: int = 0
+    local_b: int = 0
+
+
+def step(state, thread):
+    pc_name = f"pc_{thread}"
+    local_name = f"local_{thread}"
+
+    pc = getattr(state, pc_name)
+    local = getattr(state, local_name)
+
+    if pc == 0:
+        return replace(
+            state,
+            **{
+                pc_name: 1,
+                local_name: state.shared
+            }
+        )
+
+    if pc == 1:
+        return replace(
+            state,
+            **{
+                pc_name: 2,
+                local_name: local + 1
+            }
+        )
+
+    if pc == 2:
+        return replace(
+            state,
+            shared=local,
+            **{pc_name: 3}
+        )
+
+    return None
+
+
+def search():
+    initial = State()
+
+    queue = deque([
+        (initial, ())
+    ])
+
+    visited = {initial}
+
+    while queue:
+        state, trace = queue.popleft()
+
+        finished = (
+            state.pc_a == 3
+            and state.pc_b == 3
+        )
+
+        if finished and state.shared != 2:
+            return state, trace
+
+        for thread in ("a", "b"):
+            successor = step(
+                state,
+                thread
+            )
+
+            if successor is None:
+                continue
+
+            if successor in visited:
+                continue
+
+            visited.add(successor)
+
+            queue.append((
+                successor,
+                trace + (thread,)
+            ))
+
+    return None
+
+
+result = search()
+
+if result is None:
+    print("No violation found")
+else:
+    state, trace = result
+
+    print("Counterexample:", trace)
+    print("Final state:", state)</code></pre></div><p>この実装では、幅優先探索によって到達可能な状態を調べている。</p><p>最終状態で共有カウンターが2になっていなければ、不変条件への違反として報告する。</p><p>異常状態へ到達した場合には、そこへ至る実行順序も返す。</p><p>この実行順序は、モデル検査における反例（Counterexample）に相当する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-33" name="nekojiro-jump-33"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>34. 状態空間爆発と探索の削減</h2><p>状態空間の探索には、組み合わせの爆発という問題が存在する。</p><p>スレッド数が増加し、共有変数が増加し、各変数が取り得る値の範囲が広くなるほど、状態数は増加する。</p><p>そこで、独立した操作の実行順序をすべて区別する必要があるのかを考える。</p><p>例えば、以下の操作が存在する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A: x = 1
+Thread B: y = 2</code></pre></div><p>xとyが独立しており、途中状態を観測する処理も存在しなければ、AとBの順序を交換しても最終状態は同じになる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A → B
+B → A</code></pre></div><p>このような独立性を利用して探索対象を削減する技術が、Partial Order Reductionである。</p><p>Dynamic Partial Order Reductionでは、実際の実行から操作間の依存関係を調べ、探索すべき別の実行順序を決定する。</p><p>ただし、単に最終値が一致するという理由だけで実行順序を削除すると、途中状態に存在する不具合を見落とす可能性がある。</p><p>探索の削減には、対象とする性質を維持するための条件が必要になる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-34" name="nekojiro-jump-34"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>35. TLA+によって並行処理を記述する</h2><p>ここまでのモデル検査器はPythonで独自に実装した。</p><p>実際には、並行システムや分散システムを数学的に記述するための仕様言語が存在する。</p><p>その一つがTLA+である。</p><p>TLA+では、プログラムを状態変数と状態遷移によって表現する。</p><p>今回のLost Updateを簡易的な仕様として記述する。</p><p><code class="research-inline-code">LostUpdate.tla</code> として保存する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>---- MODULE LostUpdate ----
+
+EXTENDS Naturals
+
+VARIABLES counter, pc, local
+
+Threads == {"A", "B"}
+
+vars == &lt;&lt;counter, pc, local&gt;&gt;
+
+Init ==
+    /\ counter = 0
+    /\ pc = [t \in Threads |-&gt; 0]
+    /\ local = [t \in Threads |-&gt; 0]
+
+Read(t) ==
+    /\ pc[t] = 0
+    /\ local' =
+        [local EXCEPT ![t] = counter]
+    /\ pc' = [pc EXCEPT ![t] = 1]
+    /\ UNCHANGED counter
+
+Add(t) ==
+    /\ pc[t] = 1
+    /\ local' =
+        [local EXCEPT ![t] = @ + 1]
+    /\ pc' = [pc EXCEPT ![t] = 2]
+    /\ UNCHANGED counter
+
+Write(t) ==
+    /\ pc[t] = 2
+    /\ counter' = local[t]
+    /\ pc' = [pc EXCEPT ![t] = 3]
+    /\ UNCHANGED local
+
+Done ==
+    \A t \in Threads : pc[t] = 3
+
+Next ==
+    \/ \E t \in Threads :
+        Read(t) \/ Add(t) \/ Write(t)
+    \/ Done /\ UNCHANGED vars
+
+Spec ==
+    Init /\ [][Next]_vars
+
+Correct ==
+    Done =&gt; counter = 2
+
+====</code></pre></div><p>続いて、TLCモデル検査器の設定を <code class="research-inline-code">LostUpdate.cfg</code> として保存する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>SPECIFICATION Spec
+
+INVARIANT Correct</code></pre></div><p>TLA+の実行環境と <code class="research-inline-code">tla2tools.jar</code> を用意した場合、以下の形式で実行できる。</p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>java -cp tla2tools.jar tlc2.TLC LostUpdate.tla</code></pre></div><p>TLCは、仕様によって定義された状態空間を探索する。</p><p>今回のモデルでは、Correctに違反する状態が存在するため、反例が報告されることが期待される。</p><p>TLA+を使用する目的は、ソースコードを別の言語へ翻訳することだけではない。</p><p>実装の詳細から独立した状態遷移モデルを構築し、設計そのものが満たすべき性質を検証することにある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-35" name="nekojiro-jump-35"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>36. 決定的リプレイによって過去の実行を再現する</h2><p>競合状態の調査では、次の実行で同じ不具合が発生するとは限らない。</p><p>デバッガーを接続したことによってスケジューリングが変化し、不具合が消滅する場合もある。</p><p>そこで、実行時に発生した非決定的なイベントを記録し、後から同じ実行を再現する方法が利用される。</p><p>これをRecord and Replayという。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Original Execution
+        ↓
+Record Nondeterministic Events
+        ↓
+Execution Trace
+        ↓
+Deterministic Replay
+        ↓
+Repeated Debugging</code></pre></div><p>Linux向けの解析ツールである<a href="https://rr-project.org/" rel="noopener noreferrer">rr</a>は、対応する実行環境において、プログラムの実行を記録し、GDBを利用して再生・調査する機能を提供する。</p><p>基本的な操作は以下のようになる。</p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>rr record ./program
+rr replay</code></pre></div><p>再生中には、逆方向の実行を利用できる場合もある。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>break
+continue
+watch
+reverse-continue
+reverse-step</code></pre></div><p>ただし、rrにはCPUやOS、性能カウンターなどに関する実行環境上の制約が存在する。</p><p>Windows上のWSLで必ず利用できるとは限らない。</p><p>また、記録した実行を再現できることと、すべての可能な実行順序を再現できることは異なる。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-36" name="nekojiro-jump-36"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>37. 観測する行為が実行順序を変化させる</h2><p>プログラムの内部状態を調査するために、ログ出力を追加することがある。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>print("Before update")
+update()
+print("After update")</code></pre></div><p>しかし、ログ出力自体が実行時間を変化させる。</p><p>内部でLockが使用される場合もある。</p><p>ファイルへの書き込み、コンソール出力、デバッガーによる停止なども、スレッドの実行順序へ影響する可能性がある。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Without Observation
+    A → B → A → B
+
+With Observation
+    A → Log → A → B → Log</code></pre></div><p>観測を追加した結果、不具合が発生しなくなることがある。</p><p>この種の現象は、Heisenbugと呼ばれることがある。</p><p>第4回で扱ったデバッガーによる観測の影響が、並行処理では特に重要になる。</p><p>観測結果を評価する際には、何を観測したのかだけでなく、どのような観測手段を使用したのかも記録する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-37" name="nekojiro-jump-37"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>38. データ依存関係と時間的依存関係を統合する</h2><p>第6回では、入力された情報が、どの値や演算へ伝播するのかを追跡した。</p><p>今回は、その情報がいつ読み取られ、どの書き込みによって生成されたのかを考える。</p><p>例えば、同じメモリアドレスに対して複数の書き込みが存在する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Thread A: WRITE x = 10
+Thread B: WRITE x = 20
+Thread C: READ  x</code></pre></div><p>Thread Cが読み取った値の依存元は、どの書き込みを観測したのかによって異なる。</p><p>この関係はRead-from関係として表現できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>WRITE x = 10
+        |
+        | read-from
+        v
+READ x = 10</code></pre></div><p>あるいは、</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>WRITE x = 20
+        |
+        | read-from
+        v
+READ x = 20</code></pre></div><p>メモリアドレスが同一であるという情報だけでは、依存元を確定できない。</p><p>実行時の操作順序やメモリモデルも考慮する必要がある。</p><p>並行プログラムの情報フロー解析では、値、メモリアドレス、書き込みの履歴、同期関係を統合する必要がある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-38" name="nekojiro-jump-38"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>39. 並行処理の解析結果を評価する</h2><p>並行プログラムを調査する際には、使用した手法によって得られる結論が異なる。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>解析手法</th><th>得られる情報</th></tr><tr><td>実行ログ</td><td>観測されたイベントの記録</td></tr><tr><td>ThreadSanitizer</td><td>観測された実行に関連するData Raceの報告</td></tr><tr><td>スケジュールファジング</td><td>異なる実行順序で発生する異常</td></tr><tr><td>Vector Clock</td><td>モデル化されたイベント間の因果関係</td></tr><tr><td>線形化可能性検査</td><td>観測履歴を説明できる直列履歴の有無</td></tr><tr><td>モデル検査</td><td>定義された状態空間における性質の成立・反例</td></tr><tr><td>Record and Replay</td><td>記録された実行の再現</td></tr></tbody></table></div><p>例えば、ThreadSanitizerで警告が発生しなかったとしても、論理的な競合状態が存在しないとは限らない。</p><p>モデル検査で不変条件が成立していても、実際の実装がそのモデルと一致していることは別途確認する必要がある。</p><p>異なる解析手法は、異なる種類の証拠を生成する。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-39" name="nekojiro-jump-39"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>40. プログラムの内部には時間的な構造が存在する</h2><p>これまでの解析対象を整理すると、以下のようになる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>第1回
+    OS上で観測される動作
+
+第2回
+    バイナリデータの構造
+
+第3回
+    通信と状態遷移
+
+第4回
+    機械語と処理の意味
+
+第5回
+    入力空間と未探索の実行経路
+
+第6回
+    情報の伝播と依存関係
+
+第7回
+    実行順序と時間的依存関係</code></pre></div><p>プログラムは、命令を並べた静的な構造として存在する。</p><p>しかし、その命令が実行される際には、時間的な構造が形成される。</p><p>同じ命令が存在していても、その実行順序が変化すれば、異なる内部状態へ到達する可能性がある。</p><p>同じメモリアドレスを参照していても、どの書き込みを観測するのかによって、情報の依存関係が変化する。</p><p>同じ入力を使用していても、スケジューリングによって異なる結果が生成される。</p><p>プログラムを理解するためには、そこに何が記述されているのかだけでなく、その処理がどのような順序で成立し得るのかを調べる必要がある。</p><p>実行順序は、単なる環境上の偶然ではない。</p><p>抽出し、記録し、変化させ、再現し、検証できる解析対象である。</p><p>プログラムの内部構造を理解するという行為は、空間的な構造だけでなく、時間的な構造を復元することでもある。</p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-40" name="nekojiro-jump-40"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2>参考資料</h2><ul><li><p>Python — threading: Thread-based parallelism<br/><a href="https://docs.python.org/3/library/threading.html" rel="noopener noreferrer">https://docs.python.org/3/library/threading.html</a></p></li><li><p>cppreference — std::memory_order<br/><a href="https://en.cppreference.com/cpp/atomic/memory_order" rel="noopener noreferrer">https://en.cppreference.com/cpp/atomic/memory_order</a></p></li><li><p>Clang — ThreadSanitizer<br/><a href="https://clang.llvm.org/docs/ThreadSanitizer.html" rel="noopener noreferrer">https://clang.llvm.org/docs/ThreadSanitizer.html</a></p></li><li><p>Leslie Lamport — TLA+<br/><a href="https://lamport.azurewebsites.net/tla/tla.html" rel="noopener noreferrer">https://lamport.azurewebsites.net/tla/tla.html</a></p></li><li><p>rr — Recording and Deterministic Debugging<br/><a href="https://rr-project.org/" rel="noopener noreferrer">https://rr-project.org/</a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
