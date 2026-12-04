@@ -1,0 +1,335 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第10回】保存されたはずのデータはなぜ失われるのか ―― 永続化と障害復旧の内部機構を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796414359000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第10回】保存されたはずのデータはなぜ失われるのか ―― 永続化と障害復旧の内部機構を解析する"><meta property="og:description" content="プログラムがファイルへの書き込みを完了した。 関数は正常に終了し、エラーも発生していない。 しかし、その直後に電源が失われた場合、書き込んだデータが残っているとは限らない。 これは、プログラムが認識する処理の完了と、記憶装置における永続化の完了が異なるためである。 コンピューター"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796414359000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/6/0/602bc5d1-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-04T19:59:19.000Z">2026/12/04</time><h1 itemprop="headline">【第10回】保存されたはずのデータはなぜ失われるのか ―― 永続化と障害復旧の内部機構を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/6/0/602bc5d1.png" target="_blank" title="9e6f9074-78d1-4306-8735-941c2f5b01e3"><img alt="【第10回】保存されたはずのデータはなぜ失われるのか ―― 永続化と障害復旧の内部機構を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/6/0/602bc5d1-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムが認識する完了と物理的な完了</a></li><li><a href="#nekojiro-jump-2">2. データが記憶媒体へ到達するまでの階層</a></li><li><a href="#nekojiro-jump-3">3. 障害が発生する位置によって結果が変化する</a></li><li><a href="#nekojiro-jump-4">4. トランザクションと障害モデル</a></li><li><a href="#nekojiro-jump-5">5. Write-Ahead Loggingという時間的な制約</a></li><li><a href="#nekojiro-jump-6">6. 障害復旧可能なストレージを実装する</a></li><li><a href="#nekojiro-jump-7">7. 障害発生位置を網羅的に探索する</a></li><li><a href="#nekojiro-jump-8">8. 冪等性とコミット結果の不確定性</a></li><li><a href="#nekojiro-jump-9">9. チェックポイントとファイルの置換</a></li><li><a href="#nekojiro-jump-10">10. 実在するデータベースの永続化構造を観測する</a></li><li><a href="#nekojiro-jump-11">11. 実行時の観測と永続化のコスト</a></li><li><a href="#nekojiro-jump-12">12. 永続状態を解析するための不変条件</a></li><li><a href="#nekojiro-jump-13">13. 保存とは状態を復元できることである</a></li><li><a href="#nekojiro-jump-14">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span><br/>1. プログラムが認識する完了と物理的な完了</span></h2><p><span>プログラムがファイルへの書き込みを完了した。</span></p><p><span>関数は正常に終了し、エラーも発生していない。</span></p><p><span>しかし、その直後に電源が失われた場合、書き込んだデータが残っているとは限らない。</span></p><p><span>これは、プログラムが認識する処理の完了と、記憶装置における永続化の完了が異なるためである。</span></p><p><span>コンピューターにおけるデータの保存は、単一の操作ではない。</span></p><p><span>アプリケーション、ランタイム、OS、ファイルシステム、ストレージコントローラー、記憶媒体という複数の階層を経由する状態遷移である。</span></p><p><span>各階層は、それぞれ異なるタイミングで処理の完了を通知する可能性がある。</span></p><p><span>したがって、保存処理を解析するには、データがどこに存在しているのかだけでなく、どの段階まで処理が進行したのかを調べる必要がある。</span></p><p><span>第7回では実行順序、第8回ではメモリ上のオブジェクト、第9回では検証機構と信頼境界を扱った。</span></p><p><span>今回は、これらの技術を永続状態の管理という問題に接続する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. データが記憶媒体へ到達するまでの階層</span></h2><p><span>一般的なファイル書き込みの経路は、概念的には次のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Application
+    |
+Runtime Buffer
+    |
+System Call
+    |
+OS Page Cache
+    |
+File System
+    |
+Block I/O Layer
+    |
+Storage Controller
+    |
+Device Cache
+    |
+Persistent Media</code></pre></div><p><span>実際の経路はOS、ファイルシステム、デバイス、I/O方式によって異なる。</span></p><p><span>重要なのは、上位層から下位層へのデータ転送が必ずしも同期的に行われないことである。</span></p><p><span>Pythonで次の処理を実行する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> os
+
+with open(<span style="color: rgb(36, 96, 59);">"state.bin"</span>, <span style="color: rgb(36, 96, 59);">"wb"</span>) as f:
+    f.write(b<span style="color: rgb(36, 96, 59);">"STATE=100"</span>)
+    f.flush()
+    os.fsync(f.fileno())</code></pre></div><p><span>この短いコードには、異なる三つの操作が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>操作</span></th><th><span>主な役割</span></th></tr><tr><td><span>write</span></td><td><span>データをファイルオブジェクトへ書き込む</span></td></tr><tr><td><span>flush</span></td><td><span>Python側のバッファを下位層へ送る</span></td></tr><tr><td><span>fsync</span></td><td><span>OSにファイルの永続化に関する同期処理を要求する</span></td></tr></tbody></table></div><p><span>flushが完了しても、データがOSのキャッシュに存在している可能性がある。</span></p><p><span>fsyncは、それより強い永続化の要求を行う。</span></p><p><span>ただし、fsyncが成功すれば、あらゆるハードウェア障害に対してデータが保証されるという意味ではない。</span></p><p><span>ストレージ装置が同期要求を正しく処理すること、ファイルシステムが必要な順序制御を実装していることなどが前提となる。</span></p><p><span>また、新規ファイルの作成や名前の変更では、ファイル本体だけでなくディレクトリエントリの永続化も問題になる。</span></p><p><span>Windowsでは、対応する低レベルの機能としてFlushFileBuffersが存在する。</span></p><p><span>永続化とは、単にメモリからデータを移動する処理ではない。</span></p><p><span>複数の階層に対して、どの状態まで到達したことを要求するのかという契約である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. 障害が発生する位置によって結果が変化する</span></h2><p><span>二つの口座の残高をファイルで管理するシステムを考える。</span></p><p><span>初期状態は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Account A = <span style="color: rgb(147, 64, 14);">1000</span>
+Account B = <span style="color: rgb(147, 64, 14);">1000</span>
+Total     = <span style="color: rgb(147, 64, 14);">2000</span></code></pre></div><p><span>Account AからAccount Bへ300を移動する。</span></p><p><span>正常な処理結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Account A = <span style="color: rgb(147, 64, 14);">700</span>
+Account B = <span style="color: rgb(147, 64, 14);">1300</span>
+Total     = <span style="color: rgb(147, 64, 14);">2000</span></code></pre></div><p><span>しかし、二つの残高を独立して更新する場合、処理途中に障害が発生する可能性がある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>障害発生位置</span></th><th><span>A</span></th><th><span>B</span></th><th><span>合計</span></th></tr><tr><td><span>更新前</span></td><td><span>1000</span></td><td><span>1000</span></td><td><span>2000</span></td></tr><tr><td><span>Aの更新後</span></td><td><span>700</span></td><td><span>1000</span></td><td><span>1700</span></td></tr><tr><td><span>Bの更新後</span></td><td><span>700</span></td><td><span>1300</span></td><td><span>2000</span></td></tr></tbody></table></div><p><span>中間状態では、300という値が失われている。</span></p><p><span>個々のファイルは正常に読み取れる。</span></p><p><span>整数としても正しく、データ構造にも問題はない。</span></p><p><span>しかし、システム全体として維持するべき条件が破壊されている。</span></p><p><span>今回の不変条件は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A + B = <span style="color: rgb(147, 64, 14);">2000</span></code></pre></div><p><span>このように、ファイル単位の正常性と、システム全体の整合性は異なる。</span></p><p><span>第9回で扱ったCRCや電子署名を各ファイルへ付与しても、この問題は自動的には解決しない。</span></p><p><span>中間状態にある二つのファイルが、それぞれ正当な内容として保存されている可能性があるからである。</span></p><p><span>必要になるのは、複数の更新を一つの論理的な操作として管理する仕組みである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. トランザクションと障害モデル</span></h2><p><span>トランザクションの代表的な性質はACIDとして整理される。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>性質</span></th><th><span>意味</span></th></tr><tr><td><span>Atomicity</span></td><td><span>複数の操作がすべて成立するか、すべて成立しないか</span></td></tr><tr><td><span>Consistency</span></td><td><span>定義された整合性条件が維持される</span></td></tr><tr><td><span>Isolation</span></td><td><span>並行する処理が定められた分離規則に従う</span></td></tr><tr><td><span>Durability</span></td><td><span>確定した結果が想定された障害後も維持される</span></td></tr></tbody></table></div><p><span>AtomicityとDurabilityは密接に関係しているが、同じ性質ではない。</span></p><p><span>操作が不可分であっても、確定した結果が電源喪失後に残るとは限らない。</span></p><p><span>また、データが永続化されていても、複数の更新が途中までしか実行されていなければAtomicityは成立しない。</span></p><p><span>障害復旧機構を設計する際には、どのような障害を想定するのかを明確にする必要がある。</span></p><p><span>プロセスの異常終了、OSの停止、電源喪失、記憶媒体の故障、書き込みの部分的な破損は、それぞれ異なる障害モデルである。</span></p><p><span>例えば、プロセスを強制終了しても、OSのページキャッシュは通常そのまま存在する。</span></p><p><span>したがって、プロセスの強制終了による実験だけでは、電源喪失時の永続化を検証したことにはならない。</span></p><p><span>この区別は、後述する実験の結果を解釈する際にも重要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. Write-Ahead Loggingという時間的な制約</span></h2><p><span>障害復旧を可能にする代表的な設計がWrite-Ahead Logging（WAL）である。</span></p><p><span>基本的な考え方は、データ本体を更新する前に、その更新に必要な情報をログへ記録することである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Transaction
+    |
+Generate Log Record
+    |
+Persist Required Log
+    |
+Apply Data Changes
+    |
+Recovery / Checkpoint</code></pre></div><p><span>WALの本質は、ログファイルが存在することではない。</span></p><p><span>ログとデータ本体の永続化順序に制約が存在することである。</span></p><p><span>あるデータページの変更を永続化する場合、その変更を復旧するために必要なログが先に永続化されていなければならない。</span></p><p><span>また、永続的なコミットを通知するためには、必要なログとコミット情報が適切に永続化されている必要がある。</span></p><p><span>ここで、次のようなログを考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Transaction ID = <span style="color: rgb(147, 64, 14);">42</span>
+
+Account A:
+    Before = <span style="color: rgb(147, 64, 14);">1000</span>
+    After  = <span style="color: rgb(147, 64, 14);">700</span>
+
+Account B:
+    Before = <span style="color: rgb(147, 64, 14);">1000</span>
+    After  = <span style="color: rgb(147, 64, 14);">1300</span></code></pre></div><p><span>変更前の情報を利用して状態を戻す処理をUNDO、変更後の情報を利用して状態を再構築する処理をREDOと呼ぶ。</span></p><p><span>実際のデータベースでは、更新方式やバッファ管理方式によってUNDOとREDOの必要性が異なる。</span></p><p><span>今回は、確定済みの状態をログから再構築するREDO型の実験モデルを構築する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 障害復旧可能なストレージを実装する</span></h2><p><span>今回は単一プロセス、単一ライターを前提とした小規模なストレージエンジンを構築する。</span></p><p><span>実験用のログレコードは、以下の固定長バイナリ形式とする。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Offset</span></th><th><span>Size</span></th><th><span>Field</span></th></tr><tr><td><span>0</span></td><td><span>4</span></td><td><span>Magic</span></td></tr><tr><td><span>4</span></td><td><span>8</span></td><td><span>Transaction ID</span></td></tr><tr><td><span>12</span></td><td><span>8</span></td><td><span>Account A</span></td></tr><tr><td><span>20</span></td><td><span>8</span></td><td><span>Account B</span></td></tr><tr><td><span>28</span></td><td><span>4</span></td><td><span>CRC32</span></td></tr></tbody></table></div><p><span>レコード全体のサイズは32バイトである。</span></p><p><span>CRC32は偶発的な破損の検出に使用する。生成元の認証機構ではない。</span></p><p><span>各レコードには差分ではなく、更新後の完全な状態を記録する。</span></p><p><span>この設計では、同じレコードを再適用しても値が重複して加算されない。</span></p><p><span>以下を </span><code class="research-inline-code"><span>wal_store.py</span></code><span> として保存する。</span></p><p><span>Python 3.10以降を想定している。外部ライブラリは必要ない。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> os
+<span style="color: rgb(92, 42, 133);">import</span> struct
+<span style="color: rgb(92, 42, 133);">import</span> zlib
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+BODY = struct.Struct(<span style="color: rgb(36, 96, 59);">"&lt;4sQqq"</span>)
+CRC = struct.Struct(<span style="color: rgb(36, 96, 59);">"&lt;I"</span>)
+RECORD_SIZE = BODY.size + CRC.size
+
+INITIAL = (<span style="color: rgb(147, 64, 14);">1000</span>, <span style="color: rgb(147, 64, 14);">1000</span>)
+TOTAL = sum(INITIAL)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> encode(txid, a, b):
+    <span style="color: rgb(92, 42, 133);">if</span> txid &lt; <span style="color: rgb(147, 64, 14);">1</span> or min(a, b) &lt; <span style="color: rgb(147, 64, 14);">0</span> or a + b != TOTAL:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid state"</span>)
+
+    body = BODY.pack(b<span style="color: rgb(36, 96, 59);">"WAL1"</span>, txid, a, b)
+    <span style="color: rgb(92, 42, 133);">return</span> body + CRC.pack(zlib.crc32(body))
+
+
+<span style="color: rgb(92, 42, 133);">def</span> decode(record):
+    <span style="color: rgb(92, 42, 133);">if</span> len(record) != RECORD_SIZE:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Incomplete record"</span>)
+
+    body = record[:-<span style="color: rgb(147, 64, 14);">4</span>]
+    expected, = CRC.unpack(record[-<span style="color: rgb(147, 64, 14);">4</span>:])
+
+    <span style="color: rgb(92, 42, 133);">if</span> zlib.crc32(body) != expected:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"CRC mismatch"</span>)
+
+    magic, txid, a, b = BODY.unpack(body)
+
+    <span style="color: rgb(92, 42, 133);">if</span> magic != b<span style="color: rgb(36, 96, 59);">"WAL1"</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid magic"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> txid &lt; <span style="color: rgb(147, 64, 14);">1</span> or min(a, b) &lt; <span style="color: rgb(147, 64, 14);">0</span> or a + b != TOTAL:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid state"</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> txid, a, b
+
+
+<span style="color: rgb(92, 42, 133);">class</span> Store:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, path):
+        self.path = Path(path)
+        self.txid = <span style="color: rgb(147, 64, 14);">0</span>
+        self.a, self.b = INITIAL
+        self.recover()
+
+    <span style="color: rgb(92, 42, 133);">def</span> recover(self):
+        txid = <span style="color: rgb(147, 64, 14);">0</span>
+        a, b = INITIAL
+        valid_end = <span style="color: rgb(147, 64, 14);">0</span>
+
+        with self.path.open(<span style="color: rgb(36, 96, 59);">"a+b"</span>) as f:
+            f.seek(<span style="color: rgb(147, 64, 14);">0</span>)
+
+            <span style="color: rgb(92, 42, 133);">while</span> <span style="color: rgb(92, 42, 133);">True</span>:
+                record = f.read(RECORD_SIZE)
+
+                <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> record:
+                    <span style="color: rgb(92, 42, 133);">break</span>
+
+                <span style="color: rgb(92, 42, 133);">if</span> len(record) &lt; RECORD_SIZE:
+                    <span style="color: rgb(86, 102, 91);"># Incomplete final record</span>
+                    <span style="color: rgb(92, 42, 133);">break</span>
+
+                next_id, next_a, next_b = decode(record)
+
+                <span style="color: rgb(92, 42, 133);">if</span> next_id != txid + <span style="color: rgb(147, 64, 14);">1</span>:
+                    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid transaction order"</span>)
+
+                txid = next_id
+                a, b = next_a, next_b
+                valid_end += RECORD_SIZE
+
+            <span style="color: rgb(86, 102, 91);"># Remove incomplete trailing bytes.</span>
+            f.truncate(valid_end)
+            f.flush()
+            os.fsync(f.fileno())
+
+        self.txid = txid
+        self.a, self.b = a, b
+
+    <span style="color: rgb(92, 42, 133);">def</span> transfer(self, amount):
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">0</span> &lt; amount &lt;= self.a:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid amount"</span>)
+
+        next_id = self.txid + <span style="color: rgb(147, 64, 14);">1</span>
+        a = self.a - amount
+        b = self.b + amount
+
+        record = encode(next_id, a, b)
+
+        with self.path.open(<span style="color: rgb(36, 96, 59);">"ab"</span>) as f:
+            written = f.write(record)
+
+            <span style="color: rgb(92, 42, 133);">if</span> written != len(record):
+                <span style="color: rgb(92, 42, 133);">raise</span> OSError(<span style="color: rgb(36, 96, 59);">"Incomplete write"</span>)
+
+            f.flush()
+            os.fsync(f.fileno())
+
+        self.txid = next_id
+        self.a, self.b = a, b
+
+        <span style="color: rgb(92, 42, 133);">return</span> next_id</code></pre></div><p><span>このモデルでは、ログを永続状態の正本として扱う。</span></p><p><span>メモリ上の残高は、ログから復元可能な派生状態である。</span></p><p><span>更新処理では、新しい状態をメモリへ反映する前にログを書き込み、同期処理を実行している。</span></p><p><span>復旧処理では、先頭からレコードを解析し、Transaction IDの連続性、CRC、残高の不変条件を確認する。</span></p><p><span>末尾に不完全なレコードが存在する場合は、その部分を切り詰める。</span></p><p><span>一方、完全な長さを持つレコードでCRCが一致しない場合は、単純に無視せずエラーとして扱う。</span></p><p><span>破損したレコードが、未確定の更新なのか、過去に確定したデータの破損なのかを、この形式だけでは確実に区別できないためである。</span></p><p><span>なお、この実装はログのみを永続化する簡略モデルである。独立したデータページやUNDOログ、コミットレコードを持つ一般的なデータベースエンジンとは異なる。</span></p><p><span>書き込みや同期処理に失敗した場合は、同じStoreインスタンスで処理を継続せず、状態を再確認する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 障害発生位置を網羅的に探索する</span></h2><p><span>正常に書き込まれたログが存在する。</span></p><p><span>次のトランザクションを書き込んでいる途中で障害が発生したと仮定する。</span></p><p><span>32バイトのレコードに対して、0バイトから32バイトまでの各位置で書き込みが中断された状態を生成する。</span></p><p><span>第5回で扱った入力空間の探索を、今回は障害発生位置の探索へ応用する。</span></p><p><span>以下を </span><code class="research-inline-code"><span>test_recovery.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+<span style="color: rgb(92, 42, 133);">from</span> tempfile <span style="color: rgb(92, 42, 133);">import</span> TemporaryDirectory
+
+<span style="color: rgb(92, 42, 133);">from</span> wal_store <span style="color: rgb(92, 42, 133);">import</span> Store, encode, RECORD_SIZE
+
+first = encode(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">700</span>, <span style="color: rgb(147, 64, 14);">1300</span>)
+second = encode(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">500</span>, <span style="color: rgb(147, 64, 14);">1500</span>)
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / <span style="color: rgb(36, 96, 59);">"test.wal"</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> cut <span style="color: rgb(92, 42, 133);">in</span> range(RECORD_SIZE + <span style="color: rgb(147, 64, 14);">1</span>):
+        path.write_bytes(first + second[:cut])
+
+        store = Store(path)
+
+        expected = (
+            (<span style="color: rgb(147, 64, 14);">500</span>, <span style="color: rgb(147, 64, 14);">1500</span>)
+            <span style="color: rgb(92, 42, 133);">if</span> cut == RECORD_SIZE
+            <span style="color: rgb(92, 42, 133);">else</span> (<span style="color: rgb(147, 64, 14);">700</span>, <span style="color: rgb(147, 64, 14);">1300</span>)
+        )
+
+        assert (store.a, store.b) == expected
+        assert store.a + store.b == <span style="color: rgb(147, 64, 14);">2000</span>
+
+        expected_size = (
+            RECORD_SIZE * <span style="color: rgb(147, 64, 14);">2</span>
+            <span style="color: rgb(92, 42, 133);">if</span> cut == RECORD_SIZE
+            <span style="color: rgb(92, 42, 133);">else</span> RECORD_SIZE
+        )
+
+        assert path.stat().st_size == expected_size
+
+        <span style="color: rgb(86, 102, 91);"># Verify that recovery is repeatable.</span>
+        recovered = Store(path)
+
+        assert recovered.txid == store.txid
+        assert (recovered.a, recovered.b) == expected
+
+        <span style="color: rgb(86, 102, 91);"># Verify that new transactions remain possible.</span>
+        store.transfer(<span style="color: rgb(147, 64, 14);">100</span>)
+
+        reopened = Store(path)
+
+        assert (reopened.a, reopened.b) == (
+            expected[<span style="color: rgb(147, 64, 14);">0</span>] - <span style="color: rgb(147, 64, 14);">100</span>,
+            expected[<span style="color: rgb(147, 64, 14);">1</span>] + <span style="color: rgb(147, 64, 14);">100</span>
+        )
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Recovery cases:"</span>, RECORD_SIZE + <span style="color: rgb(147, 64, 14);">1</span>)
+
+    damaged = bytearray(first + second)
+    damaged[RECORD_SIZE + <span style="color: rgb(147, 64, 14);">15</span>] ^= <span style="color: rgb(147, 64, 14);">1</span>
+    path.write_bytes(damaged)
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        Store(path)
+    <span style="color: rgb(92, 42, 133);">except</span> ValueError:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Corrupted record: rejected"</span>)
+    <span style="color: rgb(92, 42, 133);">else</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> AssertionError(<span style="color: rgb(36, 96, 59);">"Corruption not detected"</span>)</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py test_recovery.py</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Recovery cases: <span style="color: rgb(147, 64, 14);">33</span>
+Corrupted record: rejected</code></pre></div><p><span>この実験では、障害発生位置が異なる33種類のログを生成する。</span></p><p><span>どの位置で中断されても、復旧結果は更新前または更新後の状態になる。</span></p><p><span>さらに、復旧後に新しいトランザクションを追加できることも確認している。</span></p><p><span>不完全なレコードを残したまま新しいレコードを追加すると、後続レコードの境界が破壊される可能性があるためである。</span></p><p><span>ただし、今回の実験が検証しているのは、末尾の連続したバイト列が欠落する障害モデルである。</span></p><p><span>実際のストレージでは、書き込み順序の変化、途中のセクター破損、古いデータの残留など、より複雑な状態が発生する可能性がある。</span></p><p><span>実験モデルで成立した性質を、検証していない障害モデルへ拡張してはならない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 冪等性とコミット結果の不確定性</span></h2><p><span>障害復旧では、同じ操作を複数回実行しても結果が変化しない性質が重要になる。</span></p><p><span>この性質を冪等性（Idempotency）という。</span></p><p><span>数学的には、操作Fについて次の関係が成立する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(F(x)) = F(x)</code></pre></div><p><span>例えば、次の二つの操作を比較する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Operation A:
+    balance = balance - <span style="color: rgb(147, 64, 14);">300</span>
+
+Operation B:
+    balance = <span style="color: rgb(147, 64, 14);">700</span></code></pre></div><p><span>Operation Aを二度実行すると、合計600が減少する。</span></p><p><span>Operation Bを二度実行しても、残高は700のままである。</span></p><p><span>今回のログには更新後の完全な状態を記録している。</span></p><p><span>そのため、同じレコードを再適用する操作は冪等になる。</span></p><p><span>ただし、古いレコードを新しい状態へ適用すれば、状態が過去へ戻ってしまう。</span></p><p><span>そこでTransaction IDによる順序管理が必要になる。</span></p><p><span>実際のデータベースでは、Log Sequence Number（LSN）などを使用して、ログ内の位置やデータページの更新状態を管理する場合がある。</span></p><h3><span>コミットが成立したことを誰が知っているのか</span></h3><p><span>さらに重要な問題が存在する。</span></p><p><span>ログの永続化が完了した直後、呼び出し元へ成功を通知する前にプロセスが停止した場合である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Persist Transaction
+        |
+        X  Process Crash
+        |
+Return Success</code></pre></div><p><span>復旧したシステムにはトランザクションの結果が残っている。</span></p><p><span>しかし、呼び出し元は成功通知を受け取っていない。</span></p><p><span>呼び出し元が同じ送金要求を再送した場合、別のトランザクションとして処理される可能性がある。</span></p><p><span>つまり、ストレージ内部の復旧処理が冪等であることと、外部からの要求が冪等であることは異なる。</span></p><p><span>外部要求に対しては、Request IDやIdempotency Keyを付与し、処理済みの要求と結果を永続状態として管理する方法がある。</span></p><p><span>第9回で扱ったリプレイ防止と同様に、過去の状態をどのように保持するかが問題になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. チェックポイントとファイルの置換</span></h2><p><span>ログを永久に追加し続ける場合、復旧処理に必要な時間と記憶容量は増加する。</span></p><p><span>そこで、ある時点までの状態をスナップショットとして保存する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Snapshot:
+    Transaction ID = <span style="color: rgb(147, 64, 14);">1000</span>
+    Account A = <span style="color: rgb(147, 64, 14);">400</span>
+    Account B = <span style="color: rgb(147, 64, 14);">1600</span>
+
+Remaining Log:
+    Transaction <span style="color: rgb(147, 64, 14);">1001</span>
+    Transaction <span style="color: rgb(147, 64, 14);">1002</span>
+    Transaction <span style="color: rgb(147, 64, 14);">1003</span></code></pre></div><p><span>復旧時にはスナップショットを読み込み、それ以降のログだけを適用すればよい。</span></p><p><span>このような設計はチェックポイントと関係している。</span></p><p><span>しかし、スナップショットの作成自体にも障害が発生する可能性がある。</span></p><p><span>既存のファイルへ直接上書きする場合、途中で停止すると旧状態と新状態の両方を失う可能性がある。</span></p><p><span>代表的な対策の一つは、一時ファイルを作成してから既存ファイルを置換する方法である。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> os
+<span style="color: rgb(92, 42, 133);">import</span> tempfile
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+
+<span style="color: rgb(92, 42, 133);">def</span> replace_file(path, data):
+    path = Path(path)
+
+    fd, name = tempfile.mkstemp(
+        dir=path.parent,
+        prefix=<span style="color: rgb(36, 96, 59);">".snapshot-"</span>
+    )
+
+    temporary = Path(name)
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        with os.fdopen(fd, <span style="color: rgb(36, 96, 59);">"wb"</span>) as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+
+        os.replace(temporary, path)
+
+        <span style="color: rgb(92, 42, 133);">if</span> os.name == <span style="color: rgb(36, 96, 59);">"posix"</span>:
+            directory = os.open(path.parent, os.O_RDONLY)
+
+            <span style="color: rgb(92, 42, 133);">try</span>:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+
+    finally:
+        temporary.unlink(missing_ok=<span style="color: rgb(92, 42, 133);">True</span>)</code></pre></div><p><span>この実装では、同じディレクトリ内に一時ファイルを作成している。</span></p><p><span>POSIX環境では、対応するファイルシステム上でディレクトリの同期も行う。</span></p><p><span>ファイル内容の永続化と、ファイル名の変更に関するメタデータの永続化を区別するためである。</span></p><p><span>Windowsでは、このコードによるファイル置換と電源喪失時の永続化について、POSIX環境と同じ保証を仮定してはならない。</span></p><p><span>また、置換処理が成功したことだけを根拠として、古いログを削除することも適切ではない。</span></p><p><span>スナップショットの永続化、ログの適用範囲、旧ログの削除順序を一つの復旧プロトコルとして設計する必要がある。</span></p><p><span>今回の関数はファイル置換の構造を観察するための独立した実験コードであり、先ほどのStoreに完全なチェックポイント機構を追加するものではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. 実在するデータベースの永続化構造を観測する</span></h2><p><span>ここまで自作のストレージエンジンを扱ってきた。</span></p><p><span>次は、実在するデータベースで同様の構造を観測する。</span></p><p><span>Pythonの標準ライブラリにはSQLiteを操作する機能が存在する。</span></p><p><span>SQLiteにはWALモードが実装されている。</span></p><p><span>以下を </span><code class="research-inline-code"><span>sqlite_observe.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> sqlite3
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+<span style="color: rgb(92, 42, 133);">from</span> tempfile <span style="color: rgb(92, 42, 133);">import</span> TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / <span style="color: rgb(36, 96, 59);">"lab.db"</span>
+
+    db = sqlite3.connect(path)
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+        mode = db.execute(
+            <span style="color: rgb(36, 96, 59);">"PRAGMA journal_mode=WAL"</span>
+        ).fetchone()[<span style="color: rgb(147, 64, 14);">0</span>]
+
+        assert mode.lower() == <span style="color: rgb(36, 96, 59);">"wal"</span>
+
+        db.execute(<span style="color: rgb(36, 96, 59);">"PRAGMA synchronous=FULL"</span>)
+        db.execute(<span style="color: rgb(36, 96, 59);">"PRAGMA wal_autocheckpoint=0"</span>)
+
+        db.execute(
+            <span style="color: rgb(36, 96, 59);">"CREATE TABLE records "</span>
+            <span style="color: rgb(36, 96, 59);">"(id INTEGER PRIMARY KEY, value INTEGER)"</span>
+        )
+        db.commit()
+
+        <span style="color: rgb(92, 42, 133);">for</span> value <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">100</span>):
+            db.execute(
+                <span style="color: rgb(36, 96, 59);">"INSERT INTO records(value) VALUES (?)"</span>,
+                (value,)
+            )
+            db.commit()
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Journal mode:"</span>, mode)
+
+        <span style="color: rgb(92, 42, 133);">for</span> file <span style="color: rgb(92, 42, 133);">in</span> sorted(path.parent.iterdir()):
+            <span style="color: rgb(92, 42, 133);">print</span>(file.name, file.stat().st_size)
+
+        wal = Path(str(path) + <span style="color: rgb(36, 96, 59);">"-wal"</span>)
+
+        with wal.open(<span style="color: rgb(36, 96, 59);">"rb"</span>) as f:
+            header = f.read(<span style="color: rgb(147, 64, 14);">32</span>)
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"WAL header:"</span>, header.hex(<span style="color: rgb(36, 96, 59);">" "</span>))
+
+        result = db.execute(
+            <span style="color: rgb(36, 96, 59);">"PRAGMA wal_checkpoint(TRUNCATE)"</span>
+        ).fetchone()
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Checkpoint:"</span>, result)
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"WAL size:"</span>, wal.stat().st_size)
+
+    finally:
+        db.close()</code></pre></div><p><span>この実験では、データベースへの更新を100回に分けてコミットする。</span></p><p><span>接続を維持した状態で、生成されたファイルを観測する。</span></p><p><span>通常、WALモードでは以下のファイルが関係する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ファイル</span></th><th><span>役割</span></th></tr><tr><td><span>lab.db</span></td><td><span>データベース本体</span></td></tr><tr><td><span>lab.db-wal</span></td><td><span>Write-Ahead Log</span></td></tr><tr><td><span>lab.db-shm</span></td><td><span>WALインデックスなどの共有メモリ用ファイル</span></td></tr></tbody></table></div><p><span>SQLiteのWALは、32バイトのヘッダーに続いて複数のフレームを持つ。</span></p><p><span>各フレームには24バイトのフレームヘッダーと、データベースページの内容が含まれる。</span></p><p><span>WALヘッダーの構造は以下のように定義されている。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Offset</span></th><th><span>Size</span></th><th><span>Field</span></th></tr><tr><td><span>0</span></td><td><span>4</span></td><td><span>Magic Number</span></td></tr><tr><td><span>4</span></td><td><span>4</span></td><td><span>File Format Version</span></td></tr><tr><td><span>8</span></td><td><span>4</span></td><td><span>Database Page Size</span></td></tr><tr><td><span>12</span></td><td><span>4</span></td><td><span>Checkpoint Sequence</span></td></tr><tr><td><span>16</span></td><td><span>4</span></td><td><span>Salt-1</span></td></tr><tr><td><span>20</span></td><td><span>4</span></td><td><span>Salt-2</span></td></tr><tr><td><span>24</span></td><td><span>4</span></td><td><span>Checksum-1</span></td></tr><tr><td><span>28</span></td><td><span>4</span></td><td><span>Checksum-2</span></td></tr></tbody></table></div><p><span>これらのフィールドはビッグエンディアンで格納される。</span></p><p><span>チェックサムの計算時に使用するワードのバイトオーダーは、Magic Numberによって区別される。</span></p><p><span>第2回で扱ったバイナリ解析を、そのまま適用できる対象である。</span></p><p><span>WALヘッダーの直後に存在するフレーム数は、正常なファイルサイズとページサイズから物理的な個数として推定できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Frame Size = <span style="color: rgb(147, 64, 14);">24</span> + Page Size
+
+Physical Frame Count =
+    (WAL File Size - <span style="color: rgb(147, 64, 14);">32</span>) / Frame Size</code></pre></div><p><span>ただし、物理的に存在するフレーム数と、現在有効なフレーム数は必ずしも一致しない。</span></p><p><span>Salt、チェックサム、コミット情報などを確認する必要がある。</span></p><p><span>SQLiteでは、フレームヘッダー内のデータベースサイズフィールドが非ゼロであることによって、コミット境界が示される。</span></p><p><span>単にファイル末尾までフレームが存在することは、すべての更新がコミットされていることを意味しない。</span></p><p><span>今回の実験では自動チェックポイントを無効化し、最後に明示的なチェックポイントを要求している。</span></p><p><span>他の接続による妨害がなく、TRUNCATEチェックポイントが成功すれば、WALファイルのサイズは0バイトになることが期待される。</span></p><p><span>データベース本体への反映とログの縮小という状態変化を、実際のファイルサイズから観測できる。</span></p><p><span>詳細な形式は</span><a href="https://www.sqlite.org/fileformat2.html" rel="noopener noreferrer"><span>SQLiteの公式ファイルフォーマット仕様</span></a><span>に記載されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 実行時の観測と永続化のコスト</span></h2><p><span>同期処理にはコストが存在する。</span></p><p><span>毎回の更新で永続化を要求する方式と、複数の更新をまとめて永続化する方式では、I/Oの発生頻度が異なる。</span></p><p><span>複数のトランザクションについて、必要なログの同期処理を共有する設計はGroup Commitと呼ばれる。</span></p><p><span>例えば、100個のトランザクションが存在する場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Individual Commit:
+
+T1 -&gt; Sync
+T2 -&gt; Sync
+T3 -&gt; Sync
+...
+T100 -&gt; Sync</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Group Commit:
+
+T1 ... T20   -&gt; Sync
+T21 ... T40  -&gt; Sync
+...
+T81 ... T100 -&gt; Sync</code></pre></div><p><span>後者では、複数のトランザクションが一つの同期処理を共有している。</span></p><p><span>ただし、永続化が完了していないトランザクションに対して成功を通知してしまえば、Durabilityの意味が変化する。</span></p><p><span>性能向上のために同期回数を減らすことと、永続化の保証を弱めることは区別しなければならない。</span></p><p><span>Windowsでは、</span><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/procmon" rel="noopener noreferrer"><span>Process Monitor</span></a><span>を使用して、自作ストレージやSQLiteのファイル操作を観測できる。</span></p><p><span>Pythonプロセスと実験用ファイルのパスを対象としてフィルターを設定する。</span></p><p><span>観測対象には、WriteFile、FlushBuffersFile、SetEndOfFileInformationFile、SetRenameInformationFileなどの操作が含まれる。</span></p><p><span>実際に表示される操作名や順序は、実装と環境によって異なる。</span></p><p><span>ここで注意すべきなのは、Process Monitorによって観測できるファイル操作の完了が、記憶媒体内部の物理的な書き込み完了を直接観測した結果ではないことである。</span></p><p><span>観測可能な階層と、推論によって理解する階層を分離する必要がある。</span></p><p><span>これは第1回で扱った実行時観測の基本原則でもある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. 永続状態を解析するための不変条件</span></h2><p><span>今回構築したモデルを、状態遷移として整理する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>S0: Previous State
+        |
+S1: New State Calculated
+        |
+S2: Log Record Generated
+        |
+S3: Log Write Requested
+        |
+S4: Log Synchronization Completed
+        |
+S5: In-Memory State Updated
+        |
+S6: Success Returned</code></pre></div><p><span>各状態の間で障害が発生する可能性がある。</span></p><p><span>解析の対象は、正常にS6へ到達できるかどうかだけではない。</span></p><p><span>途中のどの状態からでも、定義された条件に従って復旧できるかどうかである。</span></p><p><span>今回の実験モデルでは、次の不変条件を確認できる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>不変条件</span></th><th><span>検証対象</span></th></tr><tr><td><span>残高の合計が変化しない</span></td><td><span>論理的整合性</span></td></tr><tr><td><span>不完全な末尾レコードが適用されない</span></td><td><span>レコード境界</span></td></tr><tr><td><span>Transaction IDが連続する</span></td><td><span>更新順序</span></td></tr><tr><td><span>CRCが一致しない完全長レコードを拒否する</span></td><td><span>破損検出</span></td></tr><tr><td><span>復旧を繰り返しても結果が変化しない</span></td><td><span>冪等性</span></td></tr><tr><td><span>復旧後も新しい更新を追加できる</span></td><td><span>ログの継続性</span></td></tr></tbody></table></div><p><span>一方、以下の性質は今回のモデルだけでは保証できない。</span></p><p><span>複数プロセスによる同時更新、ストレージ装置の故障、悪意あるログの変更、確定済みログ全体の消失、ログの過去状態への置換、外部システムを含むトランザクションなどである。</span></p><p><span>特に、ログ末尾が完全なレコード境界で削除された場合、残ったレコードがすべて正常であれば、この実装は削除を検出できない。</span></p><p><span>第9回で扱ったRollbackの問題が、永続化機構にも存在している。</span></p><p><span>ログの整合性と、ログが最新の状態であることは別の性質である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 保存とは状態を復元できることである</span></h2><p><span>プログラムが正常に動作している間、メモリ上の状態は直接参照できる。</span></p><p><span>しかし、プロセスが終了すれば、その状態は失われる。</span></p><p><span>そこで、状態をファイルへ書き込む。</span></p><p><span>ところが、ファイルへの書き込みにも複数の階層と時間的な境界が存在する。</span></p><p><span>さらに、複数のデータを更新する場合には、個々のファイルが正常であっても、システム全体の整合性が破壊される可能性がある。</span></p><p><span>ログを構築する。</span></p><p><span>永続化の順序を定義する。</span></p><p><span>コミット境界を管理する。</span></p><p><span>不完全な状態を識別する。</span></p><p><span>確定済みの操作を再適用する。</span></p><p><span>これらの処理によって、プログラムは過去の実行状態を再構築できるようになる。</span></p><p><span>保存とは、単にバイト列を記憶媒体へ移動することではない。</span></p><p><span>ある時点の論理的な状態を、将来の実行環境において再構築できるようにすることである。</span></p><p><span>そのためには、データの内容だけでなく、データが生成された順序、確定した条件、復旧時の解釈規則まで保存する必要がある。</span></p><p><span>ファイルの中身を解析するだけでは見えてこない構造が、そこに存在している。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><a href="https://docs.python.org/3/library/os.html" rel="noopener noreferrer"><span>Python — os.fsync・os.replace</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers" rel="noopener noreferrer"><span>Microsoft — FlushFileBuffers</span></a></p></li><li><p><a href="https://www.sqlite.org/wal.html" rel="noopener noreferrer"><span>SQLite — Write-Ahead Logging</span></a></p></li><li><p><a href="https://www.sqlite.org/fileformat2.html" rel="noopener noreferrer"><span>SQLite — Database File Format</span></a></p></li><li><p><a href="https://www.sqlite.org/atomiccommit.html" rel="noopener noreferrer"><span>SQLite — Atomic Commit</span></a></p></li><li><p><a href="https://www.sqlite.org/pragma.html" rel="noopener noreferrer"><span>SQLite — PRAGMA Statements</span></a></p></li><li><p><a href="https://www.postgresql.org/docs/current/wal-intro.html" rel="noopener noreferrer"><span>PostgreSQL — Write-Ahead Logging</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/procmon" rel="noopener noreferrer"><span>Microsoft — Process Monitor</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
