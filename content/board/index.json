@@ -1,6 +1,18 @@
 [
   {
     "site": "board",
+    "id": "1796477917061",
+    "title": "【相談】夫が食卓の下に「予備」の座布団を置きたがる",
+    "category": 67,
+    "category_name": "家庭板",
+    "status": "published",
+    "createdAt": "2026-12-05T13:44:30.680Z",
+    "updatedAt": "2026-12-05T13:44:30.680Z",
+    "revision": 1,
+    "publishedAt": "2026-12-05T13:44:30.765Z"
+  },
+  {
+    "site": "board",
     "id": "1796203597946",
     "title": "【運営】スレに共有ボタンつけた。問い合わせ窓口も置いた",
     "category": 16,
