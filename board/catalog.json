@@ -783,7 +783,7 @@
     {
       "id": 159,
       "name": "音楽一般板",
-      "count": 6
+      "count": 8
     },
     {
       "id": 160,
@@ -1357,6 +1357,24 @@
     }
   ],
   "threads": [
+    {
+      "id": 1796488485465,
+      "title": "カセットの曲順を間違えたまま友達に渡したんだが",
+      "category": 159,
+      "category_name": "音楽一般板",
+      "date": "12/05",
+      "contentPath": "content/board/1796488485465.json",
+      "responses": 193
+    },
+    {
+      "id": 1796488625358,
+      "title": "中古CD屋で試聴した曲が頭から離れないんだが",
+      "category": 159,
+      "category_name": "音楽一般板",
+      "date": "12/05",
+      "contentPath": "content/board/1796488625358.json",
+      "responses": 208
+    },
     {
       "id": 1796480249429,
       "title": "黒沼アンチスレ　時計屋の前で黒沼が走ってた",
