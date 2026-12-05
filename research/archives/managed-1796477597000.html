@@ -1,0 +1,302 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第27回】解析によって発見された異常は本当に存在するのか ―― 反例誘導抽象化精密化によって解析モデルを改善する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796477597000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第27回】解析によって発見された異常は本当に存在するのか ―― 反例誘導抽象化精密化によって解析モデルを改善する"><meta property="og:description" content="プログラムを解析することによって、実際には発生しない異常が発見される場合がある。 これは、必ずしも解析器の実装に誤りが存在することを意味しない。 第26回で扱った抽象解釈では、複数の具体的な状態を一つの抽象状態として表現した。 例えば、以下の状態を考える。 入力値が0から100ま"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796477597000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/4/f438b45d-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T13:33:17.000Z">2026/12/05</time><h1 itemprop="headline">【第27回】解析によって発見された異常は本当に存在するのか ―― 反例誘導抽象化精密化によって解析モデルを改善する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/4/f438b45d.png" target="_blank" title="ac70522bb-28b5-44f0-95dd-7db8e3a04e8e"><img alt="【第27回】解析によって発見された異常は本当に存在するのか ―― 反例誘導抽象化精密化によって解析モデルを改善する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/4/f438b45d-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. 異常の可能性と異常の存在は異なる</a></li><li><a href="#nekojiro-jump-2">2. CEGARの基本構造</a></li><li><a href="#nekojiro-jump-3">3. 具体モデルと抽象モデルの関係</a></li><li><a href="#nekojiro-jump-4">4. 述語抽象化によって状態を圧縮する</a></li><li><a href="#nekojiro-jump-5">5. 今回の解析対象を定義する</a></li><li><a href="#nekojiro-jump-6">6. 具体状態と状態遷移を実装する</a></li><li><a href="#nekojiro-jump-7">7. 抽象化関数を構築する</a></li><li><a href="#nekojiro-jump-8">8. 抽象状態遷移グラフを構築する</a></li><li><a href="#nekojiro-jump-9">9. 抽象モデルから反例を探索する</a></li><li><a href="#nekojiro-jump-10">10. 反例の実現可能性を検証する</a></li><li><a href="#nekojiro-jump-11">11. 抽象化と精密化を繰り返す</a></li><li><a href="#nekojiro-jump-12">12. 実際にCEGARを実行する</a></li><li><a href="#nekojiro-jump-13">13. 精密化によって何が変化したのか</a></li><li><a href="#nekojiro-jump-14">14. SMTソルバーによって反例の実現可能性を判定する</a></li><li><a href="#nekojiro-jump-15">15. 精密化に必要な情報をどのように発見するのか</a></li><li><a href="#nekojiro-jump-16">16. UNSAT Coreと精密化</a></li><li><a href="#nekojiro-jump-17">17. CEGISとCEGARの違い</a></li><li><a href="#nekojiro-jump-18">18. CEGARは必ず終了するのか</a></li><li><a href="#nekojiro-jump-19">19. 実践研究：解析モデルを変化させる</a></li><li><a href="#nekojiro-jump-20">20. 解析器の結論を解析するということ</a></li><li><a href="#nekojiro-jump-21">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-22">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. 異常の可能性と異常の存在は異なる</span></h2><p><span>プログラムを解析することによって、実際には発生しない異常が発見される場合がある。</span></p><p><span>これは、必ずしも解析器の実装に誤りが存在することを意味しない。</span></p><p><span>第26回で扱った抽象解釈では、複数の具体的な状態を一つの抽象状態として表現した。</span></p><p><span>例えば、以下の状態を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = input_value
+y = x
+
+z = x - y</code></pre></div><p><span>入力値が0から100までの整数である場合、区間解析では以下の状態が得られる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">100</span>]
+y = [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">100</span>]
+z = [-<span style="color: rgb(147, 64, 14);">100</span>, <span style="color: rgb(147, 64, 14);">100</span>]</code></pre></div><p><span>しかし、実際にはxとyは常に同じ値である。</span></p><p><span>したがって、zが0以外の値になることはない。</span></p><p><span>ここで解析器が「zが負になる可能性がある」と報告した場合、その警告は抽象化によって失われた情報に起因する。</span></p><p><span>この問題に対して、すべての情報を保持する解析器を構築することも考えられる。</span></p><p><span>しかし、それでは状態空間を圧縮するという抽象化の利点が失われる。</span></p><p><span>必要なのは、最初から完全な解析モデルを構築することではない。</span></p><p><span>解析結果を検証し、不足している情報を特定し、必要に応じて解析モデルを改善することである。</span></p><p><span>この考え方を体系化した技術が、Counterexample-Guided Abstraction Refinement、すなわちCEGARである。</span></p><p><span>今回の習得目標は、解析器が生成した反例の実現可能性を検証し、その結果に基づいて抽象モデルを精密化する仕組みを構築できるようになることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. CEGARの基本構造</span></h2><p><span>CEGARでは、解析対象となる具体的なプログラムから、情報量を削減した抽象モデルを構築する。</span></p><p><span>その抽象モデルについて、目的とする性質が成立するかを検証する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>具体的なプログラム
+          ↓
+抽象モデルの構築
+          ↓
+安全性の検証
+          ↓
+    異常経路の発見
+          ↓
+反例の実現可能性を検証
+      ／          ＼
+  実現可能       実現不可能
+      ↓              ↓
+  異常の確認      モデルの精密化
+                     ↓
+                  再解析</code></pre></div><p><span>抽象モデルが健全な過大近似であり、そのモデルに異常状態へ到達する経路が存在しない場合、具体モデルについても異常状態へ到達しないと判断できる。</span></p><p><span>一方、抽象モデルに異常経路が存在する場合、その経路が具体モデルでも成立するとは限らない。</span></p><p><span>そこで、反例の実現可能性を調べる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>検証結果</span></th><th><span>意味</span></th></tr><tr><td><span>SAFE</span></td><td><span>対象モデル内で安全性が成立する</span></td></tr><tr><td><span>REAL COUNTEREXAMPLE</span></td><td><span>実現可能な反例が存在する</span></td></tr><tr><td><span>SPURIOUS COUNTEREXAMPLE</span></td><td><span>抽象化によって生じた見かけ上の反例</span></td></tr><tr><td><span>UNKNOWN</span></td><td><span>現在の解析では結論を確定できない</span></td></tr></tbody></table></div><p><span>実現不可能な反例をSpurious Counterexampleと呼ぶ。</span></p><p><span>CEGARでは、この見かけ上の反例を単なる解析上の失敗として扱わない。</span></p><p><span>解析モデルに不足している情報を発見するための材料として利用する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. 具体モデルと抽象モデルの関係</span></h2><p><span>具体的な状態の集合をSとする。</span></p><p><span>状態遷移関係をTとする。</span></p><p><span>初期状態の集合をI、異常状態の集合をBとする。</span></p><p><span>安全性の検証は、以下の問題として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Reach(I, T) ∩ B = ∅</code></pre></div><p><span>Reachは、初期状態から状態遷移を繰り返すことによって到達できる状態の集合である。</span></p><p><span>到達可能な状態と異常状態の共通部分が空集合であれば、安全性が成立する。</span></p><p><span>しかし、具体的な状態空間が巨大である場合、Reachを直接計算することは困難になる。</span></p><p><span>そこで、抽象化関数αを導入する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α : S → A</code></pre></div><p><span>Aは抽象状態の集合である。</span></p><p><span>複数の具体状態が同じ抽象状態へ対応することを許容する。</span></p><p><span>具体状態sからtへの遷移が存在する場合、抽象モデルにも対応する遷移を追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>s → t
+
+ならば
+
+α(s) → α(t)</code></pre></div><p><span>この条件によって、具体モデルに存在する遷移を抽象モデルが取りこぼさないようにする。</span></p><p><span>ただし、抽象モデルには、具体モデルでは連続して実行できない遷移の組み合わせが生じる場合がある。</span></p><p><span>この余分な経路が、見かけ上の反例を発生させる原因となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 述語抽象化によって状態を圧縮する</span></h2><p><span>抽象状態を構築する方法の一つに、述語抽象化（Predicate Abstraction）が存在する。</span></p><p><span>述語とは、状態について真または偽を返す条件である。</span></p><p><span>例えば、以下の条件を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P₁ : x &lt; <span style="color: rgb(147, 64, 14);">4</span>
+
+P₂ : x = y</code></pre></div><p><span>具体状態が以下であるとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = <span style="color: rgb(147, 64, 14);">2</span>
+y = <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>それぞれの述語を評価すると、以下の結果が得られる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P₁ = <span style="color: rgb(92, 42, 133);">True</span>
+
+P₂ = <span style="color: rgb(92, 42, 133);">True</span></code></pre></div><p><span>したがって、この具体状態は以下の抽象状態へ変換できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">True</span>)</code></pre></div><p><span>別の具体状態についても同様に評価する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>具体状態</span></th><th><span>x &lt; 4</span></th><th><span>x = y</span></th></tr><tr><td><span>(0, 0)</span></td><td><span>True</span></td><td><span>True</span></td></tr><tr><td><span>(2, 3)</span></td><td><span>True</span></td><td><span>False</span></td></tr><tr><td><span>(5, 5)</span></td><td><span>False</span></td><td><span>True</span></td></tr><tr><td><span>(7, 6)</span></td><td><span>False</span></td><td><span>False</span></td></tr></tbody></table></div><p><span>二つの述語を使用した場合、抽象状態は最大で4種類となる。</span></p><p><span>一般に、n個のBoolean述語によって構築される抽象状態は最大で2のn乗種類である。</span></p><p><span>ただし、述語間に依存関係が存在する場合、すべての組み合わせが実現可能になるとは限らない。</span></p><p><span>重要なのは、具体的な数値をすべて保持する必要がないという点である。</span></p><p><span>解析したい性質に関係する条件だけを保持することで、状態空間を圧縮できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 今回の解析対象を定義する</span></h2><p><span>今回の実験では、二つの整数変数を持つ有限状態モデルを構築する。</span></p><p><span>初期状態は以下とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = <span style="color: rgb(147, 64, 14);">0</span>
+
+y = <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>状態遷移は以下である。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">while</span> x &lt; <span style="color: rgb(147, 64, 14);">7</span> and y &lt; <span style="color: rgb(147, 64, 14);">7</span>:
+    x += <span style="color: rgb(147, 64, 14);">1</span>
+    y += <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>具体的な状態空間は、xとyがそれぞれ0から7までの整数である場合の組み合わせとする。</span></p><p><span>状態数は64種類である。</span></p><p><span>そのうち、初期状態から実際に到達する状態は以下の8種類である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+(<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">3</span>)
+(<span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">4</span>)
+(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">5</span>)
+(<span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">6</span>)
+(<span style="color: rgb(147, 64, 14);">7</span>, <span style="color: rgb(147, 64, 14);">7</span>)</code></pre></div><p><span>今回検証する安全性は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>すべての到達可能な状態について、
+
+x = y</code></pre></div><p><span>したがって、異常状態は以下の条件によって定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x ≠ y</code></pre></div><p><span>この性質は人間がコードを読めば容易に理解できる。</span></p><p><span>しかし、今回の目的は答えを得ることだけではない。</span></p><p><span>解析器が不十分な抽象モデルから出発し、そのモデルを改善することで安全性を判定できるようにすることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 具体状態と状態遷移を実装する</span></h2><p><span>Python標準ライブラリを使用してCEGARの簡易実験環境を構築する。</span></p><p><span>以下をcegar_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> collections <span style="color: rgb(92, 42, 133);">import</span> deque
+<span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> product
+<span style="color: rgb(92, 42, 133);">import</span> sys
+
+
+STATES = tuple(
+    product(range(<span style="color: rgb(147, 64, 14);">8</span>), repeat=<span style="color: rgb(147, 64, 14);">2</span>)
+)
+
+INITIAL = (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> step(s):
+
+    x, y = s
+
+    <span style="color: rgb(92, 42, 133);">if</span> x &lt; <span style="color: rgb(147, 64, 14);">7</span> and y &lt; <span style="color: rgb(147, 64, 14);">7</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> (x + <span style="color: rgb(147, 64, 14);">1</span>, y + <span style="color: rgb(147, 64, 14);">1</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>
+
+
+<span style="color: rgb(92, 42, 133);">def</span> bad(s):
+
+    <span style="color: rgb(92, 42, 133);">return</span> s[<span style="color: rgb(147, 64, 14);">0</span>] != s[<span style="color: rgb(147, 64, 14);">1</span>]</code></pre></div><p><span>STATESには、具体的な状態空間の64種類の状態が保存される。</span></p><p><span>stepは、一つの具体状態から次の具体状態への遷移を計算する。</span></p><p><span>badは、状態が検証対象の安全性に違反しているかを判定する。</span></p><p><span>今回のモデルは決定的である。</span></p><p><span>一つの状態から遷移できる次の状態は最大で一つしか存在しない。</span></p><p><span>非決定的なプログラムを扱う場合には、stepが複数の後続状態を返すように拡張する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 抽象化関数を構築する</span></h2><p><span>具体状態を述語の評価結果へ変換する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> abstract(s, predicates):
+
+    <span style="color: rgb(92, 42, 133);">return</span> tuple(
+        p(s)
+        <span style="color: rgb(92, 42, 133);">for</span> p <span style="color: rgb(92, 42, 133);">in</span> predicates
+    )</code></pre></div><p><span>最初の解析では、以下の述語だけを使用する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>predicates = [
+    lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+]</code></pre></div><p><span>この抽象化では、xが4未満であるかどうかだけが保持される。</span></p><p><span>yに関する情報は失われる。</span></p><p><span>例えば、以下の状態はすべて同じ抽象状態に分類される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+
+(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">7</span>)
+
+(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+
+(<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">3</span>)</code></pre></div><p><span>抽象状態は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(92, 42, 133);">True</span>,)</code></pre></div><p><span>ここで重要なのは、初期状態である(0, 0)と、異常状態である(0, 7)が同じ抽象状態へ分類されていることである。</span></p><p><span>解析器は、この二つの具体状態を区別できない。</span></p><p><span>この情報の欠落が、最初の解析結果に影響する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 抽象状態遷移グラフを構築する</span></h2><p><span>具体状態を抽象状態へ変換し、それぞれの状態遷移を抽象グラフへ登録する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> build(predicates):
+
+    edges = {}
+    errors = set()
+
+    <span style="color: rgb(92, 42, 133);">for</span> s <span style="color: rgb(92, 42, 133);">in</span> STATES:
+
+        a = abstract(s, predicates)
+
+        edges.setdefault(a, set())
+
+        <span style="color: rgb(92, 42, 133);">if</span> bad(s):
+            errors.add(a)
+
+        t = step(s)
+
+        <span style="color: rgb(92, 42, 133);">if</span> t is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span>:
+
+            edges[a].add(
+                abstract(t, predicates)
+            )
+
+    <span style="color: rgb(92, 42, 133);">return</span> edges, errors</code></pre></div><p><span>edgesには、抽象状態間の遷移関係が保存される。</span></p><p><span>errorsには、異常状態を少なくとも一つ含む抽象状態が登録される。</span></p><p><span>今回の実装では、具体状態空間をすべて列挙することで、抽象遷移関係を構築している。</span></p><p><span>これは、小規模な有限モデルにおけるCEGARの構造を理解するための実装である。</span></p><p><span>現実の大規模なプログラムでは、具体状態をすべて列挙すること自体が困難であるため、SMTソルバーなどを利用して抽象遷移の存在を判定する方法が使用される。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 抽象モデルから反例を探索する</span></h2><p><span>構築した抽象グラフについて、初期状態から異常状態への経路を探索する。</span></p><p><span>今回は幅優先探索（Breadth-First Search）を使用する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> search(edges, errors, start):
+
+    q = deque([(start,)])
+    seen = {start}
+
+    <span style="color: rgb(92, 42, 133);">while</span> q:
+
+        path = q.popleft()
+
+        <span style="color: rgb(92, 42, 133);">if</span> path[-<span style="color: rgb(147, 64, 14);">1</span>] <span style="color: rgb(92, 42, 133);">in</span> errors:
+
+            <span style="color: rgb(92, 42, 133);">return</span> path, len(seen)
+
+        <span style="color: rgb(92, 42, 133);">for</span> nxt <span style="color: rgb(92, 42, 133);">in</span> sorted(edges[path[-<span style="color: rgb(147, 64, 14);">1</span>]]):
+
+            <span style="color: rgb(92, 42, 133);">if</span> nxt <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> seen:
+
+                seen.add(nxt)
+
+                q.append(
+                    path + (nxt,)
+                )
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>, len(seen)</code></pre></div><p><span>この探索器は、異常状態へ到達する抽象経路が存在する場合、その経路を返す。</span></p><p><span>幅優先探索を使用しているため、遷移回数が最小の抽象反例が取得される。</span></p><p><span>異常状態へ到達できない場合はNoneを返す。</span></p><p><span>ただし、ここで取得した経路は、具体的なプログラムの実行経路ではない。</span></p><p><span>あくまでも抽象モデル上の経路である。</span></p><p><span>したがって、その経路が実際に成立するかを別の方法で検証する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. 反例の実現可能性を検証する</span></h2><p><span>今回の具体モデルは決定的であり、初期状態も一つに限定されている。</span></p><p><span>そのため、抽象反例に対応する具体的な状態遷移を再現することで、反例の実現可能性を判定できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> replay(path, predicates):
+
+    s = INITIAL
+
+    <span style="color: rgb(92, 42, 133);">for</span> i, a <span style="color: rgb(92, 42, 133);">in</span> enumerate(path):
+
+        <span style="color: rgb(92, 42, 133);">if</span> s is <span style="color: rgb(92, 42, 133);">None</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> abstract(s, predicates) != a:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> i == len(path) - <span style="color: rgb(147, 64, 14);">1</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> bad(s)
+
+        s = step(s)
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span></code></pre></div><p><span>この関数は、抽象経路の各位置について、対応する具体状態が存在するかを確認する。</span></p><p><span>最後の具体状態が異常状態であればTrueを返す。</span></p><p><span>途中で抽象経路と具体経路が一致しなくなった場合や、最後の具体状態が異常状態ではなかった場合はFalseを返す。</span></p><p><span>非決定的な状態遷移や複数の初期状態を持つプログラムでは、このような単純な再実行だけでは十分ではない。</span></p><p><span>複数の具体経路を探索するか、経路全体を論理式として表現し、その充足可能性を判定する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 抽象化と精密化を繰り返す</span></h2><p><span>ここまでに構築した処理を接続する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> main():
+
+    predicates = [
+        lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+    ]
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        <span style="color: rgb(36, 96, 59);">"Python:"</span>,
+        sys.version.split()[<span style="color: rgb(147, 64, 14);">0</span>]
+    )
+
+    <span style="color: rgb(92, 42, 133);">for</span> round_no <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">3</span>):
+
+        edges, errors = build(predicates)
+
+        path, visited = search(
+            edges,
+            errors,
+            abstract(INITIAL, predicates)
+        )
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Round:"</span>, round_no)
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Classes:"</span>, len(edges))
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Visited:"</span>, visited)
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Counterexample:"</span>, path)
+
+        <span style="color: rgb(92, 42, 133);">if</span> path is <span style="color: rgb(92, 42, 133);">None</span>:
+
+            <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"SAFE in model"</span>)
+            <span style="color: rgb(92, 42, 133);">break</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> replay(path, predicates):
+
+            <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"REAL counterexample"</span>)
+            <span style="color: rgb(92, 42, 133);">break</span>
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"SPURIOUS counterexample"</span>)
+
+        predicates.append(
+            lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] == s[<span style="color: rgb(147, 64, 14);">1</span>]
+        )
+
+    <span style="color: rgb(92, 42, 133);">else</span>:
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"UNKNOWN"</span>)
+
+
+<span style="color: rgb(92, 42, 133);">if</span> __name__ == <span style="color: rgb(36, 96, 59);">"__main__"</span>:
+
+    main()</code></pre></div><p><span>この実装では、最初の解析において見かけ上の反例が発見された場合、xとyが等しいかどうかを表す述語を追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P₂ : x = y</code></pre></div><p><span>この述語によって、それまで区別できなかった状態を分離できる。</span></p><p><span>ただし、今回の精密化規則は、対象プログラムの性質に合わせてあらかじめ設計したものである。</span></p><p><span>一般的なCEGAR実装のように、任意の反例から新しい述語を自動導出する機能は実装していない。</span></p><p><span>今回自動化しているのは、反例の検証と、用意された精密化規則を適用して再解析する部分である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. 実際にCEGARを実行する</span></h2><p><span>Windowsでは、作成したファイルを以下のコマンドによって実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py cegar_lab.py</code></pre></div><p><span>今回、掲載コードと同じ処理をPython 3.13.5のLinux環境で実行した。</span></p><p><span>取得した実際の出力は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Python: <span style="color: rgb(147, 64, 14);">3.13</span>.<span style="color: rgb(147, 64, 14);">5</span>
+Round: <span style="color: rgb(147, 64, 14);">1</span>
+Classes: <span style="color: rgb(147, 64, 14);">2</span>
+Visited: <span style="color: rgb(147, 64, 14);">1</span>
+Counterexample: ((<span style="color: rgb(92, 42, 133);">True</span>,),)
+SPURIOUS counterexample
+Round: <span style="color: rgb(147, 64, 14);">2</span>
+Classes: <span style="color: rgb(147, 64, 14);">4</span>
+Visited: <span style="color: rgb(147, 64, 14);">2</span>
+Counterexample: <span style="color: rgb(92, 42, 133);">None</span>
+SAFE <span style="color: rgb(92, 42, 133);">in</span> model</code></pre></div><p><span>結果を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>解析項目</span></th><th><span>第1回</span></th><th><span>第2回</span></th></tr><tr><td><span>使用する述語数</span></td><td><span>1</span></td><td><span>2</span></td></tr><tr><td><span>抽象状態数</span></td><td><span>2</span></td><td><span>4</span></td></tr><tr><td><span>探索で発見した状態数</span></td><td><span>1</span></td><td><span>2</span></td></tr><tr><td><span>抽象反例</span></td><td><span>あり</span></td><td><span>なし</span></td></tr><tr><td><span>判定</span></td><td><span>見かけ上の反例</span></td><td><span>安全</span></td></tr></tbody></table></div><p><span>最初の解析では、初期抽象状態そのものが異常状態として分類された。</span></p><p><span>そのため、遷移を一度も実行することなく反例が発見された。</span></p><p><span>しかし、具体的な初期状態は(0, 0)である。</span></p><p><span>xとyは等しいため、異常状態ではない。</span></p><p><span>反例の再現処理によって、この反例が実現不可能であることが確認された。</span></p><p><span>続いて、xとyの等価性を表す述語を追加した。</span></p><p><span>その結果、抽象状態数は2から4へ増加した。</span></p><p><span>一方、初期状態から到達可能な抽象状態は2種類に限定され、異常状態への経路は存在しなくなった。</span></p><p><span>今回の具体状態空間は64種類である。</span></p><p><span>精密化後の抽象モデルでは、その状態空間を4種類の抽象状態として表現できた。</span></p><p><span>ただし、今回の実装は抽象モデルの構築時に64種類の具体状態を列挙している。</span></p><p><span>したがって、この状態数の削減は、解析全体の計算量が16分の1になったことを意味しない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 精密化によって何が変化したのか</span></h2><p><span>最初の抽象モデルでは、以下の二つの状態が同じ抽象状態に分類されていた。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>具体状態A：
+
+(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+
+具体状態B：
+
+(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">7</span>)</code></pre></div><p><span>両者について、xが4未満であるという述語は成立する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α₁(A) = (<span style="color: rgb(92, 42, 133);">True</span>,)
+
+α₁(B) = (<span style="color: rgb(92, 42, 133);">True</span>,)</code></pre></div><p><span>そのため、安全な状態と異常状態を区別できなかった。</span></p><p><span>精密化後は、xとyが等しいかどうかという情報が追加される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α₂(A) = (<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">True</span>)
+
+α₂(B) = (<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">False</span>)</code></pre></div><p><span>これによって、二つの状態が異なる抽象状態へ分類される。</span></p><p><span>精密化後の到達可能な抽象経路は、以下のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">True</span>)
+       ↓
+(<span style="color: rgb(92, 42, 133);">False</span>, <span style="color: rgb(92, 42, 133);">True</span>)</code></pre></div><p><span>二つ目の述語は、どちらの抽象状態についてもTrueである。</span></p><p><span>したがって、xとyが異なる状態には到達しない。</span></p><p><span>このように、CEGARは必要な情報を追加することで、解析結果の精度を改善する。</span></p><p><span>すべての具体状態をそのまま保持する必要はない。</span></p><p><span>検証したい性質に関係する情報を選択的に保持することが重要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. SMTソルバーによって反例の実現可能性を判定する</span></h2><p><span>今回の実装では、具体的な状態遷移を再実行することで反例を検証した。</span></p><p><span>しかし、現実のプログラムでは、未知の入力値や複数の条件分岐が存在する。</span></p><p><span>そのような場合、反例に対応する実行経路を論理式として表現する。</span></p><p><span>例えば、以下の条件を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>初期条件：
+
+x₀ = <span style="color: rgb(147, 64, 14);">0</span>
+y₀ = <span style="color: rgb(147, 64, 14);">0</span>
+
+状態遷移：
+
+x₁ = x₀ + <span style="color: rgb(147, 64, 14);">1</span>
+y₁ = y₀ + <span style="color: rgb(147, 64, 14);">1</span>
+
+異常条件：
+
+x₁ ≠ y₁</code></pre></div><p><span>これらすべてを同時に満たす値が存在するかを調べる。</span></p><p><span>第20回で扱ったZ3を利用すると、以下のように記述できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> Ints, Solver
+
+x0, y0, x1, y1 = Ints(
+    <span style="color: rgb(36, 96, 59);">"x0 y0 x1 y1"</span>
+)
+
+solver = Solver()
+
+solver.add(x0 == <span style="color: rgb(147, 64, 14);">0</span>)
+solver.add(y0 == <span style="color: rgb(147, 64, 14);">0</span>)
+
+solver.add(x1 == x0 + <span style="color: rgb(147, 64, 14);">1</span>)
+solver.add(y1 == y0 + <span style="color: rgb(147, 64, 14);">1</span>)
+
+solver.add(x1 != y1)
+
+<span style="color: rgb(92, 42, 133);">print</span>(solver.check())</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>unsat</code></pre></div><p><span>これは、指定した初期条件、状態遷移、異常条件を同時に満たす値が存在しないことを意味する。</span></p><p><span>反対に、状態遷移を以下へ変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>solver.add(y1 == y0 + <span style="color: rgb(147, 64, 14);">2</span>)</code></pre></div><p><span>元のy1に関する制約をこの制約へ置き換えた場合、異常条件を満たす値が存在する。</span></p><p><span>期待される結果はsatである。</span></p><p><span>この方法を利用すれば、抽象モデル上で発見された経路について、具体的な入力や状態の組み合わせが存在するかを判定できる。</span></p><p><span>なお、このZ3による追加実験については、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 精密化に必要な情報をどのように発見するのか</span></h2><p><span>今回の実装では、xとyの等価性を表す述語をあらかじめ用意した。</span></p><p><span>しかし、実際の解析器では、どの情報を追加すれば見かけ上の反例を排除できるのかを自動的に判断する必要がある。</span></p><p><span>代表的な方法の一つが、Craig Interpolationである。</span></p><p><span>二つの論理式AとBについて、以下が成立するとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A ∧ B = unsat</code></pre></div><p><span>このとき、適切な条件の下で、以下の性質を持つ論理式Jを構築できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A ⇒ J
+
+J ∧ B = unsat</code></pre></div><p><span>さらに、JはAとBに共通して現れる非論理記号だけを使用する。</span></p><p><span>このJを補間式（Interpolant）と呼ぶ。</span></p><p><span>例えば、以下の論理式を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A：
+
+x = y
+y = <span style="color: rgb(147, 64, 14);">5</span>
+
+B：
+
+x ≠ <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>AとBを同時に満たす値は存在しない。</span></p><p><span>この場合、補間式として以下を使用できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>J：
+
+x = <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>AからJを導出できる。</span></p><p><span>また、JとBを同時に満たす値は存在しない。</span></p><p><span>補間式は、反例が成立しない理由を、特定の共有変数に関する条件として表現している。</span></p><p><span>CEGARでは、このような条件を利用して新しい述語を生成し、抽象モデルを精密化することができる。</span></p><p><span>ただし、任意の論理体系やソルバーが補間式の生成に対応しているわけではない。</span></p><p><span>使用する論理体系と検証エンジンの能力に依存する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. UNSAT Coreと精密化</span></h2><p><span>SMTソルバーがunsatを返した場合、どの制約が矛盾の原因となっているかを調べることもできる。</span></p><p><span>矛盾を構成する制約の部分集合をUNSAT Coreと呼ぶ。</span></p><p><span>例えば、以下の制約が存在するとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>C₁ : x = y
+
+C₂ : x ≠ y
+
+C₃ : z ≥ <span style="color: rgb(147, 64, 14);">0</span>
+
+C₄ : w = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>これらの制約は同時に成立しない。</span></p><p><span>しかし、矛盾の原因はC₁とC₂だけである。</span></p><p><span>C₃とC₄は矛盾の成立に必要ではない。</span></p><p><span>したがって、以下はUNSAT Coreとなる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>{C₁, C₂}</code></pre></div><p><span>この情報によって、反例の排除に関係する制約を絞り込める。</span></p><p><span>ただし、UNSAT Coreは必ずしも要素数が最小の矛盾集合ではない。</span></p><p><span>また、UNSAT Coreを取得しただけで、新しい抽象述語が自動的に得られるわけでもない。</span></p><p><span>補間式、最弱事前条件、経路条件などと組み合わせて、精密化に利用する情報を導出する必要がある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>取得する情報</span></th></tr><tr><td><span>SMT</span></td><td><span>制約を満たす状態の存在</span></td></tr><tr><td><span>Model</span></td><td><span>制約を満たす具体的な値</span></td></tr><tr><td><span>UNSAT Core</span></td><td><span>矛盾に関係する制約の部分集合</span></td></tr><tr><td><span>Interpolation</span></td><td><span>矛盾する条件を分離する論理式</span></td></tr><tr><td><span>Predicate Refinement</span></td><td><span>抽象モデルへ追加する条件</span></td></tr></tbody></table></div><p><span>これらは独立した技術ではなく、解析器が自身の精度を改善するための構成要素となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. CEGISとCEGARの違い</span></h2><p><span>第24回では、Counterexample-Guided Inductive Synthesis、すなわちCEGISを扱った。</span></p><p><span>CEGISでは、候補となるプログラムを生成し、その候補が仕様を満たすかを検証した。</span></p><p><span>反例が存在する場合、その反例を利用して次の候補を生成した。</span></p><p><span>CEGARも反例を利用するが、改善する対象が異なる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>比較項目</span></th><th><span>CEGIS</span></th><th><span>CEGAR</span></th></tr><tr><td><span>改善対象</span></td><td><span>合成候補</span></td><td><span>抽象モデル</span></td></tr><tr><td><span>主な目的</span></td><td><span>仕様を満たす実装の生成</span></td><td><span>性質の検証</span></td></tr><tr><td><span>反例の役割</span></td><td><span>不適切な候補の排除</span></td><td><span>具体化の検証と精密化</span></td></tr><tr><td><span>更新される情報</span></td><td><span>入力例や制約</span></td><td><span>述語や抽象領域</span></td></tr><tr><td><span>最終結果</span></td><td><span>実装候補</span></td><td><span>安全性の判定または具体的な反例</span></td></tr></tbody></table></div><p><span>両者に共通するのは、最初から完全な答えを構築する必要がないという点である。</span></p><p><span>不完全な候補やモデルから出発し、検証結果を利用して改善を繰り返す。</span></p><p><span>この構造は、プログラム合成、形式検証、静的解析などの複数の技術分野に共通して現れる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. CEGARは必ず終了するのか</span></h2><p><span>抽象モデルを精密化し続ければ、必ず安全性を判定できるのだろうか。</span></p><p><span>一般には、その保証は存在しない。</span></p><p><span>新しい述語を追加するたびに、抽象状態空間が拡大する可能性がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>述語数：<span style="color: rgb(147, 64, 14);">4</span>
+
+最大抽象状態数：<span style="color: rgb(147, 64, 14);">16</span>
+
+
+述語数：<span style="color: rgb(147, 64, 14);">10</span>
+
+最大抽象状態数：<span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">024</span>
+
+
+述語数：<span style="color: rgb(147, 64, 14);">20</span>
+
+最大抽象状態数：<span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">048</span>,<span style="color: rgb(147, 64, 14);">576</span></code></pre></div><p><span>抽象化によって状態空間を削減していたはずが、精密化によって再び状態空間の爆発が発生する場合がある。</span></p><p><span>また、使用している抽象領域では、検証したい性質を十分に表現できないこともある。</span></p><p><span>そのため、実際の解析器では以下のような制限が設けられる。</span></p><ul><li><p><span>最大精密化回数</span></p></li><li><p><span>最大抽象状態数</span></p></li><li><p><span>SMTソルバーの実行時間</span></p></li><li><p><span>使用可能な述語の種類</span></p></li><li><p><span>メモリ使用量</span></p></li><li><p><span>解析全体の制限時間</span></p></li></ul><p><span>制限に到達した場合には、SAFEやUNSAFEを無理に返すのではなく、UNKNOWNとして扱う必要がある。</span></p><p><span>結論を得られなかったことと、安全性が成立しなかったことは異なる。</span></p><p><span>解析器の能力には限界が存在する。</span></p><p><span>その限界を結果の一部として表現することも、検証技術の重要な構成要素である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. 実践研究：解析モデルを変化させる</span></h2><p><span>今回構築したCEGARの実験環境について、以下の変更を行う。</span></p><h3><span>課題1：実際の異常状態を導入する</span></h3><p><span>step関数の状態遷移を変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> step(s):
+
+    x, y = s
+
+    <span style="color: rgb(92, 42, 133);">if</span> x &lt; <span style="color: rgb(147, 64, 14);">6</span> and y &lt; <span style="color: rgb(147, 64, 14);">6</span>:
+
+        <span style="color: rgb(92, 42, 133);">if</span> x == <span style="color: rgb(147, 64, 14);">2</span>:
+            <span style="color: rgb(92, 42, 133);">return</span> (x + <span style="color: rgb(147, 64, 14);">1</span>, y + <span style="color: rgb(147, 64, 14);">2</span>)
+
+        <span style="color: rgb(92, 42, 133);">return</span> (x + <span style="color: rgb(147, 64, 14);">1</span>, y + <span style="color: rgb(147, 64, 14);">1</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span></code></pre></div><p><span>このモデルでは、特定の状態においてxとyの増分が異なる。</span></p><p><span>精密化後の抽象モデルについても、異常状態への経路が存在するか確認する。</span></p><p><span>ただし、現在の探索器が取得する最短抽象反例は、具体的な反例より短くなる可能性がある。</span></p><p><span>その場合、既存の精密化規則だけでは反例を具体化できないことがある。</span></p><p><span>この課題では、精密化が不十分な場合にUNKNOWNとなる理由も調べる。</span></p><h3><span>課題2：不要な述語を追加する</span></h3><p><span>初期述語へ以下の条件を追加する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] % <span style="color: rgb(147, 64, 14);">2</span> == <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>抽象状態数がどのように変化するか確認する。</span></p><p><span>また、追加した述語が今回の安全性の検証に必要であるかを考察する。</span></p><p><span>情報を増やすことと、解析に必要な情報を増やすことは異なる。</span></p><h3><span>課題3：抽象モデルの健全性を検証する</span></h3><p><span>具体モデルに存在するすべての状態遷移について、対応する抽象遷移が存在することを確認する。</span></p><p><span>さらに、すべての具体的な異常状態が、抽象モデルの異常状態集合に含まれることを確認する。</span></p><p><span>解析器そのものが必要な状態や遷移を取りこぼしていないことを検証する課題である。</span></p><h3><span>課題4：非決定的な状態遷移へ拡張する</span></h3><p><span>一つの状態から複数の状態へ遷移できるように変更する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>状態A
+
+  ├── 状態B
+
+  └── 状態C</code></pre></div><p><span>この変更に伴い、build関数とreplay関数の両方を拡張する必要がある。</span></p><p><span>抽象反例に対応する具体経路が複数存在する場合、そのうち少なくとも一つが異常状態へ到達するかを検証する。</span></p><p><span>ここまで拡張することで、条件分岐や未知の入力を含むプログラムの解析へ接続できる。</span></p><p><span>これらの発展課題は、今回の主要実験とは別に提示する研究課題である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. 解析器の結論を解析するということ</span></h2><p><span>これまでの研究では、プログラムの構造、状態遷移、入力と出力の関係を解析してきた。</span></p><p><span>今回の研究では、解析器自身が生成した結果を検証対象とした。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>対象をモデル化する
+          ↓
+解析結果を取得する
+          ↓
+結果の実現可能性を検証する
+          ↓
+不足している情報を特定する
+          ↓
+解析モデルを改善する
+          ↓
+再び解析する</code></pre></div><p><span>最初の解析で異常が発見されたとしても、それが実際に存在するとは限らない。</span></p><p><span>一方、解析結果を疑うだけでは、より正確な結論を得ることはできない。</span></p><p><span>必要なのは、解析結果が成立した理由を調べ、その理由を利用して解析モデルを改善することである。</span></p><p><span>今回の実験では、64種類の具体状態を2種類の抽象状態へ圧縮した。</span></p><p><span>その結果、実際には存在しない反例が発見された。</span></p><p><span>反例の実現可能性を検証し、新しい述語を追加したことで、抽象状態は4種類となった。</span></p><p><span>精密化後のモデルでは、異常状態へ到達する経路が存在しないことを確認できた。</span></p><p><span>解析の精度とは、保持している情報の量だけによって決まるものではない。</span></p><p><span>目的とする性質を判定するために、どの情報を保持する必要があるのか。</span></p><p><span>その情報をどのように発見するのか。</span></p><p><span>そして、得られた結論が具体的な対象について成立することを、どのように保証するのか。</span></p><p><span>これらを体系的に扱えるようになることが、今回の反例誘導抽象化精密化研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Python 3.13.5</span></p></li><li><p><span>Linux</span></p></li><li><p><span>Python標準ライブラリ</span></p></li></ul><p><span>実行確認済みの処理：</span></p><ul><li><p><span>64種類の具体状態の生成</span></p></li><li><p><span>述語による抽象状態の構築</span></p></li><li><p><span>抽象状態遷移グラフの生成</span></p></li><li><p><span>幅優先探索による抽象反例の取得</span></p></li><li><p><span>具体状態遷移による反例の検証</span></p></li><li><p><span>見かけ上の反例の判定</span></p></li><li><p><span>追加述語による精密化</span></p></li><li><p><span>精密化後の安全性の判定</span></p></li></ul><p><span>実測結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Concrete states: <span style="color: rgb(147, 64, 14);">64</span>
+
+Initial abstraction:
+    Classes: <span style="color: rgb(147, 64, 14);">2</span>
+    Result: SPURIOUS counterexample
+
+Refined abstraction:
+    Classes: <span style="color: rgb(147, 64, 14);">4</span>
+    Result: SAFE <span style="color: rgb(92, 42, 133);">in</span> model</code></pre></div><p><span>主要実験については、掲載したコードと同じ処理を実際に実行し、出力を確認している。</span></p><p><span>Z3による追加検証、補間式の自動生成、UNSAT Coreの取得、発展課題については実行検証の対象に含めていない。</span></p><p><span>また、今回の実装は有限状態の決定的モデルを対象とした簡易CEGARである。</span></p><p><span>精密化に使用する述語は事前に設計しており、任意のプログラムから精密化述語を自動導出する汎用検証器ではない。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><span>Counterexample-Guided Abstraction Refinement — 原論文</span></p></li></ul><p><a href="https://doi.org/10.1007/10722167_15" rel="noopener noreferrer"><span>https://doi.org/10.1007/10722167_15</span></a></p><ul><li><p><span>CPAchecker — Configurable Software Verification</span></p></li></ul><p><a href="https://cpachecker.sosy-lab.org/" rel="noopener noreferrer"><span>https://cpachecker.sosy-lab.org/</span></a></p><ul><li><p><span>CBMC — C Bounded Model Checker</span></p></li></ul><p><a href="https://www.cprover.org/cbmc/" rel="noopener noreferrer"><span>https://www.cprover.org/cbmc/</span></a></p><ul><li><p><span>Ultimate — Software Analysis Framework</span></p></li></ul><p><a href="https://ultimate.informatik.uni-freiburg.de/" rel="noopener noreferrer"><span>https://ultimate.informatik.uni-freiburg.de/</span></a></p><ul><li><p><span>Programming Z3</span></p></li></ul><p><a href="https://theory.stanford.edu/~nikolaj/programmingz3.html" rel="noopener noreferrer"><span>https://theory.stanford.edu/~nikolaj/programmingz3.html</span></a></p><ul><li><p><span>Z3 Theorem Prover</span></p></li></ul><p><a href="https://github.com/Z3Prover/z3" rel="noopener noreferrer"><span>https://github.com/Z3Prover/z3</span></a></p><ul><li><p><span>SMT-LIB</span></p></li></ul><p><a href="https://smt-lib.org/" rel="noopener noreferrer"><span>https://smt-lib.org/</span></a></p><ul><li><p><span>Software Verification Competition</span></p></li></ul><p><a href="https://sv-comp.sosy-lab.org/" rel="noopener noreferrer"><span>https://sv-comp.sosy-lab.org/</span></a></p><ul><li><p><span>Python — itertools</span></p></li></ul><p><a href="https://docs.python.org/3/library/itertools.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/itertools.html</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
