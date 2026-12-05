@@ -1,0 +1,385 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第15回】複数のコンピューターはなぜ一つのシステムとして動作できるのか ―― 分散環境における状態の一致と合意形成を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796465253000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第15回】複数のコンピューターはなぜ一つのシステムとして動作できるのか ―― 分散環境における状態の一致と合意形成を解析する"><meta property="og:description" content="一台のコンピューター上で動作するプログラムでは、ある変数に格納されている値を取得することで、その変数の現在の状態を確認できる。 しかし、複数のコンピューターが同じデータを管理している場合、問題は単純ではなくなる。 三台のコンピューターが、同じデータを保持しているとする。 ここで、"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796465253000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/4/d44ce6ef-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T10:07:33.000Z">2026/12/05</time><h1 itemprop="headline">【第15回】複数のコンピューターはなぜ一つのシステムとして動作できるのか ―― 分散環境における状態の一致と合意形成を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/4/d44ce6ef.png" target="_blank" title="a7b416338-406c-4796-8717-776ba9c445d5"><img alt="【第15回】複数のコンピューターはなぜ一つのシステムとして動作できるのか ―― 分散環境における状態の一致と合意形成を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/4/d44ce6ef-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. コンピューターが複数存在すると、状態の意味が変化する</a></li><li><a href="#nekojiro-jump-2">2. 通信の遅延と障害を再現する実験環境を構築する</a></li><li><a href="#nekojiro-jump-3">3. メッセージの到着順序は更新順序を保証しない</a></li><li><a href="#nekojiro-jump-4">4. 論理時計によって更新の因果関係を解析する</a></li><li><a href="#nekojiro-jump-5">5. クォーラムによって複数の状態を管理する</a></li><li><a href="#nekojiro-jump-6">6. 状態の一致を通信順序から独立させる</a></li><li><a href="#nekojiro-jump-7">7. 分散合意によって操作の順序を決定する</a></li><li><a href="#nekojiro-jump-8">8. 分散システムとは一致を設計する技術である</a></li><li><a href="#nekojiro-jump-9">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. コンピューターが複数存在すると、状態の意味が変化する</span></h2><p><span>一台のコンピューター上で動作するプログラムでは、ある変数に格納されている値を取得することで、その変数の現在の状態を確認できる。</span></p><p><span>しかし、複数のコンピューターが同じデータを管理している場合、問題は単純ではなくなる。</span></p><p><span>三台のコンピューターが、同じデータを保持しているとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Node A : VALUE = <span style="color: rgb(147, 64, 14);">100</span>
+Node B : VALUE = <span style="color: rgb(147, 64, 14);">100</span>
+Node C : VALUE = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>ここで、Node Aに対して値を200へ変更する要求が送信されたとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Node A : VALUE = <span style="color: rgb(147, 64, 14);">200</span>
+Node B : VALUE = <span style="color: rgb(147, 64, 14);">100</span>
+Node C : VALUE = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>Node Aから他のコンピューターへ変更内容を送信すれば、最終的にはすべての値を200へ変更できる可能性がある。</span></p><p><span>しかし、通信には時間が必要である。</span></p><p><span>その途中でNode Bへ読み取り要求が送信された場合、100という値が返される可能性がある。</span></p><p><span>同じシステムに対する同じ読み取り操作であっても、接続先によって結果が異なる。</span></p><p><span>この時点で、システム全体における「現在の値」という概念を定義し直す必要が生じる。</span></p><p><span>分散システムでは、各コンピューターが独立したメモリ、時計、実行状態を持つ。</span></p><p><span>他のコンピューターの状態を直接参照することはできない。</span></p><p><span>取得できるのは、通信を通じて通知された情報である。</span></p><p><span>各ノードの状態遷移は、概念的には次のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>S_i(t+<span style="color: rgb(147, 64, 14);">1</span>) = F_i(S_i(t), ReceivedMessages, LocalEvents)</code></pre></div><p><span>システム全体の状態は、各ノードの状態だけではなく、通信途中に存在するメッセージも含めて考える必要がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Global State = {
+    Node States,
+    In-flight Messages
+}</code></pre></div><p><span>ある変更が送信済みであっても、受信側ではまだ適用されていない可能性がある。</span></p><p><span>分散システムとは、一つの状態を複数の場所へ単純に複製したものではない。</span></p><p><span>独立した状態を持つ複数の実行環境が、通信によって関係を形成するシステムである。</span></p><p><span>今回は、この関係を実装と観測によって解析する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. 通信の遅延と障害を再現する実験環境を構築する</span></h2><p><span>分散システムを研究するために、必ずしも複数の物理的なコンピューターを用意する必要はない。</span></p><p><span>通信遅延、メッセージの到着順序、ノード間の接続状態をモデル化すれば、一台のコンピューター上でも基本的な性質を観測できる。</span></p><p><span>今回は、Pythonによって離散イベントシミュレーターを構築する。</span></p><p><span>離散イベントシミュレーションでは、時間を連続的に進めるのではなく、次に発生するイベントの時刻まで論理的な時間を進める。</span></p><p><span>以下を </span><code class="research-inline-code"><span>network.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> heapq
+<span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> count
+
+
+<span style="color: rgb(92, 42, 133);">class</span> Network:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self):
+        self.time = <span style="color: rgb(147, 64, 14);">0</span>
+        self.events = []
+        self.sequence = count()
+        self.nodes = {}
+        self.blocked = set()
+
+    <span style="color: rgb(92, 42, 133);">def</span> register(self, name, receiver):
+        self.nodes[name] = receiver
+
+    <span style="color: rgb(92, 42, 133);">def</span> partition(self, a, b):
+        self.blocked.add(frozenset((a, b)))
+
+    <span style="color: rgb(92, 42, 133);">def</span> reconnect(self, a, b):
+        self.blocked.discard(frozenset((a, b)))
+
+    <span style="color: rgb(92, 42, 133);">def</span> send(self, source, target, message, delay=<span style="color: rgb(147, 64, 14);">1</span>):
+        <span style="color: rgb(92, 42, 133);">if</span> delay &lt; <span style="color: rgb(147, 64, 14);">0</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid delay"</span>)
+
+        link = frozenset((source, target))
+
+        <span style="color: rgb(92, 42, 133);">if</span> link <span style="color: rgb(92, 42, 133);">in</span> self.blocked:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        heapq.heappush(
+            self.events,
+            (
+                self.time + delay,
+                next(self.sequence),
+                source,
+                target,
+                message
+            )
+        )
+
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">True</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> run(self, until=<span style="color: rgb(92, 42, 133);">None</span>):
+        <span style="color: rgb(92, 42, 133);">if</span> until is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span> and until &lt; self.time:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Cannot reverse time"</span>)
+
+        <span style="color: rgb(92, 42, 133);">while</span> self.events:
+            <span style="color: rgb(92, 42, 133);">if</span> until is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span>:
+                <span style="color: rgb(92, 42, 133);">if</span> self.events[<span style="color: rgb(147, 64, 14);">0</span>][<span style="color: rgb(147, 64, 14);">0</span>] &gt; until:
+                    <span style="color: rgb(92, 42, 133);">break</span>
+
+            time, _, source, target, message = (
+                heapq.heappop(self.events)
+            )
+
+            self.time = time
+
+            link = frozenset((source, target))
+
+            <span style="color: rgb(92, 42, 133);">if</span> link <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> self.blocked:
+                self.nodes[target](source, message)
+
+        <span style="color: rgb(92, 42, 133);">if</span> until is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span>:
+            self.time = until</code></pre></div><p><span>このシミュレーターには、以下の性質を持たせている。</span></p><ul><li><p><span>メッセージごとに異なる通信遅延を指定できる。</span></p></li><li><p><span>送信順序と受信順序を変化させられる。</span></p></li><li><p><span>特定のノード間の通信を遮断できる。</span></p></li><li><p><span>同じ条件を指定すれば同じイベント順序を再現できる。</span></p></li></ul><p><span>実際のTCPやUDPを再現するものではない。</span></p><p><span>分散環境における通信の性質を抽出した独自のメッセージ配送モデルである。</span></p><h3><span>レプリカ間の状態の不一致を観測する</span></h3><p><span>以下を </span><code class="research-inline-code"><span>replication.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> network <span style="color: rgb(92, 42, 133);">import</span> Network
+
+
+<span style="color: rgb(92, 42, 133);">class</span> Replica:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, name, network):
+        self.name = name
+        self.network = network
+        self.value = <span style="color: rgb(147, 64, 14);">100</span>
+
+        network.register(name, self.receive)
+
+    <span style="color: rgb(92, 42, 133);">def</span> receive(self, source, message):
+        self.value = message
+
+    <span style="color: rgb(92, 42, 133);">def</span> update(self, value, delays):
+        self.value = value
+
+        <span style="color: rgb(92, 42, 133);">for</span> target, delay <span style="color: rgb(92, 42, 133);">in</span> delays.items():
+            self.network.send(
+                self.name,
+                target,
+                value,
+                delay
+            )
+
+
+network = Network()
+
+a = Replica(<span style="color: rgb(36, 96, 59);">"A"</span>, network)
+b = Replica(<span style="color: rgb(36, 96, 59);">"B"</span>, network)
+c = Replica(<span style="color: rgb(36, 96, 59);">"C"</span>, network)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> inspect():
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        network.time,
+        a.value,
+        b.value,
+        c.value
+    )
+
+
+a.update(<span style="color: rgb(147, 64, 14);">200</span>, {<span style="color: rgb(36, 96, 59);">"B"</span>: <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(36, 96, 59);">"C"</span>: <span style="color: rgb(147, 64, 14);">5</span>})
+
+inspect()
+
+network.run(until=<span style="color: rgb(147, 64, 14);">2</span>)
+inspect()
+
+network.run(until=<span style="color: rgb(147, 64, 14);">5</span>)
+inspect()</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(147, 64, 14);">100</span> <span style="color: rgb(147, 64, 14);">100</span>
+<span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(147, 64, 14);">100</span>
+<span style="color: rgb(147, 64, 14);">5</span> <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(147, 64, 14);">200</span></code></pre></div><p><span>最初の更新からすべてのノードが同じ状態になるまでの間、システム内部には異なる値が存在している。</span></p><p><span>この不一致は、必ずしもプログラムの不具合ではない。</span></p><p><span>非同期レプリケーションという実装方式から生じる性質である。</span></p><p><span>問題となるのは、この不一致をシステムの仕様として許容するのか、それとも外部から観測できないように制御するのかという点である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. メッセージの到着順序は更新順序を保証しない</span></h2><p><span>先ほどのレプリケーションには、さらに別の問題が存在する。</span></p><p><span>Node Aが短時間のうちに二回の更新を実行したとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Update <span style="color: rgb(147, 64, 14);">1</span> : VALUE = <span style="color: rgb(147, 64, 14);">200</span>
+Update <span style="color: rgb(147, 64, 14);">2</span> : VALUE = <span style="color: rgb(147, 64, 14);">300</span></code></pre></div><p><span>送信順序は200、300である。</span></p><p><span>しかし、通信遅延によって受信順序が逆転する可能性がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Send <span style="color: rgb(147, 64, 14);">200</span> ────────────────────→ Receive <span style="color: rgb(147, 64, 14);">200</span>
+Send <span style="color: rgb(147, 64, 14);">300</span> ──────→ Receive <span style="color: rgb(147, 64, 14);">300</span></code></pre></div><p><span>受信した値をそのまま適用する実装では、最新の更新が古い更新によって上書きされる。</span></p><p><span>以下を </span><code class="research-inline-code"><span>reordering.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> network <span style="color: rgb(92, 42, 133);">import</span> Network
+
+network = Network()
+state = {<span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">100</span>}
+
+
+<span style="color: rgb(92, 42, 133);">def</span> receive(source, message):
+    state[<span style="color: rgb(36, 96, 59);">"value"</span>] = message
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        network.time,
+        state[<span style="color: rgb(36, 96, 59);">"value"</span>]
+    )
+
+
+network.register(<span style="color: rgb(36, 96, 59);">"B"</span>, receive)
+
+network.send(<span style="color: rgb(36, 96, 59);">"A"</span>, <span style="color: rgb(36, 96, 59);">"B"</span>, <span style="color: rgb(147, 64, 14);">200</span>, delay=<span style="color: rgb(147, 64, 14);">10</span>)
+network.send(<span style="color: rgb(36, 96, 59);">"A"</span>, <span style="color: rgb(36, 96, 59);">"B"</span>, <span style="color: rgb(147, 64, 14);">300</span>, delay=<span style="color: rgb(147, 64, 14);">2</span>)
+
+network.run()
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Final:"</span>, state[<span style="color: rgb(36, 96, 59);">"value"</span>])</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(147, 64, 14);">300</span>
+<span style="color: rgb(147, 64, 14);">10</span> <span style="color: rgb(147, 64, 14);">200</span>
+Final: <span style="color: rgb(147, 64, 14);">200</span></code></pre></div><p><span>通信自体は正常に成立している。</span></p><p><span>すべてのメッセージが受信されている。</span></p><p><span>それでも最終状態は、送信側が意図した最新の状態と一致しない。</span></p><p><span>ここで区別する必要があるのは、配送の成功と状態の整合性である。</span></p><h3><span>更新番号による順序の管理</span></h3><p><span>送信側が各更新に単調増加する番号を付与すれば、受信側は古い更新を識別できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> network <span style="color: rgb(92, 42, 133);">import</span> Network
+
+network = Network()
+
+state = {
+    <span style="color: rgb(36, 96, 59);">"version"</span>: <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">100</span>
+}
+
+
+<span style="color: rgb(92, 42, 133);">def</span> receive(source, message):
+    version, value = message
+
+    <span style="color: rgb(92, 42, 133);">if</span> version &lt;= state[<span style="color: rgb(36, 96, 59);">"version"</span>]:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Rejected:"</span>, message)
+        <span style="color: rgb(92, 42, 133);">return</span>
+
+    state[<span style="color: rgb(36, 96, 59);">"version"</span>] = version
+    state[<span style="color: rgb(36, 96, 59);">"value"</span>] = value
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Accepted:"</span>, message)
+
+
+network.register(<span style="color: rgb(36, 96, 59);">"B"</span>, receive)
+
+network.send(<span style="color: rgb(36, 96, 59);">"A"</span>, <span style="color: rgb(36, 96, 59);">"B"</span>, (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">200</span>), delay=<span style="color: rgb(147, 64, 14);">10</span>)
+network.send(<span style="color: rgb(36, 96, 59);">"A"</span>, <span style="color: rgb(36, 96, 59);">"B"</span>, (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">300</span>), delay=<span style="color: rgb(147, 64, 14);">2</span>)
+
+network.run()
+
+assert state[<span style="color: rgb(36, 96, 59);">"value"</span>] == <span style="color: rgb(147, 64, 14);">300</span>
+
+<span style="color: rgb(92, 42, 133);">print</span>(state)</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Accepted: (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">300</span>)
+Rejected: (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">200</span>)
+{<span style="color: rgb(36, 96, 59);">'version'</span>: <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(36, 96, 59);">'value'</span>: <span style="color: rgb(147, 64, 14);">300</span>}</code></pre></div><p><span>ただし、この方法がそのまま成立するのは、更新番号を一貫して管理できる場合である。</span></p><p><span>複数のノードが独立して更新を生成する場合、同じ更新番号を持つ異なる更新が発生する可能性がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Node A : Version <span style="color: rgb(147, 64, 14);">5</span>, VALUE = <span style="color: rgb(147, 64, 14);">200</span>
+Node B : Version <span style="color: rgb(147, 64, 14);">5</span>, VALUE = <span style="color: rgb(147, 64, 14);">300</span></code></pre></div><p><span>番号が同じであれば、どちらが新しいのかを単純には判断できない。</span></p><p><span>物理時計を使用する方法も存在するが、時計のずれや時刻調整による影響を受ける。</span></p><p><span>そこで、更新の順序と因果関係を区別する必要が生じる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 論理時計によって更新の因果関係を解析する</span></h2><p><span>分散環境では、各ノードの物理時計が完全に一致しているとは限らない。</span></p><p><span>さらに、物理時刻が一致していても、二つの操作の間に因果関係が存在するとは限らない。</span></p><p><span>Lamport Clockは、イベント間の因果的な先行関係を論理的な番号によって表現する。</span></p><p><span>基本的な規則は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Local Event:
+    clock = clock + <span style="color: rgb(147, 64, 14);">1</span>
+
+Send:
+    clock = clock + <span style="color: rgb(147, 64, 14);">1</span>
+    attach clock to message
+
+Receive:
+    clock = max(local, received) + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>イベントAがイベントBに因果的に先行するならば、Aの論理時刻はBの論理時刻より小さくなる。</span></p><p><span>しかし、逆は必ずしも成立しない。</span></p><p><span>論理時刻が小さいという理由だけで、因果関係が存在すると断定することはできない。</span></p><p><span>より詳細な関係を表現する方法として、Vector Clockが存在する。</span></p><p><span>Vector Clockでは、各ノードのイベント数に対応するベクトルを管理する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Node A : [<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>]
+Node B : [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">0</span>]
+Node C : [<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">1</span>]</code></pre></div><p><span>二つのベクトルを比較することで、一方が他方に因果的に先行するのか、互いに比較不能なのかを判断できる。</span></p><p><span>以下は固定されたノード集合を対象とする簡略実装である。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> compare(a, b):
+    <span style="color: rgb(92, 42, 133);">if</span> len(a) != len(b):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Different dimensions"</span>)
+
+    less = any(x &lt; y <span style="color: rgb(92, 42, 133);">for</span> x, y <span style="color: rgb(92, 42, 133);">in</span> zip(a, b))
+    greater = any(x &gt; y <span style="color: rgb(92, 42, 133);">for</span> x, y <span style="color: rgb(92, 42, 133);">in</span> zip(a, b))
+
+    <span style="color: rgb(92, 42, 133);">if</span> less and greater:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"CONCURRENT"</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> less:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"BEFORE"</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> greater:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"AFTER"</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"EQUAL"</span>
+
+
+a = (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+b = (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+c = (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(compare(a, b))
+<span style="color: rgb(92, 42, 133);">print</span>(compare(a, c))
+<span style="color: rgb(92, 42, 133);">print</span>(compare(c, b))</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CONCURRENT
+BEFORE
+AFTER</code></pre></div><p><span>AとBは互いに独立した更新として表現されている。</span></p><p><span>Cは、AとBの両方の情報を反映した後の状態として表現されている。</span></p><p><span>ここでいうCONCURRENTは、物理的に同時刻に実行されたという意味ではない。</span></p><p><span>因果的な先行関係を確定できないという意味である。</span></p><p><span>実際のVector Clockでは、ローカルイベント時の更新、送信時のベクトル付与、受信時の要素ごとの最大値による統合などが必要になる。</span></p><p><span>この構造を利用すれば、異なるノードで発生した更新を、単純な新旧関係ではなく、因果関係によって分類できる。</span></p><p><span>第14回で扱った過去の実行履歴の復元が、ここでは複数の実行環境にまたがる問題へ拡張されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. クォーラムによって複数の状態を管理する</span></h2><p><span>複数のノードが存在する場合、すべてのノードから応答を取得できるとは限らない。</span></p><p><span>そこで、一定数のノードから応答を取得することで操作を成立させる方式が存在する。</span></p><p><span>これをクォーラム（Quorum）と呼ぶ。</span></p><p><span>レプリカ数をN、読み取りに必要な応答数をR、書き込みに必要な応答数をWとする。</span></p><p><span>固定された同一のレプリカ集合に対して、以下の条件が成立する場合、任意の読み取り集合と書き込み集合は少なくとも一つの共通要素を持つ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>R + W &gt; N</code></pre></div><p><span>また、任意の二つの書き込み集合が交差する条件は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>2W &gt; N</code></pre></div><p><span>例えば、Nが5の場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>N = <span style="color: rgb(147, 64, 14);">5</span>
+R = <span style="color: rgb(147, 64, 14);">3</span>
+W = <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>三台への書き込みが成立していれば、任意の三台から読み取る際に、少なくとも一台は書き込み集合に含まれる。</span></p><p><span>この性質を組み合わせの全探索によって確認する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> combinations
+
+
+<span style="color: rgb(92, 42, 133);">def</span> verify_quorum(n, r, w):
+    nodes = range(n)
+
+    reads = list(combinations(nodes, r))
+    writes = list(combinations(nodes, w))
+
+    <span style="color: rgb(92, 42, 133);">for</span> read <span style="color: rgb(92, 42, 133);">in</span> reads:
+        <span style="color: rgb(92, 42, 133);">for</span> write <span style="color: rgb(92, 42, 133);">in</span> writes:
+            <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> set(read) &amp; set(write):
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>, read, write
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">None</span>, <span style="color: rgb(92, 42, 133);">None</span>
+
+
+<span style="color: rgb(92, 42, 133);">print</span>(verify_quorum(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">3</span>))
+<span style="color: rgb(92, 42, 133);">print</span>(verify_quorum(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>))</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">None</span>, <span style="color: rgb(92, 42, 133);">None</span>)
+(<span style="color: rgb(92, 42, 133);">False</span>, (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>), (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>))</code></pre></div><p><span>Rが2、Wが3の場合には、読み取り集合と書き込み集合が完全に分離する組み合わせが存在する。</span></p><p><span>一方、RとWがともに3であれば、そのような組み合わせは存在しない。</span></p><p><span>ただし、集合が交差することと、読み取り結果が常に最新の値になることは同義ではない。</span></p><p><span>クォーラムの交差性だけでは、並行する書き込みの順序、部分的に失敗した更新、バージョン管理、読み取り処理の競合などを解決できない。</span></p><p><span>線形化可能性を実現するには、さらに適切な読み書きプロトコルが必要になる。</span></p><h3><span>ネットワーク分断による問題</span></h3><p><span>五台のノードが、三台と二台のグループに分断されたとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Group A           Group B
+
+N1                N4
+N2       X        N5
+N3</code></pre></div><p><span>過半数を必要とする方式では、Group Aは条件を満たせるが、Group Bは条件を満たせない。</span></p><p><span>Group Bでも独立した書き込みを許可すれば、両グループで異なる更新が成立する可能性がある。</span></p><p><span>一方、Group Bでの書き込みを停止すれば、状態の競合を抑制できるが、Group Bへ接続している利用者は操作できなくなる。</span></p><p><span>ここに、分散システム固有の設計上の制約が存在する。</span></p><p><span>CAP定理は、ネットワーク分断が発生している状況において、線形化可能な整合性と、定理で定義される可用性を同時に保証できないことを示している。</span></p><p><span>CAPは、三つの性質から自由に二つを選択するという単純な製品分類ではない。</span></p><p><span>通信が成立しない状況で、どのような応答を許容するのかという問題である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 状態の一致を通信順序から独立させる</span></h2><p><span>すべての更新について厳密な実行順序を決定することが、唯一の解決方法ではない。</span></p><p><span>データ構造そのものを、異なる順序で更新されても最終的に同じ状態へ収束できるように設計する方法が存在する。</span></p><p><span>その代表的な技術がCRDT（Conflict-free Replicated Data Type）である。</span></p><p><span>ここでは、増加のみを許可する分散カウンターであるG-Counterを実装する。</span></p><p><span>通常の整数を複数のノードで独立して増加させると、状態の統合時に更新が失われる可能性がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Initial : <span style="color: rgb(147, 64, 14);">0</span>
+
+Node A : +<span style="color: rgb(147, 64, 14);">3</span> → <span style="color: rgb(147, 64, 14);">3</span>
+Node B : +<span style="color: rgb(147, 64, 14);">5</span> → <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>二つの状態から大きい方を選択すれば、結果は5になる。</span></p><p><span>しかし、両方の更新を反映した結果は8である。</span></p><p><span>そこで、各ノードの増加量を個別に管理する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Node A : {A: <span style="color: rgb(147, 64, 14);">3</span>, B: <span style="color: rgb(147, 64, 14);">0</span>}
+Node B : {A: <span style="color: rgb(147, 64, 14);">0</span>, B: <span style="color: rgb(147, 64, 14);">5</span>}</code></pre></div><p><span>統合時には、各要素の最大値を取得する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Merged : {A: <span style="color: rgb(147, 64, 14);">3</span>, B: <span style="color: rgb(147, 64, 14);">5</span>}
+Value  : <span style="color: rgb(147, 64, 14);">8</span></code></pre></div><p><span>以下を </span><code class="research-inline-code"><span>gcounter.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">class</span> GCounter:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, node):
+        self.node = node
+        self.state = {}
+
+    <span style="color: rgb(92, 42, 133);">def</span> increment(self, amount=<span style="color: rgb(147, 64, 14);">1</span>):
+        <span style="color: rgb(92, 42, 133);">if</span> type(amount) is <span style="color: rgb(92, 42, 133);">not</span> int or amount &lt; <span style="color: rgb(147, 64, 14);">0</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid increment"</span>)
+
+        current = self.state.get(self.node, <span style="color: rgb(147, 64, 14);">0</span>)
+        self.state[self.node] = current + amount
+
+    <span style="color: rgb(92, 42, 133);">def</span> merge(self, other):
+        <span style="color: rgb(92, 42, 133);">for</span> node, value <span style="color: rgb(92, 42, 133);">in</span> other.state.items():
+            self.state[node] = max(
+                self.state.get(node, <span style="color: rgb(147, 64, 14);">0</span>),
+                value
+            )
+
+    <span style="color: rgb(92, 42, 133);">def</span> value(self):
+        <span style="color: rgb(92, 42, 133);">return</span> sum(self.state.values())
+
+
+a = GCounter(<span style="color: rgb(36, 96, 59);">"A"</span>)
+b = GCounter(<span style="color: rgb(36, 96, 59);">"B"</span>)
+
+a.increment(<span style="color: rgb(147, 64, 14);">3</span>)
+b.increment(<span style="color: rgb(147, 64, 14);">5</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Before:"</span>, a.value(), b.value())
+
+a.merge(b)
+b.merge(a)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"After:"</span>, a.value(), b.value())
+
+a.merge(b)
+a.merge(b)
+
+assert a.value() == <span style="color: rgb(147, 64, 14);">8</span>
+assert b.value() == <span style="color: rgb(147, 64, 14);">8</span></code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Before: <span style="color: rgb(147, 64, 14);">3</span> <span style="color: rgb(147, 64, 14);">5</span>
+After: <span style="color: rgb(147, 64, 14);">8</span> <span style="color: rgb(147, 64, 14);">8</span></code></pre></div><p><span>同じ状態を繰り返し統合しても、値が二重に加算されることはない。</span></p><p><span>この統合操作には、以下の代数的性質が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Commutativity:
+    merge(A, B) = merge(B, A)
+
+Associativity:
+    merge(merge(A, B), C)
+    = merge(A, merge(B, C))
+
+Idempotence:
+    merge(A, A) = A</code></pre></div><p><span>交換則、結合則、冪等性である。</span></p><p><span>要素ごとの最大値を使用することで、統合順序や重複した状態配送の影響を受けにくくなる。</span></p><h3><span>統合順序に依存しないことを検証する</span></h3><p><span>次のコードでは、三つの状態を異なる順序で統合し、結果が一致することを確認する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> permutations
+
+
+<span style="color: rgb(92, 42, 133);">def</span> join(a, b):
+    keys = a.keys() | b.keys()
+
+    <span style="color: rgb(92, 42, 133);">return</span> {
+        key: max(a.get(key, <span style="color: rgb(147, 64, 14);">0</span>), b.get(key, <span style="color: rgb(147, 64, 14);">0</span>))
+        <span style="color: rgb(92, 42, 133);">for</span> key <span style="color: rgb(92, 42, 133);">in</span> keys
+    }
+
+
+states = [
+    {<span style="color: rgb(36, 96, 59);">"A"</span>: <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(36, 96, 59);">"B"</span>: <span style="color: rgb(147, 64, 14);">1</span>},
+    {<span style="color: rgb(36, 96, 59);">"B"</span>: <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(36, 96, 59);">"C"</span>: <span style="color: rgb(147, 64, 14);">2</span>},
+    {<span style="color: rgb(36, 96, 59);">"A"</span>: <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(36, 96, 59);">"C"</span>: <span style="color: rgb(147, 64, 14);">1</span>}
+]
+
+results = set()
+
+<span style="color: rgb(92, 42, 133);">for</span> order <span style="color: rgb(92, 42, 133);">in</span> permutations(states):
+    merged = {}
+
+    <span style="color: rgb(92, 42, 133);">for</span> state <span style="color: rgb(92, 42, 133);">in</span> order:
+        merged = join(merged, state)
+
+    results.add(
+        tuple(sorted(merged.items()))
+    )
+
+assert len(results) == <span style="color: rgb(147, 64, 14);">1</span>
+
+<span style="color: rgb(92, 42, 133);">print</span>(results)</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>{((<span style="color: rgb(36, 96, 59);">'A'</span>, <span style="color: rgb(147, 64, 14);">4</span>), (<span style="color: rgb(36, 96, 59);">'B'</span>, <span style="color: rgb(147, 64, 14);">5</span>), (<span style="color: rgb(36, 96, 59);">'C'</span>, <span style="color: rgb(147, 64, 14);">2</span>))}</code></pre></div><p><span>この実験では、すべての統合順序が同じ状態へ到達する。</span></p><p><span>ただし、G-Counterには増加のみを許可するという制約が存在する。</span></p><p><span>減少を許可する場合には、増加量と減少量を別々のG-Counterで管理するPN-Counterなどが利用される。</span></p><p><span>また、同じノード識別子を複数の独立した更新主体が使用すると、更新が失われる可能性がある。</span></p><p><span>ノードの再起動時にカウンターの状態が失われる場合も問題となる。</span></p><p><span>CRDTが提供する収束性は、適切な識別子管理、状態の保持、必要な更新情報の最終的な配送などの条件に依存する。</span></p><p><span>すべてのデータ構造や操作を、同じ方法で競合なく統合できるわけではない。</span></p><p><span>例えば、複数の利用者が同時に一つしか存在しない資源を取得する操作では、単純な状態統合だけでは排他的な取得を保証できない。</span></p><p><span>状態の収束と、操作の正当性を保証することは異なる問題である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 分散合意によって操作の順序を決定する</span></h2><p><span>複数のノードが独立して更新を実行するのではなく、システム全体として操作の順序を決定する方式も存在する。</span></p><p><span>代表的な分散合意アルゴリズムにはPaxosやRaftがある。</span></p><p><span>Raftでは、ノードの役割が概念的に以下のように分類される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Follower
+Candidate
+Leader</code></pre></div><p><span>Leaderがクライアントから操作を受け取り、その操作をログエントリとして他のノードへ複製する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Leader Log:
+
+Index <span style="color: rgb(147, 64, 14);">1</span> : SET <span style="color: rgb(147, 64, 14);">100</span>
+Index <span style="color: rgb(147, 64, 14);">2</span> : ADD <span style="color: rgb(147, 64, 14);">50</span>
+Index <span style="color: rgb(147, 64, 14);">3</span> : SUB <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><p><span>Followerも同じ順序のログを保持し、コミットされた操作を状態機械へ適用する。</span></p><p><span>この構造はReplicated State Machineと呼ばれる。</span></p><p><span>同じ初期状態に対して、決定的な状態遷移関数を使用し、同じ順序で操作を適用すれば、同じ状態を構築できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>State A = Replay(Initial, CommittedLog)
+State B = Replay(Initial, CommittedLog)
+State C = Replay(Initial, CommittedLog)</code></pre></div><p><span>第14回で扱ったイベント履歴の再生が、ここでは複数のコンピューターの状態を一致させるために使用されている。</span></p><h3><span>複製状態機械を構築する</span></h3><p><span>以下は、すでに合意されたログを各ノードへ適用する簡略モデルである。</span></p><p><span>Raftそのものの実装ではない。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">class</span> StateMachine:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self):
+        self.value = <span style="color: rgb(147, 64, 14);">0</span>
+        self.applied = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> apply(self, index, operation, value):
+        <span style="color: rgb(92, 42, 133);">if</span> index &lt;= self.applied:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">False</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> index != self.applied + <span style="color: rgb(147, 64, 14);">1</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Missing log entry"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> operation == <span style="color: rgb(36, 96, 59);">"SET"</span>:
+            self.value = value
+
+        <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(36, 96, 59);">"ADD"</span>:
+            self.value += value
+
+        <span style="color: rgb(92, 42, 133);">elif</span> operation == <span style="color: rgb(36, 96, 59);">"SUB"</span>:
+            self.value -= value
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unknown operation"</span>)
+
+        self.applied = index
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">True</span>
+
+
+log = [
+    (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(36, 96, 59);">"SET"</span>, <span style="color: rgb(147, 64, 14);">100</span>),
+    (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(36, 96, 59);">"ADD"</span>, <span style="color: rgb(147, 64, 14);">50</span>),
+    (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(36, 96, 59);">"SUB"</span>, <span style="color: rgb(147, 64, 14);">20</span>)
+]
+
+nodes = [StateMachine() <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">3</span>)]
+
+<span style="color: rgb(92, 42, 133);">for</span> node <span style="color: rgb(92, 42, 133);">in</span> nodes:
+    <span style="color: rgb(92, 42, 133);">for</span> entry <span style="color: rgb(92, 42, 133);">in</span> log:
+        node.apply(*entry)
+
+    node.apply(*log[-<span style="color: rgb(147, 64, 14);">1</span>])
+
+<span style="color: rgb(92, 42, 133);">print</span>([node.value <span style="color: rgb(92, 42, 133);">for</span> node <span style="color: rgb(92, 42, 133);">in</span> nodes])
+
+assert all(node.value == <span style="color: rgb(147, 64, 14);">130</span> <span style="color: rgb(92, 42, 133);">for</span> node <span style="color: rgb(92, 42, 133);">in</span> nodes)</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[<span style="color: rgb(147, 64, 14);">130</span>, <span style="color: rgb(147, 64, 14);">130</span>, <span style="color: rgb(147, 64, 14);">130</span>]</code></pre></div><p><span>各ノードは独立した状態を持つ。</span></p><p><span>しかし、同じ順序の操作を適用することで、同じ状態を構築している。</span></p><p><span>また、適用済みのログ番号を管理することで、同じエントリの二重適用を防いでいる。</span></p><p><span>実際のシステムでは、状態の更新と適用済み番号の永続化を整合させる必要がある。</span></p><p><span>さらに、Raftには以下のような機構が存在する。</span></p><ul><li><p><span>Termによる選挙期間の識別</span></p></li><li><p><span>過半数の投票によるLeaderの選出</span></p></li><li><p><span>AppendEntriesによるログの複製</span></p></li><li><p><span>ログの一致条件</span></p></li><li><p><span>Commit Indexの管理</span></p></li><li><p><span>過去のログとの競合解決</span></p></li><li><p><span>障害発生後のLeaderの再選出</span></p></li></ul><p><span>重要なのは、過半数の応答が得られれば、あらゆるログエントリを無条件にコミットできるわけではないという点である。</span></p><p><span>Raftでは、Leaderが過半数への複製によって直接コミットを判断する際、現在のTermのログエントリであることなどの条件が存在する。</span></p><p><span>過去のTermのエントリは、現在のTermのエントリがコミットされることによって間接的にコミットされる場合がある。</span></p><p><span>この制約は、Leaderの交代によって確定済みの操作が失われることを防ぐための安全性に関係している。</span></p><h3><span>障害と合意形成の限界</span></h3><p><span>分散合意には、通信や障害に関する前提条件が存在する。</span></p><p><span>完全に非同期な通信環境では、応答が遅延しているノードと、停止したノードを確実に区別することができない。</span></p><p><span>FLP不可能性定理は、完全非同期のメッセージ通信モデルにおいて、一つのプロセスの停止障害が許容される場合、決定的な合意アルゴリズムがすべての許容される実行で終了することを保証できないことを示している。</span></p><p><span>これは、分散合意が実装不可能であるという意味ではない。</span></p><p><span>安全性を維持することと、あらゆる条件で処理が進行することを同時に保証できるとは限らないという意味である。</span></p><p><span>実際のアルゴリズムでは、タイムアウト、ランダム化、部分同期性などの条件を利用する。</span></p><p><span>また、Raftが主に想定する停止障害と、ノードが意図的または任意に不正な情報を送信するByzantine Faultは異なる。</span></p><p><span>後者を許容するためには、異なる障害モデルに対応した合意アルゴリズムが必要になる。</span></p><p><span>合意形成の仕組みを理解するには、アルゴリズムだけではなく、そのアルゴリズムが想定している世界の条件を理解する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 分散システムとは一致を設計する技術である</span></h2><p><span>ここまで、複数のノードが独立した状態を持つ環境を構築した。</span></p><p><span>通信遅延によって状態が不一致になることを確認した。</span></p><p><span>メッセージの到着順序が更新順序と一致しない場合を再現した。</span></p><p><span>論理時計によって因果関係を分類し、クォーラムの交差性を検証した。</span></p><p><span>さらに、CRDTによる状態の収束と、複製状態機械による操作順序の共有を実装した。</span></p><p><span>これらの技術は、すべて同じ問題を異なる方法で扱っている。</span></p><p><span>複数の独立した実行環境の間で、どのような一致を成立させるのかという問題である。</span></p><p><span>分散システムで使用される整合性モデルには、異なる保証が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>整合性モデル</span></th><th><span>主な保証</span></th></tr><tr><td><span>Linearizability</span></td><td><span>各操作が実時間順序を尊重する単一の時点で成立したように見える</span></td></tr><tr><td><span>Sequential Consistency</span></td><td><span>各実行主体の操作順序を維持する共通の逐次順序が存在する</span></td></tr><tr><td><span>Causal Consistency</span></td><td><span>因果関係のある操作がその関係を維持して観測される</span></td></tr><tr><td><span>Eventual Consistency</span></td><td><span>更新が停止し、必要な情報が配送されれば、最終的に状態が一致する</span></td></tr></tbody></table></div><p><span>これらは、単純に処理速度の違いを表しているわけではない。</span></p><p><span>システムが利用者に対して、どのような観測結果を保証するのかを定義している。</span></p><p><span>例えば、すべての操作について厳密な順序を管理する必要があるシステムと、最終的に状態が一致すればよいシステムでは、適切な実装方式が異なる。</span></p><p><span>状態の一致を実現するために通信を待つのか。</span></p><p><span>独立した更新を許可して後から統合するのか。</span></p><p><span>更新の順序を合意するのか。</span></p><p><span>データ構造の性質によって順序への依存を減らすのか。</span></p><p><span>これらは、異なる設計上の選択である。</span></p><p><span>これまでのシリーズでは、コンピューター内部の状態、メモリ、通信、権限、実行順序、永続化などを個別に解析してきた。</span></p><p><span>分散システムでは、それらの問題が複数のコンピューターにまたがって発生する。</span></p><p><span>一台のコンピューターの内部では、メモリやCPUの実行機構によって成立していた関係を、通信プロトコルと状態管理によって再構築する必要がある。</span></p><p><span>複数のコンピューターが一つのシステムとして動作しているように見えるのは、すべてのコンピューターが常に同じ状態を持っているからではない。</span></p><p><span>異なる状態が存在することを前提として、その差異をどのように管理するのかが定義されているからである。</span></p><p><span>分散システムとは、コンピューターを接続する技術であると同時に、独立した実行環境の間に論理的な一致を構築する技術なのである。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf" rel="noopener noreferrer"><span>Leslie Lamport — Time, Clocks, and the Ordering of Events in a Distributed System</span></a></p></li><li><p><a href="https://raft.github.io/raft.pdf" rel="noopener noreferrer"><span>Diego Ongaro and John Ousterhout — In Search of an Understandable Consensus Algorithm</span></a></p></li><li><p><a href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf" rel="noopener noreferrer"><span>Leslie Lamport — Paxos Made Simple</span></a></p></li><li><p><a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf" rel="noopener noreferrer"><span>Fischer, Lynch and Paterson — Impossibility of Distributed Consensus with One Faulty Process</span></a></p></li><li><p><a href="https://inria.hal.science/inria-00555588" rel="noopener noreferrer"><span>Marc Shapiro et al. — A Comprehensive Study of Convergent and Commutative Replicated Data Types</span></a></p></li><li><p><a href="https://raft.github.io/" rel="noopener noreferrer"><span>Raft Consensus Algorithm</span></a></p></li><li><p><a href="https://docs.python.org/3/library/heapq.html" rel="noopener noreferrer"><span>Python — heapq</span></a></p></li><li><p><a href="https://docs.python.org/3/library/itertools.html" rel="noopener noreferrer"><span>Python — itertools</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
