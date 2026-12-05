@@ -1,0 +1,305 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第28回】プログラムが何度実行されても変わらない性質を発見できるのか ―― 帰納的不変条件と状態空間の検証によって安全性を証明する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796487308000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第28回】プログラムが何度実行されても変わらない性質を発見できるのか ―― 帰納的不変条件と状態空間の検証によって安全性を証明する"><meta property="og:description" content="プログラムの動作を理解することと、そのプログラムが持つ性質を理解することは異なる。 例えば、以下の処理を考える。 このプログラムは、数学的な整数を前提とすれば、無限に異なる状態を生成する。 しかし、生成されるすべての状態について、共通する性質が存在する。 実行回数が10回であって"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796487308000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/a/fa7bb851-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T16:15:08.000Z">2026/12/05</time><h1 itemprop="headline">【第28回】プログラムが何度実行されても変わらない性質を発見できるのか ―― 帰納的不変条件と状態空間の検証によって安全性を証明する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/a/fa7bb851.png" target="_blank" title="da46b54b-01f9-4df8-8c15-161bf07d2a99"><img alt="【第28回】プログラムが何度実行されても変わらない性質を発見できるのか ―― 帰納的不変条件と状態空間の検証によって安全性を証明する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/a/fa7bb851-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. すべての実行結果を調べる必要はあるのか</a></li><li><a href="#nekojiro-jump-2">2. 不変条件はどのように証明されるのか</a></li><li><a href="#nekojiro-jump-3">3. 不変条件と帰納的不変条件の違い</a></li><li><a href="#nekojiro-jump-4">4. 今回の実験モデル</a></li><li><a href="#nekojiro-jump-5">5. 帰納的不変条件の検証器を構築する</a></li><li><a href="#nekojiro-jump-6">6. 複数の不変条件候補を検証する</a></li><li><a href="#nekojiro-jump-7">7. 不変条件そのものを自動的に生成する</a></li><li><a href="#nekojiro-jump-8">8. 自動生成された不変条件を確認する</a></li><li><a href="#nekojiro-jump-9">9. 異常が存在するモデルを検証する</a></li><li><a href="#nekojiro-jump-10">10. SMTソルバーによる証明義務の検証</a></li><li><a href="#nekojiro-jump-11">11. Bounded Model Checkingとk-induction</a></li><li><a href="#nekojiro-jump-12">12. IC3とProperty Directed Reachability</a></li><li><a href="#nekojiro-jump-13">13. 解析技術によって保持される情報の違い</a></li><li><a href="#nekojiro-jump-14">14. リバースエンジニアリングにおける不変条件</a></li><li><a href="#nekojiro-jump-15">15. 実践研究：不変条件探索器を拡張する</a></li><li><a href="#nekojiro-jump-16">16. 状態を調べることから、状態を支配する条件を発見することへ</a></li><li><a href="#nekojiro-jump-17">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-18">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. すべての実行結果を調べる必要はあるのか</span></h2><p><span>プログラムの動作を理解することと、そのプログラムが持つ性質を理解することは異なる。</span></p><p><span>例えば、以下の処理を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">0</span>
+y = <span style="color: rgb(147, 64, 14);">0</span>
+
+<span style="color: rgb(92, 42, 133);">while</span> <span style="color: rgb(92, 42, 133);">True</span>:
+    x += <span style="color: rgb(147, 64, 14);">1</span>
+    y += <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>このプログラムは、数学的な整数を前提とすれば、無限に異なる状態を生成する。</span></p><p><span>しかし、生成されるすべての状態について、共通する性質が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = y</code></pre></div><p><span>実行回数が10回であっても、100万回であっても、この関係は維持される。</span></p><p><span>この性質を証明するために、無限に存在する実行結果を列挙する必要はない。</span></p><p><span>初期状態で成立していることと、一度の状態遷移によってその性質が破壊されないことを確認すればよい。</span></p><p><span>このように、特定のプログラム位置において、到達可能なすべての状態で成立する性質を不変条件（Invariant）と呼ぶ。</span></p><p><span>さらに、初期状態と状態遷移について帰納的な保存性を持つ条件を、帰納的不変条件（Inductive Invariant）と呼ぶ。</span></p><p><span>第26回では抽象解釈によって到達可能な状態を近似した。</span></p><p><span>第27回ではCEGARによって抽象モデルを精密化した。</span></p><p><span>今回は、状態空間そのものではなく、その状態空間を特徴づける論理的な条件を発見する。</span></p><p><span>今回の習得目標は、プログラムの安全性を保証する条件を機械的に検証し、候補となる条件の集合から帰納的不変条件を自動的に生成できるようになることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. 不変条件はどのように証明されるのか</span></h2><p><span>プログラムの状態をsとする。</span></p><p><span>初期状態を表す条件をInit(s)、状態遷移関係をT(s, s')、検証したい安全性をP(s)とする。</span></p><p><span>候補となる不変条件をInv(s)とした場合、以下の三つの条件を確認する。</span></p><h3><span>初期条件：Initiation</span></h3><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Init(s) ⇒ Inv(s)</code></pre></div><p><span>すべての初期状態について、不変条件が成立する。</span></p><h3><span>保存条件：Consecution</span></h3><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Inv(s) ∧ T(s, s<span style="color: rgb(36, 96, 59);">') ⇒ Inv(s'</span>)</code></pre></div><p><span>不変条件が成立している状態から遷移した場合、遷移後も不変条件が成立する。</span></p><h3><span>安全条件：Safety</span></h3><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Inv(s) ⇒ P(s)</code></pre></div><p><span>不変条件が成立している状態は、検証対象の安全性を満たす。</span></p><p><span>この三つが成立すれば、数学的帰納法によって、初期状態から到達するすべての状態についてPが成立することを示せる。</span></p><p><span>重要なのは、Invが到達可能な状態だけを正確に表現している必要はないという点である。</span></p><p><span>到達不能な状態を含んでいても、初期状態を包含し、状態遷移について閉じており、安全性を満たしていればよい。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>到達可能な状態の集合
+          ⊆
+帰納的不変条件が表す集合
+          ⊆
+安全な状態の集合</code></pre></div><p><span>帰納的不変条件は、到達可能性を完全に計算する代わりに、安全性を保証する証明として利用できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. 不変条件と帰納的不変条件の違い</span></h2><p><span>到達可能なすべての状態について成立する性質が、そのまま帰納的不変条件になるとは限らない。</span></p><p><span>以下の状態遷移を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>初期状態：<span style="color: rgb(147, 64, 14);">0</span>
+
+<span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">1</span>
+<span style="color: rgb(147, 64, 14);">1</span> → <span style="color: rgb(147, 64, 14);">1</span>
+<span style="color: rgb(147, 64, 14);">2</span> → <span style="color: rgb(147, 64, 14);">3</span>
+<span style="color: rgb(147, 64, 14);">3</span> → <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>初期状態から到達できる状態は0と1だけである。</span></p><p><span>したがって、以下の条件は不変条件である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>s ≠ <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>しかし、この条件は状態2についても成立する。</span></p><p><span>状態2から状態3へ遷移すると、条件が破壊される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> ≠ <span style="color: rgb(147, 64, 14);">3</span>
+
+<span style="color: rgb(147, 64, 14);">2</span> → <span style="color: rgb(147, 64, 14);">3</span>
+
+<span style="color: rgb(147, 64, 14);">3</span> ≠ <span style="color: rgb(147, 64, 14);">3</span> は成立しない</code></pre></div><p><span>状態2は初期状態から到達できないため、実際の安全性には影響しない。</span></p><p><span>それでも、候補となる条件だけを使った帰納的な証明は失敗する。</span></p><p><span>そこで、より強い条件を導入する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Inv(s) = s ≤ <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>状態空間を0から3までに限定した場合、この条件は初期状態で成立し、状態遷移によって保存され、安全性を保証する。</span></p><p><span>つまり、証明したい性質そのものが帰納的でない場合でも、それを保証する、より強い帰納的不変条件を発見できる場合がある。</span></p><p><span>この条件の発見が、形式検証における重要な問題となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 今回の実験モデル</span></h2><p><span>第27回で使用した状態遷移モデルを再利用する。</span></p><p><span>具体状態は二つの整数変数x、yから構成される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> ≤ x ≤ <span style="color: rgb(147, 64, 14);">7</span>
+<span style="color: rgb(147, 64, 14);">0</span> ≤ y ≤ <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>具体状態空間は64種類である。</span></p><p><span>初期状態は以下とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)</code></pre></div><p><span>状態遷移は、両方の変数が7未満であれば、それぞれを1増加させる。</span></p><p><span>それ以外の場合は、現在の状態を維持する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+   ↓
+(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+   ↓
+(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+   ↓
+   ...
+   ↓
+(<span style="color: rgb(147, 64, 14);">7</span>, <span style="color: rgb(147, 64, 14);">7</span>)
+   ↺</code></pre></div><p><span>今回証明したい安全性は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P(x, y) = x == y</code></pre></div><p><span>ただし、最初から正しい不変条件を解析器へ与えるだけでは、不変条件の発見という問題を扱ったことにはならない。</span></p><p><span>そこで、複数の候補条件を用意し、それらを組み合わせることで、安全性を証明できる条件を探索する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 帰納的不変条件の検証器を構築する</span></h2><p><span>Python標準ライブラリを使用する。</span></p><p><span>以下をinvariant_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> combinations, product
+<span style="color: rgb(92, 42, 133);">import</span> sys
+<span style="color: rgb(92, 42, 133);">import</span> platform
+
+
+S = tuple(product(range(<span style="color: rgb(147, 64, 14);">8</span>), repeat=<span style="color: rgb(147, 64, 14);">2</span>))
+
+INIT = (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> step(s, broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    x, y = s
+
+    <span style="color: rgb(92, 42, 133);">if</span> x &lt; <span style="color: rgb(147, 64, 14);">7</span> and y &lt; <span style="color: rgb(147, 64, 14);">7</span>:
+
+        <span style="color: rgb(92, 42, 133);">return</span> (
+            x + <span style="color: rgb(147, 64, 14);">1</span>,
+            y + (<span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(92, 42, 133);">if</span> broken and x == <span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(92, 42, 133);">else</span> <span style="color: rgb(147, 64, 14);">1</span>)
+        )
+
+    <span style="color: rgb(92, 42, 133);">return</span> s
+
+
+<span style="color: rgb(92, 42, 133);">def</span> safe(s):
+
+    <span style="color: rgb(92, 42, 133);">return</span> s[<span style="color: rgb(147, 64, 14);">0</span>] == s[<span style="color: rgb(147, 64, 14);">1</span>]</code></pre></div><p><span>step関数には、正常な状態遷移と、意図的に性質を破壊する状態遷移の二つを用意した。</span></p><p><span>brokenがFalseの場合、xとyは同じ値だけ増加する。</span></p><p><span>Trueの場合、xが2である状態において、yだけが2増加する。</span></p><p><span>この変更によって、同じ検証器が正常なモデルと異常を持つモデルを区別できるか調べる。</span></p><p><span>続いて、帰納的不変条件の三つの証明義務を検証する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> check(inv, broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> inv(INIT):
+
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"INIT"</span>, INIT
+
+    <span style="color: rgb(92, 42, 133);">for</span> s <span style="color: rgb(92, 42, 133);">in</span> S:
+
+        <span style="color: rgb(92, 42, 133);">if</span> inv(s) and <span style="color: rgb(92, 42, 133);">not</span> safe(s):
+
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"SAFETY"</span>, s
+
+    <span style="color: rgb(92, 42, 133);">for</span> s <span style="color: rgb(92, 42, 133);">in</span> S:
+
+        t = step(s, broken)
+
+        <span style="color: rgb(92, 42, 133);">if</span> inv(s) and <span style="color: rgb(92, 42, 133);">not</span> inv(t):
+
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"STEP"</span>, (s, t)
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"PROVED"</span>, <span style="color: rgb(92, 42, 133);">None</span></code></pre></div><p><span>この検証器は、候補条件が満たしていない証明義務と、その条件が成立しない具体例を返す。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>結果</span></th><th><span>意味</span></th></tr><tr><td><span>INIT</span></td><td><span>初期状態を包含していない</span></td></tr><tr><td><span>SAFETY</span></td><td><span>安全性を保証できない</span></td></tr><tr><td><span>STEP</span></td><td><span>状態遷移によって条件が破壊される</span></td></tr><tr><td><span>PROVED</span></td><td><span>三つの証明義務が成立する</span></td></tr></tbody></table></div><p><span>今回の状態空間は有限であり、すべての状態遷移が状態空間内に収まる。</span></p><p><span>そのため、64種類の状態を列挙することで、定義されたモデルについて完全な検証が可能である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 複数の不変条件候補を検証する</span></h2><p><span>まず、異なる性質を持つ四つの候補を比較する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>candidates = [
+    (
+        <span style="color: rgb(36, 96, 59);">"true"</span>,
+        lambda s: <span style="color: rgb(92, 42, 133);">True</span>
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"x &lt; 4"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"x == y and x &lt; 4"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] == s[<span style="color: rgb(147, 64, 14);">1</span>] and s[<span style="color: rgb(147, 64, 14);">0</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"x == y"</span>,
+        safe
+    )
+]
+
+<span style="color: rgb(92, 42, 133);">for</span> name, inv <span style="color: rgb(92, 42, 133);">in</span> candidates:
+
+    <span style="color: rgb(92, 42, 133);">print</span>(name, check(inv))</code></pre></div><p><span>今回、同じ候補と検証処理をPython 3.13.5のLinux環境で実際に実行した。</span></p><p><span>取得した出力は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(92, 42, 133);">true</span> (<span style="color: rgb(36, 96, 59);">'SAFETY'</span>, (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>))
+
+x &lt; <span style="color: rgb(147, 64, 14);">4</span> (<span style="color: rgb(36, 96, 59);">'SAFETY'</span>, (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>))
+
+x == y and x &lt; <span style="color: rgb(147, 64, 14);">4</span>
+(<span style="color: rgb(36, 96, 59);">'STEP'</span>, ((<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">3</span>), (<span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">4</span>)))
+
+x == y (<span style="color: rgb(36, 96, 59);">'PROVED'</span>, <span style="color: rgb(92, 42, 133);">None</span>)</code></pre></div><p><span>出力を読みやすくするため、一部に改行を追加している。</span></p><p><span>それぞれの結果を分析する。</span></p><h3><span>候補1：true</span></h3><p><span>すべての状態を許容する。</span></p><p><span>初期状態を包含し、状態遷移によって破壊されることもない。</span></p><p><span>しかし、異常状態である(0, 1)も許容してしまう。</span></p><p><span>そのため、安全性を保証できない。</span></p><h3><span>候補2：x &lt; 4</span></h3><p><span>xの値を制限するが、yとの関係を保持していない。</span></p><p><span>この条件も(0, 1)を許容する。</span></p><p><span>したがって、安全性の証明には不十分である。</span></p><h3><span>候補3：x == y and x &lt; 4</span></h3><p><span>この条件が成立する状態は、すべて安全である。</span></p><p><span>しかし、(3, 3)から(4, 4)への遷移によってxが4未満であるという条件が破壊される。</span></p><p><span>安全な状態だけを表現していても、状態遷移について閉じていなければ、帰納的不変条件として使用できない。</span></p><h3><span>候補4：x == y</span></h3><p><span>初期状態で成立する。</span></p><p><span>状態遷移によって保存される。</span></p><p><span>さらに、安全性を直接保証する。</span></p><p><span>したがって、今回のモデルにおける帰納的不変条件として認められる。</span></p><p><span>ここで、候補条件を強くすることと、証明に適した条件を構築することが異なることが分かる。</span></p><p><span>条件が弱すぎれば異常状態を許容する。</span></p><p><span>条件が強すぎれば、正常な状態遷移まで排除してしまう。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 不変条件そのものを自動的に生成する</span></h2><p><span>ここまでは、人間が候補条件を指定した。</span></p><p><span>次に、複数の基本述語から条件を自動生成する。</span></p><p><span>以下の四つの述語を用意する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>P = [
+    (
+        <span style="color: rgb(36, 96, 59);">"x &lt; 4"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"y &lt; 4"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">1</span>] &lt; <span style="color: rgb(147, 64, 14);">4</span>
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"x &lt;= y"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">0</span>] &lt;= s[<span style="color: rgb(147, 64, 14);">1</span>]
+    ),
+    (
+        <span style="color: rgb(36, 96, 59);">"y &lt;= x"</span>,
+        lambda s: s[<span style="color: rgb(147, 64, 14);">1</span>] &lt;= s[<span style="color: rgb(147, 64, 14);">0</span>]
+    )
+]</code></pre></div><p><span>ここには、xとyが等しいという条件を直接登録していない。</span></p><p><span>代わりに、二つの不等式を用意している。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x ≤ y
+
+y ≤ x</code></pre></div><p><span>この二つを論理積によって組み合わせれば、以下の関係が成立する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x ≤ y ∧ y ≤ x
+
+⇔
+
+x = y</code></pre></div><p><span>解析器が、この組み合わせを自動的に発見できるか調べる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> synthesize(broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    tested = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> k <span style="color: rgb(92, 42, 133);">in</span> range(len(P) + <span style="color: rgb(147, 64, 14);">1</span>):
+
+        <span style="color: rgb(92, 42, 133);">for</span> group <span style="color: rgb(92, 42, 133);">in</span> combinations(P, k):
+
+            tested += <span style="color: rgb(147, 64, 14);">1</span>
+
+            inv = lambda s: all(
+                p(s) <span style="color: rgb(92, 42, 133);">for</span> _, p <span style="color: rgb(92, 42, 133);">in</span> group
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> check(inv, broken)[<span style="color: rgb(147, 64, 14);">0</span>] == <span style="color: rgb(36, 96, 59);">"PROVED"</span>:
+
+                <span style="color: rgb(92, 42, 133);">return</span> (
+                    [n <span style="color: rgb(92, 42, 133);">for</span> n, _ <span style="color: rgb(92, 42, 133);">in</span> group],
+                    tested
+                )
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>, tested</code></pre></div><p><span>この探索器は、述語を一つも使用しない条件から開始する。</span></p><p><span>続いて、一つの述語、二つの述語という順序で候補を生成する。</span></p><p><span>四つの述語から生成できる部分集合は16種類である。</span></p><p><span>各候補について帰納的不変条件の証明義務を検証し、最初に成立した候補を返す。</span></p><p><span>この探索順序では、使用する述語数が最小となる候補を発見できる。</span></p><p><span>ただし、任意の論理式の中で最も単純な不変条件を発見できるわけではない。</span></p><p><span>探索対象は、用意された述語の論理積に限定されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 自動生成された不変条件を確認する</span></h2><p><span>以下を実行する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"synthesis:"</span>,
+    synthesize()
+)</code></pre></div><p><span>実際に取得した出力は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>synthesis: ([<span style="color: rgb(36, 96, 59);">'x &lt;= y'</span>, <span style="color: rgb(36, 96, 59);">'y &lt;= x'</span>], <span style="color: rgb(147, 64, 14);">11</span>)</code></pre></div><p><span>11種類の候補を検証した段階で、帰納的不変条件が発見された。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>実験項目</span></th><th><span>実測結果</span></th></tr><tr><td><span>具体状態空間</span></td><td><span>64</span></td></tr><tr><td><span>基本述語数</span></td><td><span>4</span></td></tr><tr><td><span>最大候補数</span></td><td><span>16</span></td></tr><tr><td><span>実際に検証した候補数</span></td><td><span>11</span></td></tr><tr><td><span>採用された述語数</span></td><td><span>2</span></td></tr></tbody></table></div><p><span>解析器が生成した条件は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Inv(x, y) = (x ≤ y) ∧ (y ≤ x)</code></pre></div><p><span>これはxとyが等しいことを表す。</span></p><p><span>今回の実験では、安全性を直接表現する等式を候補に含めることなく、二つの不等式を組み合わせることで、等価な条件を生成できた。</span></p><p><span>第24回で扱ったプログラム合成では、仕様を満たす計算構造を探索した。</span></p><p><span>今回は、安全性を証明するための論理構造を探索している。</span></p><p><span>両者は生成対象が異なるが、候補生成と検証を組み合わせるという点で共通している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 異常が存在するモデルを検証する</span></h2><p><span>正常なモデルについて安全性を証明できたとしても、それだけでは検証器の能力を十分に評価できない。</span></p><p><span>実際に異常が存在するモデルについて、誤って安全と判定しないことも確認する必要がある。</span></p><p><span>今回のstep関数には、意図的に異常を導入する機能が存在する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"broken check:"</span>,
+    check(safe, <span style="color: rgb(92, 42, 133);">True</span>)
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"broken synthesis:"</span>,
+    synthesize(<span style="color: rgb(92, 42, 133);">True</span>)
+)</code></pre></div><p><span>実行結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>broken check:
+(<span style="color: rgb(36, 96, 59);">'STEP'</span>, ((<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>), (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>)))
+
+broken synthesis:
+(<span style="color: rgb(92, 42, 133);">None</span>, <span style="color: rgb(147, 64, 14);">16</span>)</code></pre></div><p><span>正常なモデルで成立していた不変条件が、異常を導入したモデルでは成立しなくなった。</span></p><p><span>具体的には、以下の遷移が条件を破壊する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>遷移前：
+
+x = <span style="color: rgb(147, 64, 14);">2</span>
+y = <span style="color: rgb(147, 64, 14);">2</span>
+
+遷移後：
+
+x = <span style="color: rgb(147, 64, 14);">3</span>
+y = <span style="color: rgb(147, 64, 14);">4</span></code></pre></div><p><span>また、16種類すべての候補を検証しても、安全性を保証する帰納的不変条件は発見されなかった。</span></p><p><span>ただし、不変条件を発見できなかったという結果だけでは、実際に異常が存在することを証明したことにはならない。</span></p><p><span>候補集合が不十分であった可能性も存在する。</span></p><p><span>そこで、初期状態から異常状態までの具体的な実行経路を確認する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> trace(broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    s = INIT
+    path = [s]
+
+    <span style="color: rgb(92, 42, 133);">while</span> safe(s):
+
+        t = step(s, broken)
+
+        <span style="color: rgb(92, 42, 133);">if</span> t == s:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>
+
+        path.append(t)
+        s = t
+
+    <span style="color: rgb(92, 42, 133);">return</span> path
+
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"broken trace:"</span>,
+    trace(<span style="color: rgb(92, 42, 133);">True</span>)
+)</code></pre></div><p><span>取得した出力は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>broken trace:
+[(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>), (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>), (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>), (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>)]</code></pre></div><p><span>初期状態から三度の状態遷移によって、実際に異常状態へ到達することが確認された。</span></p><p><span>今回のtrace関数は、単調に変化して停止状態へ到達する実験モデルに限定した実装である。一般的な循環グラフを扱う場合には、訪問済み状態の管理や探索上限が必要になる。</span></p><p><span>ここで、三つの結果を区別する必要がある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>検証結果</span></th><th><span>判断</span></th></tr><tr><td><span>帰納的不変条件を発見</span></td><td><span>モデル内で安全性を証明できる</span></td></tr><tr><td><span>帰納的不変条件を発見できない</span></td><td><span>現在の方法では証明できない</span></td></tr><tr><td><span>到達可能な異常経路を発見</span></td><td><span>モデル内で安全性が破られる</span></td></tr></tbody></table></div><p><span>証明の失敗と、安全性の否定は同じではない。</span></p><p><span>この区別は、形式検証の結果を正しく解釈するために不可欠である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. SMTソルバーによる証明義務の検証</span></h2><p><span>今回の実装では、64種類の状態を列挙することで候補条件を検証した。</span></p><p><span>しかし、32ビットの変数を二つ使用する場合、状態の組み合わせは最大で2の64乗種類になる。</span></p><p><span>そこで、証明義務を論理式として表現する。</span></p><p><span>帰納的不変条件が保存されない状態が存在するかを調べる場合、以下の式を使用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Inv(s) ∧ T(s, s<span style="color: rgb(36, 96, 59);">') ∧ ¬Inv(s'</span>)</code></pre></div><p><span>この式が充足不能であれば、不変条件を破壊する状態遷移は存在しない。</span></p><p><span>Z3を利用した追加実験を考える。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py -m pip install z3-solver</code></pre></div><p><span>以下をinductive_z3.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> (
+    Ints, Solver, And,
+    Not, If
+)
+
+x, y, nx, ny = Ints(<span style="color: rgb(36, 96, 59);">"x y nx ny"</span>)
+
+domain = And(
+    x &gt;= <span style="color: rgb(147, 64, 14);">0</span>, x &lt;= <span style="color: rgb(147, 64, 14);">7</span>,
+    y &gt;= <span style="color: rgb(147, 64, 14);">0</span>, y &lt;= <span style="color: rgb(147, 64, 14);">7</span>
+)
+
+guard = And(x &lt; <span style="color: rgb(147, 64, 14);">7</span>, y &lt; <span style="color: rgb(147, 64, 14);">7</span>)
+
+transition = And(
+    nx == If(guard, x + <span style="color: rgb(147, 64, 14);">1</span>, x),
+    ny == If(guard, y + <span style="color: rgb(147, 64, 14);">1</span>, y)
+)
+
+inv = x == y
+next_inv = nx == ny
+
+solver = Solver()
+
+solver.add(
+    domain,
+    inv,
+    transition,
+    Not(next_inv)
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(solver.check())</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>unsat</code></pre></div><p><span>これは、定義した状態空間内において、xとyの等価性を破壊する正常な状態遷移が存在しないことを意味する。</span></p><p><span>初期条件と安全条件についても、それぞれ独立した充足可能性問題を構築できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>初期条件の反例：
+
+Init(s) ∧ ¬Inv(s)
+
+
+保存条件の反例：
+
+Inv(s) ∧ T(s, s<span style="color: rgb(36, 96, 59);">') ∧ ¬Inv(s'</span>)
+
+
+安全条件の反例：
+
+Inv(s) ∧ ¬P(s)</code></pre></div><p><span>状態空間に関する制約を適切に含めたうえで、三つの式がすべてunsatとなれば、帰納的不変条件の証明義務が成立する。</span></p><p><span>なお、このZ3コードは追加教材であり、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. Bounded Model Checkingとk-induction</span></h2><p><span>帰納的不変条件を利用した検証と関連する技術に、Bounded Model Checking（BMC）が存在する。</span></p><p><span>BMCでは、初期状態から一定回数までの状態遷移を論理式として構築し、異常状態へ到達する経路が存在するかを調べる。</span></p><p><span>例えば、三回の遷移を対象とする場合、以下のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Init(s₀)
+
+∧ T(s₀, s₁)
+
+∧ T(s₁, s₂)
+
+∧ T(s₂, s₃)
+
+∧ ¬P(s₃)</code></pre></div><p><span>これは、三回目の状態遷移後に異常が存在するかを調べる式である。</span></p><p><span>三回以内の任意の位置における異常を調べる場合には、各位置の異常条件を論理和で接続する。</span></p><p><span>しかし、一定回数まで異常が存在しないことを確認しても、それ以降について安全性が成立するとは限らない。</span></p><p><span>そこで、複数の連続した状態について帰納的な証明を行うk-inductionが存在する。</span></p><p><span>k-inductionは、主に二つの証明から構成される。</span></p><p><span>Base Caseでは、初期状態から一定範囲の実行について安全性を確認する。</span></p><p><span>Inductive Stepでは、連続するk個の状態について安全性が成立すると仮定し、次の状態についても安全性が成立するかを調べる。</span></p><p><span>例えば、kが2の場合、帰納ステップは以下のようになる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P(s₀)
+
+∧ T(s₀, s₁)
+
+∧ P(s₁)
+
+∧ T(s₁, s₂)
+
+⇒ P(s₂)</code></pre></div><p><span>初期状態からの検証と帰納ステップの両方が成立すれば、有限の検証によって、任意の実行回数について安全性を証明できる。</span></p><p><span>ただし、kを増加させれば必ず証明できるわけではない。</span></p><p><span>到達不能な状態が帰納ステップに含まれることで、証明が成立しない場合がある。</span></p><p><span>その場合には、補助的な不変条件を導入するなどの工夫が必要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. IC3とProperty Directed Reachability</span></h2><p><span>帰納的不変条件の発見をさらに発展させた技術として、IC3（Incremental Construction of Inductive Clauses）が存在する。</span></p><p><span>Property Directed Reachability、すなわちPDRとも密接に関係する。</span></p><p><span>IC3では、到達可能な状態の過大近似を複数の論理式として管理する。</span></p><p><span>これらの論理式をFrameと呼ぶ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F₀, F₁, F₂, F₃, ...</code></pre></div><p><span>F₀は初期状態を表す。</span></p><p><span>それ以降のFrameは、それぞれの深さまでに到達可能な状態を包含する近似として構築される。</span></p><p><span>基本的には、以下の関係を維持する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F₀ = Init
+
+Fᵢ ⇒ Fᵢ₊₁
+
+Fᵢ(s) ∧ T(s, s<span style="color: rgb(36, 96, 59);">') ⇒ Fᵢ₊₁(s'</span>)
+
+Fᵢ ⇒ P</code></pre></div><p><span>解析器は、安全性を破壊する状態へ到達する可能性を調べる。</span></p><p><span>そのような状態が発見された場合、前のFrameからその状態へ到達できるかを検証する。</span></p><p><span>到達できないことを確認した場合には、その状態を排除する論理条件を追加する。</span></p><p><span>この処理をBlockingと呼ぶ。</span></p><p><span>さらに、追加した条件がより後方のFrameでも成立するかを調べ、可能であれば条件を伝播させる。</span></p><p><span>隣接するFrameが論理的に等価になれば、そのFrameを帰納的不変条件として利用できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Fᵢ ≡ Fᵢ₊₁</code></pre></div><p><span>これは、状態遷移を追加しても近似された状態集合が拡大しなくなったことを意味する。</span></p><p><span>第26回で扱った不動点計算との関係がここに存在する。</span></p><p><span>ただし、今回実装した不変条件探索器は、IC3そのものではない。</span></p><p><span>IC3では、反例候補の阻止、証明義務の管理、論理節の一般化、Frame間の伝播などを組み合わせる。</span></p><p><span>今回の実装は、その中心的な目的である帰納的不変条件の発見を、小規模な有限モデルで再現したものである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 解析技術によって保持される情報の違い</span></h2><p><span>これまでの研究を、不変条件の発見という観点から整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>主に取得する情報</span></th></tr><tr><td><span>動的解析</span></td><td><span>実際に観測された状態</span></td></tr><tr><td><span>記号実行</span></td><td><span>実行経路を成立させる条件</span></td></tr><tr><td><span>抽象解釈</span></td><td><span>到達可能な状態の過大近似</span></td></tr><tr><td><span>CEGAR</span></td><td><span>反例に基づいて精密化されたモデル</span></td></tr><tr><td><span>BMC</span></td><td><span>指定した深さまでの反例</span></td></tr><tr><td><span>k-induction</span></td><td><span>複数ステップに基づく帰納的証明</span></td></tr><tr><td><span>IC3/PDR</span></td><td><span>安全性を保証する帰納的不変条件</span></td></tr></tbody></table></div><p><span>これらの技術は、すべての場面で互いに置き換えられるものではない。</span></p><p><span>例えば、具体的な異常経路を取得したい場合には、BMCが有効な場合がある。</span></p><p><span>一方、任意の実行回数について安全性を保証したい場合には、帰納的不変条件の発見が重要になる。</span></p><p><span>解析したい性質に応じて、保持する情報と検証方法を選択する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. リバースエンジニアリングにおける不変条件</span></h2><p><span>未知のプログラムを解析する場合にも、不変条件という考え方を利用できる。</span></p><p><span>例えば、観測された複数の実行状態について、以下のような関係が成立していたとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>buffer_size ≥ data_length
+
+read_position ≤ write_position
+
+active_count ≤ capacity
+
+state == READY ⇒ initialized</code></pre></div><p><span>これらは、内部構造を理解するための仮説となる。</span></p><p><span>ただし、複数の実行で成立していたという事実だけでは、不変条件であることを証明できない。</span></p><p><span>観測されていない状態遷移によって、その関係が破壊される可能性がある。</span></p><p><span>そこで、取得した中間表現や状態遷移モデルを利用して、候補条件が保存されるかを検証する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>実行状態を観測
+        ↓
+共通する性質を抽出
+        ↓
+不変条件候補を生成
+        ↓
+状態遷移について検証
+        ↓
+成立しない候補を排除
+        ↓
+内部構造を特徴づける条件を取得</code></pre></div><p><span>この方法によって、単なる観測上の規則性と、モデル内で保証される性質を区別できる。</span></p><p><span>ただし、復元した状態遷移モデルに誤りが存在する場合、そのモデルについて証明された不変条件が実際のプログラムについても成立するとは限らない。</span></p><p><span>モデルの正当性と、モデルに対する証明の正当性は独立した問題である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 実践研究：不変条件探索器を拡張する</span></h2><p><span>今回構築した検証器を基礎として、以下の研究課題に取り組む。</span></p><h3><span>課題1：新しい関係を発見する</span></h3><p><span>状態遷移を以下へ変更する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x' = x + <span style="color: rgb(147, 64, 14);">1</span>
+
+y' = y + <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>この変更では、yの最大値が14となるように状態空間を拡張し、遷移が状態空間内に収まるよう終了条件も変更する。</span></p><p><span>初期状態を(0, 0)とした場合、以下の関係が維持される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>y = 2x</code></pre></div><p><span>候補述語として以下を追加する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>lambda s: s[<span style="color: rgb(147, 64, 14);">1</span>] &lt;= <span style="color: rgb(147, 64, 14);">2</span> * s[<span style="color: rgb(147, 64, 14);">0</span>]
+
+lambda s: s[<span style="color: rgb(147, 64, 14);">1</span>] &gt;= <span style="color: rgb(147, 64, 14);">2</span> * s[<span style="color: rgb(147, 64, 14);">0</span>]</code></pre></div><p><span>safe関数も新しい安全性に合わせて変更する。</span></p><p><span>探索器が二つの不等式を組み合わせて、変数間の線形関係を生成できるか確認する。</span></p><h3><span>課題2：候補述語の不足を確認する</span></h3><p><span>今回のPから以下の述語を削除する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>(<span style="color: rgb(36, 96, 59);">"y &lt;= x"</span>, lambda s: s[<span style="color: rgb(147, 64, 14);">1</span>] &lt;= s[<span style="color: rgb(147, 64, 14);">0</span>])</code></pre></div><p><span>正常なモデルであっても、安全性を証明できる候補が発見されなくなる。</span></p><p><span>この結果は、プログラムが危険になったことを意味しない。</span></p><p><span>探索器が使用できる表現能力が低下したことを意味する。</span></p><h3><span>課題3：候補空間の増加を測定する</span></h3><p><span>述語数を増加させ、探索する候補数の変化を調べる。</span></p><p><span>n個の述語から論理積を構築する場合、候補数は最大で2のn乗種類となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">4</span>述語  ：<span style="color: rgb(147, 64, 14);">16</span>候補
+
+<span style="color: rgb(147, 64, 14);">8</span>述語  ：<span style="color: rgb(147, 64, 14);">256</span>候補
+
+<span style="color: rgb(147, 64, 14);">16</span>述語 ：<span style="color: rgb(147, 64, 14);">65</span>,<span style="color: rgb(147, 64, 14);">536</span>候補
+
+<span style="color: rgb(147, 64, 14);">24</span>述語 ：<span style="color: rgb(147, 64, 14);">16</span>,<span style="color: rgb(147, 64, 14);">777</span>,<span style="color: rgb(147, 64, 14);">216</span>候補</code></pre></div><p><span>候補を単純に列挙する方法では、述語数の増加によって探索が困難になる。</span></p><p><span>不適切な候補を早期に排除する方法や、反例から必要な条件を生成する方法を検討する。</span></p><p><span>第24回のCEGISや、第27回のCEGARとの接続が考えられる。</span></p><h3><span>課題4：証明義務をSMTへ移行する</span></h3><p><span>check関数が行っている全状態列挙を、SMTソルバーによる充足可能性判定へ置き換える。</span></p><p><span>候補条件について、初期条件、保存条件、安全条件を個別に検証する。</span></p><p><span>これによって、明示的な状態列挙では扱いにくい状態空間へ解析対象を拡張できる。</span></p><p><span>ただし、SMTソルバーがunknownを返した場合や、実行時間の制限に到達した場合には、証明成功として扱ってはならない。</span></p><p><span>これらの発展課題は、今回の主要実験とは別に提示するものである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. 状態を調べることから、状態を支配する条件を発見することへ</span></h2><p><span>プログラムの内部状態は、実行によって変化する。</span></p><p><span>しかし、その変化の中で保存される性質が存在する。</span></p><p><span>今回の実験では、64種類の具体状態から構成されるモデルについて、四つの基本述語を用意した。</span></p><p><span>11種類の候補を検証した結果、二つの不等式によって構成される帰納的不変条件が発見された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x ≤ y ∧ y ≤ x</code></pre></div><p><span>この条件によって、任意の実行回数について、xとyの等価性が保存されることを証明できた。</span></p><p><span>また、状態遷移を変更したモデルでは、同じ条件が成立しなくなることを確認した。</span></p><p><span>さらに、具体的な異常経路を取得することで、証明の失敗と実際の異常の存在を区別した。</span></p><p><span>未知のプログラムを理解するために、すべての状態を記録する必要はない。</span></p><p><span>状態の変化を支配する条件を発見できれば、その条件から、まだ観測していない状態についても性質を導出できる。</span></p><p><span>個々の実行結果を理解する段階から、実行全体を特徴づける論理構造を理解する段階へ進む。</span></p><p><span>それが、今回の帰納的不変条件研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Python 3.13.5</span></p></li><li><p><span>Linux</span></p></li><li><p><span>Python標準ライブラリ</span></p></li></ul><p><span>今回、主要実験の処理を実際に実行し、以下の結果を確認した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Concrete states: <span style="color: rgb(147, 64, 14);">64</span>
+
+Normal model:
+
+    Invariant:
+        x &lt;= y AND y &lt;= x
+
+    Candidates tested: <span style="color: rgb(147, 64, 14);">11</span>
+    Result: PROVED
+
+Modified model:
+
+    Candidates tested: <span style="color: rgb(147, 64, 14);">16</span>
+    Invariant found: <span style="color: rgb(92, 42, 133);">None</span>
+
+    Violating transition:
+        (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>) -&gt; (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>)
+
+    Concrete counterexample:
+        (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+        (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+        (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+        (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>)</code></pre></div><p><span>上記は実際の実行出力を項目別に整理したものである。</span></p><p><span>実行確認済みの処理は、具体状態の列挙、三つの証明義務の検証、候補述語の組み合わせによる不変条件の生成、異常モデルの検証、具体的な異常経路の取得である。</span></p><p><span>Z3による追加実験、k-inductionおよびIC3/PDRの実装、発展課題については実行検証を行っていない。</span></p><p><span>今回構築した解析器は、有限状態モデルと事前に定義した述語集合を対象とする実験用の不変条件探索器であり、汎用的な形式検証器ではない。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><span>Aaron R. Bradley — SAT-Based Model Checking without Unrolling</span></p></li></ul><p><a href="https://doi.org/10.1007/978-3-642-18275-4_7" rel="noopener noreferrer"><span>https://doi.org/10.1007/978-3-642-18275-4_7</span></a></p><ul><li><p><span>Programming Z3</span></p></li></ul><p><a href="https://theory.stanford.edu/~nikolaj/programmingz3.html" rel="noopener noreferrer"><span>https://theory.stanford.edu/~nikolaj/programmingz3.html</span></a></p><ul><li><p><span>Z3 Theorem Prover</span></p></li></ul><p><a href="https://github.com/Z3Prover/z3" rel="noopener noreferrer"><span>https://github.com/Z3Prover/z3</span></a></p><ul><li><p><span>nuXmv — Symbolic Model Checker</span></p></li></ul><p><a href="https://nuxmv.fbk.eu/" rel="noopener noreferrer"><span>https://nuxmv.fbk.eu/</span></a></p><ul><li><p><span>CBMC — C Bounded Model Checker</span></p></li></ul><p><a href="https://www.cprover.org/cbmc/" rel="noopener noreferrer"><span>https://www.cprover.org/cbmc/</span></a></p><ul><li><p><span>CPAchecker — Configurable Software Verification</span></p></li></ul><p><a href="https://cpachecker.sosy-lab.org/" rel="noopener noreferrer"><span>https://cpachecker.sosy-lab.org/</span></a></p><ul><li><p><span>Software Foundations</span></p></li></ul><p><a href="https://softwarefoundations.cis.upenn.edu/" rel="noopener noreferrer"><span>https://softwarefoundations.cis.upenn.edu/</span></a></p><ul><li><p><span>Python — itertools</span></p></li></ul><p><a href="https://docs.python.org/3/library/itertools.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/itertools.html</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
