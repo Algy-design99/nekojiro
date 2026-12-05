@@ -1,0 +1,560 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第41回】人間が記述したプログラムはどのように機械語へ変換されるのか ―― コンパイラと中間表現の実装からプログラム変換の内部構造を研究する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796508134000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第41回】人間が記述したプログラムはどのように機械語へ変換されるのか ―― コンパイラと中間表現の実装からプログラム変換の内部構造を研究する"><meta property="og:description" content="人間が記述したプログラムと、CPUが実際に実行する命令は、異なる形式で表現されている。 例えば、以下のプログラムを考える。 人間は、この記述から計算の順序、変数間の依存関係、演算の意味を理解できる。 しかし、CPUは通常、変数名や括弧を含むこのような記述を直接実行するわけではない"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796508134000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/1/b/1b8d1db2-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T22:02:14.000Z">2026/12/05</time><h1 itemprop="headline">【第41回】人間が記述したプログラムはどのように機械語へ変換されるのか ―― コンパイラと中間表現の実装からプログラム変換の内部構造を研究する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/1/b/1b8d1db2.png" target="_blank" title="693823e8e-893d-46b1-93ec-8efd25470d44"><img alt="【第41回】人間が記述したプログラムはどのように機械語へ変換されるのか ―― コンパイラと中間表現の実装からプログラム変換の内部構造を研究する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/1/b/1b8d1db2-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムの意味はどこに存在するのか</a></li><li><a href="#nekojiro-jump-2">2. コンパイルとは意味を保持する変換である</a></li><li><a href="#nekojiro-jump-3">3. コンパイラの内部構造</a></li><li><a href="#nekojiro-jump-4">4. 字句解析によって文字列から意味の単位を取り出す</a></li><li><a href="#nekojiro-jump-5">5. 構文解析と演算の構造</a></li><li><a href="#nekojiro-jump-6">6. 抽象構文木</a></li><li><a href="#nekojiro-jump-7">7. 構文が正しいことと、実行可能であることは異なる</a></li><li><a href="#nekojiro-jump-8">8. 今回実装する言語の仕様</a></li><li><a href="#nekojiro-jump-9">9. 中間表現を構築する</a></li><li><a href="#nekojiro-jump-10">10. シンボルテーブルと変数の実体</a></li><li><a href="#nekojiro-jump-11">11. 定数畳み込み</a></li><li><a href="#nekojiro-jump-12">12. コード生成と命令選択</a></li><li><a href="#nekojiro-jump-13">13. 小型コンパイラを実装する</a></li><li><a href="#nekojiro-jump-14">14. コンパイラの出力を実行する</a></li><li><a href="#nekojiro-jump-15">15. 最適化前後の機械語を比較する</a></li><li><a href="#nekojiro-jump-16">16. 実際の実行結果</a></li><li><a href="#nekojiro-jump-17">17. 中間表現はどのように変化したのか</a></li><li><a href="#nekojiro-jump-18">18. 実際に生成された機械語</a></li><li><a href="#nekojiro-jump-19">19. コンパイラが計算を実行するという現象</a></li><li><a href="#nekojiro-jump-20">20. レジスタ割り当てという資源管理</a></li><li><a href="#nekojiro-jump-21">21. レジスタ不足を実際に発生させる</a></li><li><a href="#nekojiro-jump-22">22. 生存区間とレジスタの再利用</a></li><li><a href="#nekojiro-jump-23">23. グラフ彩色とレジスタ割り当て</a></li><li><a href="#nekojiro-jump-24">24. スピルによってレジスタ不足を解消する</a></li><li><a href="#nekojiro-jump-25">25. 整数演算の意味を検証する</a></li><li><a href="#nekojiro-jump-26">26. 不正なプログラムの拒否</a></li><li><a href="#nekojiro-jump-27">27. 実験を再現するための検証コード</a></li><li><a href="#nekojiro-jump-28">28. 定数伝播とデータフロー解析</a></li><li><a href="#nekojiro-jump-29">29. SSA形式と変数の定義</a></li><li><a href="#nekojiro-jump-30">30. 最適化によって失われる情報</a></li><li><a href="#nekojiro-jump-31">31. 最適化の正しさはどのように検証されるのか</a></li><li><a href="#nekojiro-jump-32">32. 実際のコンパイラ研究に使用される技術</a></li><li><a href="#nekojiro-jump-33">33. 実践研究：コンパイラの能力を拡張する</a></li><li><a href="#nekojiro-jump-34">34. ソースコードから実行環境までを接続する</a></li><li><a href="#nekojiro-jump-35">35. プログラムの表現を自由に移動する</a></li><li><a href="#nekojiro-jump-36">36. コンパイラを構築することで何が理解できるのか</a></li><li><a href="#nekojiro-jump-37">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-38">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. プログラムの意味はどこに存在するのか</span></h2><p><span>人間が記述したプログラムと、CPUが実際に実行する命令は、異なる形式で表現されている。</span></p><p><span>例えば、以下のプログラムを考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>
+y = x - (<span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span>)
+result = y + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>人間は、この記述から計算の順序、変数間の依存関係、演算の意味を理解できる。</span></p><p><span>しかし、CPUは通常、変数名や括弧を含むこのような記述を直接実行するわけではない。</span></p><p><span>CPUが実行するのは、命令セットアーキテクチャによって定義された機械語である。</span></p><p><span>したがって、人間が記述したプログラムをCPUによって実行するためには、異なる表現形式の間で変換を行う機構が必要となる。</span></p><p><span>コンパイラである。</span></p><p><span>ここで重要なのは、コンパイラが単なる文字列変換器ではないことである。</span></p><p><span>ソースコードの構造を解析し、演算の意味を把握し、実行環境の制約に従って別の表現を生成する。</span></p><p><span>さらに、プログラムの意味を変化させることなく、その内部構造を変更する場合もある。</span></p><p><span>今回の研究では、前回構築した仮想CPU「NCPU-16」に対応する小型コンパイラを実装する。</span></p><p><span>ソースコードから機械語を生成し、その機械語を実際に実行することで、プログラム変換の内部構造を研究する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. コンパイルとは意味を保持する変換である</span></h2><p><span>ソースプログラムをP、コンパイラをCとすると、生成されたプログラムは以下のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>P' = C(P)</code></pre></div><p><span>しかし、PとP'の文字列表現や内部構造が一致する必要はない。</span></p><p><span>重要なのは、定義された観測条件において、両者が同じ意味を持つことである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Semantics(P) = Semantics(P')</code></pre></div><p><span>例えば、以下の二つの記述を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">30</span></code></pre></div><p><span>演算の途中経過を観測対象とせず、最終的な変数の値だけを比較する場合、両者は同じ結果を生成する。</span></p><p><span>したがって、コンパイラは前者を後者に相当する機械語へ変換できる。</span></p><p><span>ただし、あらゆるプログラムについて、単純に最終結果だけを比較すればよいわけではない。</span></p><p><span>外部入出力、例外、メモリアクセス、副作用、並行処理なども、言語仕様によっては保持すべき意味の一部となる。</span></p><p><span>コンパイラの正しさを考えるためには、何を保存すべき意味として定義するのかを明確にする必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. コンパイラの内部構造</span></h2><p><span>一般的なコンパイラは、複数の変換段階によって構成される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Code
+     ↓
+Lexical Analysis
+     ↓
+Syntax Analysis
+     ↓
+Abstract Syntax Tree
+     ↓
+Semantic Analysis
+     ↓
+Intermediate Representation
+     ↓
+Optimization
+     ↓
+Code Generation
+     ↓
+Machine Code</code></pre></div><p><span>各段階は、異なる抽象度の情報を扱う。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>処理段階</span></th><th><span>主な研究対象</span></th></tr><tr><td><span>字句解析</span></td><td><span>文字列とトークン</span></td></tr><tr><td><span>構文解析</span></td><td><span>文法と構造</span></td></tr><tr><td><span>意味解析</span></td><td><span>型、名前、制約</span></td></tr><tr><td><span>中間表現</span></td><td><span>演算と依存関係</span></td></tr><tr><td><span>最適化</span></td><td><span>意味を保持した構造変換</span></td></tr><tr><td><span>コード生成</span></td><td><span>命令選択と実行環境</span></td></tr><tr><td><span>レジスタ割り当て</span></td><td><span>有限の計算資源の管理</span></td></tr></tbody></table></div><p><span>実際のコンパイラでは、これらの段階がさらに細分化される場合がある。</span></p><p><span>また、複数の中間表現を経由する構成も存在する。</span></p><p><span>今回の実装では、Python標準ライブラリのastを構文解析部分に利用し、それ以降の意味解析、中間表現の生成、最適化、機械語生成を独自に実装する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 字句解析によって文字列から意味の単位を取り出す</span></h2><p><span>ソースコードは、ファイル上では文字列として存在している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = x + <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><p><span>字句解析では、この文字列を意味のある単位へ分割する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>NAME       result
+OP         =
+NAME       x
+OP         +
+NUMBER     <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><p><span>この単位をトークンと呼ぶ。</span></p><p><span>例えば、空白文字の数が異なっていても、同じトークン列が生成される場合がある。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result=x+<span style="color: rgb(147, 64, 14);">20</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = x + <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><p><span>Pythonでは、tokenizeモジュールを使用してトークンを観測できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> io
+<span style="color: rgb(92, 42, 133);">import</span> tokenize
+
+source = <span style="color: rgb(36, 96, 59);">"result = x + 20"</span>
+
+<span style="color: rgb(92, 42, 133);">for</span> token <span style="color: rgb(92, 42, 133);">in</span> tokenize.generate_tokens(
+    io.StringIO(source).readline
+):
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        tokenize.tok_name[token.type],
+        repr(token.string)
+    )</code></pre></div><p><span>ただし、字句解析の結果だけでは、演算の優先順位や括弧による構造を完全には表現できない。</span></p><p><span>そのため、次の段階として構文解析が必要となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 構文解析と演算の構造</span></h2><p><span>以下の二つの式を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">10</span> - <span style="color: rgb(147, 64, 14);">3</span> - <span style="color: rgb(147, 64, 14);">2</span>
+
+<span style="color: rgb(147, 64, 14);">10</span> - (<span style="color: rgb(147, 64, 14);">3</span> - <span style="color: rgb(147, 64, 14);">2</span>)</code></pre></div><p><span>使用されている数値と演算子は同じである。</span></p><p><span>しかし、演算の構造が異なる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">10</span> - <span style="color: rgb(147, 64, 14);">3</span>) - <span style="color: rgb(147, 64, 14);">2</span> = <span style="color: rgb(147, 64, 14);">5</span>
+
+<span style="color: rgb(147, 64, 14);">10</span> - (<span style="color: rgb(147, 64, 14);">3</span> - <span style="color: rgb(147, 64, 14);">2</span>) = <span style="color: rgb(147, 64, 14);">9</span></code></pre></div><p><span>コンパイラは、単に演算子を出現順に処理するのではなく、言語の文法に従って演算の構造を復元する必要がある。</span></p><p><span>構文解析によって、この構造を木として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>        SUB
+       /   \
+     SUB    <span style="color: rgb(147, 64, 14);">2</span>
+    /   \
+   <span style="color: rgb(147, 64, 14);">10</span>    <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>一方、括弧を含む式では以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>        SUB
+       /   \
+      <span style="color: rgb(147, 64, 14);">10</span>   SUB
+          /   \
+         <span style="color: rgb(147, 64, 14);">3</span>     <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>この構造の違いが、後続のコード生成に影響する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 抽象構文木</span></h2><p><span>抽象構文木（Abstract Syntax Tree：AST）は、プログラムの構造を木として表現するデータ構造である。</span></p><p><span>Pythonでは、astモジュールによってソースコードからASTを生成できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> ast
+
+source = <span style="color: rgb(36, 96, 59);">"result = 10 - (3 - 2)"</span>
+
+tree = ast.parse(source)
+
+<span style="color: rgb(92, 42, 133);">print</span>(ast.dump(tree, indent=<span style="color: rgb(147, 64, 14);">4</span>))</code></pre></div><p><span>主要部分を簡略化すると、以下の構造となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Assign
+├── Name: result
+└── BinOp: Sub
+    ├── Constant: <span style="color: rgb(147, 64, 14);">10</span>
+    └── BinOp: Sub
+        ├── Constant: <span style="color: rgb(147, 64, 14);">3</span>
+        └── Constant: <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>この表現では、括弧そのものは独立したノードとして存在しない。</span></p><p><span>括弧によって指定された演算順序が、木の構造へ反映されている。</span></p><p><span>第4回では、機械語から制御構造や演算構造を復元するデコンパイルを研究した。</span></p><p><span>今回は、その逆方向となる変換を扱っている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 構文が正しいことと、実行可能であることは異なる</span></h2><p><span>以下のプログラムは、Pythonの文法として解析できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = unknown + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>しかし、unknownという変数が定義されていなければ、今回のコンパイラでは機械語へ変換できない。</span></p><p><span>また、以下の式もPythonの構文としては正しい。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">2</span> * <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>しかし、前回構築したNCPU-16には、乗算命令が存在しない。</span></p><p><span>乗算を加算などへ展開することは可能であるが、今回のコンパイラでは、その変換を実装しない。</span></p><p><span>したがって、未対応の演算として拒否する。</span></p><p><span>構文解析によって得られた構造について、対象言語や実行環境の制約を確認する処理が必要となる。</span></p><p><span>これが意味解析に相当する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 今回実装する言語の仕様</span></h2><p><span>今回の研究では、Pythonの構文の一部を利用した独自の小型言語を定義する。</span></p><p><span>PythonそのものをNCPU-16へコンパイルするわけではない。</span></p><p><span>対応する構文と意味は以下とする。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>項目</span></th><th><span>仕様</span></th></tr><tr><td><span>文</span></td><td><span>単一変数への代入</span></td></tr><tr><td><span>データ型</span></td><td><span>符号なし16ビット整数</span></td></tr><tr><td><span>定数</span></td><td><span>0～65535</span></td></tr><tr><td><span>演算</span></td><td><span>加算、減算</span></td></tr><tr><td><span>演算順序</span></td><td><span>Pythonの対応する構文規則に従う</span></td></tr><tr><td><span>変数</span></td><td><span>使用前に定義する</span></td></tr><tr><td><span>整数演算</span></td><td><span>65536を法とする演算</span></td></tr><tr><td><span>実行方式</span></td><td><span>文を先頭から順番に実行</span></td></tr><tr><td><span>変数の保存先</span></td><td><span>NCPU-16のデータメモリ</span></td></tr></tbody></table></div><p><span>例えば、以下のプログラムは受理される。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">65535</span>
+y = x + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>今回の言語では、yの値は0となる。</span></p><p><span>一方、通常のPythonでは65536となる。</span></p><p><span>構文が同じであっても、意味が同じであるとは限らない。</span></p><p><span>今回の言語では、演算の意味をNCPU-16の16ビット整数演算へ合わせて定義している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 中間表現を構築する</span></h2><p><span>抽象構文木をそのまま機械語へ変換することも可能である。</span></p><p><span>しかし、ソース言語の構造と、対象CPUの命令構造を直接結び付けると、変換処理が複雑になる場合がある。</span></p><p><span>そこで、両者の間に中間表現（Intermediate Representation：IR）を配置する。</span></p><p><span>今回の実装では、以下のような簡易的な中間表現を使用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CONST(value)
+
+LOAD(address)
+
+ADD(left, right)
+
+SUB(left, right)</code></pre></div><p><span>例えば、以下の式を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>y = x - (<span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span>)</code></pre></div><p><span>変数xがメモリアドレス0に保存されている場合、中間表現は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>SUB(
+    LOAD(<span style="color: rgb(147, 64, 14);">0</span>),
+    ADD(
+        CONST(<span style="color: rgb(147, 64, 14);">3</span>),
+        CONST(<span style="color: rgb(147, 64, 14);">2</span>)
+    )
+)</code></pre></div><p><span>この表現には、元のソースコードの変数名や括弧をそのまま保持する必要がない。</span></p><p><span>演算の種類と、演算対象の関係を保持している。</span></p><p><span>今回使用する中間表現は木構造であり、LLVM IRのような汎用的な命令形式やSSA形式ではない。</span></p><p><span>しかし、ソース言語と機械語の間に独立した変換段階を設けるという基本的な考え方は共通している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. シンボルテーブルと変数の実体</span></h2><p><span>ソースコード上では、変数は名前によって識別される。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">30</span>
+y = <span style="color: rgb(147, 64, 14);">25</span>
+result = <span style="color: rgb(147, 64, 14);">32</span></code></pre></div><p><span>しかし、NCPU-16の命令には、xやresultという名前を直接指定する機能が存在しない。</span></p><p><span>そこで、コンパイラは変数名とメモリアドレスの対応関係を管理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>変数名</span></th><th><span>メモリアドレス</span></th><th><span>使用サイズ</span></th></tr><tr><td><span>x</span></td><td><span>0</span></td><td><span>2バイト</span></td></tr><tr><td><span>y</span></td><td><span>2</span></td><td><span>2バイト</span></td></tr><tr><td><span>result</span></td><td><span>4</span></td><td><span>2バイト</span></td></tr></tbody></table></div><p><span>このような情報を管理する構造をシンボルテーブルと呼ぶ。</span></p><p><span>今回の仮想CPUには256バイトのデータメモリが存在する。</span></p><p><span>各変数は2バイトを使用するため、最大128種類の変数を配置できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">256</span> ÷ <span style="color: rgb(147, 64, 14);">2</span> = <span style="color: rgb(147, 64, 14);">128</span></code></pre></div><p><span>実際のコンパイラでは、シンボルテーブルに型、スコープ、記憶域、リンケージなどの情報が含まれる場合がある。</span></p><p><span>今回の実装では、変数名と保存先アドレスの対応だけを管理する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 定数畳み込み</span></h2><p><span>以下の中間表現を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ADD(
+    CONST(<span style="color: rgb(147, 64, 14);">10</span>),
+    CONST(<span style="color: rgb(147, 64, 14);">20</span>)
+)</code></pre></div><p><span>この演算は、実行時の入力やメモリの内容に依存していない。</span></p><p><span>コンパイル時点ですでに結果を決定できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CONST(<span style="color: rgb(147, 64, 14);">30</span>)</code></pre></div><p><span>このように、定数だけで構成される演算をコンパイル時に評価する最適化を定数畳み込み（Constant Folding）と呼ぶ。</span></p><p><span>今回の言語では、整数演算が16ビット幅で定義されている。</span></p><p><span>したがって、以下の式も同じ規則に従って最適化する必要がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ADD(CONST(<span style="color: rgb(147, 64, 14);">65535</span>), CONST(<span style="color: rgb(147, 64, 14);">1</span>))</code></pre></div><p><span>最適化結果は65536ではなく0である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CONST(<span style="color: rgb(147, 64, 14);">0</span>)</code></pre></div><p><span>コンパイラを実装するホスト言語の演算結果と、対象言語の演算結果が異なる場合、対象言語の意味を優先しなければならない。</span></p><p><span>この点は、前回のエミュレーター実装と共通している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. コード生成と命令選択</span></h2><p><span>中間表現から、NCPU-16の機械語を生成する。</span></p><p><span>例えば、以下の中間表現を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ADD(
+    CONST(<span style="color: rgb(147, 64, 14);">10</span>),
+    CONST(<span style="color: rgb(147, 64, 14);">20</span>)
+)</code></pre></div><p><span>これをNCPU-16の命令へ変換する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>MOVI R0, <span style="color: rgb(147, 64, 14);">10</span>
+MOVI R1, <span style="color: rgb(147, 64, 14);">20</span>
+ADD  R0, R1</code></pre></div><p><span>計算結果はR0へ格納される。</span></p><p><span>さらに、変数xの保存先がアドレス0であれば、以下の命令を追加する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>STORE R0, <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>一方、定数畳み込みを適用した場合には、以下の二命令で同じ結果を生成できる。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>MOVI  R0, <span style="color: rgb(147, 64, 14);">30</span>
+STORE R0, <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>ソースコード上では同じ演算であっても、コンパイラの変換方法によって生成される機械語は異なる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 小型コンパイラを実装する</span></h2><p><span>以下をcompiler.pyとして保存する。</span></p><p><span>今回のコンパイラは、Python標準ライブラリだけで動作する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> ast
+
+MASK = <span style="color: rgb(147, 64, 14);">65535</span>
+
+
+<span style="color: rgb(92, 42, 133);">def</span> compile_source(source, opt=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    tree = ast.parse(source)
+
+    slots = {}
+    ir = []
+    code = bytearray()
+
+    <span style="color: rgb(92, 42, 133);">def</span> emit(op, a=<span style="color: rgb(147, 64, 14);">0</span>, b=<span style="color: rgb(147, 64, 14);">0</span>, c=<span style="color: rgb(147, 64, 14);">0</span>):
+        code.extend((op, a, b, c))
+
+    <span style="color: rgb(92, 42, 133);">def</span> imm(op, r, v):
+        emit(op, r, v &amp; <span style="color: rgb(147, 64, 14);">255</span>, v &gt;&gt; <span style="color: rgb(147, 64, 14);">8</span>)
+
+    <span style="color: rgb(92, 42, 133);">def</span> lower(n):
+
+        <span style="color: rgb(92, 42, 133);">if</span> (
+            isinstance(n, ast.Constant)
+            and type(n.value) is int
+            and <span style="color: rgb(147, 64, 14);">0</span> &lt;= n.value &lt;= MASK
+        ):
+            <span style="color: rgb(92, 42, 133);">return</span> (<span style="color: rgb(36, 96, 59);">"const"</span>, n.value)
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(n, ast.Name) and n.id <span style="color: rgb(92, 42, 133);">in</span> slots:
+            <span style="color: rgb(92, 42, 133);">return</span> (<span style="color: rgb(36, 96, 59);">"load"</span>, slots[n.id])
+
+        <span style="color: rgb(92, 42, 133);">if</span> (
+            isinstance(n, ast.BinOp)
+            and type(n.op) <span style="color: rgb(92, 42, 133);">in</span> (ast.Add, ast.Sub)
+        ):
+
+            a = lower(n.left)
+            b = lower(n.right)
+
+            op = (
+                <span style="color: rgb(36, 96, 59);">"add"</span>
+                <span style="color: rgb(92, 42, 133);">if</span> isinstance(n.op, ast.Add)
+                <span style="color: rgb(92, 42, 133);">else</span> <span style="color: rgb(36, 96, 59);">"sub"</span>
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> opt and a[<span style="color: rgb(147, 64, 14);">0</span>] == b[<span style="color: rgb(147, 64, 14);">0</span>] == <span style="color: rgb(36, 96, 59);">"const"</span>:
+
+                value = (
+                    a[<span style="color: rgb(147, 64, 14);">1</span>] + b[<span style="color: rgb(147, 64, 14);">1</span>]
+                    <span style="color: rgb(92, 42, 133);">if</span> op == <span style="color: rgb(36, 96, 59);">"add"</span>
+                    <span style="color: rgb(92, 42, 133);">else</span> a[<span style="color: rgb(147, 64, 14);">1</span>] - b[<span style="color: rgb(147, 64, 14);">1</span>]
+                )
+
+                <span style="color: rgb(92, 42, 133);">return</span> (<span style="color: rgb(36, 96, 59);">"const"</span>, value &amp; MASK)
+
+            <span style="color: rgb(92, 42, 133);">return</span> (op, a, b)
+
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"unsupported expression"</span>)
+
+    <span style="color: rgb(92, 42, 133);">def</span> gen(n, r=<span style="color: rgb(147, 64, 14);">0</span>):
+
+        <span style="color: rgb(92, 42, 133);">if</span> n[<span style="color: rgb(147, 64, 14);">0</span>] == <span style="color: rgb(36, 96, 59);">"const"</span>:
+
+            imm(<span style="color: rgb(147, 64, 14);">1</span>, r, n[<span style="color: rgb(147, 64, 14);">1</span>])
+
+        <span style="color: rgb(92, 42, 133);">elif</span> n[<span style="color: rgb(147, 64, 14);">0</span>] == <span style="color: rgb(36, 96, 59);">"load"</span>:
+
+            imm(<span style="color: rgb(147, 64, 14);">5</span>, r, n[<span style="color: rgb(147, 64, 14);">1</span>])
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            <span style="color: rgb(92, 42, 133);">if</span> r &gt;= <span style="color: rgb(147, 64, 14);">3</span>:
+                <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"register pressure"</span>)
+
+            gen(n[<span style="color: rgb(147, 64, 14);">1</span>], r)
+            gen(n[<span style="color: rgb(147, 64, 14);">2</span>], r + <span style="color: rgb(147, 64, 14);">1</span>)
+
+            emit(
+                <span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(92, 42, 133);">if</span> n[<span style="color: rgb(147, 64, 14);">0</span>] == <span style="color: rgb(36, 96, 59);">"add"</span> <span style="color: rgb(92, 42, 133);">else</span> <span style="color: rgb(147, 64, 14);">3</span>,
+                r,
+                r + <span style="color: rgb(147, 64, 14);">1</span>
+            )
+
+    <span style="color: rgb(92, 42, 133);">for</span> s <span style="color: rgb(92, 42, 133);">in</span> tree.body:
+
+        <span style="color: rgb(92, 42, 133);">if</span> (
+            <span style="color: rgb(92, 42, 133);">not</span> isinstance(s, ast.Assign)
+            or len(s.targets) != <span style="color: rgb(147, 64, 14);">1</span>
+            or <span style="color: rgb(92, 42, 133);">not</span> isinstance(s.targets[<span style="color: rgb(147, 64, 14);">0</span>], ast.Name)
+        ):
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"unsupported statement"</span>)
+
+        name = s.targets[<span style="color: rgb(147, 64, 14);">0</span>].id
+
+        n = lower(s.value)
+
+        <span style="color: rgb(92, 42, 133);">if</span> name <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> slots:
+
+            <span style="color: rgb(92, 42, 133);">if</span> len(slots) &gt;= <span style="color: rgb(147, 64, 14);">128</span>:
+                <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"memory full"</span>)
+
+            slots[name] = <span style="color: rgb(147, 64, 14);">2</span> * len(slots)
+
+        ir.append((name, n))
+
+        gen(n)
+
+        imm(<span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">0</span>, slots[name])
+
+    emit(<span style="color: rgb(147, 64, 14);">255</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> bytes(code), slots, ir</code></pre></div><p><span>このコンパイラでは、以下の三種類の情報を返す。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Machine Code
+
+Symbol Table
+
+Intermediate Representation</code></pre></div><p><span>optをFalseにした場合、定数畳み込みを行わない。</span></p><p><span>Trueにした場合、定数だけで構成される部分式をコンパイル時に評価する。</span></p><p><span>なお、今回の実装では、意味解析と中間表現への変換、定数畳み込みをlower関数内で行っている。</span></p><p><span>大規模なコンパイラでは、これらを独立した処理段階として実装する場合が多い。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. コンパイラの出力を実行する</span></h2><p><span>今回の実験では、前回定義したNCPU-16の命令セットのうち、コンパイラが生成する命令だけに対応した実行器を用意する。</span></p><p><span>前回のCPUクラスを利用することも可能であるが、今回は単独で実験を再現できる構成とする。</span></p><p><span>以下をrunner.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+MASK = <span style="color: rgb(147, 64, 14);">65535</span>
+
+
+<span style="color: rgb(92, 42, 133);">def</span> run(code):
+
+    r = [<span style="color: rgb(147, 64, 14);">0</span>] * <span style="color: rgb(147, 64, 14);">4</span>
+
+    mem = bytearray(<span style="color: rgb(147, 64, 14);">256</span>)
+
+    steps = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> p <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">0</span>, len(code), <span style="color: rgb(147, 64, 14);">4</span>):
+
+        op, a, b, c = code[p:p + <span style="color: rgb(147, 64, 14);">4</span>]
+
+        v = b | (c &lt;&lt; <span style="color: rgb(147, 64, 14);">8</span>)
+
+        steps += <span style="color: rgb(147, 64, 14);">1</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> op == <span style="color: rgb(147, 64, 14);">1</span>:
+
+            r[a] = v
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">2</span>:
+
+            r[a] = (r[a] + r[b]) &amp; MASK
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">3</span>:
+
+            r[a] = (r[a] - r[b]) &amp; MASK
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">5</span>:
+
+            r[a] = struct.unpack_from(
+                <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, mem, v
+            )[<span style="color: rgb(147, 64, 14);">0</span>]
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">6</span>:
+
+            struct.pack_into(
+                <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, mem, v, r[a]
+            )
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">255</span>:
+
+            <span style="color: rgb(92, 42, 133);">return</span> mem, steps
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"opcode"</span>)
+
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"no halt"</span>)</code></pre></div><p><span>この実行器は、MOVI、ADD、SUB、LOAD、STORE、HALTの六種類の命令に対応している。</span></p><p><span>前回の仮想CPUと異なり、条件分岐やプログラムカウンターの変更は実装していない。</span></p><p><span>また、任意の機械語を安全に実行するための完全な境界検査機構も備えていない。</span></p><p><span>今回のコンパイラが生成する直線的な命令列を検証するための実験用実行器である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 最適化前後の機械語を比較する</span></h2><p><span>以下をexperiment.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> platform
+<span style="color: rgb(92, 42, 133);">import</span> struct
+
+<span style="color: rgb(92, 42, 133);">from</span> compiler <span style="color: rgb(92, 42, 133);">import</span> compile_source
+<span style="color: rgb(92, 42, 133);">from</span> runner <span style="color: rgb(92, 42, 133);">import</span> run
+
+
+source = <span style="color: rgb(36, 96, 59);">""</span>"
+x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>
+y = x - (<span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span>)
+result = y + <span style="color: rgb(147, 64, 14);">7</span>
+<span style="color: rgb(36, 96, 59);">""</span>"
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    platform.system(),
+    platform.python_version()
+)
+
+<span style="color: rgb(92, 42, 133);">for</span> opt <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(92, 42, 133);">False</span>, <span style="color: rgb(92, 42, 133);">True</span>):
+
+    code, slots, ir = compile_source(
+        source, opt
+    )
+
+    mem, steps = run(code)
+
+    values = {
+        name: struct.unpack_from(
+            <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, mem, address
+        )[<span style="color: rgb(147, 64, 14);">0</span>]
+        <span style="color: rgb(92, 42, 133);">for</span> name, address <span style="color: rgb(92, 42, 133);">in</span> slots.items()
+    }
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"optimization:"</span>, opt)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"code size:"</span>, len(code))
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"instructions:"</span>, steps)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"values:"</span>, values)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"IR:"</span>, ir)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"machine code:"</span>, code.hex(<span style="color: rgb(36, 96, 59);">" "</span>))</code></pre></div><p><span>WindowsのPowerShellでは、以下のコマンドによって実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py experiment.py</code></pre></div><p><span>今回、コンパイラと実行器を一つのPythonスクリプトにまとめ、Linux上のPython 3.13.5で実際に実行した。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. 実際の実行結果</span></h2><p><span>最適化を無効にした場合と、有効にした場合について、以下の結果が得られた。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux <span style="color: rgb(147, 64, 14);">3.13</span>.<span style="color: rgb(147, 64, 14);">5</span>
+
+Optimization: <span style="color: rgb(92, 42, 133);">False</span>
+
+Code size: <span style="color: rgb(147, 64, 14);">60</span> bytes
+Instructions: <span style="color: rgb(147, 64, 14);">15</span>
+
+x = <span style="color: rgb(147, 64, 14);">30</span>
+y = <span style="color: rgb(147, 64, 14);">25</span>
+result = <span style="color: rgb(147, 64, 14);">32</span>
+
+
+Optimization: <span style="color: rgb(92, 42, 133);">True</span>
+
+Code size: <span style="color: rgb(147, 64, 14);">44</span> bytes
+Instructions: <span style="color: rgb(147, 64, 14);">11</span>
+
+x = <span style="color: rgb(147, 64, 14);">30</span>
+y = <span style="color: rgb(147, 64, 14);">25</span>
+result = <span style="color: rgb(147, 64, 14);">32</span></code></pre></div><p><span>実行結果を読みやすく整形して掲載している。</span></p><p><span>比較結果は以下となる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>評価項目</span></th><th><span>最適化なし</span></th><th><span>最適化あり</span></th></tr><tr><td><span>機械語サイズ</span></td><td><span>60バイト</span></td><td><span>44バイト</span></td></tr><tr><td><span>実行命令数</span></td><td><span>15</span></td><td><span>11</span></td></tr><tr><td><span>x</span></td><td><span>30</span></td><td><span>30</span></td></tr><tr><td><span>y</span></td><td><span>25</span></td><td><span>25</span></td></tr><tr><td><span>result</span></td><td><span>32</span></td><td><span>32</span></td></tr></tbody></table></div><p><span>今回の最適化によって、機械語サイズと実行命令数は、いずれも約26.7％減少した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">60</span> - <span style="color: rgb(147, 64, 14);">44</span>) / <span style="color: rgb(147, 64, 14);">60</span> × <span style="color: rgb(147, 64, 14);">100</span>
+
+= 約<span style="color: rgb(147, 64, 14);">26.7</span>%</code></pre></div><p><span>一方、三種類の変数の最終値は一致した。</span></p><p><span>今回の実験では、プログラムの観測対象とした最終状態を保持しながら、生成される機械語の構造を変更できた。</span></p><p><span>ただし、実行命令数が26.7％減少したことは、実際の処理時間が同じ割合で短縮されたことを意味しない。</span></p><p><span>今回、実行時間の測定は行っていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. 中間表現はどのように変化したのか</span></h2><p><span>最適化を無効にした場合、実際に取得された中間表現は以下であった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x:
+    ADD(CONST(<span style="color: rgb(147, 64, 14);">10</span>), CONST(<span style="color: rgb(147, 64, 14);">20</span>))
+
+y:
+    SUB(
+        LOAD(<span style="color: rgb(147, 64, 14);">0</span>),
+        ADD(CONST(<span style="color: rgb(147, 64, 14);">3</span>), CONST(<span style="color: rgb(147, 64, 14);">2</span>))
+    )
+
+result:
+    ADD(LOAD(<span style="color: rgb(147, 64, 14);">2</span>), CONST(<span style="color: rgb(147, 64, 14);">7</span>))</code></pre></div><p><span>最適化を有効にした場合は、以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x:
+    CONST(<span style="color: rgb(147, 64, 14);">30</span>)
+
+y:
+    SUB(
+        LOAD(<span style="color: rgb(147, 64, 14);">0</span>),
+        CONST(<span style="color: rgb(147, 64, 14);">5</span>)
+    )
+
+result:
+    ADD(LOAD(<span style="color: rgb(147, 64, 14);">2</span>), CONST(<span style="color: rgb(147, 64, 14);">7</span>))</code></pre></div><p><span>最適化によって消滅した演算は二種類存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span> → <span style="color: rgb(147, 64, 14);">30</span>
+
+<span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span> → <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>しかし、resultを求める演算は残っている。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>LOAD(<span style="color: rgb(147, 64, 14);">2</span>) + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>今回のコンパイラでは、変数を通じて定数情報を伝播させる処理を実装していないためである。</span></p><p><span>人間は、xが30であることからyが25となり、最終結果が32となることを事前に判断できる。</span></p><p><span>今回の最適化機構は、個々の式の内部に存在する定数演算だけを処理する。</span></p><p><span>この制約によって、定数畳み込みと定数伝播の違いを確認できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. 実際に生成された機械語</span></h2><p><span>最適化を無効にした場合、以下の60バイトの機械語が生成された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> 0A <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">14</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+<span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+<span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">07</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+FF <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>最適化を有効にした場合、以下の44バイトとなった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> 1E <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+<span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+<span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">07</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span>
+
+FF <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>これらは、今回の実験で実際に生成されたバイト列である。</span></p><p><span>可読性のために、4バイト単位で改行している。</span></p><p><span>最適化前後の機械語は異なる。</span></p><p><span>しかし、実行後の変数の値は一致した。</span></p><p><span>コンパイル結果の機械語が異なることは、必ずしもソースプログラムの意味が異なることを示していない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. コンパイラが計算を実行するという現象</span></h2><p><span>通常、計算はプログラムの実行時に行われるものと考えられる。</span></p><p><span>しかし、定数畳み込みを適用した場合、一部の計算はコンパイル時に実行される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Code:
+
+x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><p><span>最適化なしの場合、加算はゲストCPUによって実行される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Compile Time : 命令を生成する
+
+Run Time     : <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>を計算する</code></pre></div><p><span>最適化ありの場合、加算はコンパイラによって実行される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Compile Time : <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>を計算する
+
+Run Time     : <span style="color: rgb(147, 64, 14);">30</span>を格納する</code></pre></div><p><span>このように、計算が発生する時点そのものを移動できる。</span></p><p><span>この考え方は、部分評価（Partial Evaluation）やコンパイル時評価などの技術にも関係している。</span></p><p><span>ただし、計算を事前に実行できるかどうかは、その計算が依存する情報や、副作用の有無などによって決まる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. レジスタ割り当てという資源管理</span></h2><p><span>今回のNCPU-16には、四種類のレジスタしか存在しない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>R0
+R1
+R2
+R3</code></pre></div><p><span>しかし、ソースコードに記述できる式の複雑さは、四種類のレジスタに直接制限されているわけではない。</span></p><p><span>コンパイラは、式を評価するために必要な一時的な値を、有限個のレジスタへ割り当てる必要がある。</span></p><p><span>今回のコード生成器は、左側の式をレジスタrで評価し、右側の式をr+1で評価する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>SUB(
+    CONST(<span style="color: rgb(147, 64, 14);">10</span>),
+    SUB(
+        CONST(<span style="color: rgb(147, 64, 14);">3</span>),
+        CONST(<span style="color: rgb(147, 64, 14);">2</span>)
+    )
+)</code></pre></div><p><span>この場合、以下のような命令列を生成できる。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>MOVI R0, <span style="color: rgb(147, 64, 14);">10</span>
+
+MOVI R1, <span style="color: rgb(147, 64, 14);">3</span>
+MOVI R2, <span style="color: rgb(147, 64, 14);">2</span>
+SUB  R1, R2
+
+SUB  R0, R1</code></pre></div><p><span>右側の部分式を評価する間、R0に保存された10を保持する必要がある。</span></p><p><span>このように、値がいつ生成され、いつまで必要となるのかという情報が、レジスタ割り当てに関係する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>21. レジスタ不足を実際に発生させる</span></h2><p><span>今回のコンパイラに、以下の式を与えた。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">1</span> + (<span style="color: rgb(147, 64, 14);">2</span> + (<span style="color: rgb(147, 64, 14);">3</span> + (<span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">5</span>)))</code></pre></div><p><span>定数畳み込みを無効にした状態で実行した結果、以下のエラーが発生した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>register pressure</code></pre></div><p><span>今回の単純なコード生成方式では、右側の部分式を再帰的に評価するたびに、新しいレジスタが必要となる。</span></p><p><span>最も深い部分式へ到達した段階で、使用可能なレジスタ数を超過する。</span></p><p><span>しかし、この式そのものが四種類のレジスタでは計算不可能というわけではない。</span></p><p><span>演算順序を適切に選択することや、一時的な値をメモリへ退避することで計算できる。</span></p><p><span>また、今回の式は定数だけで構成されているため、定数畳み込みによって単一の定数へ変換することも可能である。</span></p><p><span>ここで観測された制約は、計算機の絶対的な限界ではなく、今回採用したコード生成アルゴリズムの限界である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>22. 生存区間とレジスタの再利用</span></h2><p><span>コンパイラは、ある値が生成されてから、その値が最後に使用されるまでの範囲を解析できる。</span></p><p><span>これを生存区間（Live Interval）と呼ぶ。</span></p><p><span>例えば、以下の中間表現を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>t1 = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>
+
+t2 = t1 - <span style="color: rgb(147, 64, 14);">5</span>
+
+t3 = t2 + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>t1は、t2の計算が終了した後には使用されない。</span></p><p><span>t2は、t3の計算が終了した後には使用されない。</span></p><p><span>したがって、これらの値を異なる物理レジスタへ恒久的に割り当てる必要はない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>t1 → R0
+
+t2 → R0
+
+t3 → R0</code></pre></div><p><span>値の生存区間が重複していなければ、同じレジスタを再利用できる場合がある。</span></p><p><span>一方、複数の値が同時に必要となる場合には、異なるレジスタやメモリ領域へ配置する必要がある。</span></p><p><span>この解析は、第6回で研究したデータフロー解析と密接に関係している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>23. グラフ彩色とレジスタ割り当て</span></h2><p><span>レジスタ割り当ての代表的な方法の一つに、グラフ彩色を利用する方式が存在する。</span></p><p><span>各一時変数を頂点として表現する。</span></p><p><span>同時に生存する二つの値の間に辺を追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>      t1
+     /  \
+   t2 -- t3
+     \
+      t4</code></pre></div><p><span>このグラフを干渉グラフ（Interference Graph）と呼ぶ。</span></p><p><span>辺で接続された頂点には、同じ物理レジスタを割り当てられない。</span></p><p><span>使用可能なレジスタの数を色の数と考えれば、レジスタ割り当てをグラフ彩色問題として扱える。</span></p><p><span>ただし、一般的なグラフ彩色問題には計算量上の困難が存在する。</span></p><p><span>実際のコンパイラでは、ヒューリスティック、線形走査法（Linear Scan）、グラフ彩色に基づく手法などが使用される。</span></p><p><span>今回のコンパイラでは、これらの高度な割り当て処理を実装していない。</span></p><p><span>単純な再帰的割り当てを使用することで、レジスタ不足が発生する条件を観測した。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>24. スピルによってレジスタ不足を解消する</span></h2><p><span>必要な一時変数の数が物理レジスタの数を超えた場合、一部の値をメモリへ退避する方法が存在する。</span></p><p><span>これをスピル（Spilling）と呼ぶ。</span></p><p><span>概念的には、以下のような処理となる。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>STORE R0, <span style="color: rgb(147, 64, 14);">200</span>
+
+; R0を別の計算に使用する
+
+LOAD R0, <span style="color: rgb(147, 64, 14);">200</span></code></pre></div><p><span>これによって、レジスタに保存されていた値を一時的にメモリへ移動できる。</span></p><p><span>ただし、メモリアクセス命令が追加されるため、実行コストが増加する場合がある。</span></p><p><span>レジスタ割り当ては、単にプログラムを実行可能にするためだけの処理ではない。</span></p><p><span>どの値をレジスタに残し、どの値をメモリへ退避するのかという性能上の判断にも関係する。</span></p><p><span>今回のコンパイラではスピルを実装していない。</span></p><p><span>前節のレジスタ不足を解消するための次の研究課題となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>25. 整数演算の意味を検証する</span></h2><p><span>コンパイラの最適化によって、演算の意味が変化していないかを確認する。</span></p><p><span>今回、以下の三種類の式について、最適化前後の機械語を生成し、実際に実行した。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">65535</span> + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">0</span> - <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">10</span> - (<span style="color: rgb(147, 64, 14);">3</span> - <span style="color: rgb(147, 64, 14);">2</span>)</code></pre></div><p><span>取得された結果は以下となった。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>入力式</span></th><th><span>最適化なし</span></th><th><span>最適化あり</span></th></tr><tr><td><span>65535 + 1</span></td><td><span>0</span></td><td><span>0</span></td></tr><tr><td><span>0 - 1</span></td><td><span>65535</span></td><td><span>65535</span></td></tr><tr><td><span>10 - (3 - 2)</span></td><td><span>9</span></td><td><span>9</span></td></tr></tbody></table></div><p><span>最初の二つの式では、16ビット整数演算の境界条件を確認している。</span></p><p><span>三番目の式では、括弧によって指定された演算構造が保持されていることを確認している。</span></p><p><span>定数畳み込みをホスト側のPythonの整数演算だけで実装し、16ビット幅への変換を忘れた場合、対象言語の意味と一致しなくなる可能性がある。</span></p><p><span>今回の実装では、演算結果に対してビットマスクを適用することで、この差異を吸収している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>26. 不正なプログラムの拒否</span></h2><p><span>今回、正常なプログラムだけでなく、コンパイラの対応範囲外となる入力も実際に与えた。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = unknown + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">2</span> * <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">65536</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = <span style="color: rgb(147, 64, 14);">1</span> + (<span style="color: rgb(147, 64, 14);">2</span> + (<span style="color: rgb(147, 64, 14);">3</span> + (<span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">5</span>)))</code></pre></div><p><span>実行結果は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>result = unknown + <span style="color: rgb(147, 64, 14);">1</span>
+unsupported expression
+
+result = <span style="color: rgb(147, 64, 14);">2</span> * <span style="color: rgb(147, 64, 14);">3</span>
+unsupported expression
+
+result = <span style="color: rgb(147, 64, 14);">65536</span>
+unsupported expression
+
+result = <span style="color: rgb(147, 64, 14);">1</span> + (<span style="color: rgb(147, 64, 14);">2</span> + (<span style="color: rgb(147, 64, 14);">3</span> + (<span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">5</span>)))
+register pressure</code></pre></div><p><span>今回のコンパイラでは、未定義変数、未対応演算、範囲外の定数、レジスタ不足を検出できた。</span></p><p><span>ただし、最初の三種類については、すべて同じエラーメッセージを返している。</span></p><p><span>実際のコンパイラでは、エラーの種類、発生位置、原因、修正候補などを診断情報として提供する場合がある。</span></p><p><span>診断機構も、コンパイラの重要な構成要素である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>27. 実験を再現するための検証コード</span></h2><p><span>以下をtest_compiler.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+<span style="color: rgb(92, 42, 133);">from</span> compiler <span style="color: rgb(92, 42, 133);">import</span> compile_source
+<span style="color: rgb(92, 42, 133);">from</span> runner <span style="color: rgb(92, 42, 133);">import</span> run
+
+
+cases = [
+
+    (<span style="color: rgb(36, 96, 59);">"result = 65535 + 1"</span>, <span style="color: rgb(147, 64, 14);">0</span>),
+
+    (<span style="color: rgb(36, 96, 59);">"result = 0 - 1"</span>, <span style="color: rgb(147, 64, 14);">65535</span>),
+
+    (<span style="color: rgb(36, 96, 59);">"result = 10 - (3 - 2)"</span>, <span style="color: rgb(147, 64, 14);">9</span>)
+
+]
+
+
+<span style="color: rgb(92, 42, 133);">for</span> source, expected <span style="color: rgb(92, 42, 133);">in</span> cases:
+
+    values = []
+
+    <span style="color: rgb(92, 42, 133);">for</span> opt <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(92, 42, 133);">False</span>, <span style="color: rgb(92, 42, 133);">True</span>):
+
+        code, slots, _ = compile_source(
+            source, opt
+        )
+
+        mem, _ = run(code)
+
+        value = struct.unpack_from(
+            <span style="color: rgb(36, 96, 59);">"&lt;H"</span>,
+            mem,
+            slots[<span style="color: rgb(36, 96, 59);">"result"</span>]
+        )[<span style="color: rgb(147, 64, 14);">0</span>]
+
+        assert value == expected
+
+        values.append(value)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(source, values)
+
+
+invalid = [
+
+    <span style="color: rgb(36, 96, 59);">"result = unknown + 1"</span>,
+
+    <span style="color: rgb(36, 96, 59);">"result = 2 * 3"</span>,
+
+    <span style="color: rgb(36, 96, 59);">"result = 65536"</span>,
+
+    <span style="color: rgb(36, 96, 59);">"result = 1 + (2 + (3 + (4 + 5)))"</span>
+
+]
+
+
+<span style="color: rgb(92, 42, 133);">for</span> source <span style="color: rgb(92, 42, 133);">in</span> invalid:
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+
+        compile_source(source)
+
+    <span style="color: rgb(92, 42, 133);">except</span> ValueError as e:
+
+        <span style="color: rgb(92, 42, 133);">print</span>(source, str(e))
+
+    <span style="color: rgb(92, 42, 133);">else</span>:
+
+        <span style="color: rgb(92, 42, 133);">raise</span> AssertionError(
+            <span style="color: rgb(36, 96, 59);">"unexpected acceptance"</span>
+        )</code></pre></div><p><span>今回実行したテストと同じ入力を使用している。</span></p><p><span>さらに、正常系では期待値との一致をassertによって検証し、異常系では拒否されなかった場合にエラーを発生させる構成としている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-28" name="nekojiro-jump-28"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>28. 定数伝播とデータフロー解析</span></h2><p><span>今回の定数畳み込みでは、以下のプログラムを完全には最適化できなかった。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span>
+
+y = x - (<span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span>)
+
+result = y + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>最適化後も、変数xとyをメモリから読み込む命令が存在する。</span></p><p><span>しかし、プログラム全体のデータフローを解析すれば、次のような変換を検討できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = <span style="color: rgb(147, 64, 14);">30</span>
+
+y = <span style="color: rgb(147, 64, 14);">30</span> - <span style="color: rgb(147, 64, 14);">5</span>
+
+result = <span style="color: rgb(147, 64, 14);">25</span> + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>さらに定数畳み込みを適用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = <span style="color: rgb(147, 64, 14);">30</span>
+
+y = <span style="color: rgb(147, 64, 14);">25</span>
+
+result = <span style="color: rgb(147, 64, 14);">32</span></code></pre></div><p><span>このように、ある変数が定数であるという情報を、その変数の使用箇所へ伝播させる処理を定数伝播（Constant Propagation）と呼ぶ。</span></p><p><span>条件分岐が存在するプログラムでは、複数の経路から到達する変数の値が一致するかどうかを評価する必要がある。</span></p><p><span>例えば、以下の場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(92, 42, 133);">if</span> condition:
+    x = <span style="color: rgb(147, 64, 14);">10</span>
+<span style="color: rgb(92, 42, 133);">else</span>:
+    x = <span style="color: rgb(147, 64, 14);">20</span>
+
+result = x + <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>conditionの値が不明であれば、xを単一の定数として扱うことはできない。</span></p><p><span>定数伝播は、単純な文字列置換ではなく、制御フローとデータフローを考慮した解析となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-29" name="nekojiro-jump-29"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>29. SSA形式と変数の定義</span></h2><p><span>実際のコンパイラでは、中間表現としてSSA（Static Single Assignment）形式が使用される場合がある。</span></p><p><span>SSA形式では、各変数の定義が一度だけ行われるように表現する。</span></p><p><span>例えば、以下のプログラムを考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span>
+
+x = x + <span style="color: rgb(147, 64, 14);">20</span>
+
+x = x - <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>SSA形式に近い表現へ変換すると、以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x1 = <span style="color: rgb(147, 64, 14);">10</span>
+
+x2 = x1 + <span style="color: rgb(147, 64, 14);">20</span>
+
+x3 = x2 - <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>各値の生成元と使用先が明確になる。</span></p><p><span>条件分岐によって異なる値が生成される場合には、φ関数によって値を合流させることができる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Block A:
+    x1 = <span style="color: rgb(147, 64, 14);">10</span>
+
+Block B:
+    x2 = <span style="color: rgb(147, 64, 14);">20</span>
+
+Block C:
+    x3 = φ(x1, x2)</code></pre></div><p><span>φ関数は、実際にどの先行ブロックから到達したかに応じて値を選択する。</span></p><p><span>SSA形式は、定数伝播、不要な演算の削除、値の依存関係の解析などに有効となる。</span></p><p><span>今回の中間表現はSSA形式ではないが、演算と依存関係を明示的なデータ構造へ変換するという点では、共通する目的を持っている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-30" name="nekojiro-jump-30"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>30. 最適化によって失われる情報</span></h2><p><span>コンパイラの最適化は、プログラムの意味を保持しながら構造を変更する。</span></p><p><span>しかし、その過程で、元のソースコードに存在していた情報が失われる場合がある。</span></p><p><span>今回の実験では、以下の二つのソースコードが、最適化によって同じ機械語へ変換され得る。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span> + <span style="color: rgb(147, 64, 14);">20</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">30</span></code></pre></div><p><span>さらに、以下のような記述も同じ結果を生成する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">100</span> - <span style="color: rgb(147, 64, 14);">70</span></code></pre></div><p><span>機械語に30という即値しか存在しない場合、それがどのようなソースコードから生成されたのかを一意に判断することはできない。</span></p><p><span>これは、コンパイルという変換が一般に可逆ではないことを示している。</span></p><p><span>デコンパイラが復元するのは、元のソースコードそのものではなく、取得可能な機械語の意味を説明する高級言語表現である。</span></p><p><span>今回の研究によって、第4回で扱ったデコンパイルの限界を、コンパイラを構築する側から理解できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-31" name="nekojiro-jump-31"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>31. 最適化の正しさはどのように検証されるのか</span></h2><p><span>今回の実験では、最適化前後の機械語を実行し、変数の最終値を比較した。</span></p><p><span>これは、差分テストの一種として考えることができる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Program
+      ↓
+ ┌────┴────┐
+最適化なし   最適化あり
+      ↓         ↓
+ Machine A   Machine B
+      ↓         ↓
+   State A    State B
+      └────┬────┘
+         比較</code></pre></div><p><span>しかし、有限個の入力について結果が一致しただけでは、すべてのプログラムについて最適化が正しいことを証明したわけではない。</span></p><p><span>さらに、両方の機械語が同じ誤りを含んでいる可能性もある。</span></p><p><span>そのため、コンパイラの検証には複数の方法が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>検証方法</span></th><th><span>主な目的</span></th></tr><tr><td><span>単体テスト</span></td><td><span>個別の変換規則を確認する</span></td></tr><tr><td><span>差分テスト</span></td><td><span>複数の実装や設定の結果を比較する</span></td></tr><tr><td><span>ファジング</span></td><td><span>想定外の変換や異常終了を探索する</span></td></tr><tr><td><span>Translation Validation</span></td><td><span>個々の変換結果の正しさを検証する</span></td></tr><tr><td><span>Verified Compilation</span></td><td><span>コンパイラの正しさを形式的に証明する</span></td></tr></tbody></table></div><p><span>第20回で研究した形式検証は、コンパイラそのものの検証にも応用されている。</span></p><p><span>例えば、CompCertは、対応するソース言語と生成コードの意味保存について、形式的な証明を備えたコンパイラとして研究されている。</span></p><p><span>Alive2は、LLVM IRの変換について、SMTソルバーなどを利用した変換検証を行う技術である。</span></p><p><span>今回のコンパイラについては、選択したプログラムの実行結果を比較した段階であり、形式的な正当性証明は実施していない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-32" name="nekojiro-jump-32"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>32. 実際のコンパイラ研究に使用される技術</span></h2><p><span>コンパイラの構築、解析、最適化、検証に関係する公開技術には、以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>主な用途</span></th></tr><tr><td><span>LLVM</span></td><td><span>中間表現、最適化、コード生成</span></td></tr><tr><td><span>Clang</span></td><td><span>C系言語のフロントエンド</span></td></tr><tr><td><span>GCC</span></td><td><span>複数の言語とCPUに対応するコンパイラ</span></td></tr><tr><td><span>MLIR</span></td><td><span>複数の抽象度を扱う中間表現基盤</span></td></tr><tr><td><span>Cranelift</span></td><td><span>機械語生成を行うコンパイラバックエンド</span></td></tr><tr><td><span>ANTLR</span></td><td><span>文法から構文解析器を生成する</span></td></tr><tr><td><span>CompCert</span></td><td><span>形式的に検証されたコンパイル</span></td></tr><tr><td><span>Alive2</span></td><td><span>LLVM IRの変換検証</span></td></tr></tbody></table></div><p><span>実際のコンパイラでは、今回扱った定数畳み込み以外にも、多数の最適化処理が存在する。</span></p><p><span>代表的なものには、不要コード除去、共通部分式除去、ループ不変式移動、関数インライン展開、ベクトル化などがある。</span></p><p><span>これらは、ソースコードの表面的な構造ではなく、プログラムの意味や依存関係を解析することで実現される。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-33" name="nekojiro-jump-33"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>33. 実践研究：コンパイラの能力を拡張する</span></h2><p><span>今回のコンパイラは、変数への代入、加算、減算だけを対象としている。</span></p><p><span>以下の拡張によって、さらに高度な研究へ発展させることができる。</span></p><h3><span>課題1：独立した意味評価器の構築</span></h3><p><span>ソースコードのASTを直接評価するインタープリターを構築する。</span></p><p><span>その実行結果と、コンパイラが生成した機械語の実行結果を比較する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Code
+     ↓
+ ┌───┴────┐
+直接評価   コンパイル
+     ↓        ↓
+  Result A  仮想CPU
+              ↓
+           Result B</code></pre></div><p><span>これによって、最適化前後の比較だけでは発見できない、コード生成処理自体の誤りを調査できる。</span></p><h3><span>課題2：定数伝播の実装</span></h3><p><span>シンボルテーブルに、変数が定数として評価できるかどうかの情報を追加する。</span></p><p><span>定数畳み込みだけを使用した場合と比較し、生成される命令数の変化を観測する。</span></p><h3><span>課題3：レジスタ不足の解消</span></h3><p><span>式の評価に必要なレジスタ数を事前に計算する。</span></p><p><span>演算の意味を保持できる範囲で評価順序を選択し、必要に応じてスピルを実装する。</span></p><h3><span>課題4：条件分岐とループ</span></h3><p><span>前回のNCPU-16に存在するCMP、JMP、JNZ命令を利用する。</span></p><p><span>条件分岐と繰り返し処理をコンパイルできるようにする。</span></p><p><span>その過程で、ラベル解決、基本ブロック、制御フローグラフを研究する。</span></p><h3><span>課題5：ランダムな式による差分テスト</span></h3><p><span>対応する文法の範囲内で、ランダムな演算式を生成する。</span></p><p><span>独立した意味評価器、最適化なしのコンパイラ、最適化ありのコンパイラの結果を比較する。</span></p><p><span>第5回で研究したファジングを、コンパイラの検証へ応用できる。</span></p><p><span>これらは追加研究課題であり、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-34" name="nekojiro-jump-34"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>34. ソースコードから実行環境までを接続する</span></h2><p><span>前回と今回の研究によって、以下の処理経路を構築した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Code
+     ↓
+Abstract Syntax Tree
+     ↓
+Semantic Analysis
+     ↓
+Intermediate Representation
+     ↓
+Optimization
+     ↓
+Machine Code
+     ↓
+NCPU-<span style="color: rgb(147, 64, 14);">16</span>
+     ↓
+Register / Memory State</code></pre></div><p><span>通常、プログラムを実行する際には、この経路の大部分を既存のコンパイラや実行環境が処理している。</span></p><p><span>今回の研究では、構文解析にPython標準ライブラリを利用しながら、それ以降の主要な変換処理と機械語の実行機構を自ら構築した。</span></p><p><span>これによって、各段階で情報がどのように変化するのかを観測できる。</span></p><p><span>ソースコードに存在する変数名は、メモリアドレスへ変換される。</span></p><p><span>括弧によって指定された演算順序は、木構造へ変換される。</span></p><p><span>定数演算は、コンパイル時に評価される場合がある。</span></p><p><span>中間表現の演算は、有限個のレジスタと命令へ割り当てられる。</span></p><p><span>そして、生成された機械語が実行されることで、計算機の状態が変化する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-35" name="nekojiro-jump-35"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>35. プログラムの表現を自由に移動する</span></h2><p><span>これまでの研究では、プログラムを異なる観点から観測してきた。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>研究対象</span></th><th><span>今回との関係</span></th></tr><tr><td><span>第2回：バイナリ解析</span></td><td><span>機械語のバイト表現</span></td></tr><tr><td><span>第4回：機械語解析</span></td><td><span>コンパイルと逆方向の変換</span></td></tr><tr><td><span>第5回：ファジング</span></td><td><span>コンパイラの異常動作の探索</span></td></tr><tr><td><span>第6回：情報フロー解析</span></td><td><span>データ依存関係と生存区間</span></td></tr><tr><td><span>第8回：メモリ解析</span></td><td><span>変数の保存先と内部表現</span></td></tr><tr><td><span>第20回：形式検証</span></td><td><span>プログラム変換の意味保存</span></td></tr><tr><td><span>第39回：オートマトン学習</span></td><td><span>動作規則のモデル化</span></td></tr><tr><td><span>第40回：エミュレーション</span></td><td><span>生成された命令の実行</span></td></tr><tr><td><span>第41回：コンパイラ</span></td><td><span>プログラム表現の変換</span></td></tr></tbody></table></div><p><span>ソースコード、抽象構文木、中間表現、機械語、実行時の内部状態は、完全に同じ情報を保持しているわけではない。</span></p><p><span>しかし、それぞれは同じ計算過程を異なる抽象度から表現している。</span></p><p><span>解析対象によっては、機械語を直接読むよりも、中間表現へ変換した方が依存関係を把握しやすい。</span></p><p><span>逆に、高級言語の表現だけでは見えない整数幅やメモリアクセスの性質が、機械語から明らかになる場合もある。</span></p><p><span>重要なのは、一つの表現形式だけに依存するのではなく、必要な情報に応じて表現形式を移動できることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-36" name="nekojiro-jump-36"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>36. コンパイラを構築することで何が理解できるのか</span></h2><p><span>今回の実験では、三行のソースコードから機械語を生成した。</span></p><p><span>最適化を無効にした場合には、60バイト、15命令のプログラムが生成された。</span></p><p><span>定数畳み込みを有効にした場合には、44バイト、11命令となった。</span></p><p><span>生成された機械語は異なっていたが、三種類の変数の最終値は一致した。</span></p><p><span>また、16ビット整数の桁あふれ、演算順序、未定義変数、未対応演算、レジスタ不足についても、実際の動作を確認した。</span></p><p><span>コンパイラは、人間が記述した文字列を機械語へ置き換えるだけの機構ではない。</span></p><p><span>プログラムの構造を抽出し、意味を定義し、実行環境の制約に従って表現を変換する機構である。</span></p><p><span>その過程で、一部の計算を事前に実行することもできる。</span></p><p><span>不要となった情報を削除することもできる。</span></p><p><span>同じ意味を持つ、異なる命令列を生成することもできる。</span></p><p><span>機械語からプログラムの意味を復元する能力。</span></p><p><span>プログラムの意味を中間表現として構築する能力。</span></p><p><span>その中間表現から、実行可能な機械語を生成する能力。</span></p><p><span>これらを接続することで、プログラムの表現形式を受動的に観測するだけでなく、その表現形式自体を研究目的に応じて構築できるようになる。</span></p><p><span>それが、今回の研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-37" name="nekojiro-jump-37"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Linux</span></p></li><li><p><span>Python 3.13.5</span></p></li><li><p><span>Python標準ライブラリ</span></p></li><li><p><span>ast</span></p></li><li><p><span>struct</span></p></li><li><p><span>platform</span></p></li></ul><p><span>実際に実行した主要実験：</span></p><ul><li><p><span>ソースコードのASTへの変換</span></p></li><li><p><span>変数の保存先アドレスの管理</span></p></li><li><p><span>対応する式の意味解析</span></p></li><li><p><span>木構造の中間表現の生成</span></p></li><li><p><span>定数畳み込み</span></p></li><li><p><span>NCPU-16対応機械語の生成</span></p></li><li><p><span>最適化前後の機械語の実行</span></p></li><li><p><span>最終的な変数の値の比較</span></p></li><li><p><span>整数演算の境界条件の確認</span></p></li><li><p><span>未対応入力の拒否</span></p></li><li><p><span>レジスタ不足の検出</span></p></li></ul><p><span>主要な実行結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Without Optimization:
+
+Code Size    : <span style="color: rgb(147, 64, 14);">60</span> bytes
+Instructions : <span style="color: rgb(147, 64, 14);">15</span>
+
+With Optimization:
+
+Code Size    : <span style="color: rgb(147, 64, 14);">44</span> bytes
+Instructions : <span style="color: rgb(147, 64, 14);">11</span>
+
+Final Variables:
+
+x      = <span style="color: rgb(147, 64, 14);">30</span>
+y      = <span style="color: rgb(147, 64, 14);">25</span>
+result = <span style="color: rgb(147, 64, 14);">32</span>
+
+Code Size Reduction   : <span style="color: rgb(147, 64, 14);">26.7</span>%
+Instruction Reduction : <span style="color: rgb(147, 64, 14);">26.7</span>%</code></pre></div><p><span>境界条件の実行結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">65535</span> + <span style="color: rgb(147, 64, 14);">1</span>       : <span style="color: rgb(147, 64, 14);">0</span>
+<span style="color: rgb(147, 64, 14);">0</span> - <span style="color: rgb(147, 64, 14);">1</span>           : <span style="color: rgb(147, 64, 14);">65535</span>
+<span style="color: rgb(147, 64, 14);">10</span> - (<span style="color: rgb(147, 64, 14);">3</span> - <span style="color: rgb(147, 64, 14);">2</span>)    : <span style="color: rgb(147, 64, 14);">9</span>
+
+Optimization Results: Matched</code></pre></div><p><span>今回のコンパイラと実行器は、一つのPythonスクリプトとして実際に実行した。</span></p><p><span>記事掲載用には、コンパイラ、実行器、実験プログラム、検証プログラムへ分割し、コメントや診断処理を整えている。</span></p><p><span>分割後のファイル全体については、個別に再実行していない。</span></p><p><span>また、今回使用した実行器は、前回定義したNCPU-16の命令セットの一部に対応する簡易実装である。</span></p><p><span>Python全体のコンパイル、条件分岐、関数呼び出し、SSA形式への変換、定数伝播、スピル、形式的なコンパイラ検証は実装していない。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-38" name="nekojiro-jump-38"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><h3><span>Python — ast</span></h3><p><span>Pythonの抽象構文木と構文解析に関する公式資料。</span></p><p><a href="https://docs.python.org/3/library/ast.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/ast.html</span></a></p><h3><span>Python — tokenize</span></h3><p><span>ソースコードの字句解析に関する公式資料。</span></p><p><a href="https://docs.python.org/3/library/tokenize.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/tokenize.html</span></a></p><h3><span>LLVM Language Reference Manual</span></h3><p><span>LLVMの中間表現、型、命令、SSA形式などに関する技術仕様。</span></p><p><a href="https://llvm.org/docs/LangRef.html" rel="noopener noreferrer"><span>https://llvm.org/docs/LangRef.html</span></a></p><h3><span>LLVM — Kaleidoscope Tutorial</span></h3><p><span>独自言語のフロントエンドとコード生成機構を構築するための技術資料。</span></p><p><a href="https://llvm.org/docs/tutorial/" rel="noopener noreferrer"><span>https://llvm.org/docs/tutorial/</span></a></p><h3><span>GCC Internals</span></h3><p><span>GCCの内部表現、最適化、コード生成などに関する開発者向け資料。</span></p><p><a href="https://gcc.gnu.org/onlinedocs/gccint/" rel="noopener noreferrer"><span>https://gcc.gnu.org/onlinedocs/gccint/</span></a></p><h3><span>MLIR</span></h3><p><span>複数の抽象度に対応する中間表現とコンパイラ基盤。</span></p><p><a href="https://mlir.llvm.org/" rel="noopener noreferrer"><span>https://mlir.llvm.org/</span></a></p><h3><span>Cranelift</span></h3><p><span>機械語生成を行う公開コンパイラバックエンド。</span></p><p><a href="https://github.com/bytecodealliance/wasmtime/tree/main/cranelift" rel="noopener noreferrer"><span>https://github.com/bytecodealliance/wasmtime/tree/main/cranelift</span></a></p><h3><span>ANTLR</span></h3><p><span>文法定義から構文解析器を生成するための公開技術。</span></p><p><a href="https://www.antlr.org/" rel="noopener noreferrer"><span>https://www.antlr.org/</span></a></p><h3><span>CompCert</span></h3><p><span>形式的な意味保存の証明を備えたコンパイラに関する研究プロジェクト。</span></p><p><a href="https://compcert.org/" rel="noopener noreferrer"><span>https://compcert.org/</span></a></p><h3><span>Alive2</span></h3><p><span>LLVM IRの変換検証を行う公開研究プロジェクト。</span></p><p><a href="https://github.com/AliveToolkit/alive2" rel="noopener noreferrer"><span>https://github.com/AliveToolkit/alive2</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
