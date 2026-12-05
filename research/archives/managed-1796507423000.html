@@ -1,0 +1,389 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第40回】プログラムが実行される環境そのものは再現できるのか ―― エミュレーションと命令セットの実装から仮想計算機を構築する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796507423000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第40回】プログラムが実行される環境そのものは再現できるのか ―― エミュレーションと命令セットの実装から仮想計算機を構築する"><meta property="og:description" content="コンピューター上でプログラムを実行する際、通常は、そのプログラムを実行するための環境がすでに存在している。 CPU、メモリ、オペレーティングシステム、実行形式、ライブラリなどである。 しかし、プログラムを実行するという現象を、既存のコンピューターから切り離して考えることはできない"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796507423000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/1/31367cf3-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T21:50:23.000Z">2026/12/05</time><h1 itemprop="headline">【第40回】プログラムが実行される環境そのものは再現できるのか ―― エミュレーションと命令セットの実装から仮想計算機を構築する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/1/31367cf3.png" target="_blank" title="69383e8e-893d-46b1-93ec-8efd25470d44"><img alt="【第40回】プログラムが実行される環境そのものは再現できるのか ―― エミュレーションと命令セットの実装から仮想計算機を構築する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/1/31367cf3-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムを実行するという現象</a></li><li><a href="#nekojiro-jump-2">2. CPUを状態遷移系として理解する</a></li><li><a href="#nekojiro-jump-3">3. ISAとマイクロアーキテクチャ</a></li><li><a href="#nekojiro-jump-4">4. エミュレーションと仮想化の違い</a></li><li><a href="#nekojiro-jump-5">5. 独自の命令セットを定義する</a></li><li><a href="#nekojiro-jump-6">6. 機械語の構造</a></li><li><a href="#nekojiro-jump-7">7. 命令セット一覧</a></li><li><a href="#nekojiro-jump-8">8. Fetch、Decode、Execute</a></li><li><a href="#nekojiro-jump-9">9. 仮想CPUをPythonで実装する</a></li><li><a href="#nekojiro-jump-10">10. Pythonの整数と仮想CPUの整数</a></li><li><a href="#nekojiro-jump-11">11. 実行する機械語プログラムを構築する</a></li><li><a href="#nekojiro-jump-12">12. 機械語を生成する</a></li><li><a href="#nekojiro-jump-13">13. 実際の実行結果</a></li><li><a href="#nekojiro-jump-14">14. 実行トレースから内部状態を観測する</a></li><li><a href="#nekojiro-jump-15">15. 条件分岐はどのように成立するのか</a></li><li><a href="#nekojiro-jump-16">16. コード領域とデータ領域</a></li><li><a href="#nekojiro-jump-17">17. メモリアクセスとバイトオーダー</a></li><li><a href="#nekojiro-jump-18">18. 仮想CPUの境界条件を検証する</a></li><li><a href="#nekojiro-jump-19">19. 不正な命令を処理するということ</a></li><li><a href="#nekojiro-jump-20">20. アドレス空間の境界</a></li><li><a href="#nekojiro-jump-21">21. 命令境界と分岐先</a></li><li><a href="#nekojiro-jump-22">22. 無限ループと実行予算</a></li><li><a href="#nekojiro-jump-23">23. 仮想CPUとデバッガの関係</a></li><li><a href="#nekojiro-jump-24">24. スナップショットと実行状態の復元</a></li><li><a href="#nekojiro-jump-25">25. インタープリターの実行コスト</a></li><li><a href="#nekojiro-jump-26">26. 動的バイナリ変換</a></li><li><a href="#nekojiro-jump-27">27. 実行環境を再現するために必要なもの</a></li><li><a href="#nekojiro-jump-28">28. ユーザーモードエミュレーションとシステムエミュレーション</a></li><li><a href="#nekojiro-jump-29">29. エミュレーターの正しさを検証する</a></li><li><a href="#nekojiro-jump-30">30. 実際の研究に使用される技術</a></li><li><a href="#nekojiro-jump-31">31. 実践研究：仮想CPUの拡張</a></li><li><a href="#nekojiro-jump-32">32. これまでの研究との接続</a></li><li><a href="#nekojiro-jump-33">33. 実行環境を所有するという研究方法</a></li><li><a href="#nekojiro-jump-34">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-35">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. プログラムを実行するという現象</span></h2><p><span>コンピューター上でプログラムを実行する際、通常は、そのプログラムを実行するための環境がすでに存在している。</span></p><p><span>CPU、メモリ、オペレーティングシステム、実行形式、ライブラリなどである。</span></p><p><span>しかし、プログラムを実行するという現象を、既存のコンピューターから切り離して考えることはできないだろうか。</span></p><p><span>例えば、以下のバイト列が存在するとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>このバイト列自体には、計算を実行する能力は存在しない。</span></p><p><span>特定の位置に存在する数値を命令として解釈し、その命令に従って内部状態を変化させる機構が存在することで、初めてプログラムとして機能する。</span></p><p><span>その機構を物理的な電子回路として構築することもできる。</span></p><p><span>一方、別のコンピューター上で動作するソフトウェアとして構築することもできる。</span></p><p><span>今回の研究では、独自の機械語を定義し、その機械語を実行する仮想CPUをPythonで構築する。</span></p><p><span>さらに、実行トレースを取得し、命令単位で内部状態がどのように変化するのかを確認する。</span></p><p><span>解析対象を実行する環境そのものを研究者が構築することで、通常の実行環境では取得しにくい情報についても、直接観測できるようになる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. CPUを状態遷移系として理解する</span></h2><p><span>前回の研究では、未知のシステムを有限状態機械として表現し、入出力から状態遷移規則を復元した。</span></p><p><span>CPUについても、命令実行という観点から状態遷移系として考えることができる。</span></p><p><span>CPUの状態を以下のように定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>S = (R, PC, F, M, H)</code></pre></div><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>要素</span></th><th><span>意味</span></th></tr><tr><td><span>R</span></td><td><span>レジスタ集合</span></td></tr><tr><td><span>PC</span></td><td><span>プログラムカウンター</span></td></tr><tr><td><span>F</span></td><td><span>フラグレジスタ</span></td></tr><tr><td><span>M</span></td><td><span>メモリ</span></td></tr><tr><td><span>H</span></td><td><span>停止状態</span></td></tr></tbody></table></div><p><span>命令をIとすると、命令実行は以下の状態遷移として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>S' = Execute(S, I)</code></pre></div><p><span>命令を一つ実行するたびに、CPUの内部状態が変化する。</span></p><p><span>例えば、加算命令を実行した場合には、レジスタの値が変化する。</span></p><p><span>分岐命令を実行した場合には、次に実行する命令の位置が変化する。</span></p><p><span>メモリ書き込み命令を実行した場合には、メモリの内容が変化する。</span></p><p><span>CPUを構成する物理的な回路を完全に再現しなくても、命令によって発生する状態遷移を再現できれば、その命令セットに対応するプログラムを実行できる。</span></p><p><span>この考え方が、命令セットエミュレーションの基礎となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. ISAとマイクロアーキテクチャ</span></h2><p><span>CPUを研究する際には、命令セットアーキテクチャと、その実装方法を区別する必要がある。</span></p><p><span>ISAはInstruction Set Architectureの略である。</span></p><p><span>ISAには、プログラムから利用できる命令、レジスタ、アドレス空間、例外処理、データ型などの仕様が含まれる。</span></p><p><span>一方、マイクロアーキテクチャは、その仕様を実現する内部構造である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Instruction Set Architecture
+              ↓
+     Microarchitecture
+              ↓
+        Physical Circuit</code></pre></div><p><span>同じISAに対応するCPUであっても、内部構造が同じであるとは限らない。</span></p><p><span>命令の実行順序、キャッシュ構造、分岐予測、実行ユニットの数などは異なる場合がある。</span></p><p><span>しかし、ISAによって定義された条件を満たす限り、同じ機械語プログラムを実行できる。</span></p><p><span>ソフトウェアエミュレーターは、この関係を利用する。</span></p><p><span>物理的な回路の構造ではなく、プログラムから観測可能な命令の意味を実装する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. エミュレーションと仮想化の違い</span></h2><p><span>既存のコンピューター上で別の計算環境を構築する技術には、複数の方式が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>主な特徴</span></th></tr><tr><td><span>Interpretation</span></td><td><span>命令を逐次解釈して実行する</span></td></tr><tr><td><span>Emulation</span></td><td><span>対象となる計算機の動作を再現する</span></td></tr><tr><td><span>Virtualization</span></td><td><span>物理資源を分離し、仮想的な実行環境を提供する</span></td></tr><tr><td><span>Dynamic Binary Translation</span></td><td><span>対象の機械語を実行環境に適した命令へ動的に変換する</span></td></tr><tr><td><span>Simulation</span></td><td><span>対象の特定の性質や挙動をモデル化する</span></td></tr></tbody></table></div><p><span>これらは完全に排他的な分類ではない。</span></p><p><span>エミュレーターの内部でインタープリターや動的バイナリ変換が使用される場合もある。</span></p><p><span>また、仮想化環境の一部でデバイスエミュレーションが使用される場合もある。</span></p><p><span>例えば、ARM向けに作成された機械語をx86-64のコンピューター上で実行する場合、異なる命令セット間の変換や解釈が必要となる。</span></p><p><span>一方、ホストとゲストの命令セットが同じである場合には、ハードウェアによる仮想化支援機構を利用できることがある。</span></p><p><span>今回構築する仮想CPUは、独自の命令セットをPythonで逐次解釈する方式を採用する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 独自の命令セットを定義する</span></h2><p><span>今回の研究では、研究用の仮想計算機をNCPU-16と呼ぶ。</span></p><p><span>既存の実在するCPUではなく、命令実行機構を研究するために定義した独自の計算機である。</span></p><p><span>基本仕様は以下とする。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>項目</span></th><th><span>仕様</span></th></tr><tr><td><span>レジスタ</span></td><td><span>R0、R1、R2、R3</span></td></tr><tr><td><span>レジスタ幅</span></td><td><span>16ビット</span></td></tr><tr><td><span>命令長</span></td><td><span>固定4バイト</span></td></tr><tr><td><span>データメモリ</span></td><td><span>256バイト</span></td></tr><tr><td><span>バイトオーダー</span></td><td><span>リトルエンディアン</span></td></tr><tr><td><span>フラグ</span></td><td><span>Zero Flag</span></td></tr><tr><td><span>プログラムカウンター</span></td><td><span>コード領域内のバイト位置</span></td></tr><tr><td><span>コード領域</span></td><td><span>読み取り専用</span></td></tr><tr><td><span>実行方式</span></td><td><span>逐次命令解釈</span></td></tr></tbody></table></div><p><span>16ビットのレジスタが表現できる符号なし整数の範囲は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> ～ <span style="color: rgb(147, 64, 14);">65535</span></code></pre></div><p><span>加算や減算の結果がこの範囲を超えた場合には、下位16ビットだけを保持する。</span></p><p><span>数学的には、2¹⁶を法とする演算として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">65535</span> + <span style="color: rgb(147, 64, 14);">1</span> = <span style="color: rgb(147, 64, 14);">0</span>
+
+<span style="color: rgb(147, 64, 14);">0</span> - <span style="color: rgb(147, 64, 14);">1</span> = <span style="color: rgb(147, 64, 14);">65535</span></code></pre></div><p><span>Pythonの整数は通常、固定16ビット幅ではない。</span></p><p><span>そのため、仮想CPU側でレジスタ幅を明示的に実装する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 機械語の構造</span></h2><p><span>今回の命令は、すべて4バイトで構成する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Byte <span style="color: rgb(147, 64, 14);">0</span>   Byte <span style="color: rgb(147, 64, 14);">1</span>   Byte <span style="color: rgb(147, 64, 14);">2</span>   Byte <span style="color: rgb(147, 64, 14);">3</span>
+
+Opcode   Operand  Operand  Operand</code></pre></div><p><span>命令によって、各オペランドの意味が変化する。</span></p><p><span>即値を使用する命令では、Byte 2とByte 3を組み合わせて16ビットの整数を構成する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Immediate = Byte2 + Byte3 × <span style="color: rgb(147, 64, 14);">256</span></code></pre></div><p><span>例えば、以下の機械語を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">34</span> <span style="color: rgb(147, 64, 14);">12</span></code></pre></div><p><span>Opcode 01は即値転送命令である。</span></p><p><span>Byte 1の00はレジスタR0を表す。</span></p><p><span>Byte 2とByte 3は、リトルエンディアン形式の即値となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x1234 = <span style="color: rgb(147, 64, 14);">4660</span></code></pre></div><p><span>したがって、この命令は以下の処理に対応する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>MOVI R0, 0x1234</code></pre></div><p><span>機械語のバイト列とアセンブリ表現は、同じ命令を異なる形式で表現したものである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 命令セット一覧</span></h2><p><span>今回の仮想CPUでは、以下の九種類の命令を実装する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Opcode</span></th><th><span>命令</span></th><th><span>処理</span></th></tr><tr><td><span>01</span></td><td><span>MOVI</span></td><td><span>即値をレジスタへ格納</span></td></tr><tr><td><span>02</span></td><td><span>ADD</span></td><td><span>レジスタ同士の加算</span></td></tr><tr><td><span>03</span></td><td><span>SUB</span></td><td><span>レジスタ同士の減算</span></td></tr><tr><td><span>04</span></td><td><span>CMP</span></td><td><span>レジスタと即値を比較</span></td></tr><tr><td><span>05</span></td><td><span>LOAD</span></td><td><span>メモリから16ビット値を読み込む</span></td></tr><tr><td><span>06</span></td><td><span>STORE</span></td><td><span>メモリへ16ビット値を書き込む</span></td></tr><tr><td><span>07</span></td><td><span>JMP</span></td><td><span>無条件分岐</span></td></tr><tr><td><span>08</span></td><td><span>JNZ</span></td><td><span>Zero Flagが偽の場合に分岐</span></td></tr><tr><td><span>FF</span></td><td><span>HALT</span></td><td><span>命令実行を停止</span></td></tr></tbody></table></div><p><span>例えば、以下の命令を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>Opcodeは02であるため、加算命令となる。</span></p><p><span>Byte 1は加算結果を格納するレジスタを表す。</span></p><p><span>Byte 2は加算対象となるレジスタを表す。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>ADD R1, R0</code></pre></div><p><span>意味は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>R1 = (R1 + R0) mod <span style="color: rgb(147, 64, 14);">65536</span></code></pre></div><p><span>今回の命令形式では、命令によって使用されないバイトが存在する。</span></p><p><span>未使用バイトは実行時に無視する仕様とする。</span></p><p><span>したがって、異なるバイト列が同じ命令として解釈される場合がある。</span></p><p><span>これは、命令の意味と機械語の表現が必ずしも一対一に対応するとは限らないことを示す簡単な例でもある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. Fetch、Decode、Execute</span></h2><p><span>CPUの命令実行は、概念的には以下の処理へ分解できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Fetch
+  ↓
+Decode
+  ↓
+Execute
+  ↓
+Update State
+  ↓
+Next Instruction</code></pre></div><p><span>Fetchでは、プログラムカウンターが指す位置から命令を取得する。</span></p><p><span>Decodeでは、命令の種類とオペランドを解釈する。</span></p><p><span>Executeでは、命令によって定義された処理を実行する。</span></p><p><span>最後に、レジスタ、フラグ、メモリ、プログラムカウンターなどを更新する。</span></p><p><span>実際のCPUでは、これらの処理がパイプライン化され、複数の命令について重複して進行する場合がある。</span></p><p><span>今回の仮想CPUでは、一命令の処理を完了してから次の命令を実行する。</span></p><p><span>そのため、命令単位の状態変化を明確に観測できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 仮想CPUをPythonで実装する</span></h2><p><span>以下をncpu.pyとして保存する。</span></p><p><span>外部ライブラリは必要ない。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+
+<span style="color: rgb(92, 42, 133);">class</span> CPU:
+
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, code):
+        self.code = bytes(code)
+        self.r = [<span style="color: rgb(147, 64, 14);">0</span>] * <span style="color: rgb(147, 64, 14);">4</span>
+        self.mem = bytearray(<span style="color: rgb(147, 64, 14);">256</span>)
+        self.pc = <span style="color: rgb(147, 64, 14);">0</span>
+        self.z = <span style="color: rgb(92, 42, 133);">False</span>
+        self.halted = <span style="color: rgb(92, 42, 133);">False</span>
+        self.trace = []
+
+    <span style="color: rgb(92, 42, 133);">def</span> step(self):
+
+        <span style="color: rgb(92, 42, 133);">if</span> self.halted:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"halted"</span>)
+
+        p = self.pc
+
+        <span style="color: rgb(86, 102, 91);"># Fetch</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> p % <span style="color: rgb(147, 64, 14);">4</span> or p &lt; <span style="color: rgb(147, 64, 14);">0</span> or p + <span style="color: rgb(147, 64, 14);">4</span> &gt; len(self.code):
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid PC"</span>)
+
+        op, a, b, c = self.code[p:p + <span style="color: rgb(147, 64, 14);">4</span>]
+
+        <span style="color: rgb(86, 102, 91);"># Decode</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> op <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">7</span>, <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">255</span>):
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid opcode"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> op <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">6</span>) and a &gt;= <span style="color: rgb(147, 64, 14);">4</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid register"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> op <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>) and b &gt;= <span style="color: rgb(147, 64, 14);">4</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid register"</span>)
+
+        imm = b | (c &lt;&lt; <span style="color: rgb(147, 64, 14);">8</span>)
+
+        nxt = p + <span style="color: rgb(147, 64, 14);">4</span>
+
+        <span style="color: rgb(86, 102, 91);"># Execute</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> op == <span style="color: rgb(147, 64, 14);">1</span>:
+            self.r[a] = imm
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">2</span>:
+            self.r[a] = (
+                self.r[a] + self.r[b]
+            ) &amp; <span style="color: rgb(147, 64, 14);">65535</span>
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">3</span>:
+            self.r[a] = (
+                self.r[a] - self.r[b]
+            ) &amp; <span style="color: rgb(147, 64, 14);">65535</span>
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op == <span style="color: rgb(147, 64, 14);">4</span>:
+            self.z = self.r[a] == imm
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">6</span>):
+
+            <span style="color: rgb(92, 42, 133);">if</span> imm + <span style="color: rgb(147, 64, 14);">2</span> &gt; len(self.mem):
+                <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid address"</span>)
+
+            <span style="color: rgb(92, 42, 133);">if</span> op == <span style="color: rgb(147, 64, 14);">5</span>:
+                self.r[a] = struct.unpack_from(
+                    <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, self.mem, imm
+                )[<span style="color: rgb(147, 64, 14);">0</span>]
+
+            <span style="color: rgb(92, 42, 133);">else</span>:
+                struct.pack_into(
+                    <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, self.mem, imm, self.r[a]
+                )
+
+        <span style="color: rgb(92, 42, 133);">elif</span> op <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">7</span>, <span style="color: rgb(147, 64, 14);">8</span>):
+
+            <span style="color: rgb(92, 42, 133);">if</span> op == <span style="color: rgb(147, 64, 14);">7</span> or <span style="color: rgb(92, 42, 133);">not</span> self.z:
+
+                <span style="color: rgb(92, 42, 133);">if</span> imm % <span style="color: rgb(147, 64, 14);">4</span> or imm + <span style="color: rgb(147, 64, 14);">4</span> &gt; len(self.code):
+                    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"invalid target"</span>)
+
+                nxt = imm
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+            self.halted = <span style="color: rgb(92, 42, 133);">True</span>
+
+        <span style="color: rgb(86, 102, 91);"># Update State</span>
+
+        self.pc = nxt
+
+        self.trace.append(
+            (p, op, tuple(self.r), self.z)
+        )
+
+    <span style="color: rgb(92, 42, 133);">def</span> run(self, limit=<span style="color: rgb(147, 64, 14);">1000</span>):
+
+        <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(limit):
+
+            <span style="color: rgb(92, 42, 133);">if</span> self.halted:
+                <span style="color: rgb(92, 42, 133);">return</span>
+
+            self.step()
+
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> self.halted:
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"step limit"</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> ins(op, a=<span style="color: rgb(147, 64, 14);">0</span>, b=<span style="color: rgb(147, 64, 14);">0</span>, c=<span style="color: rgb(147, 64, 14);">0</span>):
+    <span style="color: rgb(92, 42, 133);">return</span> bytes((op, a, b, c))</code></pre></div><p><span>このプログラムには、仮想CPUの状態、命令デコーダー、命令実行機構、メモリアクセス、分岐処理、実行トレースの記録機構が含まれている。</span></p><p><span>CPUクラスのインスタンスを生成することで、それぞれ独立したレジスタとメモリを持つ仮想計算機を構築できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. Pythonの整数と仮想CPUの整数</span></h2><p><span>今回の実装では、加算と減算に以下の処理を使用している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>value &amp; <span style="color: rgb(147, 64, 14);">65535</span></code></pre></div><p><span>65535を16進数で表現すると、0xFFFFとなる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">11111111</span> <span style="color: rgb(147, 64, 14);">11111111</span></code></pre></div><p><span>この値とのビットANDを行うことで、下位16ビットだけを保持できる。</span></p><p><span>例えば、65535に1を加算した場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">65535</span> + <span style="color: rgb(147, 64, 14);">1</span> = <span style="color: rgb(147, 64, 14);">65536</span>
+
+<span style="color: rgb(147, 64, 14);">65536</span> = 0x10000
+
+0x10000 &amp; 0xFFFF = 0x0000</code></pre></div><p><span>Pythonの整数演算をそのまま使用した場合には、65536という値が保持される。</span></p><p><span>しかし、今回の仮想CPUでは16ビット幅を定義しているため、結果を0へ変換する必要がある。</span></p><p><span>エミュレーターを構築する際には、ホスト側のプログラミング言語の性質と、ゲスト側の命令セットの性質を区別しなければならない。</span></p><p><span>この区別は、整数幅、符号付き演算、浮動小数点数、シフト命令、例外処理などにも関係する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 実行する機械語プログラムを構築する</span></h2><p><span>今回の仮想CPU上で、1から5までの整数を加算するプログラムを実行する。</span></p><p><span>計算結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">5</span> + <span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">2</span> + <span style="color: rgb(147, 64, 14);">1</span> = <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>レジスタの役割を以下のように定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>R0 : 現在の数値
+
+R1 : 加算結果
+
+R2 : 減算に使用する定数<span style="color: rgb(147, 64, 14);">1</span>
+
+R3 : 未使用</code></pre></div><p><span>アセンブリ表現は以下となる。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code><span style="color: rgb(147, 64, 14);">00</span>: MOVI R0, <span style="color: rgb(147, 64, 14);">5</span>
+<span style="color: rgb(147, 64, 14);">04</span>: MOVI R1, <span style="color: rgb(147, 64, 14);">0</span>
+<span style="color: rgb(147, 64, 14);">08</span>: MOVI R2, <span style="color: rgb(147, 64, 14);">1</span>
+
+<span style="color: rgb(147, 64, 14);">12</span>: ADD  R1, R0
+<span style="color: rgb(147, 64, 14);">16</span>: SUB  R0, R2
+<span style="color: rgb(147, 64, 14);">20</span>: CMP  R0, <span style="color: rgb(147, 64, 14);">0</span>
+<span style="color: rgb(147, 64, 14);">24</span>: JNZ  <span style="color: rgb(147, 64, 14);">12</span>
+
+<span style="color: rgb(147, 64, 14);">28</span>: STORE R1, <span style="color: rgb(147, 64, 14);">32</span>
+<span style="color: rgb(147, 64, 14);">32</span>: HALT</code></pre></div><p><span>プログラムカウンターは、命令番号ではなくコード領域内のバイト位置を表す。</span></p><p><span>各命令が4バイトであるため、命令位置は4ずつ増加する。</span></p><p><span>JNZ命令によって、プログラムカウンターを12へ戻すことでループを構成している。</span></p><p><span>最後に、計算結果をデータメモリのアドレス32へ保存する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. 機械語を生成する</span></h2><p><span>以下をrun_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> platform
+
+<span style="color: rgb(92, 42, 133);">from</span> ncpu <span style="color: rgb(92, 42, 133);">import</span> CPU, ins
+
+
+code = b<span style="color: rgb(36, 96, 59);">""</span>.join([
+
+    ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">5</span>),
+    ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>),
+    ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">1</span>),
+
+    ins(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>),
+    ins(<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">2</span>),
+    ins(<span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>),
+    ins(<span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">12</span>),
+
+    ins(<span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">32</span>),
+    ins(<span style="color: rgb(147, 64, 14);">255</span>)
+
+])
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    platform.system(),
+    platform.python_version()
+)
+
+cpu = CPU(code)
+
+cpu.run()
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    cpu.r,
+    cpu.pc,
+    len(cpu.trace),
+    cpu.mem[<span style="color: rgb(147, 64, 14);">32</span>:<span style="color: rgb(147, 64, 14);">34</span>].hex(<span style="color: rgb(36, 96, 59);">" "</span>)
+)
+
+<span style="color: rgb(92, 42, 133);">for</span> t <span style="color: rgb(92, 42, 133);">in</span> cpu.trace:
+    <span style="color: rgb(92, 42, 133);">print</span>(t)</code></pre></div><p><span>WindowsのPowerShellでは、以下のコマンドによって実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py run_lab.py</code></pre></div><p><span>生成される機械語は36バイトである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">05</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">08</span> <span style="color: rgb(147, 64, 14);">00</span> 0C <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">20</span> <span style="color: rgb(147, 64, 14);">00</span>
+FF <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>このバイト列は、NCPU-16の命令セットに対応する機械語である。</span></p><p><span>既存のx86-64 CPUが、このバイト列を同じ意味のプログラムとして直接実行できるわけではない。</span></p><p><span>今回構築した仮想CPUが、このバイト列へ命令としての意味を与えている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 実際の実行結果</span></h2><p><span>今回、Linux上のPython 3.13.5で仮想CPUと機械語プログラムを実際に実行した。</span></p><p><span>取得された最終状態は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux <span style="color: rgb(147, 64, 14);">3.13</span>.<span style="color: rgb(147, 64, 14);">5</span>
+
+[<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>] <span style="color: rgb(147, 64, 14);">36</span> <span style="color: rgb(147, 64, 14);">25</span> 0f <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>出力を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>項目</span></th><th><span>実行結果</span></th></tr><tr><td><span>R0</span></td><td><span>0</span></td></tr><tr><td><span>R1</span></td><td><span>15</span></td></tr><tr><td><span>R2</span></td><td><span>1</span></td></tr><tr><td><span>R3</span></td><td><span>0</span></td></tr><tr><td><span>最終PC</span></td><td><span>36</span></td></tr><tr><td><span>実行命令数</span></td><td><span>25</span></td></tr><tr><td><span>メモリ32～33</span></td><td><span>0F 00</span></td></tr><tr><td><span>停止状態</span></td><td><span>HALT</span></td></tr></tbody></table></div><p><span>レジスタR1には、目的とした計算結果15が格納された。</span></p><p><span>メモリにも、リトルエンディアン形式で15が保存された。</span></p><p><span>機械語プログラムの静的な命令数は9である。</span></p><p><span>一方、実際に実行された命令数は25となった。</span></p><p><span>これは、条件分岐によって同じ命令が複数回実行されたためである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>初期化       : <span style="color: rgb(147, 64, 14);">3</span>命令
+
+ループ       : <span style="color: rgb(147, 64, 14);">4</span>命令 × <span style="color: rgb(147, 64, 14);">5</span>回
+
+保存と停止   : <span style="color: rgb(147, 64, 14);">2</span>命令
+
+合計         : <span style="color: rgb(147, 64, 14);">25</span>命令</code></pre></div><p><span>ファイルに含まれる命令数と、実際に実行される命令数は異なる。</span></p><p><span>この違いは、プログラムの静的解析と動的解析を区別する際にも重要となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. 実行トレースから内部状態を観測する</span></h2><p><span>今回の仮想CPUでは、命令実行後の状態をtraceへ記録している。</span></p><p><span>実際に取得された25件の実行トレースから、ループ部分の主要な状態を抜粋する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>PC   Opcode   Registers        Zero
+
+<span style="color: rgb(147, 64, 14);">12</span>   <span style="color: rgb(147, 64, 14);">02</span>       (<span style="color: rgb(147, 64, 14);">5</span>,  <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">16</span>   <span style="color: rgb(147, 64, 14);">03</span>       (<span style="color: rgb(147, 64, 14);">4</span>,  <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+
+<span style="color: rgb(147, 64, 14);">12</span>   <span style="color: rgb(147, 64, 14);">02</span>       (<span style="color: rgb(147, 64, 14);">4</span>,  <span style="color: rgb(147, 64, 14);">9</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">16</span>   <span style="color: rgb(147, 64, 14);">03</span>       (<span style="color: rgb(147, 64, 14);">3</span>,  <span style="color: rgb(147, 64, 14);">9</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+
+<span style="color: rgb(147, 64, 14);">12</span>   <span style="color: rgb(147, 64, 14);">02</span>       (<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">16</span>   <span style="color: rgb(147, 64, 14);">03</span>       (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+
+<span style="color: rgb(147, 64, 14);">12</span>   <span style="color: rgb(147, 64, 14);">02</span>       (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">14</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">16</span>   <span style="color: rgb(147, 64, 14);">03</span>       (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">14</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+
+<span style="color: rgb(147, 64, 14);">12</span>   <span style="color: rgb(147, 64, 14);">02</span>       (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">16</span>   <span style="color: rgb(147, 64, 14);">03</span>       (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">20</span>   <span style="color: rgb(147, 64, 14);">04</span>       (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">True</span>
+<span style="color: rgb(147, 64, 14);">24</span>   <span style="color: rgb(147, 64, 14);">08</span>       (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">True</span>
+<span style="color: rgb(147, 64, 14);">28</span>   <span style="color: rgb(147, 64, 14);">06</span>       (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">True</span>
+<span style="color: rgb(147, 64, 14);">32</span>   FF       (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">15</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)   <span style="color: rgb(92, 42, 133);">True</span></code></pre></div><p><span>このトレースは、実行結果を読みやすく整形したものである。</span></p><p><span>レジスタR0が減少し、R1が増加する過程を確認できる。</span></p><p><span>特に注目すべき点は、R0が0になった直後にはZero FlagがまだFalseであることである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>PC <span style="color: rgb(147, 64, 14);">16</span> : R0 = <span style="color: rgb(147, 64, 14);">0</span>、Zero = <span style="color: rgb(92, 42, 133);">False</span>
+
+PC <span style="color: rgb(147, 64, 14);">20</span> : R0 = <span style="color: rgb(147, 64, 14);">0</span>、Zero = <span style="color: rgb(92, 42, 133);">True</span></code></pre></div><p><span>今回の命令セットでは、SUB命令はZero Flagを更新しない。</span></p><p><span>CMP命令だけがZero Flagを更新する。</span></p><p><span>したがって、レジスタの値が0であることと、Zero Flagが設定されていることは同じではない。</span></p><p><span>フラグは、特定の命令によって更新される独立した内部状態である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 条件分岐はどのように成立するのか</span></h2><p><span>今回のループは、以下の三つの処理によって構成されている。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>SUB R0, R2
+
+CMP R0, <span style="color: rgb(147, 64, 14);">0</span>
+
+JNZ <span style="color: rgb(147, 64, 14);">12</span></code></pre></div><p><span>SUBによってR0を減少させる。</span></p><p><span>CMPによってR0が0であるかを評価する。</span></p><p><span>JNZによって、Zero Flagが偽の場合にプログラムカウンターを12へ変更する。</span></p><p><span>高級言語では、同様の処理を以下のように記述できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">while</span> r0 != <span style="color: rgb(147, 64, 14);">0</span>:
+    r1 += r0
+    r0 -= <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>しかし、機械語には、今回のISAにおけるwhileという命令は存在しない。</span></p><p><span>比較、状態更新、条件分岐の組み合わせによって、繰り返し処理が実現されている。</span></p><p><span>第4回で研究した機械語からの制御フロー復元は、この関係を逆方向から解析するものであった。</span></p><p><span>今回は、制御フローが成立する機構そのものを実装したことになる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. コード領域とデータ領域</span></h2><p><span>今回の仮想CPUでは、機械語とデータメモリを別々に管理している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>self.code = bytes(code)
+
+self.mem = bytearray(<span style="color: rgb(147, 64, 14);">256</span>)</code></pre></div><p><span>コード領域はPythonのbytes型で保持する。</span></p><p><span>データメモリはbytearray型で保持する。</span></p><p><span>LOADとSTOREはデータメモリだけを対象とする。</span></p><p><span>この設計では、通常のゲスト命令によってコード領域を書き換えることはできない。</span></p><p><span>命令用の記憶領域とデータ用の記憶領域を分離するという点で、ハーバードアーキテクチャ的な構成となっている。</span></p><p><span>一方、命令とデータを同じアドレス空間に配置する構成も存在する。</span></p><p><span>実際のCPUでは、命令キャッシュとデータキャッシュが分離されていても、アーキテクチャ上は共通のアドレス空間を使用する場合がある。</span></p><p><span>コードとデータの分離は、CPU内部の物理的な構造だけでなく、命令セット、メモリ保護、実行権限などにも関係する。</span></p><p><span>なお、今回の分離は研究用CPUの仕様であり、Pythonホスト側からの変更を防止するセキュリティ境界ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. メモリアクセスとバイトオーダー</span></h2><p><span>STORE命令では、16ビットのレジスタ値を二つのバイトへ変換してメモリへ格納する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>struct.pack_into(
+    <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, self.mem, imm, self.r[a]
+)</code></pre></div><p><span>Hは符号なし16ビット整数を表す。</span></p><p><span>先頭の記号はリトルエンディアンを指定する。</span></p><p><span>例えば、レジスタに0x1234が格納されている場合、メモリ上では以下の順序となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Address <span style="color: rgb(147, 64, 14);">32</span> : <span style="color: rgb(147, 64, 14);">34</span>
+
+Address <span style="color: rgb(147, 64, 14);">33</span> : <span style="color: rgb(147, 64, 14);">12</span></code></pre></div><p><span>LOAD命令は、この二つのバイトを読み込み、16ビット整数へ復元する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>struct.unpack_from(
+    <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, self.mem, imm
+)[<span style="color: rgb(147, 64, 14);">0</span>]</code></pre></div><p><span>第2回では、未知のファイル形式を解析する際にバイトオーダーを研究した。</span></p><p><span>今回は、バイトオーダーを決定する側の機構を実装している。</span></p><p><span>バイナリ解析で観測されるデータ構造は、命令セット、ABI、ファイル仕様、プログラムの実装などによって形成される。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. 仮想CPUの境界条件を検証する</span></h2><p><span>計算結果が正しいことだけでは、仮想CPUの実装が正しいとは限らない。</span></p><p><span>定義した命令セットの境界条件についても検証する必要がある。</span></p><p><span>以下をtest_cpu.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> ncpu <span style="color: rgb(92, 42, 133);">import</span> CPU, ins
+
+
+tests = [
+
+    (
+        <span style="color: rgb(36, 96, 59);">"wrap"</span>,
+        ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">255</span>, <span style="color: rgb(147, 64, 14);">255</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">255</span>)
+    ),
+
+    (
+        <span style="color: rgb(36, 96, 59);">"load"</span>,
+        ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">52</span>, <span style="color: rgb(147, 64, 14);">18</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">32</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">32</span>)
+        + ins(<span style="color: rgb(147, 64, 14);">255</span>)
+    ),
+
+    (<span style="color: rgb(36, 96, 59);">"bad_opcode"</span>, ins(<span style="color: rgb(147, 64, 14);">99</span>)),
+
+    (<span style="color: rgb(36, 96, 59);">"bad_register"</span>, ins(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">4</span>)),
+
+    (<span style="color: rgb(36, 96, 59);">"bad_address"</span>, ins(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">255</span>)),
+
+    (<span style="color: rgb(36, 96, 59);">"bad_target"</span>, ins(<span style="color: rgb(147, 64, 14);">7</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">2</span>)),
+
+    (<span style="color: rgb(36, 96, 59);">"loop"</span>, ins(<span style="color: rgb(147, 64, 14);">7</span>))
+
+]
+
+
+<span style="color: rgb(92, 42, 133);">for</span> name, program <span style="color: rgb(92, 42, 133);">in</span> tests:
+
+    v = CPU(program)
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+
+        v.run(<span style="color: rgb(147, 64, 14);">20</span>)
+
+        <span style="color: rgb(92, 42, 133);">print</span>(name, v.r)
+
+    <span style="color: rgb(92, 42, 133);">except</span> (ValueError, RuntimeError) as e:
+
+        <span style="color: rgb(92, 42, 133);">print</span>(name, str(e))</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py test_cpu.py</code></pre></div><p><span>今回、これら七種類のテストケースも実際に実行した。</span></p><p><span>取得された結果は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>wrap [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>]
+
+load [<span style="color: rgb(147, 64, 14);">4660</span>, <span style="color: rgb(147, 64, 14);">4660</span>, <span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>]
+
+bad_opcode invalid opcode
+
+bad_register invalid register
+
+bad_address invalid address
+
+bad_target invalid target
+
+loop step limit</code></pre></div><p><span>16ビット演算の桁あふれ、メモリへの書き込みと読み込み、不正な命令、不正なレジスタ、不正なアドレス、不正な分岐先、実行命令数の上限について、それぞれ確認できた。</span></p><p><span>ただし、この七種類のテストによって、命令セット全体の正しさが証明されたわけではない。</span></p><p><span>今回のテストは、選択した境界条件に対する動作確認である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. 不正な命令を処理するということ</span></h2><p><span>今回の仮想CPUに、以下の命令を与えた。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">63</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>0x63は10進数の99である。</span></p><p><span>今回のISAでは定義されていないOpcodeとなる。</span></p><p><span>実行結果は以下であった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>bad_opcode invalid opcode</code></pre></div><p><span>不正な命令を検出することも、CPUの動作仕様の一部である。</span></p><p><span>実際のx86系CPUでは、特定の不正な命令に対してInvalid Opcode Exceptionが発生する。</span></p><p><span>RISC-VにもIllegal Instructionに関する例外処理が定義されている。</span></p><p><span>今回の仮想CPUでは、これらに相当する詳細な例外処理機構を実装していない。</span></p><p><span>代わりにPythonの例外によって命令実行を停止する。</span></p><p><span>実際の計算機を再現するためには、正常な命令の意味だけでなく、異常な入力に対する動作についても仕様化する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. アドレス空間の境界</span></h2><p><span>今回のデータメモリは256バイトである。</span></p><p><span>有効なバイトアドレスは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> ～ <span style="color: rgb(147, 64, 14);">255</span></code></pre></div><p><span>しかし、LOADとSTOREは16ビット、つまり2バイトを対象とする。</span></p><p><span>したがって、最後のバイトアドレス255から16ビット値を読み込むことはできない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Address <span style="color: rgb(147, 64, 14);">255</span> : 存在する
+
+Address <span style="color: rgb(147, 64, 14);">256</span> : 存在しない</code></pre></div><p><span>今回の実験では、アドレス255を指定したLOAD命令に対して、以下の結果が得られた。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>bad_address invalid address</code></pre></div><p><span>アドレス自体が有効な範囲に存在することと、そのアドレスから必要なデータ全体へアクセスできることは異なる。</span></p><p><span>第5回の入力検証や第8回のメモリ解析でも、この区別が重要であった。</span></p><p><span>今回は、メモリアクセスを実行する側の機構として、その境界条件を実装している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>21. 命令境界と分岐先</span></h2><p><span>今回の命令長は固定4バイトである。</span></p><p><span>したがって、正常な命令開始位置は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">16</span>, ...</code></pre></div><p><span>今回の実験では、アドレス2への無条件分岐を試した。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>JMP <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>結果は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>bad_target invalid target</code></pre></div><p><span>今回のISAでは、4バイト境界に存在しない分岐先を拒否する。</span></p><p><span>ただし、これはすべてのCPUに共通する仕様ではない。</span></p><p><span>例えば、x86-64では可変長命令が使用される。</span></p><p><span>命令開始位置が常に固定幅で整列しているわけではない。</span></p><p><span>あるバイト位置から命令をデコードした場合と、別の位置からデコードした場合とでは、異なる命令列が得られる可能性がある。</span></p><p><span>一方、固定長命令を中心とするISAでは、命令の境界や整列に関する規則が異なる。</span></p><p><span>命令デコーダーを構築する際には、対象ISAの命令長と整列規則を理解する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>22. 無限ループと実行予算</span></h2><p><span>以下の機械語を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">07</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>これは、アドレス0へ分岐する命令である。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code><span style="color: rgb(147, 64, 14);">00</span>: JMP <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>このプログラムにはHALT命令が存在しない。</span></p><p><span>命令実行を続ける限り、同じ命令が繰り返し実行される。</span></p><p><span>今回の仮想CPUでは、run関数に実行命令数の上限を設定している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>cpu.run(limit=<span style="color: rgb(147, 64, 14);">20</span>)</code></pre></div><p><span>実際のテスト結果は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>loop step limit</code></pre></div><p><span>これは、プログラムが無限ループすることを数学的に判定した結果ではない。</span></p><p><span>設定された20命令の範囲内で、停止しなかったことを検出した結果である。</span></p><p><span>任意のプログラムが最終的に停止するかどうかを一般的に判定する問題には、停止問題という計算理論上の限界が存在する。</span></p><p><span>今回の実行上限は、その問題を解決するものではない。</span></p><p><span>解析処理が無制限に継続することを防ぐための、実行予算の管理機構である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>23. 仮想CPUとデバッガの関係</span></h2><p><span>今回のCPUにはstep関数が存在する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>cpu.step()</code></pre></div><p><span>この関数を一回呼び出すことで、一命令だけ実行できる。</span></p><p><span>その後、内部状態を取得できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">print</span>(cpu.pc)
+<span style="color: rgb(92, 42, 133);">print</span>(cpu.r)
+<span style="color: rgb(92, 42, 133);">print</span>(cpu.z)</code></pre></div><p><span>これは、デバッガのシングルステップ実行と概念的に共通している。</span></p><p><span>仮想CPUの内部へ観測機構を組み込めば、以下の機能を実装できる。</span></p><ul><li><p><span>特定のアドレスに到達した場合の停止</span></p></li><li><p><span>レジスタ値の変化の記録</span></p></li><li><p><span>特定のメモリアドレスへのアクセスの検出</span></p></li><li><p><span>命令実行回数の集計</span></p></li><li><p><span>条件を満たした場合の停止</span></p></li><li><p><span>実行前後の状態の比較</span></p></li></ul><p><span>実際のCPU上で動作するデバッガでは、ハードウェアのデバッグ機構、OSのデバッグAPI、ブレークポイント命令などを使用する。</span></p><p><span>一方、ソフトウェアエミュレーターでは、命令実行機構そのものに観測処理を追加できる。</span></p><p><span>この違いによって、観測可能な情報の範囲が変化する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>24. スナップショットと実行状態の復元</span></h2><p><span>仮想CPUの状態を保存できれば、特定の時点から実行を再開できる可能性がある。</span></p><p><span>今回の計算機について、保存すべき主要な状態を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Code
+
+Registers
+
+Program Counter
+
+Zero Flag
+
+Data Memory
+
+Halted State</code></pre></div><p><span>これらを複製し、後から復元することで、同じ内部状態から異なる実験を開始できる。</span></p><p><span>例えば、以下のような研究が可能となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>初期状態
+    ↓
+特定の命令まで実行
+    ↓
+スナップショットを保存
+    ↓
+ ┌──┴──┐
+実験A   実験B</code></pre></div><p><span>同じ状態から複数の実験を開始できるため、初期状態の違いによる影響を抑えられる。</span></p><p><span>ただし、実際の計算機では、CPUとメモリだけを保存すれば十分とは限らない。</span></p><p><span>外部デバイス、タイマー、割り込み、ネットワーク、ファイル、乱数生成器などの状態も関係する。</span></p><p><span>決定的な再実行を実現するためには、実行結果へ影響する状態をどこまで保存する必要があるのかを明確にする必要がある。</span></p><p><span>今回の仮想CPUには外部入出力が存在しないため、実行状態を比較的単純に定義できる。</span></p><p><span>スナップショット機構そのものは、今回の実装には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>25. インタープリターの実行コスト</span></h2><p><span>今回の仮想CPUでは、ゲスト命令を一つ実行するたびに、Python側で複数の処理が発生する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ゲスト命令の取得
+       ↓
+Pythonによるバイト列の処理
+       ↓
+Opcodeの判定
+       ↓
+Pythonによる演算
+       ↓
+仮想レジスタの更新
+       ↓
+トレースの記録</code></pre></div><p><span>ゲスト側の加算命令が一命令であっても、ホスト側では多数の処理が実行される。</span></p><p><span>このため、逐次解釈方式では、物理CPUによる直接実行と比較して大きなオーバーヘッドが発生する場合がある。</span></p><p><span>さらに、今回の実装では命令ごとにトレースを記録している。</span></p><p><span>実行命令数が増加すれば、トレース用のメモリ使用量も増加する。</span></p><p><span>詳細な観測能力と実行性能の間には、設計上のトレードオフが存在する。</span></p><p><span>エミュレーターでは、命令デコードのキャッシュ、命令ディスパッチの最適化、基本ブロック単位の実行などによって、処理コストを削減する方法が研究されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>26. 動的バイナリ変換</span></h2><p><span>逐次解釈方式では、同じ命令列を繰り返し実行する場合にも、その都度命令を解釈する。</span></p><p><span>今回のプログラムでは、以下の四命令が五回実行された。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>ADD R1, R0
+SUB R0, R2
+CMP R0, <span style="color: rgb(147, 64, 14);">0</span>
+JNZ <span style="color: rgb(147, 64, 14);">12</span></code></pre></div><p><span>この命令列を毎回デコードする代わりに、最初の実行時に別の実行形式へ変換し、変換結果を再利用する方法が存在する。</span></p><p><span>動的バイナリ変換（Dynamic Binary Translation）である。</span></p><p><span>概念的には以下の処理を行う。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Guest Machine Code
+         ↓
+Instruction Decoder
+         ↓
+Intermediate Representation
+         ↓
+Optimization
+         ↓
+Host Machine Code
+         ↓
+Translation Cache</code></pre></div><p><span>変換済みのコードをキャッシュすることで、同じ命令列を繰り返し実行する際のデコードやディスパッチのコストを削減できる。</span></p><p><span>QEMUのTCG（Tiny Code Generator）は、このような動的変換を実現する代表的な技術の一つである。</span></p><p><span>ただし、動的バイナリ変換には追加の問題が存在する。</span></p><p><span>ゲストコードが書き換えられた場合、以前に生成した変換結果が正しくなくなる可能性がある。</span></p><p><span>例外や割り込みが発生した場合には、ゲスト側の命令位置と内部状態を適切に再現する必要がある。</span></p><p><span>また、ゲストとホストの整数幅、フラグ、メモリモデルなどが異なる場合、その違いを変換処理によって吸収する必要がある。</span></p><p><span>今回の仮想CPUでは動的バイナリ変換を実装していない。</span></p><p><span>逐次解釈方式を基礎として、その次の実装段階に位置する技術である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>27. 実行環境を再現するために必要なもの</span></h2><p><span>今回の仮想CPUでは、独自の機械語プログラムを実行できるようになった。</span></p><p><span>しかし、CPUの命令セットを実装しただけで、既存のオペレーティングシステムやアプリケーションを実行できるわけではない。</span></p><p><span>実際のソフトウェアは、命令セット以外にも多くの機構へ依存している。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Application
+     ↓
+Runtime / Library
+     ↓
+Operating System
+     ↓
+System Call Interface
+     ↓
+CPU / Memory / Devices</code></pre></div><p><span>既存のアプリケーションを実行するためには、実行形式の読み込み、ABI、ライブラリ、システムコールなどへの対応が必要となる場合がある。</span></p><p><span>OS全体を起動する場合には、さらに割り込み、タイマー、メモリ管理機構、ストレージ、デバイスなどの再現が必要となる。</span></p><p><span>どこまで再現する必要があるのかは、実行対象によって決まる。</span></p><p><span>単一の演算関数を解析する場合と、OS全体を起動する場合では、必要な実行環境が大きく異なる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-28" name="nekojiro-jump-28"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>28. ユーザーモードエミュレーションとシステムエミュレーション</span></h2><p><span>エミュレーションの対象範囲によって、実装方式を区別できる。</span></p><h3><span>User-mode Emulation</span></h3><p><span>主としてユーザー空間のプログラムを実行する。</span></p><p><span>対象の機械語を解釈または変換し、必要に応じてシステムコールをホスト環境へ対応付ける。</span></p><p><span>ゲストOS全体を再現する必要がない場合がある。</span></p><h3><span>Full-system Emulation</span></h3><p><span>CPU、メモリ、割り込み、デバイスなどを含む計算機全体を再現する。</span></p><p><span>ゲストOSを起動し、その上でアプリケーションを実行する構成が可能となる。</span></p><h3><span>Function-level Emulation</span></h3><p><span>特定の関数や命令列を実行するために必要な範囲だけを再現する。</span></p><p><span>レジスタ、スタック、コード領域、必要なデータ領域などを設定して実行する。</span></p><p><span>研究対象によっては、計算機全体を再現するよりも、必要な部分だけを実装する方が効率的である。</span></p><p><span>重要なのは、再現する範囲と、取得した結果が成立する範囲を一致させることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-29" name="nekojiro-jump-29"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>29. エミュレーターの正しさを検証する</span></h2><p><span>エミュレーターは、解析対象の動作を再現するための道具である。</span></p><p><span>しかし、その道具自体に誤りが存在する場合、解析結果にも誤りが生じる。</span></p><p><span>例えば、符号なし比較命令を符号付き比較として実装してしまった場合、特定の入力に対して実際のCPUとは異なる分岐が発生する。</span></p><p><span>整数の桁あふれ、シフト演算、例外処理、フラグ更新などにも同様の問題が存在する。</span></p><p><span>この問題に対して、差分テストを適用できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>同じ初期状態
+       ↓
+同じ命令列
+       ↓
+ ┌─────┴─────┐
+実際のCPU   Emulator
+     ↓          ↓
+ 最終状態     最終状態
+     └────┬────┘
+          ↓
+       状態比較</code></pre></div><p><span>比較対象には、レジスタ、フラグ、メモリ、例外などが含まれる。</span></p><p><span>ただし、未定義の動作や実装依存の動作については、単純に結果が異なることだけで誤りと判断できない。</span></p><p><span>比較する状態の範囲と、ISAによって保証される性質を明確にする必要がある。</span></p><p><span>今回のNCPU-16には、比較対象となる実在のCPUが存在しない。</span></p><p><span>そのため、定義した仕様から期待される状態を求め、実装結果と比較する方式を採用した。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-30" name="nekojiro-jump-30"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>30. 実際の研究に使用される技術</span></h2><p><span>エミュレーションや命令実行に関係する代表的な公開技術には、以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>主な用途</span></th></tr><tr><td><span>QEMU</span></td><td><span>システムおよびユーザーモードエミュレーション</span></td></tr><tr><td><span>Unicorn Engine</span></td><td><span>CPU命令列のエミュレーション</span></td></tr><tr><td><span>Bochs</span></td><td><span>x86系計算機のエミュレーション</span></td></tr><tr><td><span>gem5</span></td><td><span>コンピューターアーキテクチャの研究用シミュレーション</span></td></tr><tr><td><span>Ghidra P-code</span></td><td><span>機械語の中間表現とエミュレーション</span></td></tr><tr><td><span>Spike</span></td><td><span>RISC-V ISAの機能シミュレーション</span></td></tr><tr><td><span>Renode</span></td><td><span>組み込みシステムやデバイスのシミュレーション</span></td></tr></tbody></table></div><p><span>これらの技術は、すべて同じ目的で設計されているわけではない。</span></p><p><span>命令列の意味を再現することを重視する技術もあれば、計算機全体の動作や性能特性の研究を重視する技術もある。</span></p><p><span>研究対象に応じて、必要な再現精度、観測機能、対応ISA、外部デバイスの扱いなどを比較する必要がある。</span></p><p><span>今回のNCPU-16は、それらの技術の内部で行われている命令解釈の基本構造を理解するための実験モデルである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-31" name="nekojiro-jump-31"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>31. 実践研究：仮想CPUの拡張</span></h2><p><span>今回の実装を基礎として、以下の研究へ発展させることができる。</span></p><h3><span>課題1：スタックの実装</span></h3><p><span>スタックポインターを追加する。</span></p><p><span>PUSHとPOP命令を定義し、メモリ上で値の保存と復元を実現する。</span></p><p><span>さらにCALLとRET命令を実装することで、関数呼び出しの仕組みを研究できる。</span></p><h3><span>課題2：フラグレジスタの拡張</span></h3><p><span>Zero Flagに加え、Carry Flag、Sign Flag、Overflow Flagなどを実装する。</span></p><p><span>同じビット列を符号付き整数と符号なし整数として解釈した場合の違いを確認する。</span></p><h3><span>課題3：アセンブラーの構築</span></h3><p><span>以下のようなテキスト形式を読み込む。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>MOVI R0, <span style="color: rgb(147, 64, 14);">5</span>
+MOVI R1, <span style="color: rgb(147, 64, 14);">10</span>
+ADD R0, R1
+HALT</code></pre></div><p><span>これを独自の機械語へ変換する。</span></p><p><span>ラベルの解決、オペランドの検証、即値の範囲検査などを実装することで、アセンブラーの基本構造を研究できる。</span></p><h3><span>課題4：逆アセンブラーの構築</span></h3><p><span>機械語のバイト列を読み込み、アセンブリ表現へ変換する。</span></p><p><span>アセンブラーと逆アセンブラーを組み合わせることで、命令表現の変換と、その非一意性について研究できる。</span></p><h3><span>課題5：メモリアクセストレース</span></h3><p><span>LOADとSTOREの実行時に、アドレス、データ幅、読み書きされた値を記録する。</span></p><p><span>レジスタの変化だけでなく、メモリ上のデータの寿命や依存関係を解析できるようにする。</span></p><p><span>これらは追加研究課題であり、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-32" name="nekojiro-jump-32"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>32. これまでの研究との接続</span></h2><p><span>今回の研究は、これまで扱ってきた複数の技術を、命令実行環境という観点から接続するものである。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>研究対象</span></th><th><span>今回との関係</span></th></tr><tr><td><span>第1回：動的解析</span></td><td><span>命令実行時の内部状態の観測</span></td></tr><tr><td><span>第2回：バイナリ解析</span></td><td><span>命令形式とバイト列の解釈</span></td></tr><tr><td><span>第4回：機械語解析</span></td><td><span>命令の意味と制御フロー</span></td></tr><tr><td><span>第5回：ファジング</span></td><td><span>不正な命令や境界条件の検証</span></td></tr><tr><td><span>第6回：情報フロー解析</span></td><td><span>レジスタとメモリの依存関係</span></td></tr><tr><td><span>第8回：メモリ解析</span></td><td><span>アドレス空間とデータの配置</span></td></tr><tr><td><span>第12回：仮想化</span></td><td><span>実行環境の抽象化</span></td></tr><tr><td><span>第20回：形式検証</span></td><td><span>命令の意味と実装の整合性</span></td></tr><tr><td><span>第37回：投機的実行</span></td><td><span>アーキテクチャと内部実装の区別</span></td></tr><tr><td><span>第38回：統計的推論</span></td><td><span>観測可能な内部状態</span></td></tr><tr><td><span>第39回：オートマトン学習</span></td><td><span>状態遷移規則の表現</span></td></tr><tr><td><span>第40回：エミュレーション</span></td><td><span>命令実行環境そのものの構築</span></td></tr></tbody></table></div><p><span>これまでの研究では、既存のコンピューターを解析対象として使用することが多かった。</span></p><p><span>今回の研究では、そのコンピューターの基本的な動作原理を、自ら定義した命令セットと状態遷移機構によって再構成した。</span></p><p><span>これによって、命令実行時に何が起きるのかを観測するだけでなく、その現象を発生させる機構についても研究できるようになった。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-33" name="nekojiro-jump-33"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>33. 実行環境を所有するという研究方法</span></h2><p><span>通常、プログラムの解析では、対象となるプログラムが既存の実行環境上で動作する。</span></p><p><span>解析者は、その環境から取得可能な情報を使用して内部構造を推定する。</span></p><p><span>一方、エミュレーションでは、実行環境の一部または全体を研究者自身が構築できる。</span></p><p><span>命令を一つずつ実行する。</span></p><p><span>レジスタの変化をすべて記録する。</span></p><p><span>メモリアクセスを観測する。</span></p><p><span>特定の状態で実行を停止する。</span></p><p><span>同じ初期状態から実験を繰り返す。</span></p><p><span>これらの操作を、実行機構そのものへ組み込める。</span></p><p><span>今回の研究では、九種類の命令を定義し、36バイトの機械語プログラムを実行した。</span></p><p><span>25回の命令実行を経て、計算結果15をレジスタとメモリへ格納することができた。</span></p><p><span>さらに、不正な命令やアドレス、整数の桁あふれ、実行命令数の上限についても、実際の動作を確認した。</span></p><p><span>もちろん、この仮想CPUは既存の高性能CPUと比較すれば極めて単純なものである。</span></p><p><span>パイプライン、キャッシュ、割り込み、仮想メモリ、特権レベル、並行処理などは実装されていない。</span></p><p><span>しかし、命令セットを定義し、その意味を実装することで、機械語プログラムを実行する計算環境を構築できるという基本原理は確認できた。</span></p><p><span>既存の計算機上でプログラムを解析する能力。</span></p><p><span>計算機の動作をモデル化する能力。</span></p><p><span>そして、そのモデルを実行可能な機構として構築する能力。</span></p><p><span>これらを接続することで、解析対象だけでなく、解析対象が存在する環境そのものを研究できるようになる。</span></p><p><span>それが、今回の研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-34" name="nekojiro-jump-34"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Linux</span></p></li><li><p><span>Python 3.13.5</span></p></li><li><p><span>Python標準ライブラリ</span></p></li><li><p><span>struct</span></p></li><li><p><span>platform</span></p></li></ul><p><span>実際に実行した主要実験：</span></p><ul><li><p><span>独自の16ビット仮想CPUの実装</span></p></li><li><p><span>九種類の命令のデコードと実行</span></p></li><li><p><span>条件分岐によるループ処理</span></p></li><li><p><span>レジスタ状態の記録</span></p></li><li><p><span>データメモリへの読み書き</span></p></li><li><p><span>16ビット整数の桁あふれ</span></p></li><li><p><span>不正なOpcodeの検出</span></p></li><li><p><span>不正なレジスタ番号の検出</span></p></li><li><p><span>メモリアクセスの境界検査</span></p></li><li><p><span>分岐先の整列検査</span></p></li><li><p><span>実行命令数の上限による停止</span></p></li></ul><p><span>主要な実行結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>NCPU-<span style="color: rgb(147, 64, 14);">16</span>
+
+Program Size       : <span style="color: rgb(147, 64, 14);">36</span> bytes
+Static Instructions: <span style="color: rgb(147, 64, 14);">9</span>
+Executed Instructions: <span style="color: rgb(147, 64, 14);">25</span>
+
+Final Registers:
+
+R0 = <span style="color: rgb(147, 64, 14);">0</span>
+R1 = <span style="color: rgb(147, 64, 14);">15</span>
+R2 = <span style="color: rgb(147, 64, 14);">1</span>
+R3 = <span style="color: rgb(147, 64, 14);">0</span>
+
+Final PC = <span style="color: rgb(147, 64, 14);">36</span>
+
+Memory[<span style="color: rgb(147, 64, 14);">32</span>:<span style="color: rgb(147, 64, 14);">34</span>] = 0F <span style="color: rgb(147, 64, 14);">00</span></code></pre></div><p><span>追加テストの実行結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Integer Wraparound : <span style="color: rgb(147, 64, 14);">65535</span> + <span style="color: rgb(147, 64, 14);">1</span> → <span style="color: rgb(147, 64, 14);">0</span>
+
+Memory Roundtrip   : <span style="color: rgb(147, 64, 14);">4660</span> → <span style="color: rgb(147, 64, 14);">4660</span>
+
+Invalid Opcode     : Rejected
+
+Invalid Register   : Rejected
+
+Invalid Address    : Rejected
+
+Invalid Target     : Rejected
+
+Execution Budget   : Enforced</code></pre></div><p><span>今回の主要な仮想CPUと七種類の追加テストは、一つのPythonスクリプトへまとめて実際に実行した。</span></p><p><span>記事掲載用には、仮想CPU本体、実行プログラム、テストプログラムの三つへ分割している。</span></p><p><span>分割後の各ファイルについては個別に再実行していない。</span></p><p><span>また、今回の実装は命令の機能的な意味を再現するものであり、物理CPUの回路、実行時間、消費電力、キャッシュ動作などを再現するものではない。</span></p><p><span>実行命令数の上限も、Pythonプロセス全体に対する完全な資源制限やセキュリティ隔離を提供するものではない。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-35" name="nekojiro-jump-35"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><h3><span>QEMU — TCG Intermediate Representation</span></h3><p><span>動的バイナリ変換に使用される中間表現と命令処理に関する技術資料。</span></p><p><a href="https://www.qemu.org/docs/master/devel/tcg-ops.html" rel="noopener noreferrer"><span>https://www.qemu.org/docs/master/devel/tcg-ops.html</span></a></p><h3><span>QEMU Documentation</span></h3><p><span>システムエミュレーション、ユーザーモードエミュレーションなどに関する公式資料。</span></p><p><a href="https://www.qemu.org/docs/master/" rel="noopener noreferrer"><span>https://www.qemu.org/docs/master/</span></a></p><h3><span>Unicorn Engine</span></h3><p><span>複数のCPUアーキテクチャに対応する命令エミュレーションフレームワーク。</span></p><p><a href="https://www.unicorn-engine.org/" rel="noopener noreferrer"><span>https://www.unicorn-engine.org/</span></a></p><h3><span>Bochs</span></h3><p><span>x86系コンピューターのエミュレーションに関する公開プロジェクト。</span></p><p><a href="https://bochs.sourceforge.io/" rel="noopener noreferrer"><span>https://bochs.sourceforge.io/</span></a></p><h3><span>gem5</span></h3><p><span>コンピューターアーキテクチャと計算機システムの研究用シミュレーション基盤。</span></p><p><a href="https://www.gem5.org/" rel="noopener noreferrer"><span>https://www.gem5.org/</span></a></p><h3><span>RISC-V Technical Specifications</span></h3><p><span>命令セットアーキテクチャや特権アーキテクチャに関する公開仕様。</span></p><p><a href="https://riscv.org/technical/specifications/" rel="noopener noreferrer"><span>https://riscv.org/technical/specifications/</span></a></p><h3><span>Spike — RISC-V ISA Simulator</span></h3><p><span>RISC-V命令セットの機能的なシミュレーションを実装した公開プロジェクト。</span></p><p><a href="https://github.com/riscv-software-src/riscv-isa-sim" rel="noopener noreferrer"><span>https://github.com/riscv-software-src/riscv-isa-sim</span></a></p><h3><span>Ghidra</span></h3><p><span>機械語解析、中間表現、デコンパイル、エミュレーション機能などを備えたリバースエンジニアリングフレームワーク。</span></p><p><a href="https://github.com/NationalSecurityAgency/ghidra" rel="noopener noreferrer"><span>https://github.com/NationalSecurityAgency/ghidra</span></a></p><h3><span>Renode</span></h3><p><span>組み込みシステムとハードウェアプラットフォームのシミュレーション基盤。</span></p><p><a href="https://renode.io/" rel="noopener noreferrer"><span>https://renode.io/</span></a></p><h3><span>Intel — Software Developer Manuals</span></h3><p><span>x86およびIntel 64アーキテクチャの命令セット、例外、システムプログラミングに関する技術資料。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html</span></a></p><h3><span>Python — struct</span></h3><p><span>バイナリデータと整数表現の相互変換に使用した標準ライブラリの公式資料。</span></p><p><a href="https://docs.python.org/3/library/struct.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/struct.html</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
