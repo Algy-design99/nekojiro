@@ -1,0 +1,555 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第36回】複数のCPUコアはなぜ同じメモリを矛盾なく扱えるのか ―― キャッシュコヒーレンスとMESIプロトコルから分散状態管理を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796504448000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第36回】複数のCPUコアはなぜ同じメモリを矛盾なく扱えるのか ―― キャッシュコヒーレンスとMESIプロトコルから分散状態管理を解析する"><meta property="og:description" content="コンピューターにおいて、データの複製は処理性能を向上させるための基本的な技術である。 CPUキャッシュ、データベースのレプリケーション、分散ファイルシステム、Webブラウザーのキャッシュなど、さまざまな技術がデータの複製と再利用によって成立している。 しかし、複製されたデータには"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796504448000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/5/7590cbda-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T21:00:48.000Z">2026/12/05</time><h1 itemprop="headline">【第36回】複数のCPUコアはなぜ同じメモリを矛盾なく扱えるのか ―― キャッシュコヒーレンスとMESIプロトコルから分散状態管理を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/5/7590cbda.png" target="_blank" title="64140b8d-f783-4a39-90c7-a4e0ba6180f2"><img alt="【第36回】複数のCPUコアはなぜ同じメモリを矛盾なく扱えるのか ―― キャッシュコヒーレンスとMESIプロトコルから分散状態管理を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/5/7590cbda-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. 同じデータが複数の場所に存在するという問題</a></li><li><a href="#nekojiro-jump-2">2. キャッシュコヒーレンスは値だけを管理する機構ではない</a></li><li><a href="#nekojiro-jump-3">3. キャッシュラインという管理単位</a></li><li><a href="#nekojiro-jump-4">4. MESIプロトコル</a></li><li><a href="#nekojiro-jump-5">5. Single Writer, Multiple Readersという不変条件</a></li><li><a href="#nekojiro-jump-6">6. 読み出しによる状態遷移</a></li><li><a href="#nekojiro-jump-7">7. 書き込みによる所有権の取得</a></li><li><a href="#nekojiro-jump-8">8. Exclusive状態が存在する理由</a></li><li><a href="#nekojiro-jump-9">9. コヒーレンス通信の種類</a></li><li><a href="#nekojiro-jump-10">10. MESIを状態遷移関数として表現する</a></li><li><a href="#nekojiro-jump-11">11. MESI状態探索プログラムを構築する</a></li><li><a href="#nekojiro-jump-12">12. 正常なMESIモデルの実行結果</a></li><li><a href="#nekojiro-jump-13">13. 無効化処理を破壊すると何が起きるのか</a></li><li><a href="#nekojiro-jump-14">14. なぜ幅優先探索を使用するのか</a></li><li><a href="#nekojiro-jump-15">15. Modified状態のデータはどこから取得されるのか</a></li><li><a href="#nekojiro-jump-16">16. MOESIとMESIFへの拡張</a></li><li><a href="#nekojiro-jump-17">17. False Sharingという性能問題</a></li><li><a href="#nekojiro-jump-18">18. False Sharingをシミュレーションする</a></li><li><a href="#nekojiro-jump-19">19. False Sharingの実行結果</a></li><li><a href="#nekojiro-jump-20">20. データ配置が並行処理の性能を変える</a></li><li><a href="#nekojiro-jump-21">21. 実機でFalse Sharingを研究する</a></li><li><a href="#nekojiro-jump-22">22. ベンチマーク結果を解釈する際の注意点</a></li><li><a href="#nekojiro-jump-23">23. SnoopingとDirectory方式</a></li><li><a href="#nekojiro-jump-24">24. ディレクトリの管理コストを計算する</a></li><li><a href="#nekojiro-jump-25">25. 安定状態だけでは実際のプロトコルを表現できない</a></li><li><a href="#nekojiro-jump-26">26. SafetyとLivenessを分離する</a></li><li><a href="#nekojiro-jump-27">27. キャッシュコヒーレンスとメモリ順序の関係</a></li><li><a href="#nekojiro-jump-28">28. 実践研究：MESIモデルを拡張する</a></li><li><a href="#nekojiro-jump-29">29. 分散状態管理としてのキャッシュコヒーレンス</a></li><li><a href="#nekojiro-jump-30">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-31">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. 同じデータが複数の場所に存在するという問題</span></h2><p><span>コンピューターにおいて、データの複製は処理性能を向上させるための基本的な技術である。</span></p><p><span>CPUキャッシュ、データベースのレプリケーション、分散ファイルシステム、Webブラウザーのキャッシュなど、さまざまな技術がデータの複製と再利用によって成立している。</span></p><p><span>しかし、複製されたデータには共通する問題が存在する。</span></p><p><span>元のデータが変更された場合、複製されたデータをどのように扱うのかという問題である。</span></p><p><span>例えば、二つのCPUコアが同じメモリアドレスから値を取得したとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Shared Memory
+
+X = <span style="color: rgb(147, 64, 14);">100</span>
+
+
+Core <span style="color: rgb(147, 64, 14);">0</span> Cache
+
+X = <span style="color: rgb(147, 64, 14);">100</span>
+
+
+Core <span style="color: rgb(147, 64, 14);">1</span> Cache
+
+X = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>ここでCore 0がXを200へ変更する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> Cache
+
+X = <span style="color: rgb(147, 64, 14);">200</span>
+
+
+Core <span style="color: rgb(147, 64, 14);">1</span> Cache
+
+X = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>二つのキャッシュには、同じメモリアドレスに対応する異なる値が存在することになる。</span></p><p><span>Core 1が古いキャッシュデータを無条件に使用し続ければ、共有メモリを使用するプログラムの整合性は成立しない。</span></p><p><span>一方、すべてのメモリ操作について毎回物理メモリへアクセスすれば、キャッシュによる性能向上の多くが失われる。</span></p><p><span>必要なのは、データの複製を許容しながら、複製間の整合性を管理する機構である。</span></p><p><span>これがキャッシュコヒーレンス（Cache Coherence）である。</span></p><p><span>今回は、代表的なキャッシュコヒーレンスプロトコルであるMESIを状態機械として構築する。</span></p><p><span>さらに、状態探索によって整合性を検証し、特定の状態遷移を破壊した場合にどのような矛盾が発生するのかを解析する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. キャッシュコヒーレンスは値だけを管理する機構ではない</span></h2><p><span>キャッシュコヒーレンスを理解する際には、キャッシュ内に存在する値だけではなく、その値を使用する権利について考える必要がある。</span></p><p><span>例えば、キャッシュ内に100という値が残っていたとしても、その値が現在も有効であるとは限らない。</span></p><p><span>また、複数のCPUコアが同じ値を読み出せる状態であっても、それぞれが独立して値を書き換えられるとは限らない。</span></p><p><span>キャッシュラインには、データとともに状態情報が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cache Line
+
+Tag
+Data
+Coherence State</code></pre></div><p><span>概念的には、以下の情報が管理される。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>情報</span></th><th><span>意味</span></th></tr><tr><td><span>Tag</span></td><td><span>対応するメモリ領域の識別</span></td></tr><tr><td><span>Data</span></td><td><span>キャッシュされているデータ</span></td></tr><tr><td><span>State</span></td><td><span>データの有効性や所有権に関する状態</span></td></tr></tbody></table></div><p><span>実際のキャッシュには、置換制御、エラー検出、その他の管理情報も存在する。</span></p><p><span>今回注目するのは、データを読み出せるのか、書き込めるのか、他のコアと共有しているのかという状態である。</span></p><p><span>この観点から見ると、キャッシュコヒーレンスは単なるデータ同期ではない。</span></p><p><span>複数の処理主体に対して、データへのアクセス権を動的に管理する分散状態管理機構として理解できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. キャッシュラインという管理単位</span></h2><p><span>CPUキャッシュでは、一般に個々の変数ではなく、一定の大きさを持つメモリ領域を単位としてデータを管理する。</span></p><p><span>この単位をキャッシュライン（Cache Line）と呼ぶ。</span></p><p><span>現代の多くのx86プロセッサーでは、キャッシュラインの大きさは64バイトである。</span></p><p><span>ただし、これはすべてのCPUに共通する固定仕様ではない。</span></p><p><span>64バイトのキャッシュラインを仮定した場合、以下のアドレスは同じラインに属する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x1000 ～ 0x103F</code></pre></div><p><span>次のラインは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x1040 ～ 0x107F</code></pre></div><p><span>アドレスAが属するキャッシュラインの先頭は、ラインサイズをLとした場合、次のように計算できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>LineBase = floor(A / L) × L</code></pre></div><p><span>ラインサイズが64バイトの場合、下位6ビットがライン内の位置を表す。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> line_base(address, line_size=<span style="color: rgb(147, 64, 14);">64</span>):
+
+    <span style="color: rgb(92, 42, 133);">return</span> address <span style="color: rgb(86, 102, 91);">// line_size * line_size</span>
+
+
+<span style="color: rgb(92, 42, 133);">print</span>(hex(line_base(0x1008)))
+<span style="color: rgb(92, 42, 133);">print</span>(hex(line_base(0x1030)))
+<span style="color: rgb(92, 42, 133);">print</span>(hex(line_base(0x1048)))</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x1000
+0x1000
+0x1040</code></pre></div><p><span>0x1008と0x1030は異なるアドレスである。</span></p><p><span>しかし、キャッシュコヒーレンスの管理単位としては、同じキャッシュラインに属している。</span></p><p><span>この性質は、後述するFalse Sharingを理解するために重要となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. MESIプロトコル</span></h2><p><span>MESIは、キャッシュラインの状態を四種類に分類する代表的なコヒーレンスプロトコルである。</span></p><p><span>名称は、四つの状態の頭文字から構成されている。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>状態</span></th><th><span>名称</span></th><th><span>意味</span></th></tr><tr><td><span>M</span></td><td><span>Modified</span></td><td><span>排他的に保持する変更済みデータ</span></td></tr><tr><td><span>E</span></td><td><span>Exclusive</span></td><td><span>排他的に保持する未変更データ</span></td></tr><tr><td><span>S</span></td><td><span>Shared</span></td><td><span>他のキャッシュと共有可能な有効データ</span></td></tr><tr><td><span>I</span></td><td><span>Invalid</span></td><td><span>無効なデータ</span></td></tr></tbody></table></div><p><span>ここでいう変更済みとは、下位の記憶階層に対して最新の内容がまだ反映されていない状態を意味する。</span></p><p><span>物理DRAMへの書き戻しだけを指しているわけではない。</span></p><h3><span>Modified</span></h3><p><span>対象のキャッシュラインについて、最新の変更済みデータを排他的に保持している。</span></p><p><span>他の参加キャッシュは、同じラインの有効なコピーを保持していない。</span></p><h3><span>Exclusive</span></h3><p><span>対象のキャッシュラインを排他的に保持しているが、データは変更されていない。</span></p><p><span>他のキャッシュに対する無効化通信を必要とせず、Modifiedへ移行できる。</span></p><h3><span>Shared</span></h3><p><span>対象のキャッシュラインが有効であり、他のキャッシュにも有効なコピーが存在する可能性がある。</span></p><p><span>読み出しは可能であるが、書き込みには排他的な所有権の取得が必要となる。</span></p><h3><span>Invalid</span></h3><p><span>対象のキャッシュラインを有効なデータとして使用できない。</span></p><p><span>物理的に古いデータが残っていたとしても、そのデータを通常のキャッシュヒットとして利用することはできない。</span></p><p><span>MESIでは、データの存在とデータの有効性が分離されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. Single Writer, Multiple Readersという不変条件</span></h2><p><span>キャッシュコヒーレンスの基本的な考え方として、Single Writer, Multiple Readers（SWMR）が存在する。</span></p><p><span>概念的には、同一のメモリ領域について、以下のいずれかの状態を成立させる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>複数の読み出し主体
+
+または
+
+単一の書き込み主体</code></pre></div><p><span>MESIでは、複数のキャッシュがShared状態を持つことができる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> : S
+
+Core <span style="color: rgb(147, 64, 14);">1</span> : S</code></pre></div><p><span>一方、あるキャッシュがModified状態を持つ場合、他の参加キャッシュはInvalidでなければならない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> : M
+
+Core <span style="color: rgb(147, 64, 14);">1</span> : I</code></pre></div><p><span>Exclusiveについても、他の参加キャッシュに有効なコピーが存在してはならない。</span></p><p><span>したがって、以下の組み合わせは、今回扱う安定状態のMESIモデルでは禁止される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(M, M)
+
+(M, S)
+
+(E, S)
+
+(E, E)
+
+(E, M)</code></pre></div><p><span>この条件を論理式として表現する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>State(i) ∈ {M, E}
+
+ならば
+
+すべての j ≠ i について
+
+State(j) = I</code></pre></div><p><span>これは、システムが正常に動作している限り維持されるべき不変条件（Invariant）である。</span></p><p><span>第20回で扱った形式検証の考え方を、CPU内部の分散状態管理へ適用できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 読み出しによる状態遷移</span></h2><p><span>二つのCPUコアが存在し、どちらも対象のキャッシュラインを保持していない状態を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> : I
+
+Core <span style="color: rgb(147, 64, 14);">1</span> : I</code></pre></div><p><span>Core 0が対象のラインを読み出す。</span></p><p><span>他のキャッシュに有効なコピーが存在しないことを確認できれば、Core 0はExclusive状態を取得できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(I, I)
+
+    ↓ Core <span style="color: rgb(147, 64, 14);">0</span> Read
+
+(E, I)</code></pre></div><p><span>次にCore 1が同じラインを読み出す。</span></p><p><span>Core 0は、排他的な保持状態を維持できなくなる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(E, I)
+
+    ↓ Core <span style="color: rgb(147, 64, 14);">1</span> Read
+
+(S, S)</code></pre></div><p><span>両方のコアがShared状態となる。</span></p><p><span>この状態では、両方のコアが対象のデータを読み出せる。</span></p><p><span>読み出しのために毎回共有メモリへアクセスする必要はない。</span></p><p><span>キャッシュコヒーレンスは、複数の読み出し主体によるデータの再利用を許容している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 書き込みによる所有権の取得</span></h2><p><span>両方のコアがShared状態を持っている場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> : S
+
+Core <span style="color: rgb(147, 64, 14);">1</span> : S</code></pre></div><p><span>Core 0が対象のラインへ書き込もうとする。</span></p><p><span>Core 1が有効なコピーを保持したままでは、Core 0は排他的な書き込み状態を取得できない。</span></p><p><span>そこで、他のキャッシュが保持するコピーを無効化する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(S, S)
+
+    ↓ Core <span style="color: rgb(147, 64, 14);">0</span> Write
+
+(M, I)</code></pre></div><p><span>Core 0はModifiedとなり、Core 1はInvalidとなる。</span></p><p><span>その後、Core 1が同じラインを読み出そうとすれば、キャッシュミスとして処理される。</span></p><p><span>最新のデータを取得するために、コヒーレンス機構を通じた通信が必要となる。</span></p><p><span>このような方式をWrite-Invalidate方式と呼ぶ。</span></p><p><span>すべてのキャッシュへ新しい値を配布するのではなく、古いコピーを無効化することによって整合性を維持する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. Exclusive状態が存在する理由</span></h2><p><span>Modified、Shared、Invalidの三状態でも、基本的な無効化型コヒーレンスプロトコルを構成できる。</span></p><p><span>これがMSIである。</span></p><p><span>MESIでは、Exclusiveという状態が追加されている。</span></p><p><span>その理由の一つは、不要なコヒーレンス通信を削減することである。</span></p><p><span>例えば、Core 0だけがあるキャッシュラインを読み出したとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(I, I)
+
+    ↓ Read
+
+(E, I)</code></pre></div><p><span>その後、Core 0が同じラインへ書き込む。</span></p><p><span>他のキャッシュに有効なコピーが存在しないことが、Exclusive状態によって保証されている。</span></p><p><span>したがって、他のキャッシュを無効化するための通信は必要ない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(E, I)
+
+    ↓ Write
+
+(M, I)</code></pre></div><p><span>このような状態遷移は、Silent Upgradeなどと呼ばれる。</span></p><p><span>一方、MSIでは読み出しによってShared状態を取得するため、書き込み時には、ほかに共有者が存在しない場合でも所有権取得の処理が必要となることがある。</span></p><p><span>Exclusiveは、単に状態を細分化したものではない。</span></p><p><span>現在の所有権に関する情報を保持することで、将来の通信を省略するための最適化でもある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. コヒーレンス通信の種類</span></h2><p><span>古典的なバスベースのMESIモデルでは、代表的な通信を以下のように表現できる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>通信</span></th><th><span>概念的な役割</span></th></tr><tr><td><span>BusRd</span></td><td><span>読み出しのためのデータ取得</span></td></tr><tr><td><span>BusRdX</span></td><td><span>排他的な所有権を伴うデータ取得</span></td></tr><tr><td><span>BusUpgr</span></td><td><span>保持済みデータの書き込み権限取得</span></td></tr><tr><td><span>Writeback</span></td><td><span>変更済みデータの下位階層への反映</span></td></tr></tbody></table></div><p><span>BusRdXは、Read For Ownership（RFO）に対応する概念として理解できる。</span></p><p><span>ただし、実際のCPU内部で使用されるメッセージ名称や通信経路は、プロセッサーの設計によって異なる。</span></p><p><span>現代のCPUでは、単純な共有バスではなく、リング、メッシュ、ポイントツーポイント接続などが使用される場合もある。</span></p><p><span>今回使用するBusRd、BusRdX、BusUpgrは、特定のCPU内部で実際に送信されるパケットの名称ではない。</span></p><p><span>コヒーレンス上の要求を分類するための抽象的な通信イベントである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. MESIを状態遷移関数として表現する</span></h2><p><span>ここから、MESIの安定状態をPythonで実装する。</span></p><p><span>今回のモデルでは、以下の条件を設定する。</span></p><ul><li><p><span>CPUコアは二つ。</span></p></li><li><p><span>研究対象は一つのキャッシュライン。</span></p></li><li><p><span>各コアの状態はM、E、S、Iのいずれか。</span></p></li><li><p><span>操作はReadまたはWrite。</span></p></li><li><p><span>コヒーレンス通信は一つの不可分な状態遷移として完了する。</span></p></li><li><p><span>キャッシュラインの追い出しや過渡状態は扱わない。</span></p></li></ul><p><span>状態遷移関数を以下のように定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>NextState = Transition(
+    CurrentState,
+    RequestingCore,
+    Operation
+)</code></pre></div><p><span>例えば、以下の入力を与える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CurrentState = (S, S)
+
+RequestingCore = <span style="color: rgb(147, 64, 14);">0</span>
+
+Operation = Write</code></pre></div><p><span>期待される出力は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>NextState = (M, I)
+
+Communication = BusUpgr</code></pre></div><p><span>今回の研究では、キャッシュ内の実際のデータ値を管理しない。</span></p><p><span>まず所有権と有効性に関する不変条件だけを対象として、状態遷移の正しさを検証する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. MESI状態探索プログラムを構築する</span></h2><p><span>以下をmesi_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> collections <span style="color: rgb(92, 42, 133);">import</span> deque
+<span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> product
+
+
+<span style="color: rgb(92, 42, 133);">def</span> step(state, core, write, broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    states = list(state)
+
+    other = <span style="color: rgb(147, 64, 14);">1</span> - core
+
+    bus = <span style="color: rgb(36, 96, 59);">"-"</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> write:
+
+        <span style="color: rgb(92, 42, 133);">if</span> states[core] == <span style="color: rgb(36, 96, 59);">"M"</span>:
+
+            pass
+
+        <span style="color: rgb(92, 42, 133);">elif</span> states[core] == <span style="color: rgb(36, 96, 59);">"E"</span>:
+
+            states[core] = <span style="color: rgb(36, 96, 59);">"M"</span>
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            bus = (
+                <span style="color: rgb(36, 96, 59);">"BusUpgr"</span>
+                <span style="color: rgb(92, 42, 133);">if</span> states[core] == <span style="color: rgb(36, 96, 59);">"S"</span>
+                <span style="color: rgb(92, 42, 133);">else</span> <span style="color: rgb(36, 96, 59);">"BusRdX"</span>
+            )
+
+            states[core] = <span style="color: rgb(36, 96, 59);">"M"</span>
+
+            <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> broken:
+
+                states[other] = <span style="color: rgb(36, 96, 59);">"I"</span>
+
+    <span style="color: rgb(92, 42, 133);">elif</span> states[core] == <span style="color: rgb(36, 96, 59);">"I"</span>:
+
+        bus = <span style="color: rgb(36, 96, 59);">"BusRd"</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> states[other] == <span style="color: rgb(36, 96, 59);">"I"</span>:
+
+            states[core] = <span style="color: rgb(36, 96, 59);">"E"</span>
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            states[core] = <span style="color: rgb(36, 96, 59);">"S"</span>
+            states[other] = <span style="color: rgb(36, 96, 59);">"S"</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> tuple(states), bus
+
+
+<span style="color: rgb(92, 42, 133);">def</span> valid(state):
+
+    <span style="color: rgb(92, 42, 133);">return</span> all(
+
+        state[<span style="color: rgb(147, 64, 14);">1</span> - core] == <span style="color: rgb(36, 96, 59);">"I"</span>
+
+        <span style="color: rgb(92, 42, 133);">for</span> core <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">2</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> state[core] <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(36, 96, 59);">"M"</span>, <span style="color: rgb(36, 96, 59);">"E"</span>)
+
+    )
+
+
+<span style="color: rgb(92, 42, 133);">def</span> explore(broken=<span style="color: rgb(92, 42, 133);">False</span>):
+
+    start = (<span style="color: rgb(36, 96, 59);">"I"</span>, <span style="color: rgb(36, 96, 59);">"I"</span>)
+
+    queue = deque([(start, [])])
+
+    seen = {start}
+
+    <span style="color: rgb(92, 42, 133);">while</span> queue:
+
+        state, path = queue.popleft()
+
+        <span style="color: rgb(92, 42, 133);">for</span> core, write <span style="color: rgb(92, 42, 133);">in</span> product(
+            range(<span style="color: rgb(147, 64, 14);">2</span>),
+            (<span style="color: rgb(92, 42, 133);">False</span>, <span style="color: rgb(92, 42, 133);">True</span>)
+        ):
+
+            nxt, bus = step(
+                state,
+                core,
+                write,
+                broken
+            )
+
+            new_path = path + [
+                (core, write, nxt, bus)
+            ]
+
+            <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> valid(nxt):
+
+                <span style="color: rgb(92, 42, 133);">return</span> sorted(seen), new_path
+
+            <span style="color: rgb(92, 42, 133);">if</span> nxt <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> seen:
+
+                seen.add(nxt)
+
+                queue.append(
+                    (nxt, new_path)
+                )
+
+    <span style="color: rgb(92, 42, 133);">return</span> sorted(seen), <span style="color: rgb(92, 42, 133);">None</span>
+
+
+<span style="color: rgb(92, 42, 133);">if</span> __name__ == <span style="color: rgb(36, 96, 59);">"__main__"</span>:
+
+    <span style="color: rgb(92, 42, 133);">import</span> platform
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        platform.system(),
+        platform.python_version()
+    )
+
+    <span style="color: rgb(92, 42, 133);">for</span> broken <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(92, 42, 133);">False</span>, <span style="color: rgb(92, 42, 133);">True</span>):
+
+        states, counterexample = explore(broken)
+
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Broken:"</span>, broken)
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"States:"</span>, states)
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Counterexample:"</span>, counterexample)</code></pre></div><p><span>Windowsでは、PowerShellから以下のコマンドで実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py mesi_lab.py</code></pre></div><p><span>外部ライブラリは必要ない。</span></p><p><span>このプログラムには、二種類の動作モードが存在する。</span></p><p><span>正常なモードでは、書き込み権限の取得時に他のキャッシュを無効化する。</span></p><p><span>異常なモードでは、その無効化処理を意図的に省略する。</span></p><p><span>両者の状態空間を比較することで、無効化処理が不変条件の維持に果たす役割を検証する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. 正常なMESIモデルの実行結果</span></h2><p><span>今回、Linux上のPython 3.13.5で、状態遷移関数と幅優先探索アルゴリズムを実行した。</span></p><p><span>正常なモデルで到達した状態の集合は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(E, I)
+
+(I, E)
+
+(I, I)
+
+(I, M)
+
+(M, I)
+
+(S, S)</code></pre></div><p><span>到達可能な状態は6種類である。</span></p><p><span>不変条件に違反する状態は検出されなかった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Counterexample: <span style="color: rgb(92, 42, 133);">None</span></code></pre></div><p><span>各コアが四種類の状態を持つため、単純な組み合わせとしては16種類の状態が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">4</span> × <span style="color: rgb(147, 64, 14);">4</span> = <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>しかし、今回の遷移規則と初期状態から到達できる状態は6種類であった。</span></p><p><span>状態の組み合わせが数学的に存在することと、システムの実行によって到達可能であることは異なる。</span></p><p><span>なお、今回のモデルではキャッシュラインの追い出しを扱っていないため、例えば(S, I)や(I, S)には到達しない。</span></p><p><span>実際のMESIでは、共有者の一方がラインを追い出すことなどによって、これらの状態も成立し得る。</span></p><p><span>今回の6種類という数値は、限定された状態遷移モデルにおける結果である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 無効化処理を破壊すると何が起きるのか</span></h2><p><span>次に、他のキャッシュを無効化する処理を省略したモデルを実行する。</span></p><p><span>対象となる処理は以下である。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> broken:
+
+    states[other] = <span style="color: rgb(36, 96, 59);">"I"</span></code></pre></div><p><span>brokenをTrueにすることで、書き込み権限を取得する際に他のキャッシュが有効な状態のまま残る。</span></p><p><span>実際の状態探索では、以下の反例が検出された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Step <span style="color: rgb(147, 64, 14);">1</span>
+
+Core <span style="color: rgb(147, 64, 14);">0</span> Read
+
+State = (E, I)
+
+Communication = BusRd
+
+
+Step <span style="color: rgb(147, 64, 14);">2</span>
+
+Core <span style="color: rgb(147, 64, 14);">1</span> Write
+
+State = (E, M)
+
+Communication = BusRdX</code></pre></div><p><span>初期状態から二つの操作を実行しただけで、不変条件に違反する状態へ到達した。</span></p><p><span>Core 0はExclusive状態を維持している。</span></p><p><span>同時に、Core 1はModified状態を取得している。</span></p><p><span>どちらも排他的な保持状態を持つことになり、所有権の定義が矛盾している。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(E, M)</code></pre></div><p><span>今回のモデルは、実際のデータ値が破壊されるところまでは再現していない。</span></p><p><span>しかし、データの整合性を維持するための所有権条件が破壊されたことは確認できる。</span></p><p><span>第5回で扱った不具合の探索、第20回で扱った反例生成と同じ考え方を、ハードウェアのプロトコルへ適用している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. なぜ幅優先探索を使用するのか</span></h2><p><span>今回のプログラムでは、状態探索に幅優先探索を使用した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Initial State
+
+    ↓
+
+<span style="color: rgb(147, 64, 14);">1</span>操作で到達できる状態
+
+    ↓
+
+<span style="color: rgb(147, 64, 14);">2</span>操作で到達できる状態
+
+    ↓
+
+<span style="color: rgb(147, 64, 14);">3</span>操作で到達できる状態</code></pre></div><p><span>幅優先探索では、初期状態からの操作数が少ない状態を先に調査する。</span></p><p><span>すべての遷移を同じコストとして扱う場合、最初に発見した反例は最短の操作列となる。</span></p><p><span>今回、無効化処理を破壊したモデルでは、二つの操作からなる反例が取得された。</span></p><p><span>これは、単に異常状態が存在することを確認しただけではない。</span></p><p><span>異常状態へ到達するための最短経路を復元したことになる。</span></p><p><span>状態空間の探索は、不具合の存在確認だけでなく、不具合を再現するための条件を抽出する技術としても使用できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. Modified状態のデータはどこから取得されるのか</span></h2><p><span>Core 0がModified状態を持っている場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> : M
+
+Core <span style="color: rgb(147, 64, 14);">1</span> : I</code></pre></div><p><span>Core 0が保持しているデータは最新である。</span></p><p><span>一方、下位の記憶階層には古いデータが残っている可能性がある。</span></p><p><span>ここでCore 1が読み出しを要求する。</span></p><p><span>Core 1は、古いデータではなく最新のデータを取得する必要がある。</span></p><p><span>古典的なMESIモデルでは、変更済みデータの供給や必要な書き戻し処理を行ったうえで、両方のキャッシュがShared状態へ移行する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(M, I)
+
+    ↓ Core <span style="color: rgb(147, 64, 14);">1</span> Read
+
+(S, S)</code></pre></div><p><span>実際のデータ転送経路はCPUによって異なる。</span></p><p><span>例えば、所有者のキャッシュから要求元へ直接データを転送する方式や、共有キャッシュを経由する方式などが考えられる。</span></p><p><span>重要なのは、最新のデータが常に物理DRAMに存在するとは限らないことである。</span></p><p><span>キャッシュコヒーレンス機構は、現在の最新データがどこに存在するのかを管理し、必要な処理主体へ供給する役割も持つ。</span></p><p><span>今回のPythonモデルでは、このデータ転送や書き戻し処理を状態遷移の内部へ抽象化している。</span></p><p><span>したがって、所有権の検証とデータ値の検証は別の研究段階となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. MOESIとMESIFへの拡張</span></h2><p><span>MESI以外にも、追加の状態を持つキャッシュコヒーレンスプロトコルが存在する。</span></p><p><span>代表的なものがMOESIとMESIFである。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>プロトコル</span></th><th><span>追加状態</span></th><th><span>主な役割</span></th></tr><tr><td><span>MSI</span></td><td><span>なし</span></td><td><span>基本的な無効化型コヒーレンス</span></td></tr><tr><td><span>MESI</span></td><td><span>Exclusive</span></td><td><span>排他的な未変更データの管理</span></td></tr><tr><td><span>MOESI</span></td><td><span>Owned</span></td><td><span>変更済みデータの共有と供給責任</span></td></tr><tr><td><span>MESIF</span></td><td><span>Forward</span></td><td><span>共有データの応答担当の識別</span></td></tr></tbody></table></div><p><span>MOESIのOwned状態では、変更済みデータを他のキャッシュと共有しながら、そのデータの供給や書き戻しに関する責任を特定のキャッシュが持つことができる。</span></p><p><span>MESIFのForward状態は、複数の共有キャッシュのうち、読み出し要求への応答を担当するキャッシュを識別するために使用される。</span></p><p><span>状態を追加することで、不要な書き戻しや応答通信を削減できる場合がある。</span></p><p><span>一方で、状態遷移の種類や検証すべき条件は増加する。</span></p><p><span>プロトコルの性能最適化は、状態管理の複雑化を伴う場合がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. False Sharingという性能問題</span></h2><p><span>ここまで、キャッシュコヒーレンスがデータの整合性を維持する仕組みを研究した。</span></p><p><span>しかし、この仕組みは、プログラム上では独立しているデータの処理性能を低下させる場合がある。</span></p><p><span>代表的な現象がFalse Sharingである。</span></p><p><span>以下の二つの変数を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>X : Address 0x1000
+
+Y : Address 0x1008</code></pre></div><p><span>Core 0はXだけを書き換える。</span></p><p><span>Core 1はYだけを書き換える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> → X
+
+Core <span style="color: rgb(147, 64, 14);">1</span> → Y</code></pre></div><p><span>プログラム上、両者は異なる変数である。</span></p><p><span>しかし、64バイトのキャッシュラインを仮定すると、両者は同じキャッシュラインに属する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cache Line 0x1000
+
+┌─────┬─────┬────────────┐
+│  X  │  Y  │ Other Data │
+└─────┴─────┴────────────┘</code></pre></div><p><span>Core 0がXへ書き込むためにラインの所有権を取得する。</span></p><p><span>次にCore 1がYへ書き込むために、同じラインの所有権を取得する。</span></p><p><span>その結果、Core 0のキャッシュラインは無効化される。</span></p><p><span>さらにCore 0がXへ書き込む場合、再び所有権を取得しなければならない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span> owns line
+
+        ↓
+
+Core <span style="color: rgb(147, 64, 14);">1</span> owns line
+
+        ↓
+
+Core <span style="color: rgb(147, 64, 14);">0</span> owns line
+
+        ↓
+
+Core <span style="color: rgb(147, 64, 14);">1</span> owns line</code></pre></div><p><span>異なる変数を使用しているにもかかわらず、キャッシュライン単位では同じ資源を奪い合っている。</span></p><p><span>これがFalse Sharingである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. False Sharingをシミュレーションする</span></h2><p><span>先ほど構築したMESIモデルを使用して、False Sharingによるコヒーレンス通信の増加を検証する。</span></p><p><span>二つの条件を比較する。</span></p><h3><span>Case A：同一キャッシュライン</span></h3><p><span>Core 0とCore 1が異なる変数を書き換える。</span></p><p><span>ただし、変数は同じキャッシュラインに属している。</span></p><h3><span>Case B：異なるキャッシュライン</span></h3><p><span>Core 0とCore 1が書き換える変数を、異なるキャッシュラインへ配置する。</span></p><p><span>それぞれのコアは100回の書き込みを行う。</span></p><p><span>今回のモデルでは、Core 0とCore 1が交互に書き込むものとする。</span></p><p><span>以下をfalse_sharing_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> mesi_lab <span style="color: rgb(92, 42, 133);">import</span> step
+
+
+<span style="color: rgb(92, 42, 133);">def</span> simulate(shared_line, iterations=<span style="color: rgb(147, 64, 14);">100</span>):
+
+    lines = [
+        (<span style="color: rgb(36, 96, 59);">"I"</span>, <span style="color: rgb(36, 96, 59);">"I"</span>),
+        (<span style="color: rgb(36, 96, 59);">"I"</span>, <span style="color: rgb(36, 96, 59);">"I"</span>)
+    ]
+
+    traffic = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(iterations):
+
+        <span style="color: rgb(92, 42, 133);">for</span> core <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">2</span>):
+
+            index = (
+                <span style="color: rgb(147, 64, 14);">0</span> <span style="color: rgb(92, 42, 133);">if</span> shared_line <span style="color: rgb(92, 42, 133);">else</span> core
+            )
+
+            lines[index], bus = step(
+
+                lines[index],
+
+                core,
+
+                <span style="color: rgb(92, 42, 133);">True</span>
+
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> bus != <span style="color: rgb(36, 96, 59);">"-"</span>:
+
+                traffic += <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> traffic, lines
+
+
+<span style="color: rgb(92, 42, 133);">for</span> shared <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">False</span>):
+
+    traffic, lines = simulate(shared)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Shared line:"</span>, shared)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Transactions:"</span>, traffic)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Final states:"</span>, lines)</code></pre></div><p><span>実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py false_sharing_lab.py</code></pre></div><p><span>今回計数するのは、モデル上のコヒーレンス要求の発生回数である。</span></p><p><span>実際のネットワークパケット数、通信バイト数、CPUサイクル数を測定するものではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. False Sharingの実行結果</span></h2><p><span>今回、MESI状態遷移関数を使用して、二つの配置条件を実際に計算した。</span></p><p><span>同じキャッシュラインを使用した場合は、以下の結果となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Shared line: <span style="color: rgb(92, 42, 133);">True</span>
+
+Transactions: <span style="color: rgb(147, 64, 14);">200</span>
+
+Final states:
+
+[(I, M), (I, I)]</code></pre></div><p><span>異なるキャッシュラインを使用した場合は、以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Shared line: <span style="color: rgb(92, 42, 133);">False</span>
+
+Transactions: <span style="color: rgb(147, 64, 14);">2</span>
+
+Final states:
+
+[(M, I), (I, M)]</code></pre></div><p><span>結果を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>条件</span></th><th><span>書き込み回数</span></th><th><span>コヒーレンス要求数</span></th></tr><tr><td><span>同一ライン</span></td><td><span>200</span></td><td><span>200</span></td></tr><tr><td><span>異なるライン</span></td><td><span>200</span></td><td><span>2</span></td></tr></tbody></table></div><p><span>同一ラインの場合、交互に書き込むたびに所有権の取得が必要となった。</span></p><p><span>一方、異なるラインの場合、各コアが最初に所有権を取得した後は、その状態を維持できた。</span></p><p><span>今回のモデルでは、要求回数に100倍の差が生じている。</span></p><p><span>ただし、これは処理速度が100倍異なることを意味しない。</span></p><p><span>実際の処理時間は、通信レイテンシ、キャッシュ構成、命令実行、ストアバッファ、スレッド配置などの影響を受ける。</span></p><p><span>今回確認したのは、同じ回数の書き込みであっても、メモリ上の配置によって必要となる所有権取得の回数が大きく変化することである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. データ配置が並行処理の性能を変える</span></h2><p><span>C++では、例えば以下のようなデータ構造が存在する。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code><span style="color: rgb(86, 102, 91);">#include &lt;atomic&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;cstdint&gt;</span>
+
+struct Counters {
+
+    std::atomic&lt;std::uint64_t&gt; x{<span style="color: rgb(147, 64, 14);">0</span>};
+
+    std::atomic&lt;std::uint64_t&gt; y{<span style="color: rgb(147, 64, 14);">0</span>};
+
+};</code></pre></div><p><span>二つのスレッドが、それぞれxとyを更新する。</span></p><p><span>各変数はアトミックであり、互いに異なるオブジェクトである。</span></p><p><span>しかし、両者が同じキャッシュラインに配置されれば、False Sharingが発生する可能性がある。</span></p><p><span>これを回避するための一つの方法は、各変数を異なるキャッシュラインへ配置することである。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>struct SeparatedCounters {
+
+    alignas(<span style="color: rgb(147, 64, 14);">64</span>)
+    std::atomic&lt;std::uint64_t&gt; x{<span style="color: rgb(147, 64, 14);">0</span>};
+
+    alignas(<span style="color: rgb(147, 64, 14);">64</span>)
+    std::atomic&lt;std::uint64_t&gt; y{<span style="color: rgb(147, 64, 14);">0</span>};
+
+};</code></pre></div><p><span>64バイトのキャッシュラインを持つ環境を仮定した例である。</span></p><p><span>各変数の配置を分離することで、独立した所有権管理が可能になる。</span></p><p><span>ただし、パディングやアラインメントによって、データ構造のサイズは増加する。</span></p><p><span>大量のオブジェクトを使用する場合には、メモリ使用量やキャッシュ効率が悪化する可能性もある。</span></p><p><span>したがって、すべての変数を無条件にキャッシュライン単位で分離すればよいわけではない。</span></p><p><span>書き込み頻度、スレッド間の共有関係、メモリ使用量などを考慮する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>21. 実機でFalse Sharingを研究する</span></h2><p><span>今回のシミュレーションを、実際のCPU上で検証するためのベンチマークを構築する。</span></p><p><span>以下をfalse_sharing.cppとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code><span style="color: rgb(86, 102, 91);">#include &lt;atomic&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;chrono&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;cstdint&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;iostream&gt;</span>
+<span style="color: rgb(86, 102, 91);">#include &lt;thread&gt;</span>
+
+struct Packed {
+
+    alignas(<span style="color: rgb(147, 64, 14);">64</span>)
+    std::atomic&lt;std::uint64_t&gt; x{<span style="color: rgb(147, 64, 14);">0</span>};
+
+    std::atomic&lt;std::uint64_t&gt; y{<span style="color: rgb(147, 64, 14);">0</span>};
+
+};
+
+struct Separated {
+
+    alignas(<span style="color: rgb(147, 64, 14);">64</span>)
+    std::atomic&lt;std::uint64_t&gt; x{<span style="color: rgb(147, 64, 14);">0</span>};
+
+    alignas(<span style="color: rgb(147, 64, 14);">64</span>)
+    std::atomic&lt;std::uint64_t&gt; y{<span style="color: rgb(147, 64, 14);">0</span>};
+
+};
+
+template&lt;<span style="color: rgb(92, 42, 133);">class</span> T&gt;
+void benchmark(<span style="color: rgb(92, 42, 133);">const</span> char* name) {
+
+    T data;
+
+    constexpr std::uint64_t N = <span style="color: rgb(147, 64, 14);">5000000</span>;
+
+    auto start =
+        std::chrono::steady_clock::now();
+
+    std::thread a([&amp;] {
+
+        <span style="color: rgb(92, 42, 133);">for</span> (std::uint64_t i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; N; ++i) {
+
+            data.x.fetch_add(
+                <span style="color: rgb(147, 64, 14);">1</span>,
+                std::memory_order_relaxed
+            );
+
+        }
+
+    });
+
+    std::thread b([&amp;] {
+
+        <span style="color: rgb(92, 42, 133);">for</span> (std::uint64_t i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; N; ++i) {
+
+            data.y.fetch_add(
+                <span style="color: rgb(147, 64, 14);">1</span>,
+                std::memory_order_relaxed
+            );
+
+        }
+
+    });
+
+    a.join();
+    b.join();
+
+    auto end =
+        std::chrono::steady_clock::now();
+
+    auto elapsed =
+        std::chrono::duration&lt;double&gt;(
+            end - start
+        ).count();
+
+    std::cout
+        &lt;&lt; name &lt;&lt; <span style="color: rgb(36, 96, 59);">": "</span>
+        &lt;&lt; elapsed &lt;&lt; <span style="color: rgb(36, 96, 59);">" seconds\n"</span>;
+
+    std::cout
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">"Values: "</span>
+        &lt;&lt; data.x.load() &lt;&lt; <span style="color: rgb(36, 96, 59);">", "</span>
+        &lt;&lt; data.y.load() &lt;&lt; <span style="color: rgb(36, 96, 59);">"\n"</span>;
+
+    std::cout
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">"Addresses: "</span>
+        &lt;&lt; static_cast&lt;<span style="color: rgb(92, 42, 133);">const</span> void*&gt;(&amp;data.x)
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">", "</span>
+        &lt;&lt; static_cast&lt;<span style="color: rgb(92, 42, 133);">const</span> void*&gt;(&amp;data.y)
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">"\n"</span>;
+
+    std::cout
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">"Lock-free: "</span>
+        &lt;&lt; data.x.is_lock_free()
+        &lt;&lt; <span style="color: rgb(36, 96, 59);">"\n"</span>;
+
+}
+
+int main() {
+
+    <span style="color: rgb(92, 42, 133);">for</span> (int i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; <span style="color: rgb(147, 64, 14);">5</span>; ++i) {
+
+        <span style="color: rgb(92, 42, 133);">if</span> (i % <span style="color: rgb(147, 64, 14);">2</span> == <span style="color: rgb(147, 64, 14);">0</span>) {
+
+            benchmark&lt;Packed&gt;(<span style="color: rgb(36, 96, 59);">"Packed"</span>);
+            benchmark&lt;Separated&gt;(<span style="color: rgb(36, 96, 59);">"Separated"</span>);
+
+        } <span style="color: rgb(92, 42, 133);">else</span> {
+
+            benchmark&lt;Separated&gt;(<span style="color: rgb(36, 96, 59);">"Separated"</span>);
+            benchmark&lt;Packed&gt;(<span style="color: rgb(36, 96, 59);">"Packed"</span>);
+
+        }
+
+    }
+
+}</code></pre></div><p><span>Visual StudioのDeveloper PowerShellでは、以下のコマンドでコンパイルできる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>cl /nologo /O2 /EHsc /std:c++<span style="color: rgb(147, 64, 14);">17</span> false_sharing.cpp</code></pre></div><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>.\false_sharing.exe</code></pre></div><p><span>LinuxでGCCを使用する場合は、以下となる。</span></p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>g++ -O2 -std=c++<span style="color: rgb(147, 64, 14);">17</span> -pthread false_sharing.cpp -o false_sharing</code></pre></div><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>./false_sharing</code></pre></div><p><span>この実験では、処理時間だけでなく、実際の変数のアドレスも出力する。</span></p><p><span>Packedの二つの変数が本当に同じキャッシュラインに存在するのかを確認するためである。</span></p><p><span>また、アトミック操作がロックフリーであるかどうかも出力する。</span></p><p><span>内部ロックによる処理が使用されている場合には、測定結果の解釈が変化する可能性がある。</span></p><p><span>今回、このC++ベンチマークは実行していない。</span></p><p><span>したがって、実測時間は掲載しない。</span></p><p><span>実際のCPU環境で検証するための発展実験として位置付ける。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>22. ベンチマーク結果を解釈する際の注意点</span></h2><p><span>False Sharingを研究する際には、二つのスレッドがどこで実行されているのかが重要となる。</span></p><p><span>例えば、以下の条件では異なる結果が得られる可能性がある。</span></p><ul><li><p><span>同じ物理コアのSMTスレッドで実行する。</span></p></li><li><p><span>異なる物理コアで実行する。</span></p></li><li><p><span>異なるキャッシュ共有グループで実行する。</span></p></li><li><p><span>異なるCPUソケットで実行する。</span></p></li></ul><p><span>スレッドが同じ物理コアのキャッシュを共有している場合と、異なるコアのプライベートキャッシュを使用している場合では、必要なコヒーレンス通信が異なる可能性がある。</span></p><p><span>また、OSによるスレッド移動、CPU周波数の変化、バックグラウンド処理なども測定値に影響する。</span></p><p><span>厳密な研究では、CPUアフィニティを設定し、スレッドの配置を制御する必要がある。</span></p><p><span>複数回の測定を実施し、中央値や測定値の分布を比較することも重要である。</span></p><p><span>今回のベンチマークは、これらの条件を完全に制御したものではない。</span></p><p><span>まず自分の環境において、データ配置と処理時間の関係を観測するための実験である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>23. SnoopingとDirectory方式</span></h2><p><span>複数のキャッシュ間で整合性を維持するためには、対象のデータをどのキャッシュが保持しているのかを把握する必要がある。</span></p><p><span>代表的な方式として、SnoopingとDirectoryが存在する。</span></p><h3><span>Snooping</span></h3><p><span>各キャッシュがコヒーレンス通信を監視し、自分自身が保持するデータに関係する要求へ応答する方式である。</span></p><p><span>概念的には、以下のような構造となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Coherence Request
+
+    ├── Core <span style="color: rgb(147, 64, 14);">0</span>
+
+    ├── Core <span style="color: rgb(147, 64, 14);">1</span>
+
+    ├── Core <span style="color: rgb(147, 64, 14);">2</span>
+
+    └── Core <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>各キャッシュは、対象のラインを保持しているか確認する。</span></p><h3><span>Directory</span></h3><p><span>キャッシュラインを保持している処理主体に関する情報を、ディレクトリとして管理する方式である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Directory
+
+Line A → Core <span style="color: rgb(147, 64, 14);">0</span>, Core <span style="color: rgb(147, 64, 14);">2</span>
+
+Line B → Core <span style="color: rgb(147, 64, 14);">1</span>
+
+Line C → Core <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>要求が発生した場合、ディレクトリ情報に基づいて必要な処理主体へ通信できる。</span></p><p><span>コア数が増加すると、すべてのキャッシュへ要求を配布する方式では通信量が増加する可能性がある。</span></p><p><span>ディレクトリ方式は、通信先を限定するための情報を保持する。</span></p><p><span>一方、ディレクトリ自体の記憶容量、管理コスト、状態遷移の複雑性が新たな制約となる。</span></p><p><span>実際のCPUでは、これらの考え方を組み合わせた設計も存在する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>24. ディレクトリの管理コストを計算する</span></h2><p><span>N個のCPUコアが存在すると仮定する。</span></p><p><span>各キャッシュラインについて、どのコアが有効なコピーを保持しているのかをビットマップで管理する。</span></p><p><span>例えば、8コアの場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">00000101</span></code></pre></div><p><span>このビットマップは、ビット0とビット2が設定されている。</span></p><p><span>Core 0とCore 2が対象のラインを保持していることを表現できる。</span></p><p><span>N個のコアについて完全な共有者ビットマップを保持する場合、1ライン当たりNビットが必要となる。</span></p><p><span>64コアの場合は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">64</span> bits = <span style="color: rgb(147, 64, 14);">8</span> bytes</code></pre></div><p><span>100万ラインについて管理する場合は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">8</span> bytes × <span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">000</span>,<span style="color: rgb(147, 64, 14);">000</span>
+
+= <span style="color: rgb(147, 64, 14);">8</span>,<span style="color: rgb(147, 64, 14);">000</span>,<span style="color: rgb(147, 64, 14);">000</span> bytes</code></pre></div><p><span>共有者ビットマップだけで8MB、約7.63MiBとなる。</span></p><p><span>実際には、所有者情報、状態情報、タグ、過渡状態などの管理情報も必要となる場合がある。</span></p><p><span>この計算は、完全なビットマップを採用した単純モデルである。</span></p><p><span>実際のディレクトリには、疎な表現、階層化、共有者情報の圧縮、スヌープフィルターなど、さまざまな設計が存在する。</span></p><p><span>コヒーレンスを維持するための情報そのものが、ハードウェア資源を消費する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>25. 安定状態だけでは実際のプロトコルを表現できない</span></h2><p><span>今回のMESIモデルでは、無効化と所有権の取得が一つの状態遷移として完了する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(S, S)
+
+    ↓ Write
+
+(M, I)</code></pre></div><p><span>しかし、実際の分散システムでは、要求の送信と応答の受信には時間が必要となる。</span></p><p><span>例えば、Core 0が書き込み権限を取得しようとする場合、以下のような処理が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Core <span style="color: rgb(147, 64, 14);">0</span>
+
+    ↓ Invalidate Request
+
+Core <span style="color: rgb(147, 64, 14);">1</span>
+
+    ↓ Invalidate Acknowledgement
+
+Core <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>無効化要求を送信したことと、無効化処理が完了したことは同じではない。</span></p><p><span>その間には、処理が進行中であることを表現する過渡状態（Transient State）が必要となる。</span></p><p><span>代表的な表現には以下のようなものがある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>状態表現</span></th><th><span>概念的な意味</span></th></tr><tr><td><span>IS</span></td><td><span>InvalidからSharedへの移行中</span></td></tr><tr><td><span>IM</span></td><td><span>InvalidからModifiedへの移行中</span></td></tr><tr><td><span>SM</span></td><td><span>SharedからModifiedへの移行中</span></td></tr><tr><td><span>MI</span></td><td><span>ModifiedからInvalidへの移行中</span></td></tr></tbody></table></div><p><span>これらの名称や正確な意味は、実装するプロトコルによって異なる。</span></p><p><span>過渡状態を追加すると、同時に発生した要求、応答順序、通信の競合などを管理する必要が生じる。</span></p><p><span>例えば、二つのコアが同じラインの排他的所有権を同時に要求した場合、どちらへ所有権を与えるのかを決定しなければならない。</span></p><p><span>さらに、処理中の要求が永久に待機し続けないことも保証する必要がある。</span></p><p><span>第7回で研究したデッドロックやライブネスの問題が、CPU内部のコヒーレンスプロトコルにも存在する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>26. SafetyとLivenessを分離する</span></h2><p><span>プロトコルの正しさは、単一の条件だけでは評価できない。</span></p><p><span>代表的な検証対象として、SafetyとLivenessが存在する。</span></p><h3><span>Safety</span></h3><p><span>発生してはならない状態が発生しないこと。</span></p><p><span>今回検証した排他的所有権の不変条件が該当する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>二つのコアが同じラインを
+
+同時に排他的に保持しない。</code></pre></div><h3><span>Liveness</span></h3><p><span>必要な処理が、適切な条件のもとで最終的に進行すること。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>所有権取得を要求したコアが
+
+永久に待機し続けない。</code></pre></div><p><span>すべての書き込み要求を拒否するプロトコルを考える。</span></p><p><span>このプロトコルでは、複数の書き込み主体が同時に存在することはない。</span></p><p><span>しかし、書き込みそのものが進行しないため、実用的なプロトコルとしては成立しない。</span></p><p><span>Safetyを満たすことと、Livenessを満たすことは異なる。</span></p><p><span>今回の状態探索では、安定状態に関する所有権のSafety条件だけを検証している。</span></p><p><span>通信の待機、応答の公平性、デッドロックの不在などについては検証していない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>27. キャッシュコヒーレンスとメモリ順序の関係</span></h2><p><span>第35回では、ストアバッファを持つモデルにおいて、SCでは成立しない観測結果が発生することを確認した。</span></p><p><span>今回のキャッシュコヒーレンスは、それとは異なる抽象階層を扱っている。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Memory Consistency
+
+異なるメモリ操作間の観測順序
+
+
+Cache Coherence
+
+同じメモリ位置に関する整合性</code></pre></div><p><span>キャッシュコヒーレンスが正常に動作していても、すべてのメモリ操作が逐次一貫性を満たすとは限らない。</span></p><p><span>例えば、あるコアの書き込みがストアバッファ内に残っている場合、コヒーレンス上の共有状態にはまだ反映されていない可能性がある。</span></p><p><span>また、書き込みが他のコアから観測可能になっても、それが物理メモリやストレージへ永続化されたことを意味しない。</span></p><p><span>これまでの研究を接続すると、書き込みには複数の異なる確定段階が存在することが分かる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>命令のリタイア
+
+        ↓
+
+ストアバッファからの反映
+
+        ↓
+
+コヒーレンス上の観測可能性
+
+        ↓
+
+必要に応じた下位階層への書き戻し</code></pre></div><p><span>これは概念的な関係を示したものであり、すべてのCPUで同一の物理的処理順序が採用されるという意味ではない。</span></p><p><span>命令の確定、他の処理主体からの観測、データの永続性を分離して理解する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-28" name="nekojiro-jump-28"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>28. 実践研究：MESIモデルを拡張する</span></h2><p><span>今回構築したモデルは、二つのコアと一つのキャッシュラインを対象としている。</span></p><p><span>これを基礎として、より複雑なコヒーレンスプロトコルを研究できる。</span></p><h3><span>課題1：キャッシュラインの追い出し</span></h3><p><span>新しい操作としてEvictを追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>E → I
+
+S → I
+
+M → I + Writeback</code></pre></div><p><span>追い出し操作を追加した場合に、到達可能な状態の集合がどのように変化するのかを確認する。</span></p><p><span>特に(S, I)と(I, S)が到達可能になる条件を研究する。</span></p><h3><span>課題2：データ値の追加</span></h3><p><span>現在のモデルは、所有権と有効性だけを管理している。</span></p><p><span>これに共有状態の値と、各キャッシュが保持する値を追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>State = (
+
+    Coherence States,
+
+    Cache Values,
+
+    Backing Value
+
+)</code></pre></div><p><span>Modified状態を持つキャッシュが存在する場合、そのキャッシュから最新データを供給する規則を実装する。</span></p><p><span>さらに、Shared状態を持つ複数のキャッシュが同じ値を保持していることを検証する。</span></p><p><span>これによって、所有権の検証からデータ値の整合性検証へ進むことができる。</span></p><h3><span>課題3：コア数の増加</span></h3><p><span>現在のモデルでは、他のコアを以下の式で取得している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>other = <span style="color: rgb(147, 64, 14);">1</span> - core</code></pre></div><p><span>これを任意のコア数に対応する構造へ変更する。</span></p><p><span>書き込み権限を取得する場合、要求元以外のすべての共有者を無効化する。</span></p><p><span>コア数の増加によって、状態空間がどのように拡大するのかを調査する。</span></p><h3><span>課題4：通信の非同期化</span></h3><p><span>現在のモデルでは、コヒーレンス要求が即座に完了する。</span></p><p><span>これを、要求メッセージと応答メッセージを持つモデルへ変更する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Pending Messages
+
+Invalidate
+
+InvalidateAck
+
+ReadRequest
+
+DataResponse</code></pre></div><p><span>メッセージの処理順序を変化させ、どのような条件で所有権の矛盾やデッドロックが発生するのかを調査する。</span></p><p><span>第20回のモデル検査や、第7回の並行処理解析と接続できる研究課題である。</span></p><p><span>これらの拡張は、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-29" name="nekojiro-jump-29"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>29. 分散状態管理としてのキャッシュコヒーレンス</span></h2><p><span>今回の研究では、キャッシュコヒーレンスを単なるキャッシュデータの同期処理として扱わなかった。</span></p><p><span>データの有効性、排他的所有権、共有者の管理、状態遷移、通信、不変条件という要素へ分解した。</span></p><p><span>実際にMESIの簡易モデルを構築し、到達可能な状態を探索した。</span></p><p><span>正常なモデルでは、6種類の到達可能な状態について、排他的所有権に関する不変条件が維持された。</span></p><p><span>一方、無効化処理を意図的に省略すると、二つの操作だけで(E, M)という矛盾した状態へ到達した。</span></p><p><span>さらに、False Sharingのシミュレーションでは、同じ200回の書き込みであっても、キャッシュラインの配置によってコヒーレンス要求数が200回から2回へ変化した。</span></p><p><span>これまでの研究との関係を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>研究対象</span></th><th><span>解析する構造</span></th></tr><tr><td><span>第7回：並行処理</span></td><td><span>実行順序と競合</span></td></tr><tr><td><span>第8回：メモリ解析</span></td><td><span>オブジェクトとアドレス配置</span></td></tr><tr><td><span>第11回：アクセス制御</span></td><td><span>操作権限と状態管理</span></td></tr><tr><td><span>第20回：形式検証</span></td><td><span>不変条件と反例</span></td></tr><tr><td><span>第32回：キャッシュ</span></td><td><span>メモリ階層とデータの再利用</span></td></tr><tr><td><span>第34回：内部処理</span></td><td><span>有限の実行資源</span></td></tr><tr><td><span>第35回：メモリ順序</span></td><td><span>書き込みの反映と観測</span></td></tr><tr><td><span>第36回：コヒーレンス</span></td><td><span>複製されたデータの所有権</span></td></tr></tbody></table></div><p><span>CPU内部には、複数の処理主体が独立して動作しながら、共有資源の整合性を維持するための仕組みが存在する。</span></p><p><span>この構造は、分散データベース、分散ロック、レプリケーション、キャッシュ無効化など、ソフトウェア上の分散システムにも共通する問題を含んでいる。</span></p><p><span>ただし、CPUのキャッシュコヒーレンスと一般的な分散システムでは、障害モデルや通信条件、要求される整合性が異なる。</span></p><p><span>両者を同一のプロトコルとして扱うことはできない。</span></p><p><span>それでも、状態を管理し、権限を移動させ、不変条件を維持しながら複数の処理主体を動作させるという研究原理には共通点が存在する。</span></p><p><span>一つの変数への書き込みという単純な操作の背後には、データの所有権を取得し、他の処理主体が持つ複製を無効化し、整合性を維持する分散的な状態管理が存在する。</span></p><p><span>その構造を理解することによって、プログラムの性能や並行処理の挙動を、ソースコード上の操作だけではなく、ハードウェア内部の通信と所有権の移動から解析できるようになる。</span></p><p><span>それが、今回のキャッシュコヒーレンス研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-30" name="nekojiro-jump-30"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Linux</span></p></li><li><p><span>Python 3.13.5</span></p></li><li><p><span>Python標準ライブラリ</span></p></li><li><p><span>collections.deque</span></p></li><li><p><span>itertools.product</span></p></li></ul><p><span>実際に実行した主要実験：</span></p><ul><li><p><span>MESI安定状態モデルの幅優先探索</span></p></li><li><p><span>排他的所有権に関する不変条件の検証</span></p></li><li><p><span>無効化処理を省略したモデルの反例探索</span></p></li><li><p><span>同一キャッシュラインへの交互書き込み</span></p></li><li><p><span>異なるキャッシュラインへの書き込み</span></p></li><li><p><span>コヒーレンス要求回数の比較</span></p></li></ul><p><span>実行結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Normal MESI Model
+
+Reachable States: <span style="color: rgb(147, 64, 14);">6</span>
+
+Counterexample: <span style="color: rgb(92, 42, 133);">None</span>
+
+
+Broken MESI Model
+
+Core <span style="color: rgb(147, 64, 14);">0</span> Read  → (E, I)
+
+Core <span style="color: rgb(147, 64, 14);">1</span> Write → (E, M)
+
+Invariant Violation
+
+
+<span style="color: rgb(92, 42, 133);">False</span> Sharing Model
+
+Shared Line     : <span style="color: rgb(147, 64, 14);">200</span> transactions
+
+Separated Lines :   <span style="color: rgb(147, 64, 14);">2</span> transactions</code></pre></div><p><span>今回の主要な状態遷移アルゴリズム、状態探索、コヒーレンス要求数の計算は実際に実行した。</span></p><p><span>ただし、掲載用に整形したファイルをそのまま再実行したものではない。</span></p><p><span>また、今回のMESIモデルは、安定状態と排他的所有権を研究するための簡易モデルである。</span></p><p><span>実際のデータ値、キャッシュラインの追い出し、過渡状態、非同期通信、実機の性能カウンターなどは検証対象に含めていない。</span></p><p><span>C++によるFalse Sharingベンチマークについても、実機での追加検証を目的とした未実行のコードである。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-31" name="nekojiro-jump-31"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><h3><span>A Primer on Memory Consistency and Cache Coherence</span></h3><p><span>メモリコンシステンシー、キャッシュコヒーレンス、スヌーピング、ディレクトリ方式、プロトコルの状態遷移などを体系的に扱う技術資料。</span></p><p><a href="https://www.cs.cmu.edu/~410/doc/primer.pdf" rel="noopener noreferrer"><span>https://www.cs.cmu.edu/~410/doc/primer.pdf</span></a></p><h3><span>Intel 64 and IA-32 Architectures Software Developer Manuals</span></h3><p><span>x86プロセッサーのメモリ管理、キャッシュ制御、メモリ順序、システムプログラミングに関する公式資料。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html</span></a></p><h3><span>gem5 — Ruby Memory System</span></h3><p><span>キャッシュコヒーレンスプロトコルやメモリシステムを研究するためのアーキテクチャシミュレーション機構。</span></p><p><a href="https://www.gem5.org/documentation/general_docs/ruby/" rel="noopener noreferrer"><span>https://www.gem5.org/documentation/general_docs/ruby/</span></a></p><h3><span>gem5 — MESI Two Level</span></h3><p><span>MESIを使用した二階層キャッシュコヒーレンスプロトコルの技術資料。</span></p><p><a href="https://www.gem5.org/documentation/general_docs/ruby/MESI_Two_Level/" rel="noopener noreferrer"><span>https://www.gem5.org/documentation/general_docs/ruby/MESI_Two_Level/</span></a></p><h3><span>Linux Kernel Documentation — False Sharing</span></h3><p><span>False Sharingの発生条件、性能への影響、調査方法などに関するLinuxカーネルの技術資料。</span></p><p><a href="https://docs.kernel.org/kernel-hacking/false-sharing.html" rel="noopener noreferrer"><span>https://docs.kernel.org/kernel-hacking/false-sharing.html</span></a></p><h3><span>Agner Fog — Software Optimization Resources</span></h3><p><span>CPU内部構造、キャッシュ、メモリアクセス、ソフトウェア最適化に関する技術資料。</span></p><p><a href="https://www.agner.org/optimize/" rel="noopener noreferrer"><span>https://www.agner.org/optimize/</span></a></p><h3><span>cppreference — Hardware Interference Size</span></h3><p><span>False Sharingの回避やキャッシュラインに関係するデータ配置を扱うC++標準ライブラリの技術資料。</span></p><p><a href="https://en.cppreference.com/w/cpp/thread/hardware_destructive_interference_size.html" rel="noopener noreferrer"><span>https://en.cppreference.com/w/cpp/thread/hardware_destructive_interference_size.html</span></a></p><h3><span>Intel VTune Profiler</span></h3><p><span>CPU内部の性能イベントやメモリアクセスに関するボトルネックを解析するためのツール。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
