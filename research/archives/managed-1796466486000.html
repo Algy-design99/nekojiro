@@ -1,0 +1,588 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第17回】コンピューターは外部機器の内部構造をどこまで認識しているのか ―― デバイス通信とハードウェア抽象化の境界を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796466486000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第17回】コンピューターは外部機器の内部構造をどこまで認識しているのか ―― デバイス通信とハードウェア抽象化の境界を解析する"><meta property="og:description" content="USB機器をコンピューターへ接続すると、OSはその機器を認識する。 キーボードであれば入力装置として、ストレージであれば記憶装置として、ICカードリーダーであればカードとの通信を仲介する装置として扱う。 しかし、コンピューターは接続された機器の内部構造を直接認識しているわけではな"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796466486000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/6/76d59ac1-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T10:28:06.000Z">2026/12/05</time><h1 itemprop="headline">【第17回】コンピューターは外部機器の内部構造をどこまで認識しているのか ―― デバイス通信とハードウェア抽象化の境界を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/6/76d59ac1.png" target="_blank" title="0e835b33-a75d-4d6f-940f-ebaa4bbdd42c"><img alt="【第17回】コンピューターは外部機器の内部構造をどこまで認識しているのか ―― デバイス通信とハードウェア抽象化の境界を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/6/76d59ac1-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. コンピューターが認識しているのは機器そのものではない</a></li><li><a href="#nekojiro-jump-2">2. OSが保持しているデバイス情報を取得する</a></li><li><a href="#nekojiro-jump-3">3. USB機器はどのように自身の構造を通知するのか</a></li><li><a href="#nekojiro-jump-4">4. Descriptorの階層構造を復元する</a></li><li><a href="#nekojiro-jump-5">5. デバイスドライバーは何を変換しているのか</a></li><li><a href="#nekojiro-jump-6">6. ICカードリーダーを独立した通信システムとして観測する</a></li><li><a href="#nekojiro-jump-7">7. ATRの構造から抽象化された情報を復元する</a></li><li><a href="#nekojiro-jump-8">8. APDUは物理的な通信データと同じものではない</a></li><li><a href="#nekojiro-jump-9">9. USB通信を観測し、APIとの対応関係を調べる</a></li><li><a href="#nekojiro-jump-10">10. 通信の観測から内部状態を推定する</a></li><li><a href="#nekojiro-jump-11">11. 外部からの観測だけでは区別できない内部構造</a></li><li><a href="#nekojiro-jump-12">12. ファームウェアという独立した実行環境</a></li><li><a href="#nekojiro-jump-13">13. DMAによってCPUを介さないデータ転送が成立する</a></li><li><a href="#nekojiro-jump-14">14. 観測可能な境界を研究対象として整理する</a></li><li><a href="#nekojiro-jump-15">15. 外部機器とは、別のコンピューターとの接続である</a></li><li><a href="#nekojiro-jump-16">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. コンピューターが認識しているのは機器そのものではない</span></h2><p><span>USB機器をコンピューターへ接続すると、OSはその機器を認識する。</span></p><p><span>キーボードであれば入力装置として、ストレージであれば記憶装置として、ICカードリーダーであればカードとの通信を仲介する装置として扱う。</span></p><p><span>しかし、コンピューターは接続された機器の内部構造を直接認識しているわけではない。</span></p><p><span>コンピューターが取得できるのは、機器が外部へ公開している情報と、通信によって返される応答である。</span></p><p><span>例えば、あるUSB機器の内部に以下の構成が存在するとする。</span></p><ul><li><p><span>マイクロコントローラー</span></p></li><li><p><span>RAM</span></p></li><li><p><span>フラッシュメモリ</span></p></li><li><p><span>通信制御回路</span></p></li><li><p><span>センサー</span></p></li><li><p><span>ファームウェア</span></p></li><li><p><span>外部機器との通信インターフェース</span></p></li></ul><p><span>ホスト側のコンピューターは、これらの構造をすべて把握している必要はない。</span></p><p><span>定義された通信手順に従って要求を送信し、応答を取得できれば、その機器を利用できる。</span></p><p><span>この関係は、これまで扱ってきたソフトウェアのブラックボックス解析と共通している。</span></p><p><span>ただし、今回はブラックボックスの境界が、プロセスやネットワークの外側に存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Application
+     ↓
+Operating System API
+     ↓
+Device Driver
+     ↓
+Host Controller
+     ↓
+Physical Interface
+     ↓
+Device Firmware
+     ↓
+Hardware</code></pre></div><p><span>アプリケーションが実行する一つの操作は、複数の抽象化層を通過する。</span></p><p><span>それぞれの層では、上位層から受け取った要求を、下位層が理解できる形式へ変換している。</span></p><p><span>この構造を理解するためには、機器の名称や用途だけではなく、どの層で何が認識され、どの層で何が処理されているのかを区別する必要がある。</span></p><p><span>今回は、この境界を実際に観測しながら解析する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. OSが保持しているデバイス情報を取得する</span></h2><p><span>Windowsでは、接続された機器がPlug and Playの仕組みによって管理されている。</span></p><p><span>PowerShellから、現在認識されている機器を取得できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>Get-PnpDevice -PresentOnly |
+    Select-Object Status, Class, FriendlyName, InstanceId |
+    Format-Table -AutoSize</code></pre></div><p><span>この操作によって取得されるのは、OSが管理しているデバイスノードの情報である。</span></p><p><span>USBに関連するデバイスへ対象を限定する場合は、以下のようにする。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>Get-PnpDevice -PresentOnly |
+    Where-Object {
+        $_.InstanceId -like <span style="color: rgb(36, 96, 59);">'USB\*'</span>
+    } |
+    Select-Object Class, FriendlyName, InstanceId |
+    Format-List</code></pre></div><p><span>例えば、以下のような識別子が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>USB\VID_1234&amp;PID_5678\ABCDEF</code></pre></div><p><span>ここで使用している値は説明用の架空の識別子である。</span></p><p><span>VIDはVendor ID、PIDはProduct IDを表している。</span></p><p><span>これらは、USB機器の識別やドライバーの選択に使用される。</span></p><p><span>ただし、VIDとPIDが一致していることは、その機器の内部構造が完全に一致していることを保証しない。</span></p><p><span>同じ製品識別子を持ちながら、ファームウェアのバージョンや内部部品が異なる場合もある。</span></p><p><span>また、識別子は機器側が報告する情報であり、暗号学的な真正性を保証するものではない。</span></p><p><span>第9回で扱った識別と真正性の違いが、物理的なデバイスの認識にも存在している。</span></p><h3><span>接続前後の状態を比較する</span></h3><p><span>機器を接続する前に、以下を実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>$before = @(
+    Get-PnpDevice -PresentOnly |
+    Select-Object -ExpandProperty InstanceId
+)</code></pre></div><p><span>その後、調査対象のUSB機器を接続する。</span></p><p><span>OSによる認識が完了してから、以下を実行する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>$after = @(
+    Get-PnpDevice -PresentOnly |
+    Select-Object -ExpandProperty InstanceId
+)
+
+Compare-Object $before $after</code></pre></div><p><span>新たに認識された識別子には、通常、</span><code class="research-inline-code"><span>=&gt;</span></code><span> が表示される。</span></p><p><span>この観測によって、一つの物理的な機器を接続した際に、複数のデバイスノードが生成される場合があることを確認できる。</span></p><p><span>物理的な機器の数と、OSが管理する論理的なデバイスの数は、必ずしも一致しない。</span></p><p><span>例えば、カメラとマイクを内蔵したUSB機器は、それぞれ異なる機能として認識される場合がある。</span></p><p><span>ここで観測しているのは、物理構造そのものではなく、OSが構築した論理的なデバイス構造である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. USB機器はどのように自身の構造を通知するのか</span></h2><p><span>USB機器が接続されると、ホストは機器との通信を開始し、必要な情報を取得する。</span></p><p><span>この認識過程はEnumerationと呼ばれる。</span></p><p><span>USBでは、機器の構成や通信能力を表現するためにDescriptorというデータ構造が使用される。</span></p><p><span>代表的なものには、以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Descriptor</span></th><th><span>主な情報</span></th></tr><tr><td><span>Device Descriptor</span></td><td><span>機器全体の基本情報</span></td></tr><tr><td><span>Configuration Descriptor</span></td><td><span>構成全体の情報</span></td></tr><tr><td><span>Interface Descriptor</span></td><td><span>個別機能の情報</span></td></tr><tr><td><span>Endpoint Descriptor</span></td><td><span>通信端点の情報</span></td></tr><tr><td><span>String Descriptor</span></td><td><span>製造元名や製品名など</span></td></tr><tr><td><span>BOS Descriptor</span></td><td><span>対応する機器能力の情報</span></td></tr></tbody></table></div><p><span>これらの構造には階層的な関係が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Device
+ └─ Configuration
+     ├─ Interface <span style="color: rgb(147, 64, 14);">0</span>
+     │   ├─ Endpoint IN
+     │   └─ Endpoint OUT
+     │
+     └─ Interface <span style="color: rgb(147, 64, 14);">1</span>
+         └─ Endpoint IN</code></pre></div><p><span>Endpointは、USB通信における論理的な通信端点である。</span></p><p><span>INとOUTはホスト側を基準としている。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>IN  : Device → Host
+OUT : Host → Device</code></pre></div><p><span>この方向は、機器の利用者が考える入力と出力とは必ずしも一致しない。</span></p><p><span>また、USBには以下の転送方式が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>転送方式</span></th><th><span>主な性質</span></th></tr><tr><td><span>Control</span></td><td><span>機器の設定や標準要求など</span></td></tr><tr><td><span>Bulk</span></td><td><span>データの確実な転送を重視</span></td></tr><tr><td><span>Interrupt</span></td><td><span>定期的な通信機会と遅延の制約</span></td></tr><tr><td><span>Isochronous</span></td><td><span>時間的な連続性を重視</span></td></tr></tbody></table></div><p><span>USBキーボード、ストレージ、オーディオ機器などは、それぞれの用途に適した転送方式を使用する。</span></p><p><span>重要なのは、USBという物理的な接続方式が共通していても、その上で使用される通信構造は異なるという点である。</span></p><h3><span>Device Descriptorをバイナリデータとして解析する</span></h3><p><span>USB Device Descriptorは、標準的には18バイトの構造を持つ。</span></p><p><span>以下は実験用に構築した架空のDescriptorである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">12</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">02</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">40</span>
+<span style="color: rgb(147, 64, 14);">34</span> <span style="color: rgb(147, 64, 14);">12</span> <span style="color: rgb(147, 64, 14);">78</span> <span style="color: rgb(147, 64, 14);">56</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">02</span>
+<span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">01</span></code></pre></div><p><span>このデータをPythonによって解析する。</span></p><p><span>以下を </span><code class="research-inline-code"><span>usb_descriptor.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+data = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"12 01 00 02 00 00 00 40 "</span>
+    <span style="color: rgb(36, 96, 59);">"34 12 78 56 00 01 01 02 "</span>
+    <span style="color: rgb(36, 96, 59);">"03 01"</span>
+)
+
+FORMAT = <span style="color: rgb(36, 96, 59);">"&lt;BBHBBBBHHHBBBB"</span>
+
+<span style="color: rgb(92, 42, 133);">if</span> len(data) != struct.calcsize(FORMAT):
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid descriptor size"</span>)
+
+fields = struct.unpack(FORMAT, data)
+
+names = [
+    <span style="color: rgb(36, 96, 59);">"bLength"</span>,
+    <span style="color: rgb(36, 96, 59);">"bDescriptorType"</span>,
+    <span style="color: rgb(36, 96, 59);">"bcdUSB"</span>,
+    <span style="color: rgb(36, 96, 59);">"bDeviceClass"</span>,
+    <span style="color: rgb(36, 96, 59);">"bDeviceSubClass"</span>,
+    <span style="color: rgb(36, 96, 59);">"bDeviceProtocol"</span>,
+    <span style="color: rgb(36, 96, 59);">"bMaxPacketSize0"</span>,
+    <span style="color: rgb(36, 96, 59);">"idVendor"</span>,
+    <span style="color: rgb(36, 96, 59);">"idProduct"</span>,
+    <span style="color: rgb(36, 96, 59);">"bcdDevice"</span>,
+    <span style="color: rgb(36, 96, 59);">"iManufacturer"</span>,
+    <span style="color: rgb(36, 96, 59);">"iProduct"</span>,
+    <span style="color: rgb(36, 96, 59);">"iSerialNumber"</span>,
+    <span style="color: rgb(36, 96, 59);">"bNumConfigurations"</span>
+]
+
+descriptor = dict(zip(names, fields))
+
+<span style="color: rgb(92, 42, 133);">if</span> descriptor[<span style="color: rgb(36, 96, 59);">"bLength"</span>] != <span style="color: rgb(147, 64, 14);">18</span>:
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid bLength"</span>)
+
+<span style="color: rgb(92, 42, 133);">if</span> descriptor[<span style="color: rgb(36, 96, 59);">"bDescriptorType"</span>] != <span style="color: rgb(147, 64, 14);">1</span>:
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Not a device descriptor"</span>)
+
+<span style="color: rgb(92, 42, 133);">for</span> name, value <span style="color: rgb(92, 42, 133);">in</span> descriptor.items():
+    <span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"{name:22} 0x{value:X}"</span>)</code></pre></div><p><span>主要な出力は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>bLength                0x12
+bDescriptorType        0x1
+bcdUSB                 0x200
+bMaxPacketSize0        0x40
+idVendor               0x1234
+idProduct              0x5678
+bcdDevice              0x100
+bNumConfigurations     0x1</code></pre></div><p><span>ここでは、USB 2.0を示すバージョン情報、Vendor ID、Product ID、構成数などを取得している。</span></p><p><code class="research-inline-code"><span>iManufacturer</span></code><span> や </span><code class="research-inline-code"><span>iProduct</span></code><span> は文字列そのものではない。</span></p><p><span>対応するString Descriptorを参照するためのインデックスである。</span></p><p><span>第2回で扱ったバイナリデータ構造の解析が、ここではハードウェアの認識機構へ接続されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. Descriptorの階層構造を復元する</span></h2><p><span>Configuration Descriptorの後には、Interface DescriptorやEndpoint Descriptorなどが連続して配置される。</span></p><p><span>各Descriptorの先頭には、一般に以下の情報が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Offset <span style="color: rgb(147, 64, 14);">0</span> : bLength
+Offset <span style="color: rgb(147, 64, 14);">1</span> : bDescriptorType</code></pre></div><p><span>この構造を利用すれば、Descriptorの種類がすべて判明していなくても、個々のデータ構造を分離できる。</span></p><p><span>以下は、Configuration、Interface、二つのEndpointから構成される架空のデータである。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+data = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"09 02 20 00 01 01 00 80 32 "</span>
+    <span style="color: rgb(36, 96, 59);">"09 04 00 00 02 FF 00 00 00 "</span>
+    <span style="color: rgb(36, 96, 59);">"07 05 81 02 40 00 00 "</span>
+    <span style="color: rgb(36, 96, 59);">"07 05 02 02 40 00 00"</span>
+)
+
+<span style="color: rgb(92, 42, 133);">if</span> len(data) &lt; <span style="color: rgb(147, 64, 14);">9</span>:
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Missing configuration header"</span>)
+
+<span style="color: rgb(92, 42, 133);">if</span> data[<span style="color: rgb(147, 64, 14);">0</span>] != <span style="color: rgb(147, 64, 14);">9</span> or data[<span style="color: rgb(147, 64, 14);">1</span>] != <span style="color: rgb(147, 64, 14);">2</span>:
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid configuration header"</span>)
+
+total_length = struct.unpack_from(<span style="color: rgb(36, 96, 59);">"&lt;H"</span>, data, <span style="color: rgb(147, 64, 14);">2</span>)[<span style="color: rgb(147, 64, 14);">0</span>]
+
+<span style="color: rgb(92, 42, 133);">if</span> total_length != len(data):
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid total length"</span>)
+
+offset = <span style="color: rgb(147, 64, 14);">0</span>
+current_interface = <span style="color: rgb(92, 42, 133);">None</span>
+
+<span style="color: rgb(92, 42, 133);">while</span> offset &lt; total_length:
+    <span style="color: rgb(92, 42, 133);">if</span> total_length - offset &lt; <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Truncated descriptor"</span>)
+
+    length = data[offset]
+    dtype = data[offset + <span style="color: rgb(147, 64, 14);">1</span>]
+
+    <span style="color: rgb(92, 42, 133);">if</span> length &lt; <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid descriptor length"</span>)
+
+    end = offset + length
+
+    <span style="color: rgb(92, 42, 133);">if</span> end &gt; total_length:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Descriptor exceeds boundary"</span>)
+
+    block = data[offset:end]
+
+    <span style="color: rgb(92, 42, 133);">if</span> dtype == <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Configuration"</span>)
+
+    <span style="color: rgb(92, 42, 133);">elif</span> dtype == <span style="color: rgb(147, 64, 14);">4</span>:
+        <span style="color: rgb(92, 42, 133);">if</span> length &lt; <span style="color: rgb(147, 64, 14);">9</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid interface"</span>)
+
+        current_interface = (
+            block[<span style="color: rgb(147, 64, 14);">2</span>],
+            block[<span style="color: rgb(147, 64, 14);">3</span>]
+        )
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            <span style="color: rgb(36, 96, 59);">"Interface:"</span>,
+            current_interface
+        )
+
+    <span style="color: rgb(92, 42, 133);">elif</span> dtype == <span style="color: rgb(147, 64, 14);">5</span>:
+        <span style="color: rgb(92, 42, 133);">if</span> length &lt; <span style="color: rgb(147, 64, 14);">7</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid endpoint"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> current_interface is <span style="color: rgb(92, 42, 133);">None</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Missing interface"</span>)
+
+        address = block[<span style="color: rgb(147, 64, 14);">2</span>]
+        direction = <span style="color: rgb(36, 96, 59);">"IN"</span> <span style="color: rgb(92, 42, 133);">if</span> address &amp; 0x80 <span style="color: rgb(92, 42, 133);">else</span> <span style="color: rgb(36, 96, 59);">"OUT"</span>
+        number = address &amp; 0x0F
+        transfer = block[<span style="color: rgb(147, 64, 14);">3</span>] &amp; 0x03
+
+        packet_size = struct.unpack_from(
+            <span style="color: rgb(36, 96, 59);">"&lt;H"</span>, block, <span style="color: rgb(147, 64, 14);">4</span>
+        )[<span style="color: rgb(147, 64, 14);">0</span>] &amp; 0x07FF
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            <span style="color: rgb(36, 96, 59);">"Endpoint:"</span>,
+            number,
+            direction,
+            <span style="color: rgb(36, 96, 59);">"Transfer:"</span>, transfer,
+            <span style="color: rgb(36, 96, 59);">"Packet:"</span>, packet_size
+        )
+
+    <span style="color: rgb(92, 42, 133);">else</span>:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Other descriptor:"</span>, dtype)
+
+    offset = end</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Configuration
+Interface: (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+Endpoint: <span style="color: rgb(147, 64, 14);">1</span> IN Transfer: <span style="color: rgb(147, 64, 14);">2</span> Packet: <span style="color: rgb(147, 64, 14);">64</span>
+Endpoint: <span style="color: rgb(147, 64, 14);">2</span> OUT Transfer: <span style="color: rgb(147, 64, 14);">2</span> Packet: <span style="color: rgb(147, 64, 14);">64</span></code></pre></div><p><span>Transfer Typeの値2はBulk転送を表している。</span></p><p><span>Interfaceのクラス値には </span><code class="research-inline-code"><span>0xFF</span></code><span> を使用している。</span></p><p><span>これはVendor Specific Classを表す。</span></p><p><span>この場合、USBの標準的な転送構造は解析できても、その転送によって送受信されるデータの意味までは自動的に判明しない。</span></p><p><span>例えば、Bulk OUTによって以下のデータが送信されたとしても、その意味はUSBの仕様だけでは判断できない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 <span style="color: rgb(147, 64, 14);">04</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">10</span> <span style="color: rgb(147, 64, 14);">20</span> <span style="color: rgb(147, 64, 14);">30</span> <span style="color: rgb(147, 64, 14);">40</span></code></pre></div><p><span>先頭の </span><code class="research-inline-code"><span>A1</span></code><span> が操作番号なのか、データ種別なのか、単なる固定値なのかは、上位プロトコルに依存する。</span></p><p><span>ここに、物理的な通信方式の理解と、機器固有の処理の理解との境界が存在する。</span></p><p><span>なお、このパーサーはDescriptorの境界と基本的な階層を解析するための実験用実装であり、USB仕様全体の妥当性を検証するものではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. デバイスドライバーは何を変換しているのか</span></h2><p><span>アプリケーションが外部機器を使用する際、通常はUSBの転送要求を直接構築しているわけではない。</span></p><p><span>OSやドライバーが提供するインターフェースを使用している。</span></p><p><span>例えば、ファイルを読み取る操作を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>with open(<span style="color: rgb(36, 96, 59);">"E:/sample.bin"</span>, <span style="color: rgb(36, 96, 59);">"rb"</span>) as f:
+    data = f.read(<span style="color: rgb(147, 64, 14);">512</span>)</code></pre></div><p><span>アプリケーションから見れば、ファイルから512バイトを取得する操作である。</span></p><p><span>しかし、その背後には複数の処理が存在する可能性がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>File Read
+    ↓
+File System
+    ↓
+Storage Stack
+    ↓
+Storage Driver
+    ↓
+USB Transport
+    ↓
+Storage Controller
+    ↓
+Flash Translation Layer
+    ↓
+NAND Flash</code></pre></div><p><span>実際にはキャッシュなどが存在するため、ファイルの読み取り要求が毎回物理的なストレージアクセスへ変換されるとは限らない。</span></p><p><span>また、NANDフラッシュを使用する機器では、論理ブロックアドレスと物理的な記憶位置が一致しない場合がある。</span></p><p><span>Flash Translation Layerは、論理的な記憶領域と物理的な記憶領域の対応を管理する。</span></p><p><span>ウェアレベリング、ガベージコレクション、不良ブロック管理なども、機器内部で実行される場合がある。</span></p><p><span>アプリケーションは、これらの内部処理を直接制御することなく、ファイルを読み書きできる。</span></p><p><span>この構造は、単に複雑な処理を隠しているわけではない。</span></p><p><span>上位層が下位層の具体的な実装へ依存しないようにするための抽象化である。</span></p><h3><span>Windowsのデバイススタック</span></h3><p><span>Windowsでは、機器に関連する処理が複数のドライバーによって構成される場合がある。</span></p><p><span>概念的には以下のような構造を持つ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Application
+     ↓
+I/O Manager
+     ↓
+Upper Filter Driver
+     ↓
+Function Driver
+     ↓
+Lower Filter Driver
+     ↓
+Bus Driver
+     ↓
+Device</code></pre></div><p><span>すべてのデバイスに、これらのドライバーが必ず存在するわけではない。</span></p><p><span>また、実際のドライバースタックは機器やドライバーモデルによって異なる。</span></p><p><span>Windowsのカーネル内部では、I/O Request Packet、すなわちIRPなどを通じてI/O要求が処理される。</span></p><p><span>アプリケーションが使用するファイルハンドルと、カーネル内部で処理される要求と、USB上で実際に転送されるデータは、それぞれ異なる表現である。</span></p><p><span>一つの操作を解析する場合でも、どの表現を観測しているのかを明確にする必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. ICカードリーダーを独立した通信システムとして観測する</span></h2><p><span>ICカードリーダーは、複数の通信層を観測するための興味深い研究対象である。</span></p><p><span>例えば、PaSoRiのような非接触ICカードリーダーを使用する場合、以下のような関係が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Python Application
+        ↓
+PC/SC API
+        ↓
+Smart Card Resource Manager
+        ↓
+Reader Driver
+        ↓
+USB Reader
+        ↓
+Contactless Communication
+        ↓
+IC Card</code></pre></div><p><span>ここには、少なくとも二種類の物理的な通信境界が存在する。</span></p><p><span>コンピューターとカードリーダーの間の通信。</span></p><p><span>カードリーダーとICカードの間の非接触通信。</span></p><p><span>さらに、PC/SCという論理的なインターフェースが存在する。</span></p><p><span>アプリケーションがPC/SCを使用する場合、カードリーダー内部で実行されるすべての処理を直接把握する必要はない。</span></p><p><span>今回は、WindowsとPythonを使用し、所有するカードリーダーとカードの認識情報を取得する。</span></p><p><span>PythonからPC/SCを利用するために、pyscardを使用する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py -m pip install pyscard</code></pre></div><p><span>既に導入済みであれば、再インストールする必要はない。</span></p><p><span>以下を </span><code class="research-inline-code"><span>inspect_reader.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> smartcard.System <span style="color: rgb(92, 42, 133);">import</span> readers
+
+devices = readers()
+
+<span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> devices:
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"No PC/SC reader found"</span>)
+    <span style="color: rgb(92, 42, 133);">raise</span> SystemExit(<span style="color: rgb(147, 64, 14);">1</span>)
+
+<span style="color: rgb(92, 42, 133);">for</span> index, device <span style="color: rgb(92, 42, 133);">in</span> enumerate(devices):
+    <span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"[{index}] {device}"</span>)
+
+selected = next(
+    (
+        device
+        <span style="color: rgb(92, 42, 133);">for</span> device <span style="color: rgb(92, 42, 133);">in</span> devices
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(36, 96, 59);">"PaSoRi"</span> <span style="color: rgb(92, 42, 133);">in</span> str(device)
+    ),
+    devices[<span style="color: rgb(147, 64, 14);">0</span>]
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Selected:"</span>, selected)
+
+connection = selected.createConnection()
+connected = <span style="color: rgb(92, 42, 133);">False</span>
+
+<span style="color: rgb(92, 42, 133);">try</span>:
+    connection.connect()
+    connected = <span style="color: rgb(92, 42, 133);">True</span>
+
+    atr = bytes(connection.getATR())
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Connection: OK"</span>)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"ATR length:"</span>, len(atr))
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"ATR:"</span>, atr.hex(<span style="color: rgb(36, 96, 59);">" "</span>).upper())
+
+finally:
+    <span style="color: rgb(92, 42, 133);">if</span> connected:
+        connection.disconnect()</code></pre></div><p><span>PaSoRi RC-S300を使用する環境では、ドライバーによって以下のような名称が表示される場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>SONY FeliCa Port/PaSoRi <span style="color: rgb(147, 64, 14);">4.0</span> <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>ここで取得されるATRは、カードの認識に関係する情報である。</span></p><p><span>ATRはAnswer To Resetの略である。</span></p><p><span>ただし、非接触ICカードでは、接触型ICカードと同じ物理的なリセット応答がそのまま取得されるとは限らない。</span></p><p><span>PC/SCの規定やリーダーの実装に従って、疑似的なATRが生成される場合がある。</span></p><p><span>この違いは重要である。</span></p><p><span>アプリケーションが取得したバイト列が、物理的なカードから直接送信されたバイト列であるとは限らないからである。</span></p><p><span>ドライバーやカードリーダーが、下位層の情報を上位層向けの形式へ変換している可能性がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. ATRの構造から抽象化された情報を復元する</span></h2><p><span>以下のATRを解析対象とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>3B 8F <span style="color: rgb(147, 64, 14);">80</span> <span style="color: rgb(147, 64, 14);">01</span> <span style="color: rgb(147, 64, 14);">80</span> 4F 0C A0
+<span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">11</span> <span style="color: rgb(147, 64, 14);">00</span> 3B <span style="color: rgb(147, 64, 14);">00</span>
+<span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">42</span></code></pre></div><p><span>このバイト列には、ATRとして解釈できる構造が存在する。</span></p><p><span>先頭の </span><code class="research-inline-code"><span>3B</span></code><span> はTSに相当する。</span></p><p><span>続く </span><code class="research-inline-code"><span>8F</span></code><span> はT0であり、上位4ビットと下位4ビットに異なる意味が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>T0 = 0x8F
+
+Upper nibble : <span style="color: rgb(147, 64, 14);">8</span>
+Lower nibble : F</code></pre></div><p><span>上位4ビットは、後続するインターフェースバイトの存在を示す。</span></p><p><span>下位4ビットは、Historical Bytesの長さを示す。</span></p><p><span>この場合、Historical Bytesは15バイトである。</span></p><p><span>以下は、ATRの基本的な構造を分離する実験用パーサーである。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> functools <span style="color: rgb(92, 42, 133);">import</span> reduce
+<span style="color: rgb(92, 42, 133);">from</span> operator <span style="color: rgb(92, 42, 133);">import</span> xor
+
+
+<span style="color: rgb(92, 42, 133);">def</span> parse_atr(atr):
+    <span style="color: rgb(92, 42, 133);">if</span> len(atr) &lt; <span style="color: rgb(147, 64, 14);">2</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"ATR too short"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> atr[<span style="color: rgb(147, 64, 14);">0</span>] <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> (0x3B, 0x3F):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unknown TS"</span>)
+
+    t0 = atr[<span style="color: rgb(147, 64, 14);">1</span>]
+    presence = t0 &gt;&gt; <span style="color: rgb(147, 64, 14);">4</span>
+    historical_length = t0 &amp; 0x0F
+
+    offset = <span style="color: rgb(147, 64, 14);">2</span>
+    group = <span style="color: rgb(147, 64, 14);">1</span>
+    protocols = []
+    interfaces = []
+
+    <span style="color: rgb(92, 42, 133);">while</span> presence:
+        next_presence = <span style="color: rgb(147, 64, 14);">0</span>
+
+        <span style="color: rgb(92, 42, 133);">for</span> bit, name <span style="color: rgb(92, 42, 133);">in</span> enumerate(
+            (<span style="color: rgb(36, 96, 59);">"TA"</span>, <span style="color: rgb(36, 96, 59);">"TB"</span>, <span style="color: rgb(36, 96, 59);">"TC"</span>, <span style="color: rgb(36, 96, 59);">"TD"</span>)
+        ):
+            <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> presence &amp; (<span style="color: rgb(147, 64, 14);">1</span> &lt;&lt; bit):
+                <span style="color: rgb(92, 42, 133);">continue</span>
+
+            <span style="color: rgb(92, 42, 133);">if</span> offset &gt;= len(atr):
+                <span style="color: rgb(92, 42, 133);">raise</span> ValueError(
+                    <span style="color: rgb(36, 96, 59);">"Truncated interface byte"</span>
+                )
+
+            value = atr[offset]
+            offset += <span style="color: rgb(147, 64, 14);">1</span>
+
+            interfaces.append(
+                (f<span style="color: rgb(36, 96, 59);">"{name}{group}"</span>, value)
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> name == <span style="color: rgb(36, 96, 59);">"TD"</span>:
+                protocols.append(value &amp; 0x0F)
+                next_presence = value &gt;&gt; <span style="color: rgb(147, 64, 14);">4</span>
+
+        presence = next_presence
+        group += <span style="color: rgb(147, 64, 14);">1</span>
+
+    end = offset + historical_length
+
+    <span style="color: rgb(92, 42, 133);">if</span> end &gt; len(atr):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(
+            <span style="color: rgb(36, 96, 59);">"Truncated historical bytes"</span>
+        )
+
+    historical = atr[offset:end]
+    offset = end
+
+    needs_tck = any(
+        protocol != <span style="color: rgb(147, 64, 14);">0</span>
+        <span style="color: rgb(92, 42, 133);">for</span> protocol <span style="color: rgb(92, 42, 133);">in</span> protocols
+    )
+
+    checksum = <span style="color: rgb(92, 42, 133);">None</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> needs_tck:
+        <span style="color: rgb(92, 42, 133);">if</span> offset &gt;= len(atr):
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Missing TCK"</span>)
+
+        checksum = (
+            reduce(xor, atr[<span style="color: rgb(147, 64, 14);">1</span>:offset + <span style="color: rgb(147, 64, 14);">1</span>], <span style="color: rgb(147, 64, 14);">0</span>) == <span style="color: rgb(147, 64, 14);">0</span>
+        )
+
+        offset += <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> offset != len(atr):
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unexpected trailing bytes"</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> {
+        <span style="color: rgb(36, 96, 59);">"TS"</span>: atr[<span style="color: rgb(147, 64, 14);">0</span>],
+        <span style="color: rgb(36, 96, 59);">"interfaces"</span>: interfaces,
+        <span style="color: rgb(36, 96, 59);">"protocols"</span>: protocols or [<span style="color: rgb(147, 64, 14);">0</span>],
+        <span style="color: rgb(36, 96, 59);">"historical"</span>: historical,
+        <span style="color: rgb(36, 96, 59);">"checksum_valid"</span>: checksum
+    }
+
+
+atr = bytes.fromhex(
+    <span style="color: rgb(36, 96, 59);">"3B 8F 80 01 80 4F 0C A0 "</span>
+    <span style="color: rgb(36, 96, 59);">"00 00 03 06 11 00 3B 00 "</span>
+    <span style="color: rgb(36, 96, 59);">"00 00 00 42"</span>
+)
+
+result = parse_atr(atr)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"TS:"</span>, hex(result[<span style="color: rgb(36, 96, 59);">"TS"</span>]))
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Protocols:"</span>, result[<span style="color: rgb(36, 96, 59);">"protocols"</span>])
+
+<span style="color: rgb(92, 42, 133);">for</span> name, value <span style="color: rgb(92, 42, 133);">in</span> result[<span style="color: rgb(36, 96, 59);">"interfaces"</span>]:
+    <span style="color: rgb(92, 42, 133);">print</span>(name, hex(value))
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"Historical:"</span>,
+    result[<span style="color: rgb(36, 96, 59);">"historical"</span>].hex(<span style="color: rgb(36, 96, 59);">" "</span>)
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    <span style="color: rgb(36, 96, 59);">"Checksum:"</span>,
+    result[<span style="color: rgb(36, 96, 59);">"checksum_valid"</span>]
+)</code></pre></div><p><span>このデータから期待される構造は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>TS: 0x3b
+Protocols: [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>]
+TD1 0x80
+TD2 0x1
+Historical: <span style="color: rgb(147, 64, 14);">80</span> 4f 0c a0 <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">06</span> <span style="color: rgb(147, 64, 14);">11</span> <span style="color: rgb(147, 64, 14);">00</span> 3b <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span> <span style="color: rgb(147, 64, 14);">00</span>
+Checksum: <span style="color: rgb(92, 42, 133);">True</span></code></pre></div><p><span>この段階では、ATRの構造とチェック値を解析している。</span></p><p><span>Historical Bytesに含まれる個々の識別情報については、PC/SCの仕様や機器の実装と照合する必要がある。</span></p><p><span>また、この疑似ATRに含まれるプロトコル番号を、そのまま非接触カードとの無線通信方式と解釈することはできない。</span></p><p><span>ATRを解析できることと、カード内部のデータ構造を理解できることも異なる。</span></p><p><span>ここで得られた情報は、カードリーダーが上位層へ公開した情報である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. APDUは物理的な通信データと同じものではない</span></h2><p><span>スマートカードとの通信では、APDUというデータ構造が使用される。</span></p><p><span>APDUはApplication Protocol Data Unitの略である。</span></p><p><span>一般的なCommand APDUには、以下の基本フィールドが存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CLA | INS | P1 | P2 | Optional Fields</code></pre></div><p><span>CLAは命令クラス、INSは命令コード、P1とP2は命令に関連するパラメーターである。</span></p><p><span>さらに、送信データ長を示すLc、送信データ、期待する応答長を示すLeなどが存在する場合がある。</span></p><p><span>Response APDUには、応答データとステータスワードが含まれる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Response Data | SW1 | SW2</code></pre></div><p><span>代表的なステータスには、以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ステータス</span></th><th><span>一般的な意味</span></th></tr><tr><td><span>9000</span></td><td><span>正常終了</span></td></tr><tr><td><span>6700</span></td><td><span>長さに関するエラー</span></td></tr><tr><td><span>6A82</span></td><td><span>ファイルまたは対象が見つからない</span></td></tr><tr><td><span>6D00</span></td><td><span>命令コードが未対応</span></td></tr><tr><td><span>6982</span></td><td><span>セキュリティ状態が条件を満たさない</span></td></tr></tbody></table></div><p><span>具体的な意味や対応状況は、カードの仕様や命令体系に依存する。</span></p><p><span>また、PC/SCの </span><code class="research-inline-code"><span>transmit()</span></code><span> に渡すAPDUが、そのまま無線区間へ送信されるとは限らない。</span></p><p><span>リーダーによって解釈される疑似APDUや、機器固有の変換機構が存在する場合がある。</span></p><p><span>例えば、FeliCaのネイティブな通信形式と、ISO/IEC 7816系のAPDU形式は同一ではない。</span></p><p><span>上位層でAPDU形式が使用されている場合でも、下位層では別のプロトコルへ変換されている可能性がある。</span></p><p><span>この関係を理解せずに解析を行うと、アプリケーションで観測したデータを、物理的な通信データと誤認することになる。</span></p><h3><span>実験用APDUパーサーを構築する</span></h3><p><span>ここでは、実際のカードへ命令を送信するのではなく、架空のAPDUを解析する。</span></p><p><span>短形式のCommand APDUには、データと期待応答長の有無に応じた複数の形式が存在する。</span></p><p><span>以下は短形式に限定したパーサーである。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> parse_short_apdu(raw):
+    <span style="color: rgb(92, 42, 133);">if</span> len(raw) &lt; <span style="color: rgb(147, 64, 14);">4</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Missing APDU header"</span>)
+
+    result = {
+        <span style="color: rgb(36, 96, 59);">"cla"</span>: raw[<span style="color: rgb(147, 64, 14);">0</span>],
+        <span style="color: rgb(36, 96, 59);">"ins"</span>: raw[<span style="color: rgb(147, 64, 14);">1</span>],
+        <span style="color: rgb(36, 96, 59);">"p1"</span>: raw[<span style="color: rgb(147, 64, 14);">2</span>],
+        <span style="color: rgb(36, 96, 59);">"p2"</span>: raw[<span style="color: rgb(147, 64, 14);">3</span>],
+        <span style="color: rgb(36, 96, 59);">"data"</span>: b<span style="color: rgb(36, 96, 59);">""</span>,
+        <span style="color: rgb(36, 96, 59);">"le"</span>: <span style="color: rgb(92, 42, 133);">None</span>
+    }
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(raw) == <span style="color: rgb(147, 64, 14);">4</span>:
+        result[<span style="color: rgb(36, 96, 59);">"case"</span>] = <span style="color: rgb(36, 96, 59);">"1"</span>
+        <span style="color: rgb(92, 42, 133);">return</span> result
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(raw) == <span style="color: rgb(147, 64, 14);">5</span>:
+        result[<span style="color: rgb(36, 96, 59);">"case"</span>] = <span style="color: rgb(36, 96, 59);">"2S"</span>
+        result[<span style="color: rgb(36, 96, 59);">"le"</span>] = raw[<span style="color: rgb(147, 64, 14);">4</span>] or <span style="color: rgb(147, 64, 14);">256</span>
+        <span style="color: rgb(92, 42, 133);">return</span> result
+
+    lc = raw[<span style="color: rgb(147, 64, 14);">4</span>]
+
+    <span style="color: rgb(92, 42, 133);">if</span> lc == <span style="color: rgb(147, 64, 14);">0</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(
+            <span style="color: rgb(36, 96, 59);">"Extended APDU not supported"</span>
+        )
+
+    end = <span style="color: rgb(147, 64, 14);">5</span> + lc
+
+    <span style="color: rgb(92, 42, 133);">if</span> len(raw) == end:
+        result[<span style="color: rgb(36, 96, 59);">"case"</span>] = <span style="color: rgb(36, 96, 59);">"3S"</span>
+
+    <span style="color: rgb(92, 42, 133);">elif</span> len(raw) == end + <span style="color: rgb(147, 64, 14);">1</span>:
+        result[<span style="color: rgb(36, 96, 59);">"case"</span>] = <span style="color: rgb(36, 96, 59);">"4S"</span>
+        result[<span style="color: rgb(36, 96, 59);">"le"</span>] = raw[end] or <span style="color: rgb(147, 64, 14);">256</span>
+
+    <span style="color: rgb(92, 42, 133);">else</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid APDU length"</span>)
+
+    result[<span style="color: rgb(36, 96, 59);">"data"</span>] = raw[<span style="color: rgb(147, 64, 14);">5</span>:end]
+
+    <span style="color: rgb(92, 42, 133);">return</span> result
+
+
+samples = [
+    <span style="color: rgb(36, 96, 59);">"80 10 00 00"</span>,
+    <span style="color: rgb(36, 96, 59);">"80 10 00 00 00"</span>,
+    <span style="color: rgb(36, 96, 59);">"80 10 00 00 03 41 42 43"</span>,
+    <span style="color: rgb(36, 96, 59);">"80 10 00 00 03 41 42 43 10"</span>
+]
+
+<span style="color: rgb(92, 42, 133);">for</span> sample <span style="color: rgb(92, 42, 133);">in</span> samples:
+    <span style="color: rgb(92, 42, 133);">print</span>(parse_short_apdu(
+        bytes.fromhex(sample)
+    ))</code></pre></div><p><span>ここで使用している命令は、解析実験のために用意した架空のものである。</span></p><p><span>特定のカードにおける命令の意味や実行結果を示すものではない。</span></p><p><span>この実験では、同じ先頭4バイトを持つデータであっても、後続する長さやデータの構成によって異なる形式として解釈される。</span></p><p><span>また、短形式のLeにおける </span><code class="research-inline-code"><span>00</span></code><span> は、期待応答長256を表す。</span></p><p><span>単純にバイト値を整数へ変換するだけでは、プロトコル上の意味を正しく取得できない場合がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. USB通信を観測し、APIとの対応関係を調べる</span></h2><p><span>Windowsでは、USBPcapとWiresharkを利用してUSB通信を観測できる。</span></p><p><span>USBPcapは、Windows上のUSB通信に関係する情報を取得するための仕組みである。</span></p><p><span>ただし、取得される情報はUSBスタック上の転送要求や応答に関するものであり、物理的な信号波形そのものではない。</span></p><p><span>今回の実験では、所有するカードリーダーを対象とし、カードの認識処理を観測する。</span></p><p><span>基本的な実験手順は以下となる。</span></p><ol start="1"><li><p><span>USBPcapに対応したWireshark環境を用意する。</span></p></li><li><p><span>調査対象のカードリーダーが接続されているUSBコントローラーを確認する。</span></p></li><li><p><span>対応するキャプチャインターフェースで記録を開始する。</span></p></li><li><p><span>カードリーダーを接続する。</span></p></li><li><p><span>所有するカードをカードリーダーへ置く。</span></p></li><li><p><span>第6節の認識情報取得プログラムを実行する。</span></p></li><li><p><span>キャプチャを停止する。</span></p></li></ol><p><span>記録された通信について、以下の情報を確認する。</span></p><ul><li><p><span>USBデバイスアドレス</span></p></li><li><p><span>Endpoint</span></p></li><li><p><span>転送方向</span></p></li><li><p><span>転送方式</span></p></li><li><p><span>要求と完了の対応関係</span></p></li><li><p><span>転送データ長</span></p></li><li><p><span>時間的な変化</span></p></li></ul><p><span>Wiresharkでは、対象機器のアドレスが例えば5である場合、以下の表示フィルターを使用できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>usb.device_address == <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>デバイスアドレスは固定された製品識別子ではない。</span></p><p><span>再接続などによって変化する場合があるため、実際のキャプチャから確認する必要がある。</span></p><h3><span>操作ごとの通信を比較する</span></h3><p><span>観測対象を以下の四つに分離する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>実験</span></th><th><span>操作</span></th></tr><tr><td><span>A</span></td><td><span>カードリーダーのみ接続</span></td></tr><tr><td><span>B</span></td><td><span>カードを置く</span></td></tr><tr><td><span>C</span></td><td><span>PC/SCで接続してATRを取得</span></td></tr><tr><td><span>D</span></td><td><span>PC/SC接続を終了</span></td></tr></tbody></table></div><p><span>この四つの状態を比較することで、カードの存在検知、接続処理、情報取得などに関連する通信を識別できる可能性がある。</span></p><p><span>ただし、PC/SCの </span><code class="research-inline-code"><span>getATR()</span></code><span> が呼び出されるたびに、必ずUSB通信が発生するとは限らない。</span></p><p><span>既に取得された情報が、リソースマネージャーやドライバーによって保持されている場合がある。</span></p><p><span>そのため、APIの呼び出し回数とUSB転送の回数が一致しないこと自体は、異常を意味しない。</span></p><p><span>第1回で扱った動的解析と、第3回で扱ったプロトコル解析が、ここではデバイス通信の観測へ拡張されている。</span></p><p><span>なお、USBキャプチャには、同じコントローラーに接続された他の機器の通信が含まれる場合がある。不要な機器を切り離し、認証情報などを含むキャプチャを不用意に公開しないことも重要である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. 通信の観測から内部状態を推定する</span></h2><p><span>外部機器の内部には、直接観測できない状態が存在する。</span></p><p><span>カードリーダーを例にすると、概念的には以下のような状態を考えられる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>DISCONNECTED
+     ↓
+INITIALIZING
+     ↓
+IDLE
+     ↓
+CARD_DETECTED
+     ↓
+CONNECTED
+     ↓
+PROCESSING</code></pre></div><p><span>これは特定製品の実際のファームウェア構造を示したものではない。</span></p><p><span>外部から観測可能な動作を説明するための仮説モデルである。</span></p><p><span>例えば、カードが存在しない状態で接続要求を送信した場合と、カードが存在する状態で接続要求を送信した場合では、異なる結果が返される可能性がある。</span></p><p><span>この差異から、機器または上位の管理層が何らかの状態を保持していると推定できる。</span></p><p><span>しかし、その状態がカードリーダーのファームウェアに存在するのか、ドライバーに存在するのか、PC/SCリソースマネージャーに存在するのかは、応答だけでは確定できない。</span></p><h3><span>状態機械の候補を実装する</span></h3><p><span>以下は、カードリーダーの観測結果を説明するための簡略モデルである。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> enum <span style="color: rgb(92, 42, 133);">import</span> Enum, auto
+
+
+<span style="color: rgb(92, 42, 133);">class</span> State(Enum):
+    IDLE = auto()
+    CARD_PRESENT = auto()
+    CONNECTED = auto()
+
+
+<span style="color: rgb(92, 42, 133);">class</span> ReaderModel:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self):
+        self.state = State.IDLE
+
+    <span style="color: rgb(92, 42, 133);">def</span> dispatch(self, event):
+        transitions = {
+            (State.IDLE, <span style="color: rgb(36, 96, 59);">"INSERT"</span>):
+                State.CARD_PRESENT,
+
+            (State.CARD_PRESENT, <span style="color: rgb(36, 96, 59);">"CONNECT"</span>):
+                State.CONNECTED,
+
+            (State.CONNECTED, <span style="color: rgb(36, 96, 59);">"DISCONNECT"</span>):
+                State.CARD_PRESENT,
+
+            (State.CARD_PRESENT, <span style="color: rgb(36, 96, 59);">"REMOVE"</span>):
+                State.IDLE,
+
+            (State.CONNECTED, <span style="color: rgb(36, 96, 59);">"REMOVE"</span>):
+                State.IDLE
+        }
+
+        key = (self.state, event)
+
+        <span style="color: rgb(92, 42, 133);">if</span> key <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> transitions:
+            <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"INVALID_STATE"</span>
+
+        self.state = transitions[key]
+
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(36, 96, 59);">"OK"</span>
+
+
+reader = ReaderModel()
+
+events = [
+    <span style="color: rgb(36, 96, 59);">"CONNECT"</span>,
+    <span style="color: rgb(36, 96, 59);">"INSERT"</span>,
+    <span style="color: rgb(36, 96, 59);">"CONNECT"</span>,
+    <span style="color: rgb(36, 96, 59);">"CONNECT"</span>,
+    <span style="color: rgb(36, 96, 59);">"DISCONNECT"</span>,
+    <span style="color: rgb(36, 96, 59);">"REMOVE"</span>
+]
+
+<span style="color: rgb(92, 42, 133);">for</span> event <span style="color: rgb(92, 42, 133);">in</span> events:
+    result = reader.dispatch(event)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        event,
+        result,
+        reader.state.name
+    )</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CONNECT INVALID_STATE IDLE
+INSERT OK CARD_PRESENT
+CONNECT OK CONNECTED
+CONNECT INVALID_STATE CONNECTED
+DISCONNECT OK CARD_PRESENT
+REMOVE OK IDLE</code></pre></div><p><span>このモデルでは、同じ命令であっても内部状態によって結果が変化する。</span></p><p><span>ただし、実際のPC/SCでは、共有接続、排他接続、複数のハンドル、カードのリセット、トランザクションなど、さらに複雑な状態管理が存在する。</span></p><p><span>この実装は、それらを再現するものではない。</span></p><p><span>外部から観測された動作を、状態遷移によって説明するための最初のモデルである。</span></p><p><span>観測結果と一致しない動作が発見された場合は、状態や遷移を追加し、モデルを修正する。</span></p><p><span>ここで重要なのは、モデルが観測結果と一致することと、実際の内部実装がモデルと一致することは異なるという点である。</span></p><p><span>異なる内部構造であっても、同じ外部動作を生成できる場合がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 外部からの観測だけでは区別できない内部構造</span></h2><p><span>二つの機器が存在するとする。</span></p><p><span>機器Aは、要求を受信するたびに内部で計算を実行する。</span></p><p><span>機器Bは、あらかじめ計算された結果をテーブルから取得する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Device A:
+
+Request
+   ↓
+Calculation
+   ↓
+Response</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Device B:
+
+Request
+   ↓
+Lookup Table
+   ↓
+Response</code></pre></div><p><span>すべての許容される要求に対して、両者が同じ応答を返す場合、応答内容だけでは両者を区別できない。</span></p><p><span>このような関係は、観測同値性（Observational Equivalence）という概念に関係している。</span></p><p><span>観測対象を応答内容だけに限定するのか、応答時間、消費電力、通信回数なども含めるのかによって、区別可能な内部構造は変化する。</span></p><p><span>例えば、応答時間が異なる場合には、処理方式の違いを推定できる可能性がある。</span></p><p><span>しかし、応答時間が異なることだけでは、その原因を特定できない。</span></p><p><span>キャッシュ、割り込み、通信遅延、OSのスケジューリング、機器内部の処理など、複数の要因が存在するからである。</span></p><h3><span>観測同値性を有限モデルで検証する</span></h3><p><span>以下の二つの機器モデルを考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> device_a(x):
+    <span style="color: rgb(92, 42, 133);">return</span> (x * x + <span style="color: rgb(147, 64, 14);">7</span>) &amp; 0xFF
+
+
+table = tuple(
+    (x * x + <span style="color: rgb(147, 64, 14);">7</span>) &amp; 0xFF
+    <span style="color: rgb(92, 42, 133);">for</span> x <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">256</span>)
+)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> device_b(x):
+    <span style="color: rgb(92, 42, 133);">return</span> table[x]
+
+
+<span style="color: rgb(92, 42, 133);">for</span> x <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">256</span>):
+    assert device_a(x) == device_b(x)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Equivalent for all 8-bit inputs"</span>)</code></pre></div><p><span>入力を8ビット整数に限定し、観測対象を返される値だけに限定すれば、両者はすべての入力に対して同じ結果を返す。</span></p><p><span>しかし、実装方式は異なる。</span></p><p><span>一方は計算によって結果を生成し、もう一方は事前に生成されたテーブルを参照する。</span></p><p><span>この実験は、外部から観測できる動作が完全に一致していても、内部構造を一意に復元できるとは限らないことを示している。</span></p><p><span>第16回で扱った形式検証では、プログラムの性質を数学的に解析した。</span></p><p><span>ここでは、その考え方が逆方向に使用されている。</span></p><p><span>外部から取得できる情報によって、内部構造をどこまで限定できるのかという問題である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. ファームウェアという独立した実行環境</span></h2><p><span>外部機器の内部には、ファームウェアと呼ばれるソフトウェアが存在する場合がある。</span></p><p><span>ファームウェアは、機器内部のプロセッサーによって実行される。</span></p><p><span>一般的なアプリケーションとは異なり、ハードウェアのレジスタ、割り込み、通信回路、タイマーなどと密接に関係する。</span></p><p><span>概念的には以下のような構造が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Firmware
+ ├─ Boot Process
+ ├─ Interrupt Handlers
+ ├─ Communication Stack
+ ├─ Command Dispatcher
+ ├─ State Management
+ ├─ Hardware Drivers
+ └─ Persistent Configuration</code></pre></div><p><span>ホスト側のコンピューターが送信した要求は、機器内部で命令として解釈される場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Received Message
+       ↓
+Message Validation
+       ↓
+Command Identification
+       ↓
+State Validation
+       ↓
+Hardware Operation
+       ↓
+Response Generation</code></pre></div><p><span>この構造は、これまで解析してきた一般的なソフトウェアと大きく異なるものではない。</span></p><p><span>入力が存在し、データ構造が存在し、条件分岐が存在し、内部状態が存在する。</span></p><p><span>ただし、処理対象には物理的なハードウェアが含まれる。</span></p><h3><span>メモリマップドI/O</span></h3><p><span>組み込みシステムでは、ハードウェアの制御レジスタが、プロセッサーのアドレス空間へ割り当てられている場合がある。</span></p><p><span>これをMemory-Mapped I/O、MMIOと呼ぶ。</span></p><p><span>通常のメモリに対する読み書きと似た命令を使用して、周辺回路を制御できる。</span></p><p><span>ただし、MMIOの読み書きには、通常のRAMとは異なる性質が存在する。</span></p><p><span>例えば、特定のレジスタを読み取ることで状態が変化する場合がある。</span></p><p><span>書き込んだ値がそのまま保持されるとは限らない。</span></p><p><span>特定のビットへ1を書き込むことで、割り込みフラグが消去される場合もある。</span></p><p><span>このようなレジスタはWrite-One-to-Clear、W1Cと呼ばれる。</span></p><p><span>以下は、その性質をPythonでモデル化したものである。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">class</span> StatusRegister:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self):
+        self.value = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> hardware_set(self, bits):
+        self.value |= bits &amp; 0xFF
+
+    <span style="color: rgb(92, 42, 133);">def</span> read(self):
+        <span style="color: rgb(92, 42, 133);">return</span> self.value
+
+    <span style="color: rgb(92, 42, 133);">def</span> write(self, bits):
+        self.value &amp;= ~(bits &amp; 0xFF)
+
+
+status = StatusRegister()
+
+status.hardware_set(0b00000111)
+
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"{status.read():08b}"</span>)
+
+status.write(0b00000010)
+
+<span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"{status.read():08b}"</span>)</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">00000111</span>
+<span style="color: rgb(147, 64, 14);">00000101</span></code></pre></div><p><code class="research-inline-code"><span>00000010</span></code><span> を書き込んだにもかかわらず、レジスタの値は </span><code class="research-inline-code"><span>00000010</span></code><span> にはならない。</span></p><p><span>指定されたビットだけが消去される。</span></p><p><span>この実験から分かるのは、アドレス空間に存在するものが、すべて通常の記憶領域として振る舞うわけではないということである。</span></p><p><span>第8回では、メモリ上のバイト列からオブジェクト構造を復元した。</span></p><p><span>MMIOでは、同じようにアドレスと値が存在していても、その読み書き自体がハードウェアの状態遷移を引き起こす場合がある。</span></p><p><span>実際のMMIO操作では、アクセス幅、順序、メモリバリア、機器固有の副作用なども考慮する必要がある。</span></p><p><span>C言語の </span><code class="research-inline-code"><span>volatile</span></code><span> を使用するだけで、すべてのハードウェアアクセスの順序や同期が保証されるわけではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. DMAによってCPUを介さないデータ転送が成立する</span></h2><p><span>外部機器との通信では、CPUがすべてのデータを一つずつ読み書きしているとは限らない。</span></p><p><span>Direct Memory Access、DMAという機構が存在する。</span></p><p><span>DMAでは、適切に設定されたデバイスやDMAエンジンが、CPUによる個々のコピー命令を介さずにメモリとのデータ転送を実行できる。</span></p><p><span>概念的には以下のような関係になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CPU
+ ├─ Configure Transfer
+ └─ Process Completion
+
+Device / DMA Engine
+ └─ Transfer Data ↔ Main Memory</code></pre></div><p><span>CPUは転送先や転送量などを設定し、処理の完了を確認する。</span></p><p><span>実際の転送には、DMA Descriptorやリングバッファなどが使用される場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Descriptor Ring
+
+Entry <span style="color: rgb(147, 64, 14);">0</span> : Address, Length, Flags
+Entry <span style="color: rgb(147, 64, 14);">1</span> : Address, Length, Flags
+Entry <span style="color: rgb(147, 64, 14);">2</span> : Address, Length, Flags</code></pre></div><p><span>この構造は、ハードウェアとソフトウェアが共有するデータ構造として考えることができる。</span></p><p><span>ここで問題となるのが、メモリの所有権と可視性である。</span></p><p><span>CPUが転送用データを書き込んだ直後に、デバイスがそのデータを正しく観測できるとは限らない。</span></p><p><span>アーキテクチャによっては、キャッシュの整合性管理やメモリバリアなどが必要になる。</span></p><p><span>第7回で扱った並行処理とメモリオーダリングの問題が、CPUとデバイスの間にも存在している。</span></p><h3><span>IOMMUによるアクセス範囲の管理</span></h3><p><span>DMAを使用するデバイスが、物理メモリの任意の領域へ無制限にアクセスできる設計では、システム全体の安全性に問題が生じる。</span></p><p><span>そこで使用される技術の一つがIOMMUである。</span></p><p><span>IOMMUは、デバイスによるメモリアクセスに対して、アドレス変換やアクセス制御を提供する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Device DMA Address
+        ↓
+IOMMU Translation
+        ↓
+Permitted Physical Memory</code></pre></div><p><span>この構造は、CPUが使用するMMUと類似している。</span></p><p><span>ただし、対象となるアクセス主体が異なる。</span></p><p><span>第11回で扱った権限管理と、第12回で扱った仮想化の概念が、ここではデバイスのメモリアクセスへ接続されている。</span></p><p><span>なお、通常のUSB周辺機器が、そのままホストの物理メモリへ直接DMAアクセスするわけではない。</span></p><p><span>一般的なUSB構成では、ホストコントローラーがホストメモリとの転送を担当する。</span></p><p><span>PCIeデバイスなどのバスマスターDMAとは区別する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. 観測可能な境界を研究対象として整理する</span></h2><p><span>ここまで、外部機器を複数の層へ分離してきた。</span></p><p><span>各層で取得できる情報は異なる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>観測対象</span></th><th><span>観測手段の例</span></th><th><span>取得できる情報</span></th></tr><tr><td><span>OSのデバイス管理</span></td><td><span>PowerShell、デバイスマネージャー</span></td><td><span>識別子、デバイスクラス</span></td></tr><tr><td><span>USBの論理構造</span></td><td><span>USBView</span></td><td><span>Descriptor、Interface、Endpoint</span></td></tr><tr><td><span>USB転送</span></td><td><span>USBPcap、Wireshark</span></td><td><span>転送要求、応答、データ</span></td></tr><tr><td><span>スマートカード管理</span></td><td><span>PC/SC、pyscard</span></td><td><span>リーダー情報、ATR、応答</span></td></tr><tr><td><span>ファームウェア</span></td><td><span>公開ソース、公開仕様</span></td><td><span>命令処理、状態管理</span></td></tr><tr><td><span>物理信号</span></td><td><span>対応する計測機器</span></td><td><span>電気的・時間的な信号</span></td></tr></tbody></table></div><p><span>これらの観測手段は、同じ情報を異なる形式で表示しているわけではない。</span></p><p><span>それぞれ異なる境界に存在する情報を取得している。</span></p><p><span>例えば、USBPcapで取得したデータから、非接触ICカードとの無線通信波形を直接復元できるとは限らない。</span></p><p><span>PC/SCから取得したATRによって、カードリーダー内部のファームウェア全体が判明するわけでもない。</span></p><p><span>外部機器の内部構造を解析する際には、以下の三つを区別する必要がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Observed:
+    実際に取得した情報
+
+Inferred:
+    観測結果から推定した構造
+
+Verified:
+    独立した根拠によって確認した性質</code></pre></div><p><span>例えば、USB DescriptorにBulk Endpointが存在することは観測できる。</span></p><p><span>そのEndpointが特定の命令の送信に使用されていることは、通信の比較によって推定できる。</span></p><p><span>その命令がファームウェア内部の特定の関数へ到達することを確認するには、公開ソースや適切なデバッグ環境など、別の根拠が必要になる。</span></p><p><span>この区別を維持することで、解析結果の確実性を管理できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 外部機器とは、別のコンピューターとの接続である</span></h2><p><span>コンピューターに接続された外部機器は、利用者から見れば一つの機能として存在する。</span></p><p><span>カードを読み取る。</span></p><p><span>音声を出力する。</span></p><p><span>映像を取得する。</span></p><p><span>データを保存する。</span></p><p><span>しかし、その機能の背後には、独立したプロセッサー、メモリ、ファームウェア、通信プロトコル、状態管理機構などが存在する場合がある。</span></p><p><span>これまで一台のコンピューターの内部で研究してきた問題が、外部機器の内部にも存在している。</span></p><p><span>第2回のデータ構造解析は、USB Descriptorの解析へ接続される。</span></p><p><span>第3回のプロトコル解析は、デバイス通信へ接続される。</span></p><p><span>第6回の情報フロー解析は、APIから物理機器へ伝播する要求の解析へ接続される。</span></p><p><span>第7回の並行処理は、割り込みやDMAによる非同期処理へ接続される。</span></p><p><span>第8回のメモリ解析は、MMIOやデバイスの共有メモリへ接続される。</span></p><p><span>第11回の権限管理は、IOMMUやデバイスアクセス制御へ接続される。</span></p><p><span>第16回の形式検証は、外部機器の状態機械や観測同値性の解析へ接続される。</span></p><p><span>これらは、個別に存在する技術ではない。</span></p><p><span>コンピューターが異なる実行環境と関係を構築するための技術として、互いに接続されている。</span></p><p><span>USB機器を接続した際、OSに表示される製品名は、その機器について取得できる情報の一部分にすぎない。</span></p><p><span>その背後には、複数の抽象化層と通信境界が存在する。</span></p><p><span>それぞれの境界で何が変換され、何が保持され、何が失われているのか。</span></p><p><span>外部機器の解析とは、その変換過程を追跡することでもある。</span></p><p><span>コンピューターが外部機器を認識できるのは、その内部構造を完全に理解しているからではない。</span></p><p><span>互いの内部構造を完全には理解しなくても、定義された境界を通じて関係を成立させられるからである。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><a href="https://www.usb.org/documents" rel="noopener noreferrer"><span>USB Implementers Forum — Document Library</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-device-descriptors" rel="noopener noreferrer"><span>Microsoft — USB Device Descriptors</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/usbview" rel="noopener noreferrer"><span>Microsoft — USBView</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/" rel="noopener noreferrer"><span>Microsoft — Windows Driver Documentation</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/windows/win32/secauthn/smart-card-resource-manager-api" rel="noopener noreferrer"><span>Microsoft — Smart Card Resource Manager API</span></a></p></li><li><p><a href="https://pcscworkgroup.com/specifications/" rel="noopener noreferrer"><span>PC/SC Workgroup — Specifications</span></a></p></li><li><p><a href="https://pyscard.sourceforge.io/" rel="noopener noreferrer"><span>pyscard Documentation</span></a></p></li><li><p><a href="https://desowin.org/usbpcap/" rel="noopener noreferrer"><span>USBPcap</span></a></p></li><li><p><a href="https://www.wireshark.org/docs/dfref/u/usb.html" rel="noopener noreferrer"><span>Wireshark — USB Display Filter Reference</span></a></p></li><li><p><a href="https://docs.kernel.org/core-api/dma-api-howto.html" rel="noopener noreferrer"><span>Linux Kernel Documentation — DMA API HOWTO</span></a></p></li><li><p><a href="https://www.sony.co.jp/Products/felica/" rel="noopener noreferrer"><span>Sony — FeliCa技術情報</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
