@@ -1,0 +1,247 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第24回】観測結果からプログラムそのものを構築できるのか ―― プログラム合成と反例によって未知の演算構造を復元する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796475429000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第24回】観測結果からプログラムそのものを構築できるのか ―― プログラム合成と反例によって未知の演算構造を復元する"><meta property="og:description" content="未知のプログラムについて、その入力と出力を観測できるとする。 この結果から、内部でどのような演算が行われているのかを特定できるだろうか。 前回の研究では、未知の計算処理を以下の形式で表現した。 未知であったのは係数aとbであり、計算式の構造そのものは既知であった。 しかし、実際の"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796475429000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/2/d/2d7d98c9-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T12:57:09.000Z">2026/12/05</time><h1 itemprop="headline">【第24回】観測結果からプログラムそのものを構築できるのか ―― プログラム合成と反例によって未知の演算構造を復元する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/2/d/2d7d98c9.png" target="_blank" title="3cce620e-c0c0-46ac-ba0a-66baef38e539"><img alt="【第24回】観測結果からプログラムそのものを構築できるのか ―― プログラム合成と反例によって未知の演算構造を復元する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/2/d/2d7d98c9-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムを解析することと、プログラムを再構築すること</a></li><li><a href="#nekojiro-jump-2">2. プログラムを探索可能な構造として表現する</a></li><li><a href="#nekojiro-jump-3">3. 構文の複雑さを数値として扱う</a></li><li><a href="#nekojiro-jump-4">4. 探索空間はどの程度増加するのか</a></li><li><a href="#nekojiro-jump-5">5. 意味的等価性によって候補を削減する</a></li><li><a href="#nekojiro-jump-6">6. プログラム合成器を構築する</a></li><li><a href="#nekojiro-jump-7">7. 反例によって合成結果を改善する</a></li><li><a href="#nekojiro-jump-8">8. 実行結果から未知の処理を復元する</a></li><li><a href="#nekojiro-jump-9">9. なぜ異なる計算式が同じ結果になるのか</a></li><li><a href="#nekojiro-jump-10">10. 意味的な重複排除による探索量の変化</a></li><li><a href="#nekojiro-jump-11">11. 観測上の等価性と完全な等価性</a></li><li><a href="#nekojiro-jump-12">12. SMTソルバーによって等価性を検証する</a></li><li><a href="#nekojiro-jump-13">13. プログラム合成を実際の解析へ接続する</a></li><li><a href="#nekojiro-jump-14">14. 実践研究：合成器の表現能力を拡張する</a></li><li><a href="#nekojiro-jump-15">15. 復元されたものは何なのか</a></li><li><a href="#nekojiro-jump-16">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-17">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. プログラムを解析することと、プログラムを再構築すること</span></h2><p><span>未知のプログラムについて、その入力と出力を観測できるとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Input:  <span style="color: rgb(147, 64, 14);">0</span> → Output: <span style="color: rgb(147, 64, 14);">8</span>
+Input:  <span style="color: rgb(147, 64, 14);">1</span> → Output: <span style="color: rgb(147, 64, 14);">7</span>
+Input:  <span style="color: rgb(147, 64, 14);">2</span> → Output: <span style="color: rgb(147, 64, 14);">10</span>
+Input:  <span style="color: rgb(147, 64, 14);">3</span> → Output: <span style="color: rgb(147, 64, 14);">9</span></code></pre></div><p><span>この結果から、内部でどのような演算が行われているのかを特定できるだろうか。</span></p><p><span>前回の研究では、未知の計算処理を以下の形式で表現した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(x) = (ax + b) mod <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>未知であったのは係数aとbであり、計算式の構造そのものは既知であった。</span></p><p><span>しかし、実際の解析対象について、使用されている演算子や計算順序が判明しているとは限らない。</span></p><p><span>加算が使用されているのか。</span></p><p><span>排他的論理和が使用されているのか。</span></p><p><span>複数の演算がどのような順序で組み合わされているのか。</span></p><p><span>これらも未知である場合、係数の探索だけでは対象を説明できない。</span></p><p><span>そこで、計算式の構造そのものを探索対象とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>観測された入出力
+        ↓
+候補となる演算構造の生成
+        ↓
+観測結果との照合
+        ↓
+反例による候補の修正
+        ↓
+外部動作を再現するプログラム</code></pre></div><p><span>このように、与えられた仕様や観測結果を満たすプログラムを自動的に構築する研究領域をProgram Synthesis、すなわちプログラム合成と呼ぶ。</span></p><p><span>今回の習得目標は、未知の処理について、定数だけでなく演算構造そのものを探索し、外部動作を再現するプログラムを構築できるようになることである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. プログラムを探索可能な構造として表現する</span></h2><p><span>プログラムを文字列として扱うと、構文的に正しくない組み合わせが大量に発生する。</span></p><p><span>例えば、以下の文字列は有効な計算式ではない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x + * <span style="color: rgb(147, 64, 14);">5</span>
+(<span style="color: rgb(147, 64, 14);">3</span> ^ x
+x <span style="color: rgb(147, 64, 14);">5</span> +</code></pre></div><p><span>そこで、プログラムを構造として表現する。</span></p><p><span>以下の計算式を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>この式は、抽象構文木（Abstract Syntax Tree：AST）として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>        ADD
+       /   \
+     XOR    <span style="color: rgb(147, 64, 14);">3</span>
+    /   \
+   x     <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>各ノードは演算子、変数、定数のいずれかを表す。</span></p><p><span>演算子の子ノードには、その演算が使用する値や部分式が配置される。</span></p><p><span>この構造を利用すれば、プログラムの生成を木構造の生成として扱える。</span></p><p><span>例えば、二つの有効な式AとBが存在する場合、以下の新しい式を構築できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ADD(A, B)
+SUB(A, B)
+XOR(A, B)
+AND(A, B)
+OR(A, B)</code></pre></div><p><span>生成規則を適切に定義すれば、構文的に正しい式だけを探索対象にできる。</span></p><p><span>今回使用する文法は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Expr ::= x
+       | Constant
+       | Expr + Expr
+       | Expr - Expr
+       | Expr ^ Expr
+       | Expr &amp; Expr
+       | Expr | Expr
+
+Constant ::= <span style="color: rgb(147, 64, 14);">0</span> ... <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>この文法によって生成可能なすべての式が、今回の仮説空間となる。</span></p><p><span>この考え方は、Syntax-Guided Synthesis（SyGuS）と呼ばれる研究領域の基礎にあたる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. 構文の複雑さを数値として扱う</span></h2><p><span>生成可能な式を無制限に探索することはできない。</span></p><p><span>そこで、式の複雑さを抽象構文木のノード数によって評価する。</span></p><p><span>変数と定数のコストを1とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cost(x) = <span style="color: rgb(147, 64, 14);">1</span>
+Cost(<span style="color: rgb(147, 64, 14);">5</span>) = <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>二項演算のコストは、演算子自身のコストと左右の部分式のコストを合計した値とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cost(A op B) = <span style="color: rgb(147, 64, 14);">1</span> + Cost(A) + Cost(B)</code></pre></div><p><span>例えば、以下の式のコストは3である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x + <span style="color: rgb(147, 64, 14);">5</span></code></pre></div><p><span>一方、以下の式のコストは5となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>今回の文法では、すべての演算子が二項演算子であるため、生成される構文木のノード数は奇数になる。</span></p><p><span>したがって、探索を以下の順序で実行できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cost <span style="color: rgb(147, 64, 14);">1</span>
+Cost <span style="color: rgb(147, 64, 14);">3</span>
+Cost <span style="color: rgb(147, 64, 14);">5</span>
+Cost <span style="color: rgb(147, 64, 14);">7</span>
+...</code></pre></div><p><span>小さい構造から順に探索することで、指定された文法とコストの範囲内で、より単純な候補を優先できる。</span></p><p><span>ただし、構文木が小さいことと、実行速度が速いことは同じではない。</span></p><p><span>機械語の命令数、CPUの実行特性、メモリアクセスなどは、別の評価基準を必要とする。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 探索空間はどの程度増加するのか</span></h2><p><span>今回の文法には、変数が一種類、定数が16種類、二項演算子が五種類存在する。</span></p><p><span>コスト1の式は17種類である。</span></p><p><span>コスト3の式は、左右の部分式がそれぞれコスト1となるため、以下の数になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">5</span> × <span style="color: rgb(147, 64, 14);">17</span> × <span style="color: rgb(147, 64, 14);">17</span> = <span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">445</span></code></pre></div><p><span>コスト5では、左右の部分式の組み合わせが二種類存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>左<span style="color: rgb(147, 64, 14);">1</span>・右<span style="color: rgb(147, 64, 14);">3</span>
+左<span style="color: rgb(147, 64, 14);">3</span>・右<span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>したがって、構文上の候補数は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> × <span style="color: rgb(147, 64, 14);">5</span> × <span style="color: rgb(147, 64, 14);">17</span> × <span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">445</span>
+
+= <span style="color: rgb(147, 64, 14);">245</span>,<span style="color: rgb(147, 64, 14);">650</span></code></pre></div><p><span>コスト7まで拡張すると、候補数は52,200,625種類になる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>構文木のコスト</span></th><th><span>構文上の候補数</span></th></tr><tr><td><span>1</span></td><td><span>17</span></td></tr><tr><td><span>3</span></td><td><span>1,445</span></td></tr><tr><td><span>5</span></td><td><span>245,650</span></td></tr><tr><td><span>7</span></td><td><span>52,200,625</span></td></tr></tbody></table></div><p><span>これは、意味的に同じ式も別々に数えた場合の値である。</span></p><p><span>例えば、以下の式は構文上は異なる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x + <span style="color: rgb(147, 64, 14);">0</span>
+x ^ <span style="color: rgb(147, 64, 14);">0</span>
+x &amp; <span style="color: rgb(147, 64, 14);">15</span>
+x | <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>しかし、4ビットの入力に対しては、いずれも入力値xをそのまま返す。</span></p><p><span>すべての式を別々の候補として保持する必要はない。</span></p><p><span>この重複を排除することが、探索空間の削減につながる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 意味的等価性によって候補を削減する</span></h2><p><span>二つのプログラムについて、構文が異なっていても、すべての入力に対する出力が一致する場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(x) = x + <span style="color: rgb(147, 64, 14);">0</span>
+
+G(x) = x ^ <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>今回の入力空間は4ビットである。</span></p><p><span>入力値は0から15までの16種類しか存在しない。</span></p><p><span>したがって、すべての入力に対する出力を計算し、その結果を一つのベクトルとして保持できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Semantics(F) = (
+    F(<span style="color: rgb(147, 64, 14);">0</span>), F(<span style="color: rgb(147, 64, 14);">1</span>), ..., F(<span style="color: rgb(147, 64, 14);">15</span>)
+)</code></pre></div><p><span>例えば、恒等関数の意味ベクトルは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(147, 64, 14);">6</span>, <span style="color: rgb(147, 64, 14);">7</span>,
+ <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">9</span>, <span style="color: rgb(147, 64, 14);">10</span>, <span style="color: rgb(147, 64, 14);">11</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">13</span>, <span style="color: rgb(147, 64, 14);">14</span>, <span style="color: rgb(147, 64, 14);">15</span>)</code></pre></div><p><span>二つの式の意味ベクトルが一致する場合、今回の入力空間における外部動作は等価である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F ≡ G
+
+⇔
+
+すべてのx ∈ {<span style="color: rgb(147, 64, 14);">0</span>, ..., <span style="color: rgb(147, 64, 14);">15</span>}について
+
+F(x) = G(x)</code></pre></div><p><span>これを利用すれば、既に発見した意味ベクトルと同じ動作をする式を探索対象から除外できる。</span></p><p><span>さらに、今回の演算は副作用を持たない決定的な演算である。</span></p><p><span>そのため、等価な部分式を別の式の内部で置き換えても、計算結果は変化しない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F ≡ G
+
+ならば
+
+F + <span style="color: rgb(147, 64, 14);">3</span> ≡ G + <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>この性質は、等価な部分式の代表だけを保持する探索方法の根拠となる。</span></p><p><span>ただし、状態変化、副作用、例外、実行時間なども観測対象に含める場合、単純な出力値の一致だけでは等価性を判断できない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. プログラム合成器を構築する</span></h2><p><span>今回の実験では、4ビットの数値を受け取り、4ビットの結果を返す人工的なブラックボックスを使用する。</span></p><p><span>対象は以下の計算を行う。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> target(x):
+    <span style="color: rgb(92, 42, 133);">return</span> ((x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>) &amp; <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>解析側は、この計算式を直接使用しない。</span></p><p><span>対象への問い合わせによって取得した入力と出力だけを使用する。</span></p><p><span>以下をsynthesis.pyとして保存する。</span></p><p><span>外部ライブラリは必要ない。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>DOMAIN = tuple(range(<span style="color: rgb(147, 64, 14);">16</span>))
+MASK = <span style="color: rgb(147, 64, 14);">15</span>
+
+
+<span style="color: rgb(92, 42, 133);">def</span> target(x):
+    <span style="color: rgb(92, 42, 133);">return</span> ((x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>) &amp; MASK
+
+
+<span style="color: rgb(92, 42, 133);">def</span> synthesize(examples, max_cost=<span style="color: rgb(147, 64, 14);">5</span>):
+
+    levels = {<span style="color: rgb(147, 64, 14);">1</span>: []}
+    seen = set()
+    tested = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> add(expr, values, level):
+
+        nonlocal tested
+
+        tested += <span style="color: rgb(147, 64, 14);">1</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> values <span style="color: rgb(92, 42, 133);">in</span> seen:
+            <span style="color: rgb(92, 42, 133);">return</span>
+
+        seen.add(values)
+        level.append((expr, values))
+
+    add(<span style="color: rgb(36, 96, 59);">"x"</span>, DOMAIN, levels[<span style="color: rgb(147, 64, 14);">1</span>])
+
+    <span style="color: rgb(92, 42, 133);">for</span> constant <span style="color: rgb(92, 42, 133);">in</span> DOMAIN:
+
+        add(
+            str(constant),
+            (constant,) * <span style="color: rgb(147, 64, 14);">16</span>,
+            levels[<span style="color: rgb(147, 64, 14);">1</span>]
+        )
+
+    operators = (
+        (<span style="color: rgb(36, 96, 59);">"+"</span>, lambda a, b: a + b),
+        (<span style="color: rgb(36, 96, 59);">"-"</span>, lambda a, b: a - b),
+        (<span style="color: rgb(36, 96, 59);">"^"</span>, lambda a, b: a ^ b),
+        (<span style="color: rgb(36, 96, 59);">"&amp;"</span>, lambda a, b: a &amp; b),
+        (<span style="color: rgb(36, 96, 59);">"|"</span>, lambda a, b: a | b)
+    )
+
+    <span style="color: rgb(92, 42, 133);">for</span> cost <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1</span>, max_cost + <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>):
+
+        <span style="color: rgb(92, 42, 133);">if</span> cost &gt; <span style="color: rgb(147, 64, 14);">1</span>:
+
+            level = levels[cost] = []
+
+            <span style="color: rgb(92, 42, 133);">for</span> left <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1</span>, cost - <span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>):
+
+                right = cost - <span style="color: rgb(147, 64, 14);">1</span> - left
+
+                <span style="color: rgb(92, 42, 133);">for</span> le, lv <span style="color: rgb(92, 42, 133);">in</span> levels[left]:
+
+                    <span style="color: rgb(92, 42, 133);">for</span> re, rv <span style="color: rgb(92, 42, 133);">in</span> levels[right]:
+
+                        <span style="color: rgb(92, 42, 133);">for</span> symbol, op <span style="color: rgb(92, 42, 133);">in</span> operators:
+
+                            values = tuple(
+                                op(a, b) &amp; MASK
+                                <span style="color: rgb(92, 42, 133);">for</span> a, b <span style="color: rgb(92, 42, 133);">in</span> zip(lv, rv)
+                            )
+
+                            expr = (
+                                f<span style="color: rgb(36, 96, 59);">"({le} {symbol} {re})"</span>
+                            )
+
+                            add(expr, values, level)
+
+        <span style="color: rgb(92, 42, 133);">for</span> expr, values <span style="color: rgb(92, 42, 133);">in</span> levels[cost]:
+
+            <span style="color: rgb(92, 42, 133);">if</span> all(
+                values[x] == y
+                <span style="color: rgb(92, 42, 133);">for</span> x, y <span style="color: rgb(92, 42, 133);">in</span> examples
+            ):
+
+                <span style="color: rgb(92, 42, 133);">return</span> (
+                    expr,
+                    values,
+                    cost,
+                    tested,
+                    len(seen)
+                )
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span></code></pre></div><p><span>このプログラムでは、式をコストの小さい順に生成する。</span></p><p><span>生成した式について、入力空間全体に対する出力を計算する。</span></p><p><span>既に同じ意味ベクトルが存在する場合、その式を保存しない。</span></p><p><span>さらに、観測された入出力と矛盾しない式を探索する。</span></p><p><span>重要なのは、対象の内部で使用されている演算子を解析側に教えていないことである。</span></p><p><span>解析側に与えられているのは、使用可能な演算子の集合と、観測結果だけである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 反例によって合成結果を改善する</span></h2><p><span>最初に入力0だけを観測した場合、対象から8が返される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>D = {(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">8</span>)}</code></pre></div><p><span>この観測結果を満たす最も単純な候補の一つは、定数8である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(x) = <span style="color: rgb(147, 64, 14);">8</span></code></pre></div><p><span>入力0については正しい。</span></p><p><span>しかし、対象が常に8を返すとは限らない。</span></p><p><span>そこで、候補の予測と対象の応答を比較する。</span></p><p><span>不一致が発見された場合、その入力と実際の出力を観測集合へ追加する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>候補を生成
+     ↓
+対象と比較
+     ↓
+不一致を発見
+     ↓
+反例を観測集合へ追加
+     ↓
+候補を再生成</code></pre></div><p><span>これは、Counterexample-Guided Inductive Synthesis（CEGIS）の基本構造に対応する。</span></p><p><span>今回の実験では、入力空間が有限かつ小規模であるため、全入力の比較によって反例を探索する。</span></p><p><span>一般的なCEGISでは、論理的な仕様や検証器を利用して反例を生成することもある。</span></p><p><span>今回の方法は、ブラックボックスへの問い合わせを利用した有限領域の簡易的な実装である。</span></p><p><span>synthesis.pyの末尾に以下を追加する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>examples = [(<span style="color: rgb(147, 64, 14);">0</span>, target(<span style="color: rgb(147, 64, 14);">0</span>))]
+
+<span style="color: rgb(92, 42, 133);">while</span> <span style="color: rgb(92, 42, 133);">True</span>:
+
+    result = synthesize(examples)
+
+    <span style="color: rgb(92, 42, 133);">if</span> result is <span style="color: rgb(92, 42, 133);">None</span>:
+        <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"No candidate"</span>)
+
+    expr, values, cost, tested, unique = result
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Candidate:"</span>, expr)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Cost:"</span>, cost)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Generated:"</span>, tested)
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Unique:"</span>, unique)
+
+    bad = next(
+        (
+            x <span style="color: rgb(92, 42, 133);">for</span> x <span style="color: rgb(92, 42, 133);">in</span> DOMAIN
+            <span style="color: rgb(92, 42, 133);">if</span> values[x] != target(x)
+        ),
+        <span style="color: rgb(92, 42, 133);">None</span>
+    )
+
+    <span style="color: rgb(92, 42, 133);">if</span> bad is <span style="color: rgb(92, 42, 133);">None</span>:
+        <span style="color: rgb(92, 42, 133);">break</span>
+
+    observed = target(bad)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        <span style="color: rgb(36, 96, 59);">"Counterexample:"</span>,
+        bad,
+        values[bad],
+        observed
+    )
+
+    examples.append((bad, observed))
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Examples:"</span>, examples)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Verified inputs:"</span>, len(DOMAIN))</code></pre></div><p><span>Windowsでは以下のコマンドで実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py synthesis.py</code></pre></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 実行結果から未知の処理を復元する</span></h2><p><span>今回、記事中の実装と同等のプログラムをPython 3.13.5のLinux環境で実行した。</span></p><p><span>候補の変化は以下のとおりであった。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>段階</span></th><th><span>合成された式</span></th><th><span>コスト</span></th><th><span>検証結果</span></th></tr><tr><td><span>1</span></td><td><span>8</span></td><td><span>1</span></td><td><span>入力1で不一致</span></td></tr><tr><td><span>2</span></td><td><span>8 - x</span></td><td><span>3</span></td><td><span>入力2で不一致</span></td></tr><tr><td><span>3</span></td><td><span>2 - (x ^ 10)</span></td><td><span>5</span></td><td><span>全16入力で一致</span></td></tr></tbody></table></div><p><span>最初に生成された候補は定数8であった。</span></p><p><span>入力1を比較すると、以下の不一致が発見された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Input:     <span style="color: rgb(147, 64, 14);">1</span>
+Predicted: <span style="color: rgb(147, 64, 14);">8</span>
+Observed:  <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>この反例を追加すると、次の候補が生成された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">8</span> - x</code></pre></div><p><span>しかし、入力2については以下の不一致が存在した。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Input:     <span style="color: rgb(147, 64, 14);">2</span>
+Predicted: <span style="color: rgb(147, 64, 14);">6</span>
+Observed:  <span style="color: rgb(147, 64, 14);">10</span></code></pre></div><p><span>さらに反例を追加した結果、以下の式が生成された。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> - (x ^ <span style="color: rgb(147, 64, 14);">10</span>)</code></pre></div><p><span>最終的に使用された観測例は三つである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">8</span>), (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">7</span>), (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">10</span>)]</code></pre></div><p><span>生成された式について、4ビットの全入力を検証した結果、不一致は発見されなかった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Verified inputs: <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>ここで、注目すべき結果が存在する。</span></p><p><span>対象の実装は以下であった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>一方、合成器が発見した式は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> - (x ^ <span style="color: rgb(147, 64, 14);">10</span>)</code></pre></div><p><span>元の実装とは異なる演算構造が生成された。</span></p><p><span>それにもかかわらず、4ビットの入力空間全体において、両者の出力は一致している。</span></p><p><span>これは、プログラムの外部動作を完全に再現できたとしても、元のソースコードを復元できたとは限らないことを示している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. なぜ異なる計算式が同じ結果になるのか</span></h2><p><span>二つの式の等価性を数学的に確認する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(x) = ((x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>) mod <span style="color: rgb(147, 64, 14);">16</span>
+
+G(x) = (<span style="color: rgb(147, 64, 14);">2</span> - (x ^ <span style="color: rgb(147, 64, 14);">10</span>)) mod <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>4ビットの数値において、5と10は互いにビット反転した関係にある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">5</span>  = <span style="color: rgb(147, 64, 14);">0101</span>
+<span style="color: rgb(147, 64, 14);">10</span> = <span style="color: rgb(147, 64, 14);">1010</span>
+<span style="color: rgb(147, 64, 14);">15</span> = <span style="color: rgb(147, 64, 14);">1111</span></code></pre></div><p><span>したがって、以下が成立する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x ^ <span style="color: rgb(147, 64, 14);">10</span>
+
+= (x ^ <span style="color: rgb(147, 64, 14);">5</span>) ^ <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>4ビットの値yについて、すべてのビットを反転する操作は以下と等価である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>y ^ <span style="color: rgb(147, 64, 14);">15</span> = <span style="color: rgb(147, 64, 14);">15</span> - y</code></pre></div><p><span>ここで、yをx ^ 5とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>G(x)
+
+= <span style="color: rgb(147, 64, 14);">2</span> - (<span style="color: rgb(147, 64, 14);">15</span> - y)
+
+= y - <span style="color: rgb(147, 64, 14);">13</span></code></pre></div><p><span>16を法とする演算では、-13と3は合同である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>-<span style="color: rgb(147, 64, 14);">13</span> ≡ <span style="color: rgb(147, 64, 14);">3</span> (mod <span style="color: rgb(147, 64, 14);">16</span>)</code></pre></div><p><span>したがって、以下が成立する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>G(x)
+
+≡ y + <span style="color: rgb(147, 64, 14);">3</span>
+
+≡ (x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>
+
+≡ F(x) (mod <span style="color: rgb(147, 64, 14);">16</span>)</code></pre></div><p><span>合成器は、あらかじめこの変形規則を与えられていたわけではない。</span></p><p><span>式の生成と意味ベクトルの比較によって、等価な計算構造を発見した。</span></p><p><span>この結果は、プログラム合成が単なる定数の探索ではなく、異なる表現による計算処理の再構築にも利用できることを示している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. 意味的な重複排除による探索量の変化</span></h2><p><span>実際の合成処理で記録された候補数は以下となった。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>探索段階</span></th><th><span>生成処理の累計</span></th><th><span>保存された異なる意味ベクトル数</span></th></tr><tr><td><span>コスト1まで</span></td><td><span>17</span></td><td><span>17</span></td></tr><tr><td><span>コスト3まで</span></td><td><span>1,462</span></td><td><span>89</span></td></tr><tr><td><span>コスト5まで</span></td><td><span>13,702</span></td><td><span>1,317</span></td></tr></tbody></table></div><p><span>コスト5までの構文上の候補数を単純に合計すると、以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">17</span> + <span style="color: rgb(147, 64, 14);">1</span>,<span style="color: rgb(147, 64, 14);">445</span> + <span style="color: rgb(147, 64, 14);">245</span>,<span style="color: rgb(147, 64, 14);">650</span>
+
+= <span style="color: rgb(147, 64, 14);">247</span>,<span style="color: rgb(147, 64, 14);">112</span></code></pre></div><p><span>一方、意味的に等価な部分式を排除する実装では、生成処理は13,702回であった。</span></p><p><span>今回の文法と入力空間において、単純な構文列挙に対する生成回数の削減率は約94.5％となる。</span></p><p><span>これは、同じ式を生成した後で排除するだけでなく、等価な部分式を以降の探索に使用しないことによって得られた効果である。</span></p><p><span>ただし、生成回数の削減率と実行時間の削減率は同じではない。</span></p><p><span>意味ベクトルの計算、ハッシュ集合への登録、メモリ使用量などにもコストが発生する。</span></p><p><span>探索手法を比較する場合には、候補数だけでなく、実行時間とメモリ使用量も測定する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 観測上の等価性と完全な等価性</span></h2><p><span>今回の合成器では、入力空間全体に対する出力ベクトルを使用して重複を排除した。</span></p><p><span>しかし、入力空間が32ビットの場合、全入力に対する出力を保持することは容易ではない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span>³² = <span style="color: rgb(147, 64, 14);">4</span>,<span style="color: rgb(147, 64, 14);">294</span>,<span style="color: rgb(147, 64, 14);">967</span>,<span style="color: rgb(147, 64, 14);">296</span></code></pre></div><p><span>そこで、現在観測している入力だけを使用して、候補を分類する方法が考えられる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ObservedSemantics(F) = (
+    F(x₁), F(x₂), ..., F(xₙ)
+)</code></pre></div><p><span>これは、観測例に基づく等価性である。</span></p><p><span>例えば、入力0だけを観測している場合、以下の二つの式は区別できない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(x) = <span style="color: rgb(147, 64, 14);">8</span>
+
+G(x) = <span style="color: rgb(147, 64, 14);">8</span> - x</code></pre></div><p><span>しかし、入力1を追加すると異なる結果になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>F(<span style="color: rgb(147, 64, 14);">1</span>) = <span style="color: rgb(147, 64, 14);">8</span>
+
+G(<span style="color: rgb(147, 64, 14);">1</span>) = <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>現在の観測結果において等価な式を無条件に排除すると、将来必要になる候補まで失われる可能性がある。</span></p><p><span>そのため、観測例に基づいて探索空間を削減する場合には、反例の追加後に探索を再構築するなどの処理が必要になる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>等価性の種類</span></th><th><span>判定範囲</span></th><th><span>特徴</span></th></tr><tr><td><span>構文的等価性</span></td><td><span>式の構造</span></td><td><span>判定が容易だが削減範囲が狭い</span></td></tr><tr><td><span>観測上の等価性</span></td><td><span>現在の観測例</span></td><td><span>効率的だが追加観測で変化する</span></td></tr><tr><td><span>意味的等価性</span></td><td><span>定義された入力空間全体</span></td><td><span>強い判定だが計算コストが大きい</span></td></tr></tbody></table></div><p><span>どの等価性を利用するのかは、解析対象と探索規模によって決定する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. SMTソルバーによって等価性を検証する</span></h2><p><span>入力空間が大きい場合、すべての入力を列挙する代わりに、二つの式が異なる結果を返す入力の存在を調べる方法がある。</span></p><p><span>第20回および第23回で扱ったSMTソルバーを利用する。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py -m pip install z3-solver</code></pre></div><p><span>以下をverify_equivalence.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> BitVec, Solver
+
+x = BitVec(<span style="color: rgb(36, 96, 59);">"x"</span>, <span style="color: rgb(147, 64, 14);">4</span>)
+
+original = (x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>
+reconstructed = <span style="color: rgb(147, 64, 14);">2</span> - (x ^ <span style="color: rgb(147, 64, 14);">10</span>)
+
+solver = Solver()
+
+solver.add(
+    original != reconstructed
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(solver.check())</code></pre></div><p><span>ここで調べているのは、二つの式が異なる結果を返す4ビットの入力が存在するかどうかである。</span></p><p><span>数学的な等価性から、期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>unsat</code></pre></div><p><span>これは、指定されたビット幅と演算の意味において、両者を区別する入力が存在しないことを意味する。</span></p><p><span>一方、BitVecの幅を8ビットに変更すると、結果は異なる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = BitVec(<span style="color: rgb(36, 96, 59);">"x"</span>, <span style="color: rgb(147, 64, 14);">8</span>)</code></pre></div><p><span>例えば、入力0の場合、元の式は8を返す。</span></p><p><span>再構築された式は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">2</span> - <span style="color: rgb(147, 64, 14);">10</span> ≡ <span style="color: rgb(147, 64, 14);">248</span> (mod <span style="color: rgb(147, 64, 14);">256</span>)</code></pre></div><p><span>したがって、8ビットでは両者は等価ではない。</span></p><p><span>期待されるソルバーの結果はsatである。</span></p><p><span>この例から、プログラムの等価性は、式の構造だけでなく、演算のビット幅や実行モデルにも依存することが分かる。</span></p><p><span>なお、このZ3コードは今回の実行検証には含めていない。記載した結果は数学的に導出したものである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. プログラム合成を実際の解析へ接続する</span></h2><p><span>今回構築した合成器は、入力と出力の関係を表現する計算式を探索する。</span></p><p><span>この考え方は、さまざまな解析領域に応用される。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>研究領域</span></th><th><span>合成技術の利用方法</span></th></tr><tr><td><span>リバースエンジニアリング</span></td><td><span>観測結果を説明する計算式の構築</span></td></tr><tr><td><span>コンパイラ</span></td><td><span>等価で低コストな命令列の探索</span></td></tr><tr><td><span>プログラム修復</span></td><td><span>テスト条件を満たす修正候補の生成</span></td></tr><tr><td><span>データ変換</span></td><td><span>入出力例から変換規則を構築</span></td></tr><tr><td><span>形式検証</span></td><td><span>論理的な仕様を満たす実装の生成</span></td></tr><tr><td><span>自動推論</span></td><td><span>観測結果から規則を抽出</span></td></tr></tbody></table></div><p><span>特に、既存の計算処理と意味的に等価でありながら、より低コストな実装を探索する技術はSuperoptimizationと呼ばれる。</span></p><p><span>通常のコンパイラ最適化では、あらかじめ定義された変換規則を適用する。</span></p><p><span>Superoptimizationでは、候補となる命令列や演算構造を探索し、元の処理との等価性を検証する方法が使用される。</span></p><p><span>例えば、以下の処理を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x + x + x + x</code></pre></div><p><span>固定幅整数の演算モデルでは、以下の式と等価になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x &lt;&lt; <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>ただし、実際の命令列を比較する場合には、フラグレジスタへの影響や命令の副作用なども考慮しなければならない。</span></p><p><span>今回の合成器は、出力値だけを対象とした小規模な実装である。</span></p><p><span>実際の機械語を対象とする場合には、レジスタ、メモリ、フラグ、例外などを含む、より詳細な意味モデルが必要になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. 実践研究：合成器の表現能力を拡張する</span></h2><p><span>今回の合成器を基礎として、未知の処理を変更し、どのような条件で復元できるのかを研究する。</span></p><h3><span>課題1：定数と演算順序の変更</span></h3><p><span>対象を以下の処理へ変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> target(x):
+    <span style="color: rgb(92, 42, 133);">return</span> ((x + <span style="color: rgb(147, 64, 14);">7</span>) ^ <span style="color: rgb(147, 64, 14);">3</span>) &amp; <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>合成器の変更は行わず、生成される式を確認する。</span></p><p><span>元の式と同じ構造が生成されるとは限らない。</span></p><p><span>全入力に対する出力が一致するかどうかを評価する。</span></p><h3><span>課題2：文法に存在しない演算</span></h3><p><span>対象を以下へ変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> target(x):
+    <span style="color: rgb(92, 42, 133);">return</span> (x * x) &amp; <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>現在の合成器には乗算が存在しない。</span></p><p><span>この条件で、既存の演算子だけを利用した等価な式が発見されるか調べる。</span></p><p><span>発見できない場合は、探索コストの上限と文法の制約を区別する。</span></p><p><span>その後、演算子の集合へ乗算を追加する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>(<span style="color: rgb(36, 96, 59);">"*"</span>, lambda a, b: a * b)</code></pre></div><p><span>追加前後の候補数と探索結果を比較する。</span></p><h3><span>課題3：条件分岐の導入</span></h3><p><span>対象を以下の処理へ変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> target(x):
+
+    <span style="color: rgb(92, 42, 133);">if</span> x &amp; <span style="color: rgb(147, 64, 14);">1</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> (x + <span style="color: rgb(147, 64, 14);">3</span>) &amp; <span style="color: rgb(147, 64, 14);">15</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> (x ^ <span style="color: rgb(147, 64, 14);">5</span>) &amp; <span style="color: rgb(147, 64, 14);">15</span></code></pre></div><p><span>この処理には、入力値に応じた分岐が存在する。</span></p><p><span>現在の文法には条件分岐が存在しないため、探索可能な式の構造が制限されている。</span></p><p><span>条件式を追加する場合には、例えば以下の文法が考えられる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Expr ::= IF(Condition, Expr, Expr)
+
+Condition ::= Expr == Expr
+            | Expr != Expr</code></pre></div><p><span>条件分岐の導入によって表現能力が増加する一方、探索空間も拡大する。</span></p><p><span>この変化を実際に調べることで、プログラム合成における表現能力と探索コストの関係を理解できる。</span></p><p><span>これらの課題は、自作プログラムや明示的に解析を許可された対象で実施する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 復元されたものは何なのか</span></h2><p><span>今回の研究では、未知の処理について三つの観測例を利用し、外部動作を再現する計算式を構築した。</span></p><p><span>しかし、生成された式は元の実装と異なっていた。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Original:
+
+(x ^ <span style="color: rgb(147, 64, 14);">5</span>) + <span style="color: rgb(147, 64, 14);">3</span>
+
+Reconstructed:
+
+<span style="color: rgb(147, 64, 14);">2</span> - (x ^ <span style="color: rgb(147, 64, 14);">10</span>)</code></pre></div><p><span>この違いは、解析によって何を復元したのかを考えるうえで重要である。</span></p><p><span>元のソースコードを復元したわけではない。</span></p><p><span>元の命令列を特定したわけでもない。</span></p><p><span>定義された入力空間において、元の処理と等価な計算構造を構築したのである。</span></p><p><span>第4回では、機械語から処理の意味を復元した。</span></p><p><span>第20回では、処理が仕様を満たすことを論理的に検証した。</span></p><p><span>第22回では、観測結果から状態機械を構築した。</span></p><p><span>第23回では、異なる仮説を区別するための入力を計算した。</span></p><p><span>今回の研究では、それらの考え方を接続し、未知の処理を説明するプログラムそのものを生成した。</span></p><p><span>この能力を習得することで、未知の対象について、既存の知識から処理を推測するだけでなく、考えられる処理を機械的に生成し、その正当性を検証できるようになる。</span></p><p><span>解析によって得られた情報を、再び実行可能な構造へ変換する。</span></p><p><span>観測、推論、実装、検証を一つの処理として接続する。</span></p><p><span>それが、今回のプログラム合成研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Python 3.13.5</span></p></li><li><p><span>Linux</span></p></li><li><p><span>Python標準ライブラリ</span></p></li></ul><p><span>実際に確認した内容：</span></p><ul><li><p><span>コスト順による候補式の生成</span></p></li><li><p><span>意味ベクトルによる重複排除</span></p></li><li><p><span>二つの反例による候補の更新</span></p></li><li><p><span>最終的な合成式：2 - (x ^ 10)</span></p></li><li><p><span>合成に使用された観測例：3種類</span></p></li><li><p><span>最終検証：全16入力</span></p></li><li><p><span>最終モデルの不一致：0件</span></p></li><li><p><span>コスト5までの生成処理：13,702回</span></p></li><li><p><span>保存された異なる意味ベクトル：1,317種類</span></p></li></ul><p><span>主要な合成処理については、記事中のコードと同等の実装を実際に実行し、結果を確認した。</span></p><p><span>Z3による等価性検証および追加の実践課題については未実行であり、数学的な説明と読者自身が取り組む研究課題として掲載している。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><span>Syntax-Guided Synthesis（SyGuS）</span><br/><a href="https://sygus.org/" rel="noopener noreferrer"><span>https://sygus.org/</span></a></p></li><li><p><span>Programming Z3</span><br/><a href="https://theory.stanford.edu/~nikolaj/programmingz3.html" rel="noopener noreferrer"><span>https://theory.stanford.edu/~nikolaj/programmingz3.html</span></a></p></li><li><p><span>SMT-LIB</span><br/><a href="https://smt-lib.org/" rel="noopener noreferrer"><span>https://smt-lib.org/</span></a></p></li><li><p><span>Armando Solar-Lezama — Program Synthesis</span><br/><a href="https://people.csail.mit.edu/asolar/" rel="noopener noreferrer"><span>https://people.csail.mit.edu/asolar/</span></a></p></li><li><p><span>Souper — A Synthesizing Superoptimizer</span><br/><a href="https://github.com/google/souper" rel="noopener noreferrer"><span>https://github.com/google/souper</span></a></p></li><li><p><span>egg — E-graphs and Equality Saturation</span><br/><a href="https://egraphs-good.github.io/" rel="noopener noreferrer"><span>https://egraphs-good.github.io/</span></a></p></li><li><p><span>Python — Abstract Syntax Trees</span><br/><a href="https://docs.python.org/3/library/ast.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/ast.html</span></a></p></li><li><p><span>Python — Expressions</span><br/><a href="https://docs.python.org/3/reference/expressions.html" rel="noopener noreferrer"><span>https://docs.python.org/3/reference/expressions.html</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
