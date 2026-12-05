@@ -1,0 +1,275 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第32回】同じ処理でも実行速度が異なるのはなぜか ―― キャッシュ階層とメモリアクセスの状態遷移から実行コストを解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796500717000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第32回】同じ処理でも実行速度が異なるのはなぜか ―― キャッシュ階層とメモリアクセスの状態遷移から実行コストを解析する"><meta property="og:description" content="プログラムの実行速度を評価する際、処理回数やアルゴリズムの計算量が重要になる。 しかし、同じ回数の演算を実行する二つのプログラムが、同じ時間で処理を完了するとは限らない。 例えば、配列に格納された整数を順番に読み出す処理と、離れた位置に格納された整数を読み出す処理を考える。 どち"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796500717000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/a/da3e5f00-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T19:58:37.000Z">2026/12/05</time><h1 itemprop="headline">【第32回】同じ処理でも実行速度が異なるのはなぜか ―― キャッシュ階層とメモリアクセスの状態遷移から実行コストを解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/a/da3e5f00.png" target="_blank" title="cd0171719e-0ea4-441a-8552-dd464a417b85"><img alt="【第32回】同じ処理でも実行速度が異なるのはなぜか ―― キャッシュ階層とメモリアクセスの状態遷移から実行コストを解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/a/da3e5f00-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムの処理回数と実行コストは一致しない</a></li><li><a href="#nekojiro-jump-2">2. メモリは単一の記憶装置ではない</a></li><li><a href="#nekojiro-jump-3">3. キャッシュラインというデータ転送単位</a></li><li><a href="#nekojiro-jump-4">4. 空間的局所性と時間的局所性</a></li><li><a href="#nekojiro-jump-5">5. メモリアドレスからキャッシュ内部の配置を導出する</a></li><li><a href="#nekojiro-jump-6">6. キャッシュを状態機械として表現する</a></li><li><a href="#nekojiro-jump-7">7. キャッシュシミュレーターを実装する</a></li><li><a href="#nekojiro-jump-8">8. 実際の実行結果</a></li><li><a href="#nekojiro-jump-9">9. 連続アクセスでキャッシュミスが減少する理由</a></li><li><a href="#nekojiro-jump-10">10. キャッシュ容量が余っていてもミスが発生する</a></li><li><a href="#nekojiro-jump-11">11. キャッシュミスを三つの種類に分類する</a></li><li><a href="#nekojiro-jump-12">12. ウェイ数によって状態遷移が変化する</a></li><li><a href="#nekojiro-jump-13">13. キャッシュミスを実行コストへ変換する</a></li><li><a href="#nekojiro-jump-14">14. データ構造によってメモリアクセスが変化する</a></li><li><a href="#nekojiro-jump-15">15. 行列の走査順序とメモリ配置</a></li><li><a href="#nekojiro-jump-16">16. 仮想アドレス変換とTLB</a></li><li><a href="#nekojiro-jump-17">17. キャッシュ状態と並行処理の関係</a></li><li><a href="#nekojiro-jump-18">18. 実際のCPUを解析するための観測手段</a></li><li><a href="#nekojiro-jump-19">19. 実践研究：キャッシュモデルを拡張する</a></li><li><a href="#nekojiro-jump-20">20. ソフトウェアとハードウェアの境界を理解する</a></li><li><a href="#nekojiro-jump-21">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-22">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. プログラムの処理回数と実行コストは一致しない</span></h2><p><span>プログラムの実行速度を評価する際、処理回数やアルゴリズムの計算量が重要になる。</span></p><p><span>しかし、同じ回数の演算を実行する二つのプログラムが、同じ時間で処理を完了するとは限らない。</span></p><p><span>例えば、配列に格納された整数を順番に読み出す処理と、離れた位置に格納された整数を読み出す処理を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>処理A：
+
+<span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">1</span> → <span style="color: rgb(147, 64, 14);">2</span> → <span style="color: rgb(147, 64, 14);">3</span> → <span style="color: rgb(147, 64, 14);">4</span> → <span style="color: rgb(147, 64, 14);">5</span>
+
+
+処理B：
+
+<span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">16</span> → <span style="color: rgb(147, 64, 14);">32</span> → <span style="color: rgb(147, 64, 14);">48</span> → <span style="color: rgb(147, 64, 14);">64</span> → <span style="color: rgb(147, 64, 14);">80</span></code></pre></div><p><span>どちらも6回の読み出しを行っている。</span></p><p><span>ソフトウェア上では、同じ種類の操作を同じ回数だけ実行しているように見える。</span></p><p><span>しかし、CPUから見た場合には、必要となるデータがどこに存在しているのかという違いが生じる。</span></p><p><span>データがCPU内部のキャッシュに存在している場合と、主記憶から取得する必要がある場合では、読み出しに必要となるコストが異なる。</span></p><p><span>したがって、プログラムの実行コストを理解するには、命令の種類や回数だけでなく、ハードウェア内部の状態を考慮する必要がある。</span></p><p><span>第30回では、プログラムの資源使用量を解析した。</span></p><p><span>第31回では、外部から観測可能な資源使用量と内部状態の関係を解析した。</span></p><p><span>今回は、メモリアクセスによってハードウェア内部の状態がどのように変化するのかを研究する。</span></p><p><span>今回の習得目標は以下となる。</span></p><ul><li><p><span>メモリアドレスからキャッシュ内部の配置を導出する。</span></p></li><li><p><span>メモリアクセス履歴からキャッシュの状態遷移を再構成する。</span></p></li><li><p><span>キャッシュミスが発生する条件を解析する。</span></p></li><li><p><span>データ構造とメモリ配置が実行コストに与える影響を理解する。</span></p></li><li><p><span>抽象的なキャッシュモデルと実際のCPUの違いを理解する。</span></p></li></ul><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. メモリは単一の記憶装置ではない</span></h2><p><span>プログラムからメモリを参照する場合、通常はアドレスによって対象となるデータを指定する。</span></p><p><span>しかし、そのデータが実際にどの記憶階層から取得されるのかは、CPU内部の状態に依存する。</span></p><p><span>一般的なコンピューターには、以下のような記憶階層が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CPUレジスタ
+    ↓
+L1キャッシュ
+    ↓
+L2キャッシュ
+    ↓
+L3キャッシュ
+    ↓
+主記憶（DRAM）
+    ↓
+補助記憶装置（SSDなど）</code></pre></div><p><span>上位の記憶階層ほど、一般的にはアクセス速度が速く、容量が小さい。</span></p><p><span>下位の記憶階層ほど容量が大きくなる一方、アクセスに必要な時間も増加する傾向がある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>記憶階層</span></th><th><span>主な役割</span></th></tr><tr><td><span>レジスタ</span></td><td><span>命令が直接使用する値の保持</span></td></tr><tr><td><span>L1キャッシュ</span></td><td><span>頻繁に使用する命令やデータの保持</span></td></tr><tr><td><span>L2キャッシュ</span></td><td><span>L1より大きな作業領域の保持</span></td></tr><tr><td><span>L3キャッシュ</span></td><td><span>複数コアで共有される場合があるキャッシュ</span></td></tr><tr><td><span>DRAM</span></td><td><span>実行中のプログラムやデータの保持</span></td></tr><tr><td><span>SSD</span></td><td><span>永続的なデータの保存</span></td></tr></tbody></table></div><p><span>実際の構成はCPUの設計によって異なる。</span></p><p><span>L1キャッシュが命令用とデータ用に分離されている場合や、L2キャッシュが複数コア間で共有される場合も存在する。</span></p><p><span>また、SSDは通常のCPUキャッシュミスによって直接参照される記憶階層ではない。</span></p><p><span>ページフォールトなどを通じてOSが補助記憶装置からデータを読み込む場合があるため、広い意味での記憶階層として示している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. キャッシュラインというデータ転送単位</span></h2><p><span>CPUがメモリ上の1バイトを読み出す場合、必ずしもその1バイトだけがキャッシュへ転送されるわけではない。</span></p><p><span>一般的なCPUでは、キャッシュラインと呼ばれる一定サイズの単位でデータを管理する。</span></p><p><span>今回の実験では、キャッシュラインの大きさを64バイトとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>キャッシュライン<span style="color: rgb(147, 64, 14);">0</span>：
+
+アドレス<span style="color: rgb(147, 64, 14);">0</span> ～ <span style="color: rgb(147, 64, 14);">63</span>
+
+キャッシュライン<span style="color: rgb(147, 64, 14);">1</span>：
+
+アドレス<span style="color: rgb(147, 64, 14);">64</span> ～ <span style="color: rgb(147, 64, 14);">127</span>
+
+キャッシュライン<span style="color: rgb(147, 64, 14);">2</span>：
+
+アドレス<span style="color: rgb(147, 64, 14);">128</span> ～ <span style="color: rgb(147, 64, 14);">191</span></code></pre></div><p><span>アドレス4を読み出した際にキャッシュライン0が取得されれば、同じラインに含まれるアドレス8や12もキャッシュに存在することになる。</span></p><p><span>キャッシュライン番号は、以下の式で計算できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Block = Address <span style="color: rgb(86, 102, 91);">// LineSize</span></code></pre></div><p><span>ライン内部の位置は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Offset = Address % LineSize</code></pre></div><p><span>例えば、アドレス130を参照する場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Block  = <span style="color: rgb(147, 64, 14);">130</span> <span style="color: rgb(86, 102, 91);">// 64 = 2</span>
+
+Offset = <span style="color: rgb(147, 64, 14);">130</span> % <span style="color: rgb(147, 64, 14);">64</span>  = <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>したがって、キャッシュライン2の先頭から2バイト目を参照していることになる。</span></p><p><span>この構造によって、メモリ上で近接しているデータを連続して利用する処理は、キャッシュの恩恵を受けやすくなる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 空間的局所性と時間的局所性</span></h2><p><span>プログラムのメモリアクセスには、局所性（Locality）と呼ばれる性質が存在する。</span></p><p><span>空間的局所性（Spatial Locality）は、あるアドレスを参照した後、その近くに存在するアドレスが参照されやすい性質である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">4</span> → <span style="color: rgb(147, 64, 14);">8</span> → <span style="color: rgb(147, 64, 14);">12</span> → <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>時間的局所性（Temporal Locality）は、一度参照されたデータが、近い将来に再び参照されやすい性質である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A → B → C → A → B → C</code></pre></div><p><span>キャッシュは、これらの性質を利用することで主記憶へのアクセスを減らす。</span></p><p><span>ただし、局所性が存在するだけでは、必ずキャッシュヒットが発生するとは限らない。</span></p><p><span>キャッシュ容量、配置規則、置換方式によっては、頻繁に使用されるデータであってもキャッシュから追い出される場合がある。</span></p><p><span>その条件を理解するためには、キャッシュ内部の配置構造を解析する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. メモリアドレスからキャッシュ内部の配置を導出する</span></h2><p><span>今回の実験では、以下のキャッシュを定義する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>項目</span></th><th><span>設定値</span></th></tr><tr><td><span>キャッシュラインサイズ</span></td><td><span>64バイト</span></td></tr><tr><td><span>セット数</span></td><td><span>4</span></td></tr><tr><td><span>ウェイ数</span></td><td><span>2</span></td></tr><tr><td><span>総ライン数</span></td><td><span>8</span></td></tr><tr><td><span>データ容量</span></td><td><span>512バイト</span></td></tr><tr><td><span>置換方式</span></td><td><span>LRU</span></td></tr></tbody></table></div><p><span>これは2-way Set Associative Cacheと呼ばれる構造である。</span></p><p><span>キャッシュ内部には4個のセットが存在し、それぞれのセットに2個のキャッシュラインを保持できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Set <span style="color: rgb(147, 64, 14);">0</span>：Way <span style="color: rgb(147, 64, 14);">0</span> / Way <span style="color: rgb(147, 64, 14);">1</span>
+
+Set <span style="color: rgb(147, 64, 14);">1</span>：Way <span style="color: rgb(147, 64, 14);">0</span> / Way <span style="color: rgb(147, 64, 14);">1</span>
+
+Set <span style="color: rgb(147, 64, 14);">2</span>：Way <span style="color: rgb(147, 64, 14);">0</span> / Way <span style="color: rgb(147, 64, 14);">1</span>
+
+Set <span style="color: rgb(147, 64, 14);">3</span>：Way <span style="color: rgb(147, 64, 14);">0</span> / Way <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p><span>キャッシュのデータ容量は以下の式で計算できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Capacity = Sets × Ways × LineSize
+
+         = <span style="color: rgb(147, 64, 14);">4</span> × <span style="color: rgb(147, 64, 14);">2</span> × <span style="color: rgb(147, 64, 14);">64</span>
+
+         = <span style="color: rgb(147, 64, 14);">512</span> bytes</code></pre></div><p><span>ここではタグや有効ビットなどの管理情報に必要となる容量を含めていない。</span></p><p><span>メモリアドレスからキャッシュ内部の配置を導出するには、以下の三つの情報を使用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Block  = Address <span style="color: rgb(86, 102, 91);">// LineSize</span>
+
+Set    = Block % Sets
+
+Tag    = Block <span style="color: rgb(86, 102, 91);">// Sets</span>
+
+Offset = Address % LineSize</code></pre></div><p><span>今回の構成では、ラインサイズが64バイト、セット数が4であるため、アドレスをビット単位で以下のように分割できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>上位ビット                     下位ビット
+
+[      Tag      ][ Set ][ Offset ]
+                   2bit    6bit</code></pre></div><p><span>Offsetには6ビット、Setには2ビットを使用する。</span></p><p><span>残りの上位ビットがTagとなる。</span></p><p><span>例えば、アドレス0、64、128、192、256、512を変換すると以下になる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Address</span></th><th><span>Block</span></th><th><span>Set</span></th><th><span>Tag</span></th><th><span>Offset</span></th></tr><tr><td><span>0</span></td><td><span>0</span></td><td><span>0</span></td><td><span>0</span></td><td><span>0</span></td></tr><tr><td><span>64</span></td><td><span>1</span></td><td><span>1</span></td><td><span>0</span></td><td><span>0</span></td></tr><tr><td><span>128</span></td><td><span>2</span></td><td><span>2</span></td><td><span>0</span></td><td><span>0</span></td></tr><tr><td><span>192</span></td><td><span>3</span></td><td><span>3</span></td><td><span>0</span></td><td><span>0</span></td></tr><tr><td><span>256</span></td><td><span>4</span></td><td><span>0</span></td><td><span>1</span></td><td><span>0</span></td></tr><tr><td><span>512</span></td><td><span>8</span></td><td><span>0</span></td><td><span>2</span></td><td><span>0</span></td></tr></tbody></table></div><p><span>ここで注目するのは、アドレス0、256、512である。</span></p><p><span>これらは異なるメモリアドレスであるにもかかわらず、すべてSet 0へ配置される。</span></p><p><span>一方、Set 0には二つのラインしか保持できない。</span></p><p><span>したがって、この三つのアドレスを繰り返し参照すると、キャッシュ内部で置換が発生する可能性がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. キャッシュを状態機械として表現する</span></h2><p><span>キャッシュは、単なる高速な記憶装置としてではなく、メモリアクセスによって内部状態が変化する状態機械として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CacheState × Address
+
+        ↓
+
+NextCacheState × Result</code></pre></div><p><span>Resultは、キャッシュヒットまたはキャッシュミスとなる。</span></p><p><span>キャッシュヒットの場合、要求されたラインがすでに存在している。</span></p><p><span>キャッシュミスの場合、要求されたラインを取得し、必要に応じて既存のラインを置換する。</span></p><p><span>今回使用するLRU（Least Recently Used）は、最も長い間参照されていないラインを置換する方式である。</span></p><p><span>Set 0の状態を以下のように表現する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[Tag <span style="color: rgb(147, 64, 14);">0</span>, Tag <span style="color: rgb(147, 64, 14);">1</span>]</code></pre></div><p><span>左側を最も古い参照、右側を最も新しい参照とする。</span></p><p><span>ここでTag 0を再び参照した場合、状態は以下のように変化する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[Tag <span style="color: rgb(147, 64, 14);">1</span>, Tag <span style="color: rgb(147, 64, 14);">0</span>]</code></pre></div><p><span>さらにTag 2を参照すると、Tag 1が置換される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[Tag <span style="color: rgb(147, 64, 14);">0</span>, Tag <span style="color: rgb(147, 64, 14);">2</span>]</code></pre></div><p><span>このように、キャッシュの状態は、現在のメモリアドレスだけでなく、それ以前のアクセス履歴にも依存する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. キャッシュシミュレーターを実装する</span></h2><p><span>Pythonを使用して、メモリアクセス履歴からキャッシュ内部の状態を再構成する解析器を実装する。</span></p><p><span>以下をcache_lab.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> collections <span style="color: rgb(92, 42, 133);">import</span> OrderedDict
+<span style="color: rgb(92, 42, 133);">import</span> platform
+<span style="color: rgb(92, 42, 133);">import</span> sys
+
+
+<span style="color: rgb(92, 42, 133);">def</span> simulate(
+    trace,
+    sets=<span style="color: rgb(147, 64, 14);">4</span>,
+    ways=<span style="color: rgb(147, 64, 14);">2</span>,
+    line=<span style="color: rgb(147, 64, 14);">64</span>
+):
+
+    cache = [
+        OrderedDict()
+        <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(sets)
+    ]
+
+    hits = <span style="color: rgb(147, 64, 14);">0</span>
+    misses = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> address <span style="color: rgb(92, 42, 133);">in</span> trace:
+
+        block = address <span style="color: rgb(86, 102, 91);">// line</span>
+
+        set_index = block % sets
+
+        tag = block <span style="color: rgb(86, 102, 91);">// sets</span>
+
+        current = cache[set_index]
+
+        <span style="color: rgb(92, 42, 133);">if</span> tag <span style="color: rgb(92, 42, 133);">in</span> current:
+
+            hits += <span style="color: rgb(147, 64, 14);">1</span>
+
+            current.move_to_end(tag)
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            misses += <span style="color: rgb(147, 64, 14);">1</span>
+
+            <span style="color: rgb(92, 42, 133);">if</span> len(current) == ways:
+
+                current.popitem(
+                    last=<span style="color: rgb(92, 42, 133);">False</span>
+                )
+
+            current[tag] = <span style="color: rgb(92, 42, 133);">None</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> hits, misses
+
+
+traces = {
+
+    <span style="color: rgb(36, 96, 59);">"sequential"</span>: [
+        i * <span style="color: rgb(147, 64, 14);">4</span>
+        <span style="color: rgb(92, 42, 133);">for</span> i <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1024</span>)
+    ],
+
+    <span style="color: rgb(36, 96, 59);">"stride64"</span>: [
+        i * <span style="color: rgb(147, 64, 14);">64</span>
+        <span style="color: rgb(92, 42, 133);">for</span> i <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1024</span>)
+    ],
+
+    <span style="color: rgb(36, 96, 59);">"conflict"</span>: [
+        address
+        <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">100</span>)
+        <span style="color: rgb(92, 42, 133);">for</span> address <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">256</span>, <span style="color: rgb(147, 64, 14);">512</span>)
+    ],
+
+    <span style="color: rgb(36, 96, 59);">"distributed"</span>: [
+        address
+        <span style="color: rgb(92, 42, 133);">for</span> _ <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">100</span>)
+        <span style="color: rgb(92, 42, 133);">for</span> address <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">64</span>, <span style="color: rgb(147, 64, 14);">128</span>)
+    ]
+}
+
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    platform.system(),
+    sys.version.split()[<span style="color: rgb(147, 64, 14);">0</span>]
+)
+
+
+<span style="color: rgb(92, 42, 133);">for</span> name, trace <span style="color: rgb(92, 42, 133);">in</span> traces.items():
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        name,
+        simulate(trace)
+    )
+
+
+<span style="color: rgb(92, 42, 133);">for</span> ways <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(147, 64, 14);">4</span>):
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        ways,
+        simulate(
+            traces[<span style="color: rgb(36, 96, 59);">"conflict"</span>],
+            ways=ways
+        )
+    )</code></pre></div><p><span>OrderedDictは、要素の順序を保持できる辞書である。</span></p><p><span>今回の実装では、その順序をキャッシュラインの参照履歴として使用している。</span></p><p><span>move_to_endによって、参照されたラインを最も新しい位置へ移動する。</span></p><p><span>popitem(last=False)によって、最も古いラインを取り除く。</span></p><p><span>この二つの操作によって、厳密なLRU置換を実装している。</span></p><p><span>実際のCPUが必ず厳密なLRUを使用しているわけではない。</span></p><p><span>今回の実装は、キャッシュの配置と置換を理解するための抽象モデルである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 実際の実行結果</span></h2><p><span>Windowsでは以下のコマンドによって実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py cache_lab.py</code></pre></div><p><span>今回、掲載コードと同等のシミュレーション処理をLinux上のPython 3.13.5で実行した。</span></p><p><span>取得した出力は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux <span style="color: rgb(147, 64, 14);">3.13</span>.<span style="color: rgb(147, 64, 14);">5</span>
+
+sequential  (<span style="color: rgb(147, 64, 14);">960</span>, <span style="color: rgb(147, 64, 14);">64</span>)
+stride64    (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1024</span>)
+conflict    (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">300</span>)
+distributed (<span style="color: rgb(147, 64, 14);">297</span>, <span style="color: rgb(147, 64, 14);">3</span>)
+
+<span style="color: rgb(147, 64, 14);">1</span> (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">300</span>)
+<span style="color: rgb(147, 64, 14);">2</span> (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">300</span>)
+<span style="color: rgb(147, 64, 14);">3</span> (<span style="color: rgb(147, 64, 14);">297</span>, <span style="color: rgb(147, 64, 14);">3</span>)
+<span style="color: rgb(147, 64, 14);">4</span> (<span style="color: rgb(147, 64, 14);">297</span>, <span style="color: rgb(147, 64, 14);">3</span>)</code></pre></div><p><span>読みやすさのため、出力の空白と改行を調整している。</span></p><p><span>各タプルの最初の値がキャッシュヒット数、二番目の値がキャッシュミス数である。</span></p><p><span>結果を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>アクセス方式</span></th><th><span>総アクセス数</span></th><th><span>Hit</span></th><th><span>Miss</span></th><th><span>Hit率</span></th></tr><tr><td><span>sequential</span></td><td><span>1024</span></td><td><span>960</span></td><td><span>64</span></td><td><span>93.75%</span></td></tr><tr><td><span>stride64</span></td><td><span>1024</span></td><td><span>0</span></td><td><span>1024</span></td><td><span>0%</span></td></tr><tr><td><span>conflict</span></td><td><span>300</span></td><td><span>0</span></td><td><span>300</span></td><td><span>0%</span></td></tr><tr><td><span>distributed</span></td><td><span>300</span></td><td><span>297</span></td><td><span>3</span></td><td><span>99%</span></td></tr></tbody></table></div><p><span>同じ1024回のアクセスであっても、キャッシュミス数には16倍の差が生じている。</span></p><p><span>さらに、同じ300回のアクセスであっても、メモリアドレスの配置によってキャッシュヒット率が0%から99%まで変化している。</span></p><p><span>これらは実際のCPUから取得したハードウェアカウンターの値ではない。</span></p><p><span>今回定義したキャッシュモデルについて、実際にシミュレーションを実行して取得した結果である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 連続アクセスでキャッシュミスが減少する理由</span></h2><p><span>sequentialモデルでは、以下のアドレスを順番に参照している。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">12</span>, ..., <span style="color: rgb(147, 64, 14);">4092</span></code></pre></div><p><span>一回のアクセスは、4バイト整数の先頭アドレスを参照する操作として扱っている。</span></p><p><span>64バイトのキャッシュラインには、16個の4バイト整数を格納できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">64</span> / <span style="color: rgb(147, 64, 14);">4</span> = <span style="color: rgb(147, 64, 14);">16</span></code></pre></div><p><span>最初のアクセスでキャッシュミスが発生し、同じラインに含まれる残り15個のアクセスはキャッシュヒットとなる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>MISS → HIT → HIT → ... → HIT</code></pre></div><p><span>1024個の整数を順番に参照するため、必要となるキャッシュライン数は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">1024</span> / <span style="color: rgb(147, 64, 14);">16</span> = <span style="color: rgb(147, 64, 14);">64</span></code></pre></div><p><span>したがって、キャッシュミス数は64となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Miss = <span style="color: rgb(147, 64, 14);">64</span>
+
+Hit = <span style="color: rgb(147, 64, 14);">1024</span> - <span style="color: rgb(147, 64, 14);">64</span>
+
+    = <span style="color: rgb(147, 64, 14);">960</span></code></pre></div><p><span>実際のシミュレーション結果と一致する。</span></p><p><span>一方、stride64モデルでは、64バイト間隔でアドレスを参照する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">64</span>, <span style="color: rgb(147, 64, 14);">128</span>, <span style="color: rgb(147, 64, 14);">192</span>, ...</code></pre></div><p><span>毎回異なるキャッシュラインを参照するため、今回のモデルではすべてキャッシュミスとなる。</span></p><p><span>この違いは、処理回数ではなく、メモリアクセスの空間的局所性から生じている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. キャッシュ容量が余っていてもミスが発生する</span></h2><p><span>conflictモデルでは、以下の三つのアドレスを繰り返し参照する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">256</span> → <span style="color: rgb(147, 64, 14);">512</span> → <span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">256</span> → <span style="color: rgb(147, 64, 14);">512</span></code></pre></div><p><span>それぞれのキャッシュ配置は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Address <span style="color: rgb(147, 64, 14);">0</span>   → Set <span style="color: rgb(147, 64, 14);">0</span> / Tag <span style="color: rgb(147, 64, 14);">0</span>
+
+Address <span style="color: rgb(147, 64, 14);">256</span> → Set <span style="color: rgb(147, 64, 14);">0</span> / Tag <span style="color: rgb(147, 64, 14);">1</span>
+
+Address <span style="color: rgb(147, 64, 14);">512</span> → Set <span style="color: rgb(147, 64, 14);">0</span> / Tag <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>すべてSet 0へ配置される。</span></p><p><span>今回のキャッシュには8個のラインを保持できる容量が存在する。</span></p><p><span>参照しているデータは3個のラインだけである。</span></p><p><span>総容量だけを考えれば、すべてのデータを保持できるはずである。</span></p><p><span>しかし、Set 0には二つのラインしか保持できない。</span></p><p><span>そのため、以下の状態遷移が発生する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>Access</span></th><th><span>Set 0の状態</span></th><th><span>Result</span></th></tr><tr><td><span>0</span></td><td><span>[0]</span></td><td><span>MISS</span></td></tr><tr><td><span>256</span></td><td><span>[0, 1]</span></td><td><span>MISS</span></td></tr><tr><td><span>512</span></td><td><span>[1, 2]</span></td><td><span>MISS</span></td></tr><tr><td><span>0</span></td><td><span>[2, 0]</span></td><td><span>MISS</span></td></tr><tr><td><span>256</span></td><td><span>[0, 1]</span></td><td><span>MISS</span></td></tr><tr><td><span>512</span></td><td><span>[1, 2]</span></td><td><span>MISS</span></td></tr></tbody></table></div><p><span>この状態遷移が繰り返される。</span></p><p><span>他のセットが空いていたとしても、Set 0へ配置されるラインを別のセットへ移動することはできない。</span></p><p><span>このように、キャッシュの総容量が不足していないにもかかわらず、配置規則によって発生するミスを競合ミス（Conflict Miss）と呼ぶ。</span></p><p><span>一方、distributedモデルでは、以下のアドレスを参照する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">64</span> → <span style="color: rgb(147, 64, 14);">128</span></code></pre></div><p><span>それぞれ異なるセットへ配置される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Address <span style="color: rgb(147, 64, 14);">0</span>   → Set <span style="color: rgb(147, 64, 14);">0</span>
+
+Address <span style="color: rgb(147, 64, 14);">64</span>  → Set <span style="color: rgb(147, 64, 14);">1</span>
+
+Address <span style="color: rgb(147, 64, 14);">128</span> → Set <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>最初の3回だけキャッシュミスが発生し、それ以降はキャッシュヒットとなる。</span></p><p><span>参照するライン数もアクセス回数も同じである。</span></p><p><span>違いは、キャッシュ内部の配置だけである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. キャッシュミスを三つの種類に分類する</span></h2><p><span>古典的なキャッシュ解析では、キャッシュミスを3Cモデルによって分類する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>分類</span></th><th><span>発生する理由</span></th></tr><tr><td><span>Compulsory Miss</span></td><td><span>対象ラインへの最初のアクセス</span></td></tr><tr><td><span>Capacity Miss</span></td><td><span>必要なラインがキャッシュ総容量を超える</span></td></tr><tr><td><span>Conflict Miss</span></td><td><span>セットへの配置競合によってラインが追い出される</span></td></tr></tbody></table></div><p><span>今回のsequentialモデルで発生した64回のミスは、すべて初回参照によるミスである。</span></p><p><span>stride64モデルで発生した1024回のミスも、すべて異なるラインへの初回参照によるものである。</span></p><p><span>conflictモデルでは、最初の3回が初回参照によるミスであり、それ以降の297回が配置競合によるミスとなる。</span></p><p><span>distributedモデルでは、最初の3回だけミスが発生する。</span></p><p><span>実際のキャッシュミスを分類する際には、同じ容量を持つ完全連想方式のキャッシュと比較する方法がある。</span></p><p><span>今回の512バイトキャッシュを完全連想方式として構成する場合、以下となる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>simulate(
+    traces[<span style="color: rgb(36, 96, 59);">"conflict"</span>],
+    sets=<span style="color: rgb(147, 64, 14);">1</span>,
+    ways=<span style="color: rgb(147, 64, 14);">8</span>,
+    line=<span style="color: rgb(147, 64, 14);">64</span>
+)</code></pre></div><p><span>この構成では、8個のラインを単一のセットに保持できる。</span></p><p><span>今回の三つのラインをすべて保持できるため、理論上の結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(<span style="color: rgb(147, 64, 14);">297</span>, <span style="color: rgb(147, 64, 14);">3</span>)</code></pre></div><p><span>この追加コードは今回の実行検証には含めていない。</span></p><p><span>ただし、実行済みの2-wayモデルと比較することで、キャッシュミスの原因を切り分ける方法を理解できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. ウェイ数によって状態遷移が変化する</span></h2><p><span>今回の実験では、conflictモデルに対してウェイ数を変更した。</span></p><p><span>実行結果は以下である。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ウェイ数</span></th><th><span>Hit</span></th><th><span>Miss</span></th></tr><tr><td><span>1</span></td><td><span>0</span></td><td><span>300</span></td></tr><tr><td><span>2</span></td><td><span>0</span></td><td><span>300</span></td></tr><tr><td><span>3</span></td><td><span>297</span></td><td><span>3</span></td></tr><tr><td><span>4</span></td><td><span>297</span></td><td><span>3</span></td></tr></tbody></table></div><p><span>三つのラインが同じセットへ配置されるため、ウェイ数が3以上になると、すべてのラインを同時に保持できる。</span></p><p><span>ここで重要なのは、性能が連続的に改善するとは限らないことである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">1</span>-way → <span style="color: rgb(147, 64, 14);">2</span>-way
+
+改善なし
+
+
+<span style="color: rgb(147, 64, 14);">2</span>-way → <span style="color: rgb(147, 64, 14);">3</span>-way
+
+ミス数<span style="color: rgb(147, 64, 14);">300</span> → <span style="color: rgb(147, 64, 14);">3</span></code></pre></div><p><span>キャッシュの構造とアクセスパターンの関係によって、特定の境界で挙動が大きく変化している。</span></p><p><span>ただし、今回の実験ではセット数を固定したままウェイ数を変更しているため、総容量も変化している。</span></p><p><span>ウェイ数だけの影響を厳密に比較する実験では、総容量を固定したうえでセット数とウェイ数を調整する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. キャッシュミスを実行コストへ変換する</span></h2><p><span>キャッシュヒット数とミス数が取得できれば、簡易的な実行コストモデルを構築できる。</span></p><p><span>今回、以下の仮想的なコストを定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>HitCost  = <span style="color: rgb(147, 64, 14);">4</span>
+
+MissCost = <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>ここでのMissCostは、ミスしたアクセス全体に必要となるコストとする。</span></p><p><span>総コストは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>TotalCost
+
+= HitCount × HitCost
+
++ MissCount × MissCost</code></pre></div><p><span>sequentialモデルでは以下になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">960</span> × <span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">64</span> × <span style="color: rgb(147, 64, 14);">100</span>
+
+= <span style="color: rgb(147, 64, 14);">10240</span></code></pre></div><p><span>stride64モデルでは以下になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> × <span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">1024</span> × <span style="color: rgb(147, 64, 14);">100</span>
+
+= <span style="color: rgb(147, 64, 14);">102400</span></code></pre></div><p><span>両者の総アクセス数は同じ1024回である。</span></p><p><span>しかし、この仮想コストモデルでは10倍の差が生じる。</span></p><p><span>conflictモデルとdistributedモデルについても計算できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>conflict：
+
+<span style="color: rgb(147, 64, 14);">300</span> × <span style="color: rgb(147, 64, 14);">100</span> = <span style="color: rgb(147, 64, 14);">30000</span>
+
+
+distributed：
+
+<span style="color: rgb(147, 64, 14);">297</span> × <span style="color: rgb(147, 64, 14);">4</span> + <span style="color: rgb(147, 64, 14);">3</span> × <span style="color: rgb(147, 64, 14);">100</span>
+
+= <span style="color: rgb(147, 64, 14);">1488</span></code></pre></div><p><span>これらの数値は、実際のCPUのクロックサイクルを測定したものではない。</span></p><p><span>また、今回の追加コスト計算は机上計算であり、実行検証済みのキャッシュヒット数とミス数を使用して導出している。</span></p><p><span>実際のCPUでは、複数のメモリアクセスを並行して処理できる場合がある。</span></p><p><span>キャッシュミスの待ち時間が別の命令の実行によって隠蔽されることもある。</span></p><p><span>そのため、キャッシュミス数から実行時間を単純な加算だけで正確に予測できるわけではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. データ構造によってメモリアクセスが変化する</span></h2><p><span>キャッシュの構造を理解すると、ソフトウェア上のデータ構造が実行コストへ与える影響を説明できるようになる。</span></p><p><span>例えば、三次元座標を保持する構造体を考える。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>struct Point {
+
+    float x;
+
+    float y;
+
+    float z;
+
+};</code></pre></div><p><span>この構造体を配列として管理する方式をAoS（Array of Structures）と呼ぶ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[x0 y0 z0][x1 y1 z1][x2 y2 z2]...</code></pre></div><p><span>一方、各要素を独立した配列として管理する方式をSoA（Structure of Arrays）と呼ぶ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>[x0 x1 x2 x3 ...]
+
+[y0 y1 y2 y3 ...]
+
+[z0 z1 z2 z3 ...]</code></pre></div><p><span>すべての座標を同時に処理する場合、AoSは関連するデータを近接して保持できる。</span></p><p><span>しかし、x座標だけを大量に処理する場合、SoAのほうが必要なデータを連続して取得できる。</span></p><p><span>Pointの大きさを12バイト、floatを4バイトと仮定する。</span></p><p><span>AoSにおけるx座標のアドレスは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">24</span>, <span style="color: rgb(147, 64, 14);">36</span>, <span style="color: rgb(147, 64, 14);">48</span>, ...</code></pre></div><p><span>SoAでは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(147, 64, 14);">8</span>, <span style="color: rgb(147, 64, 14);">12</span>, <span style="color: rgb(147, 64, 14);">16</span>, ...</code></pre></div><p><span>SoAでは、キャッシュラインに含まれるデータを効率的に使用できる可能性がある。</span></p><p><span>さらに、SIMD命令によって複数の要素をまとめて処理する際にも有利になる場合がある。</span></p><p><span>ただし、どちらの構造が適切かは、アクセスパターン、アラインメント、コンパイラの最適化、CPUの特性によって変化する。</span></p><p><span>データ構造の評価は、ソフトウェア上の意味だけでなく、実際のメモリ配置まで考慮する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. 行列の走査順序とメモリ配置</span></h2><p><span>CやC++の通常の二次元配列は、行優先順序（Row-major Order）で格納される。</span></p><p><span>例えば、以下の配列を考える。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code>int matrix[<span style="color: rgb(147, 64, 14);">1024</span>][<span style="color: rgb(147, 64, 14);">1024</span>];</code></pre></div><p><span>intの大きさを4バイトと仮定した場合、要素のアドレスは以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Address(i, j)
+
+= Base + (i × <span style="color: rgb(147, 64, 14);">1024</span> + j) × <span style="color: rgb(147, 64, 14);">4</span></code></pre></div><p><span>行方向へ走査する場合、隣接するアクセスの間隔は4バイトとなる。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code><span style="color: rgb(92, 42, 133);">for</span> (int i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; <span style="color: rgb(147, 64, 14);">1024</span>; i++) {
+
+    <span style="color: rgb(92, 42, 133);">for</span> (int j = <span style="color: rgb(147, 64, 14);">0</span>; j &lt; <span style="color: rgb(147, 64, 14);">1024</span>; j++) {
+
+        sum += matrix[i][j];
+
+    }
+
+}</code></pre></div><p><span>列方向へ走査する場合は、隣接するアクセスの間隔が4096バイトとなる。</span></p><div class="research-example-frame"><div class="research-example-label">cpp</div><pre><code><span style="color: rgb(92, 42, 133);">for</span> (int j = <span style="color: rgb(147, 64, 14);">0</span>; j &lt; <span style="color: rgb(147, 64, 14);">1024</span>; j++) {
+
+    <span style="color: rgb(92, 42, 133);">for</span> (int i = <span style="color: rgb(147, 64, 14);">0</span>; i &lt; <span style="color: rgb(147, 64, 14);">1024</span>; i++) {
+
+        sum += matrix[i][j];
+
+    }
+
+}</code></pre></div><p><span>どちらも1,048,576個の要素を読み出す。</span></p><p><span>アルゴリズムの計算量も同じである。</span></p><p><span>しかし、生成されるメモリアクセス履歴は異なる。</span></p><p><span>今回のようなキャッシュシミュレーターを使用すれば、それぞれの走査順序からアドレス列を生成し、キャッシュミス数を比較できる。</span></p><p><span>これは、実際のCPUでベンチマークを実行する前に、性能差が発生する理由について仮説を構築する方法となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. 仮想アドレス変換とTLB</span></h2><p><span>第8回では、プログラムが使用する仮想アドレス空間について研究した。</span></p><p><span>CPUがメモリを参照する場合、仮想アドレスから物理アドレスへの変換が必要となる。</span></p><p><span>この変換結果を高速に再利用するための構造として、TLB（Translation Lookaside Buffer）が存在する。</span></p><p><span>TLBは、通常のデータキャッシュとは異なる情報を保持する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>データキャッシュ：
+
+メモリ上のデータを保持する。
+
+
+TLB：
+
+仮想ページから物理ページへの
+変換情報を保持する。</code></pre></div><p><span>ページサイズを4096バイトとした場合、仮想アドレスは以下のように分割できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>VirtualPage = Address <span style="color: rgb(86, 102, 91);">// 4096</span>
+
+PageOffset  = Address % <span style="color: rgb(147, 64, 14);">4096</span></code></pre></div><p><span>仮想ページ番号を変更せずに複数のデータを参照する場合、同じアドレス変換情報を再利用できる可能性がある。</span></p><p><span>一方、広いアドレス空間に分散したデータを参照する場合には、多数のページ変換が必要となる。</span></p><p><span>TLBミスが発生すると、ハードウェアやOSの設計に応じたページテーブルの参照などが必要になる。</span></p><p><span>TLBミスは、必ずしもページフォールトを意味しない。</span></p><p><span>有効なページ変換がページテーブルに存在していれば、変換情報を取得することで処理を継続できる。</span></p><p><span>実際のCPUでは、仮想アドレス変換とキャッシュ検索を部分的に並行して実行する設計も存在する。</span></p><p><span>今回のキャッシュシミュレーターは、入力されたアドレスを直接キャッシュ配置へ変換するモデルであり、TLBや物理アドレス変換は実装していない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. キャッシュ状態と並行処理の関係</span></h2><p><span>複数のCPUコアが存在する場合、同じメモリ領域に対応するデータが、異なるコアのキャッシュに保持されることがある。</span></p><p><span>一方のコアがデータを書き換えた場合、他方のコアが古い値を使用し続けないように管理する必要がある。</span></p><p><span>この問題を扱う仕組みがキャッシュコヒーレンス（Cache Coherence）である。</span></p><p><span>代表的な状態モデルとしてMESIが存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>状態</span></th><th><span>意味</span></th></tr><tr><td><span>Modified</span></td><td><span>変更済みで、他のキャッシュに有効なコピーがない</span></td></tr><tr><td><span>Exclusive</span></td><td><span>未変更で、他のキャッシュに有効なコピーがない</span></td></tr><tr><td><span>Shared</span></td><td><span>未変更で、複数のキャッシュに存在し得る</span></td></tr><tr><td><span>Invalid</span></td><td><span>無効なキャッシュライン</span></td></tr></tbody></table></div><p><span>実際のCPUでは、MESIを拡張した方式などが使用される場合もある。</span></p><p><span>ここで、二つのスレッドが異なる変数を更新する場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>同じキャッシュライン
+
+[ Variable A ][ Variable B ]</code></pre></div><p><span>スレッドAはVariable Aだけを更新する。</span></p><p><span>スレッドBはVariable Bだけを更新する。</span></p><p><span>ソフトウェア上では異なる変数を操作している。</span></p><p><span>しかし、ハードウェア上では同じキャッシュラインに含まれているため、ラインの所有権移動や無効化が繰り返される場合がある。</span></p><p><span>この現象をFalse Sharingと呼ぶ。</span></p><p><span>第7回で扱った並行処理では、共有データの更新順序が計算結果に影響する問題を解析した。</span></p><p><span>False Sharingでは、異なるデータを操作していても、物理的な配置によって性能上の干渉が発生する。</span></p><p><span>論理的な独立性とハードウェア上の独立性は、必ずしも一致しない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. 実際のCPUを解析するための観測手段</span></h2><p><span>今回の研究では、抽象的なキャッシュモデルを使用した。</span></p><p><span>実際のCPUについて同様の研究を行う場合には、ハードウェアパフォーマンスカウンターが重要になる。</span></p><p><span>CPUには、特定のマイクロアーキテクチャ上のイベントを計測する機能が存在する場合がある。</span></p><p><span>観測対象の例は以下となる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>イベント</span></th><th><span>観測する情報</span></th></tr><tr><td><span>Cycles</span></td><td><span>CPUサイクル数</span></td></tr><tr><td><span>Instructions</span></td><td><span>リタイアした命令数など</span></td></tr><tr><td><span>Cache References</span></td><td><span>定義されたキャッシュ参照イベント</span></td></tr><tr><td><span>Cache Misses</span></td><td><span>定義されたキャッシュミスイベント</span></td></tr><tr><td><span>Branch Misses</span></td><td><span>分岐予測失敗イベント</span></td></tr><tr><td><span>TLB Misses</span></td><td><span>アドレス変換キャッシュのミス</span></td></tr></tbody></table></div><p><span>Linuxではperfを利用できる場合がある。</span></p><p><span>例えば、自作のベンチマークプログラムについて以下のように計測する。</span></p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>perf stat \
+    -e cycles,instructions,cache-references,cache-misses \
+    ./benchmark</code></pre></div><p><span>Windowsでは、対応する環境でIntel VTune ProfilerやAMD uProfなどを利用できる。</span></p><p><span>ただし、利用可能なイベントはCPUの種類、OS、権限、仮想化環境などによって異なる。</span></p><p><span>cache-missesというイベントが、今回の抽象モデルで定義したキャッシュミスと完全に一致するとは限らない。</span></p><p><span>実機の計測では、対象CPUのパフォーマンスモニタリング仕様を確認する必要がある。</span></p><p><span>今回、これらの実機計測ツールによる測定は行っていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. 実践研究：キャッシュモデルを拡張する</span></h2><p><span>今回実装したシミュレーターを基礎として、さらに以下の研究へ発展させることができる。</span></p><h3><span>課題1：AoSとSoAの比較</span></h3><p><span>1024個のPointを想定し、x座標だけを読み出すアドレス列を生成する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>aos = [
+    i * <span style="color: rgb(147, 64, 14);">12</span>
+    <span style="color: rgb(92, 42, 133);">for</span> i <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1024</span>)
+]
+
+soa = [
+    i * <span style="color: rgb(147, 64, 14);">4</span>
+    <span style="color: rgb(92, 42, 133);">for</span> i <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">1024</span>)
+]</code></pre></div><p><span>それぞれをsimulate関数へ与え、キャッシュミス数を比較する。</span></p><h3><span>課題2：総容量を固定した連想度の比較</span></h3><p><span>以下のキャッシュ構成を比較する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">8</span> sets × <span style="color: rgb(147, 64, 14);">1</span> way
+
+<span style="color: rgb(147, 64, 14);">4</span> sets × <span style="color: rgb(147, 64, 14);">2</span> ways
+
+<span style="color: rgb(147, 64, 14);">2</span> sets × <span style="color: rgb(147, 64, 14);">4</span> ways
+
+<span style="color: rgb(147, 64, 14);">1</span> set  × <span style="color: rgb(147, 64, 14);">8</span> ways</code></pre></div><p><span>すべてラインサイズを64バイトとすれば、データ容量は512バイトとなる。</span></p><p><span>総容量を固定した状態で、配置規則の違いによるキャッシュミス数の変化を解析する。</span></p><h3><span>課題3：LRUとFIFOの比較</span></h3><p><span>現在の実装では、キャッシュヒット時に参照されたラインを末尾へ移動している。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>current.move_to_end(tag)</code></pre></div><p><span>この処理を行わない場合、最初に格納されたラインから置換するFIFO方式になる。</span></p><p><span>LRUとFIFOについて、同じアクセス履歴から異なる置換結果が得られる条件を探索する。</span></p><h3><span>課題4：複数の記憶階層を実装する</span></h3><p><span>現在のキャッシュモデルは単一階層である。</span></p><p><span>L1でミスが発生した場合にL2を参照し、L2でもミスが発生した場合に主記憶を参照するモデルへ拡張する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Access
+
+  ↓
+
+L1 Hit？
+
+  ↓ No
+
+L2 Hit？
+
+  ↓ No
+
+Main Memory</code></pre></div><p><span>各階層についてヒット数、ミス数、置換回数を記録する。</span></p><p><span>実際のマルチレベルキャッシュには、Inclusive、Exclusive、Non-inclusiveなどの設計が存在するため、階層間のデータ保持規則も定義する必要がある。</span></p><p><span>これらは今回の主要実験とは別の発展課題であり、実行検証は行っていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. ソフトウェアとハードウェアの境界を理解する</span></h2><p><span>今回の研究では、メモリアクセスをキャッシュ内部の状態遷移として表現した。</span></p><p><span>そして、四つの異なるアクセス履歴について、キャッシュヒット数とキャッシュミス数を実際に計算した。</span></p><p><span>その結果、同じ回数のメモリアクセスであっても、アドレスの配置とアクセス順序によって、キャッシュ内部の状態が大きく変化することを確認した。</span></p><p><span>これまでの研究対象を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>解析対象</span></th><th><span>得られる情報</span></th></tr><tr><td><span>制御フロー</span></td><td><span>命令の実行順序</span></td></tr><tr><td><span>データフロー</span></td><td><span>値の依存関係</span></td></tr><tr><td><span>メモリ解析</span></td><td><span>データの配置と寿命</span></td></tr><tr><td><span>並行処理解析</span></td><td><span>実行間の時間的依存関係</span></td></tr><tr><td><span>資源使用量解析</span></td><td><span>処理によって消費される資源</span></td></tr><tr><td><span>サイドチャネル解析</span></td><td><span>実行に伴って外部へ現れる情報</span></td></tr><tr><td><span>キャッシュ解析</span></td><td><span>メモリアクセスによる記憶階層の状態変化</span></td></tr></tbody></table></div><p><span>プログラムのソースコードには、通常、キャッシュラインの取得や置換を直接指示する処理は記述されていない。</span></p><p><span>しかし、ソースコードから生成された命令とメモリアクセスは、CPU内部で新たな状態遷移を発生させる。</span></p><p><span>プログラムを理解するということは、ソースコードに記述された処理だけを理解することではない。</span></p><p><span>その処理が、実際の計算機上でどのような現象へ変換されるのかを理解することでもある。</span></p><p><span>論理的な処理構造からメモリアクセス履歴を導出し、その履歴からハードウェア内部の状態を再構成する。</span></p><p><span>そして、実際の観測結果と比較することで、採用したモデルがどこまで現実を説明できるのかを評価する。</span></p><p><span>それが、今回のキャッシュ解析研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Linux</span></p></li><li><p><span>Python 3.13.5</span></p></li><li><p><span>Python標準ライブラリ</span></p></li></ul><p><span>今回実行した計算処理：</span></p><ul><li><p><span>4セット・2ウェイ・64バイトラインのキャッシュシミュレーション</span></p></li><li><p><span>LRUによるキャッシュラインの置換</span></p></li><li><p><span>1024回の連続アクセス</span></p></li><li><p><span>1024回の64バイト間隔アクセス</span></p></li><li><p><span>300回の競合アクセス</span></p></li><li><p><span>300回の分散アクセス</span></p></li><li><p><span>1ウェイから4ウェイまでの構成変更</span></p></li></ul><p><span>主要実験と同等のシミュレーション処理を実行し、記事内に掲載したヒット数とミス数を確認した。</span></p><p><span>今回の実験は抽象的なキャッシュモデルを対象としている。</span></p><p><span>実際のCPUのキャッシュヒット率、実行時間、TLBミス、キャッシュコヒーレンスイベントを測定したものではない。</span></p><p><span>追加実験、実機計測、発展課題については未実行である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><h3><span>Intel — Intel 64 and IA-32 Architectures Software Developer Manuals</span></h3><p><span>x86アーキテクチャ、メモリ管理、キャッシュ制御、パフォーマンスモニタリングに関する技術資料。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html</span></a></p><h3><span>Intel — VTune Profiler</span></h3><p><span>CPUの実行性能、メモリアクセス、ハードウェアイベントなどを解析するためのツール。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html</span></a></p><h3><span>AMD uProf</span></h3><p><span>AMDプロセッサーの性能解析に使用するツール。</span></p><p><a href="https://www.amd.com/en/developer/uprof.html" rel="noopener noreferrer"><span>https://www.amd.com/en/developer/uprof.html</span></a></p><h3><span>Linux — perf-stat</span></h3><p><span>ハードウェアおよびソフトウェアのパフォーマンスイベントを集計するコマンドの技術資料。</span></p><p><a href="https://man7.org/linux/man-pages/man1/perf-stat.1.html" rel="noopener noreferrer"><span>https://man7.org/linux/man-pages/man1/perf-stat.1.html</span></a></p><h3><span>Valgrind — Cachegrind</span></h3><p><span>キャッシュシミュレーションとプログラムの実行プロファイルに関する技術資料。</span></p><p><a href="https://valgrind.org/docs/manual/cg-manual.html" rel="noopener noreferrer"><span>https://valgrind.org/docs/manual/cg-manual.html</span></a></p><h3><span>Python — collections</span></h3><p><span>今回のLRUキャッシュシミュレーターで使用したOrderedDictの公式資料。</span></p><p><a href="https://docs.python.org/3/library/collections.html" rel="noopener noreferrer"><span>https://docs.python.org/3/library/collections.html</span></a></p><h3><span>Ulrich Drepper — What Every Programmer Should Know About Memory</span></h3><p><span>メモリ階層、キャッシュ、仮想メモリ、メモリアクセスの最適化に関する技術資料。</span></p><p><a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf" rel="noopener noreferrer"><span>https://people.freebsd.org/~lstewart/articles/cpumemory.pdf</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
