@@ -1,0 +1,398 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第16回】実行していないプログラムの動作はどこまで分かるのか ―― 状態空間と数学的制約から処理の正当性を検証する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796465652000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第16回】実行していないプログラムの動作はどこまで分かるのか ―― 状態空間と数学的制約から処理の正当性を検証する"><meta property="og:description" content="プログラムを実行すれば、その入力に対してどのような結果が生成されるのかを確認できる。 しかし、一度の実行によって確認できるのは、プログラムが取り得る動作の一部分にすぎない。 例えば、32ビットの符号なし整数を二つ受け取る関数が存在するとする。 入力の組み合わせは2の64乗、約18"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796465652000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/a/1/a101905d-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T10:14:12.000Z">2026/12/05</time><h1 itemprop="headline">【第16回】実行していないプログラムの動作はどこまで分かるのか ―― 状態空間と数学的制約から処理の正当性を検証する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/a/1/a101905d.png" target="_blank" title="a7b4163138-406c-4796-8717-776ba9c445d5"><img alt="【第16回】実行していないプログラムの動作はどこまで分かるのか ―― 状態空間と数学的制約から処理の正当性を検証する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/a/1/a101905d-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. プログラムを実行することと理解することは異なる</a></li><li><a href="#nekojiro-jump-2">2. プログラムの入力を具体的な値から記号へ変換する</a></li><li><a href="#nekojiro-jump-3">3. SMTソルバーは何を解いているのか</a></li><li><a href="#nekojiro-jump-4">4. 正常な処理の証明ではなく、異常な処理の存在を調べる</a></li><li><a href="#nekojiro-jump-5">5. 実行経路の爆発をどのように扱うのか</a></li><li><a href="#nekojiro-jump-6">6. すべての値を保持せずにプログラムを解析する</a></li><li><a href="#nekojiro-jump-7">7. ループを何度も実行せずに、その性質を証明する</a></li><li><a href="#nekojiro-jump-8">8. 状態遷移を全探索し、不変条件が破壊される経路を発見する</a></li><li><a href="#nekojiro-jump-9">9. 実際のプログラム解析では複数の技術が組み合わされている</a></li><li><a href="#nekojiro-jump-10">10. プログラムの正当性は何に対して証明されるのか</a></li><li><a href="#nekojiro-jump-11">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. プログラムを実行することと理解することは異なる</span></h2><p><span>プログラムを実行すれば、その入力に対してどのような結果が生成されるのかを確認できる。</span></p><p><span>しかし、一度の実行によって確認できるのは、プログラムが取り得る動作の一部分にすぎない。</span></p><p><span>例えば、32ビットの符号なし整数を二つ受け取る関数が存在するとする。</span></p><p><span>入力の組み合わせは2の64乗、約1844京通り存在する。</span></p><p><span>仮に毎秒10億通りの入力を検証できたとしても、すべての組み合わせを調べるには約584年を必要とする。</span></p><p><span>さらに、プログラムが外部環境、内部状態、実行順序などに依存する場合、検証対象は入力値の組み合わせだけではなくなる。</span></p><p><span>ここで問題となるのは、コンピューターの処理速度ではない。</span></p><p><span>検証対象となる状態空間（State Space）の大きさである。</span></p><p><span>通常のテストでは、具体的な入力を与え、その結果を観測する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Concrete Input
+      ↓
+Program Execution
+      ↓
+Concrete Result</code></pre></div><p><span>一方、プログラムの処理を数学的な関係として表現できれば、具体的な入力を一つずつ与える必要がなくなる場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Symbolic Input
+      ↓
+Program Constraints
+      ↓
+Mathematical Analysis
+      ↓
+Proof or Counterexample</code></pre></div><p><span>例えば、ある関数がすべての入力に対して非負の値を返すことを確認したいとする。</span></p><p><span>通常のテストでは、多数の入力を与えて結果を調べる。</span></p><p><span>数学的な検証では、負の値を返す入力が存在するという条件を構築し、その条件が成立可能であるかを調べる。</span></p><p><span>成立可能であれば、具体的な反例を取得できる。</span></p><p><span>成立不可能であることを証明できれば、モデル化した条件の範囲内では、負の値を返す入力が存在しないことになる。</span></p><p><span>今回は、プログラムを実行対象としてだけではなく、数学的な解析対象として扱う。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. プログラムの入力を具体的な値から記号へ変換する</span></h2><p><span>次の関数を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> calculate(x):
+    y = x * <span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">7</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> y &gt; <span style="color: rgb(147, 64, 14);">100</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> y - <span style="color: rgb(147, 64, 14);">20</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> y + <span style="color: rgb(147, 64, 14);">10</span></code></pre></div><p><span>通常の実行では、xに具体的な値が与えられる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = <span style="color: rgb(147, 64, 14);">10</span>
+y = <span style="color: rgb(147, 64, 14);">37</span>
+result = <span style="color: rgb(147, 64, 14);">47</span></code></pre></div><p><span>しかし、xを未知の値として扱うこともできる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x = X
+y = 3X + <span style="color: rgb(147, 64, 14);">7</span></code></pre></div><p><span>この状態で条件分岐へ到達すると、二つの経路が存在する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Path A:
+    3X + <span style="color: rgb(147, 64, 14);">7</span> &gt; <span style="color: rgb(147, 64, 14);">100</span>
+    Result = 3X - <span style="color: rgb(147, 64, 14);">13</span>
+
+Path B:
+    3X + <span style="color: rgb(147, 64, 14);">7</span> &lt;= <span style="color: rgb(147, 64, 14);">100</span>
+    Result = 3X + <span style="color: rgb(147, 64, 14);">17</span></code></pre></div><p><span>それぞれの経路には、その経路へ到達するための条件が存在する。</span></p><p><span>これを経路制約（Path Constraint）と呼ぶ。</span></p><p><span>具体的な値ではなく記号を使用してプログラムの処理を追跡する方法が、シンボリック実行（Symbolic Execution）である。</span></p><p><span>シンボリック実行では、一つの記号式によって多数の具体的な入力を表現できる。</span></p><p><span>ここで、Path Aを通過し、結果が200になる入力が存在するかを調べる。</span></p><p><span>条件は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>3X + <span style="color: rgb(147, 64, 14);">7</span> &gt; <span style="color: rgb(147, 64, 14);">100</span>
+3X - <span style="color: rgb(147, 64, 14);">13</span> = <span style="color: rgb(147, 64, 14);">200</span></code></pre></div><p><span>この二つの条件を同時に満たす整数Xを求めればよい。</span></p><p><span>Windows環境では、PythonとZ3を使用して実験できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py -m pip install z3-solver</code></pre></div><p><span>以下を </span><code class="research-inline-code"><span>symbolic_path.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> Int, Solver, sat
+
+x = Int(<span style="color: rgb(36, 96, 59);">"x"</span>)
+y = x * <span style="color: rgb(147, 64, 14);">3</span> + <span style="color: rgb(147, 64, 14);">7</span>
+
+solver = Solver()
+
+solver.add(y &gt; <span style="color: rgb(147, 64, 14);">100</span>)
+solver.add(y - <span style="color: rgb(147, 64, 14);">20</span> == <span style="color: rgb(147, 64, 14);">200</span>)
+
+result = solver.check()
+
+<span style="color: rgb(92, 42, 133);">print</span>(result)
+
+<span style="color: rgb(92, 42, 133);">if</span> result == sat:
+    <span style="color: rgb(92, 42, 133);">print</span>(solver.model())</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>sat
+[x = <span style="color: rgb(147, 64, 14);">71</span>]</code></pre></div><p><span>実際に71を代入すると、yは220となり、条件分岐を通過した結果は200となる。</span></p><p><span>ここでは、71という入力を事前に知っている必要はなかった。</span></p><p><span>プログラムの処理と、到達させたい結果を数学的な制約として表現することで、条件を満たす入力が導出されたのである。</span></p><p><span>第5回で扱ったファジングでは、入力を生成しながら実行経路を探索した。</span></p><p><span>シンボリック実行では、実行経路から入力の条件を導出できる。</span></p><p><span>両者は、プログラムの入力空間に対して異なる方向から接近する技術である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. SMTソルバーは何を解いているのか</span></h2><p><span>Z3はSMTソルバーの一つである。</span></p><p><span>SMTはSatisfiability Modulo Theoriesの略であり、特定の数学的理論に基づいて論理式の充足可能性を判定する技術である。</span></p><p><span>通常のSAT問題では、真偽値を持つ変数の組み合わせを扱う。</span></p><p><span>SMTでは、さらに以下のような対象を扱える。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>理論・データ型</span></th><th><span>解析対象</span></th></tr><tr><td><span>Boolean</span></td><td><span>論理条件</span></td></tr><tr><td><span>Integer</span></td><td><span>数学的な整数</span></td></tr><tr><td><span>Real</span></td><td><span>実数</span></td></tr><tr><td><span>BitVector</span></td><td><span>固定幅のビット列</span></td></tr><tr><td><span>Array</span></td><td><span>配列やメモリの抽象モデル</span></td></tr><tr><td><span>Floating Point</span></td><td><span>IEEE 754浮動小数点演算</span></td></tr><tr><td><span>String</span></td><td><span>文字列とその制約</span></td></tr></tbody></table></div><p><span>プログラムの解析では、これらを適切に選択する必要がある。</span></p><p><span>特に重要なのが、数学的な整数とコンピューター内部の整数の違いである。</span></p><p><span>数学的な整数には、通常、固定された最大値が存在しない。</span></p><p><span>一方、32ビットの符号なし整数は、0から4294967295までの値によって表現される。</span></p><p><span>最大値に1を加えると、固定幅の演算では0へ戻る。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0xFFFFFFFF + <span style="color: rgb(147, 64, 14);">1</span> = 0x00000000</code></pre></div><p><span>この違いを無視すると、実際のプログラムとは異なる性質を証明してしまう可能性がある。</span></p><p><span>以下のコードで、数学的な整数と32ビット整数の違いを確認する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> (
+    Int,
+    BitVec,
+    Solver,
+    ULT,
+    sat
+)
+
+integer = Int(<span style="color: rgb(36, 96, 59);">"integer"</span>)
+
+s1 = Solver()
+s1.add(integer + <span style="color: rgb(147, 64, 14);">1</span> &lt; integer)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Mathematical integer:"</span>, s1.check())
+
+word = BitVec(<span style="color: rgb(36, 96, 59);">"word"</span>, <span style="color: rgb(147, 64, 14);">32</span>)
+
+s2 = Solver()
+s2.add(ULT(word + <span style="color: rgb(147, 64, 14);">1</span>, word))
+
+result = s2.check()
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"32-bit unsigned:"</span>, result)
+
+<span style="color: rgb(92, 42, 133);">if</span> result == sat:
+    value = s2.model()[word].as_long()
+    <span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"Counterexample: 0x{value:08X}"</span>)</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Mathematical integer: unsat
+<span style="color: rgb(147, 64, 14);">32</span>-bit unsigned: sat
+Counterexample: 0xFFFFFFFF</code></pre></div><p><span>数学的な整数では、1を加えた結果が元の値より小さくなることはない。</span></p><p><span>しかし、32ビットの符号なし整数では、その条件が成立する。</span></p><p><span>この結果は、形式検証における重要な問題を示している。</span></p><p><span>ソルバーが正しく動作していても、解析対象のモデルが実際の実装と一致していなければ、証明結果は実装の正当性を保証しない。</span></p><p><span>また、SMTソルバーの結果には、一般に三つの分類が存在する。</span></p><ul><li><p><span>sat：制約を満たすモデルが存在する。</span></p></li><li><p><span>unsat：制約を満たすモデルが存在しない。</span></p></li><li><p><span>unknown：充足可能性を判定できなかった。</span></p></li></ul><p><span>unknownは、条件が成立しないという意味ではない。</span></p><p><span>計算資源の制限や、対象とする理論の性質などによって、判定できない場合が存在する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 正常な処理の証明ではなく、異常な処理の存在を調べる</span></h2><p><span>形式検証では、プログラムが満たすべき性質を定義する。</span></p><p><span>例えば、次のような関数を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> normalize(x):
+    <span style="color: rgb(92, 42, 133);">if</span> x &lt; <span style="color: rgb(147, 64, 14);">0</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">if</span> x &gt; <span style="color: rgb(147, 64, 14);">100</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(147, 64, 14);">100</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> x</code></pre></div><p><span>この関数について、返される値が常に0以上100以下であることを検証する。</span></p><p><span>すべての入力を列挙する代わりに、仕様に違反する入力が存在するという条件を構築する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> Int, If, Or, Solver
+
+x = Int(<span style="color: rgb(36, 96, 59);">"x"</span>)
+
+result = If(
+    x &lt; <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(147, 64, 14);">0</span>,
+    If(x &gt; <span style="color: rgb(147, 64, 14);">100</span>, <span style="color: rgb(147, 64, 14);">100</span>, x)
+)
+
+solver = Solver()
+
+solver.add(
+    Or(result &lt; <span style="color: rgb(147, 64, 14);">0</span>, result &gt; <span style="color: rgb(147, 64, 14);">100</span>)
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(solver.check())</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>unsat</code></pre></div><p><span>数学的な整数を対象とするこのモデルでは、仕様に違反する入力が存在しない。</span></p><p><span>この検証方法は、一般化すると次のようになる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Program Semantics ∧ ¬Required Property</code></pre></div><p><span>プログラムの意味と、要求される性質の否定を同時に満たす状態を探索する。</span></p><p><span>充足可能であれば反例が存在する。</span></p><p><span>充足不可能であれば、定義されたモデルと前提条件の範囲内で性質が成立する。</span></p><p><span>ここで、プログラムの実装を一部変更する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>result = If(
+    x &lt; <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(147, 64, 14);">0</span>,
+    If(x &gt; <span style="color: rgb(147, 64, 14);">100</span>, <span style="color: rgb(147, 64, 14);">101</span>, x)
+)</code></pre></div><p><span>この場合、仕様に違反する入力が存在する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> Int, If, Or, Solver, sat
+
+x = Int(<span style="color: rgb(36, 96, 59);">"x"</span>)
+
+result = If(
+    x &lt; <span style="color: rgb(147, 64, 14);">0</span>,
+    <span style="color: rgb(147, 64, 14);">0</span>,
+    If(x &gt; <span style="color: rgb(147, 64, 14);">100</span>, <span style="color: rgb(147, 64, 14);">101</span>, x)
+)
+
+solver = Solver()
+solver.add(Or(result &lt; <span style="color: rgb(147, 64, 14);">0</span>, result &gt; <span style="color: rgb(147, 64, 14);">100</span>))
+
+status = solver.check()
+
+<span style="color: rgb(92, 42, 133);">print</span>(status)
+
+<span style="color: rgb(92, 42, 133);">if</span> status == sat:
+    model = solver.model()
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Input:"</span>, model[x])
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Output:"</span>, model.eval(result))</code></pre></div><p><span>反例として、例えば以下の結果が得られる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>sat
+Input: <span style="color: rgb(147, 64, 14);">101</span>
+Output: <span style="color: rgb(147, 64, 14);">101</span></code></pre></div><p><span>ソルバーが選択する具体的な入力は異なる場合があるが、100を超える入力によって仕様違反が発生する。</span></p><p><span>この方法では、単に不具合が存在することを指摘するだけではなく、その不具合を再現する入力を取得できる。</span></p><p><span>第5回で扱ったテストオラクルと、第6回で扱ったデータ依存関係が、ここでは数学的な制約へ変換されている。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 実行経路の爆発をどのように扱うのか</span></h2><p><span>シンボリック実行には、経路爆発（Path Explosion）と呼ばれる問題が存在する。</span></p><p><span>独立した二方向の条件分岐が連続して存在する場合、実行経路の候補数は指数関数的に増加する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>条件分岐数</span></th><th><span>最大経路候補数</span></th></tr><tr><td><span>5</span></td><td><span>32</span></td></tr><tr><td><span>10</span></td><td><span>1,024</span></td></tr><tr><td><span>20</span></td><td><span>1,048,576</span></td></tr><tr><td><span>30</span></td><td><span>1,073,741,824</span></td></tr><tr><td><span>40</span></td><td><span>1,099,511,627,776</span></td></tr></tbody></table></div><p><span>具体的な入力をすべて列挙する問題を回避しても、今度は実行経路を列挙する問題が発生する。</span></p><p><span>ただし、構文上存在するすべての経路が実際に実行可能であるとは限らない。</span></p><p><span>例えば、以下の条件分岐を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">if</span> x &gt; <span style="color: rgb(147, 64, 14);">100</span>:
+    <span style="color: rgb(92, 42, 133);">if</span> x &lt; <span style="color: rgb(147, 64, 14);">50</span>:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Unreachable"</span>)</code></pre></div><p><span>内側の処理へ到達するためには、次の条件が必要になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>X &gt; <span style="color: rgb(147, 64, 14);">100</span>
+X &lt; <span style="color: rgb(147, 64, 14);">50</span></code></pre></div><p><span>これらを同時に満たす整数は存在しない。</span></p><p><span>この経路は実行不能経路（Infeasible Path）である。</span></p><p><span>ソルバーを使用すれば、成立しない経路を探索対象から除外できる。</span></p><h3><span>簡略化した経路探索器を構築する</span></h3><p><span>以下では、複数の条件分岐を再帰的に探索する。</span></p><p><span>各経路の制約をソルバーへ追加し、成立しない経路を除外する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> Int, Solver, Not, sat, unsat
+
+x = Int(<span style="color: rgb(36, 96, 59);">"x"</span>)
+
+conditions = [
+    x &gt; <span style="color: rgb(147, 64, 14);">100</span>,
+    x &lt; <span style="color: rgb(147, 64, 14);">50</span>,
+    x % <span style="color: rgb(147, 64, 14);">2</span> == <span style="color: rgb(147, 64, 14);">0</span>
+]
+
+solver = Solver()
+
+
+<span style="color: rgb(92, 42, 133);">def</span> explore(index, path):
+    <span style="color: rgb(92, 42, 133);">if</span> index == len(conditions):
+        model = solver.model()
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            <span style="color: rgb(36, 96, 59);">"Path:"</span>, path,
+            <span style="color: rgb(36, 96, 59);">"Input:"</span>, model.eval(x)
+        )
+
+        <span style="color: rgb(92, 42, 133);">return</span>
+
+    condition = conditions[index]
+
+    <span style="color: rgb(92, 42, 133);">for</span> taken <span style="color: rgb(92, 42, 133);">in</span> (<span style="color: rgb(92, 42, 133);">True</span>, <span style="color: rgb(92, 42, 133);">False</span>):
+        solver.push()
+
+        solver.add(
+            condition <span style="color: rgb(92, 42, 133);">if</span> taken <span style="color: rgb(92, 42, 133);">else</span> Not(condition)
+        )
+
+        result = solver.check()
+
+        <span style="color: rgb(92, 42, 133);">if</span> result == sat:
+            explore(index + <span style="color: rgb(147, 64, 14);">1</span>, path + [taken])
+
+        <span style="color: rgb(92, 42, 133);">elif</span> result == unsat:
+            <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Pruned:"</span>, path + [taken])
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+            <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Undetermined:"</span>, path + [taken])
+
+        solver.pop()
+
+
+explore(<span style="color: rgb(147, 64, 14);">0</span>, [])</code></pre></div><p><span>このモデルでは、xが100より大きく、同時に50より小さい経路が除外される。</span></p><p><code class="research-inline-code"><span>push()</span></code><span> と </span><code class="research-inline-code"><span>pop()</span></code><span> は、ソルバーの制約を段階的に追加し、探索後に以前の状態へ戻すために使用している。</span></p><p><span>実際のシンボリック実行エンジンでは、条件分岐だけではなく、レジスタ、メモリ、関数呼び出し、例外などもモデル化する必要がある。</span></p><p><span>さらに、探索対象を選択するヒューリスティック、状態の統合、制約の簡略化、外部関数のモデル化などが使用される。</span></p><p><span>シンボリック実行は、すべての問題を効率的に解決できる技術ではない。</span></p><p><span>どの状態を探索し、どの状態を除外し、どの処理を抽象化するのかという設計が、解析能力を大きく左右する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. すべての値を保持せずにプログラムを解析する</span></h2><p><span>プログラムの状態を完全に表現する必要がない場合も存在する。</span></p><p><span>例えば、ある変数が0から100までの整数であることが分かっているとする。</span></p><p><span>この変数について、個々の101通りの値を保持する代わりに、区間として表現する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>X ∈ [<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">100</span>]</code></pre></div><p><span>ここで10を加算する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Y = X + <span style="color: rgb(147, 64, 14);">10</span>
+
+Y ∈ [<span style="color: rgb(147, 64, 14);">10</span>, <span style="color: rgb(147, 64, 14);">110</span>]</code></pre></div><p><span>さらに2倍する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Z = Y × <span style="color: rgb(147, 64, 14);">2</span>
+
+Z ∈ [<span style="color: rgb(147, 64, 14);">20</span>, <span style="color: rgb(147, 64, 14);">220</span>]</code></pre></div><p><span>具体的な値を取得していなくても、結果が取り得る範囲を解析できる。</span></p><p><span>このように、具体的な状態の集合を抽象的な状態によって表現し、プログラムの性質を解析する理論が抽象解釈（Abstract Interpretation）である。</span></p><p><span>区間解析（Interval Analysis）は、その代表的な抽象領域の一つである。</span></p><h3><span>区間演算を実装する</span></h3><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> dataclasses <span style="color: rgb(92, 42, 133);">import</span> dataclass
+
+
+@dataclass(frozen=<span style="color: rgb(92, 42, 133);">True</span>)
+<span style="color: rgb(92, 42, 133);">class</span> Interval:
+    low: int
+    high: int
+
+    <span style="color: rgb(92, 42, 133);">def</span> __post_init__(self):
+        <span style="color: rgb(92, 42, 133);">if</span> self.low &gt; self.high:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid interval"</span>)
+
+    <span style="color: rgb(92, 42, 133);">def</span> add(self, other):
+        <span style="color: rgb(92, 42, 133);">return</span> Interval(
+            self.low + other.low,
+            self.high + other.high
+        )
+
+    <span style="color: rgb(92, 42, 133);">def</span> sub(self, other):
+        <span style="color: rgb(92, 42, 133);">return</span> Interval(
+            self.low - other.high,
+            self.high - other.low
+        )
+
+    <span style="color: rgb(92, 42, 133);">def</span> mul(self, other):
+        values = [
+            self.low * other.low,
+            self.low * other.high,
+            self.high * other.low,
+            self.high * other.high
+        ]
+
+        <span style="color: rgb(92, 42, 133);">return</span> Interval(min(values), max(values))
+
+    <span style="color: rgb(92, 42, 133);">def</span> join(self, other):
+        <span style="color: rgb(92, 42, 133);">return</span> Interval(
+            min(self.low, other.low),
+            max(self.high, other.high)
+        )
+
+
+x = Interval(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">100</span>)
+
+y = x.add(Interval(<span style="color: rgb(147, 64, 14);">10</span>, <span style="color: rgb(147, 64, 14);">10</span>))
+z = y.mul(Interval(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>))
+
+<span style="color: rgb(92, 42, 133);">print</span>(x)
+<span style="color: rgb(92, 42, 133);">print</span>(y)
+<span style="color: rgb(92, 42, 133);">print</span>(z)</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Interval(low=<span style="color: rgb(147, 64, 14);">0</span>, high=<span style="color: rgb(147, 64, 14);">100</span>)
+Interval(low=<span style="color: rgb(147, 64, 14);">10</span>, high=<span style="color: rgb(147, 64, 14);">110</span>)
+Interval(low=<span style="color: rgb(147, 64, 14);">20</span>, high=<span style="color: rgb(147, 64, 14);">220</span>)</code></pre></div><p><span>この実装では、数学的な整数の範囲を扱っている。</span></p><p><span>固定幅整数のオーバーフローを解析する場合には、別途その意味をモデル化する必要がある。</span></p><h3><span>抽象化によって失われる情報</span></h3><p><span>区間解析には、具体的な値の間に存在する関係を失うという問題がある。</span></p><p><span>例えば、xが0以上100以下である場合を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = Interval(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">100</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(x.sub(x))</code></pre></div><p><span>結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Interval(low=-<span style="color: rgb(147, 64, 14);">100</span>, high=<span style="color: rgb(147, 64, 14);">100</span>)</code></pre></div><p><span>しかし、実際の計算では、同じ整数xからxを引いた結果は必ず0になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>X - X = <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>区間解析では、二つの演算対象が同じ値に由来するという関係が保持されていない。</span></p><p><span>そのため、実際には発生しない値も結果の範囲に含まれる。</span></p><p><span>これは過大近似（Over-approximation）の一例である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Concrete Results ⊆ Abstract Results</code></pre></div><p><span>適切に設計された過大近似では、実際に発生する状態を抽象状態から除外しない。</span></p><p><span>その代わり、実際には発生しない状態を含む可能性がある。</span></p><p><span>この性質によって、抽象状態に危険な値が存在しなければ、具体的な状態にも危険な値が存在しないと判断できる。</span></p><p><span>一方、抽象状態に危険な値が存在する場合、それが実際に発生するとは限らない。</span></p><p><span>ここに、静的解析における誤検出の原因の一つが存在する。</span></p><p><span>解析精度を向上させるためには、変数間の関係を保持する抽象領域や、シンボリックな制約との組み合わせなどが必要になる。</span></p><p><span>抽象化とは、単に情報を減らすことではない。</span></p><p><span>証明したい性質に必要な情報を選択して保持することである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. ループを何度も実行せずに、その性質を証明する</span></h2><p><span>プログラムにループが存在すると、実行回数に応じて状態空間が拡大する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">def</span> calculate(n):
+    i = <span style="color: rgb(147, 64, 14);">0</span>
+    total = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">while</span> i &lt; n:
+        i += <span style="color: rgb(147, 64, 14);">1</span>
+        total += i
+
+    <span style="color: rgb(92, 42, 133);">return</span> total</code></pre></div><p><span>nが非負の整数であれば、この関数は1からnまでの合計を計算する。</span></p><p><span>結果は次の数式によって表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>total = n(n + <span style="color: rgb(147, 64, 14);">1</span>) / <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>しかし、プログラムがこの数式と一致することを、すべてのnについてどのように確認するのか。</span></p><p><span>ここで使用されるのがループ不変条件（Loop Invariant）である。</span></p><p><span>ループ不変条件とは、ループの開始時点など、指定された位置において各反復で成立する性質である。</span></p><p><span>今回のループでは、以下の関係が候補になる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span> &lt;= i &lt;= n
+
+<span style="color: rgb(147, 64, 14);">2</span> × total = i × (i + <span style="color: rgb(147, 64, 14);">1</span>)</code></pre></div><p><span>この関係について、三つの条件を検証する。</span></p><p><strong><span>初期化（Initialization）</span></strong></p><p><span>ループが開始される前に不変条件が成立する。</span></p><p><strong><span>保存（Preservation）</span></strong></p><p><span>不変条件が成立している状態からループ本体を一回実行しても、不変条件が成立する。</span></p><p><strong><span>終了時の性質（Exit Condition）</span></strong></p><p><span>不変条件とループ終了条件から、要求される結果を導出できる。</span></p><p><span>以下では、この三つの条件をZ3で検証する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> z3 <span style="color: rgb(92, 42, 133);">import</span> (
+    Ints,
+    And,
+    Not,
+    Solver,
+    unsat
+)
+
+n, i, total = Ints(<span style="color: rgb(36, 96, 59);">"n i total"</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> invariant(i, total):
+    <span style="color: rgb(92, 42, 133);">return</span> And(
+        i &gt;= <span style="color: rgb(147, 64, 14);">0</span>,
+        i &lt;= n,
+        <span style="color: rgb(147, 64, 14);">2</span> * total == i * (i + <span style="color: rgb(147, 64, 14);">1</span>)
+    )
+
+
+<span style="color: rgb(92, 42, 133);">def</span> verify(name, assumptions, property):
+    solver = Solver()
+
+    solver.add(*assumptions)
+    solver.add(Not(property))
+
+    result = solver.check()
+
+    <span style="color: rgb(92, 42, 133);">print</span>(name, result)
+
+    <span style="color: rgb(92, 42, 133);">if</span> result == unsat:
+        <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Verified"</span>)
+
+
+verify(
+    <span style="color: rgb(36, 96, 59);">"Initialization"</span>,
+    [n &gt;= <span style="color: rgb(147, 64, 14);">0</span>],
+    invariant(<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+)
+
+next_i = i + <span style="color: rgb(147, 64, 14);">1</span>
+next_total = total + next_i
+
+verify(
+    <span style="color: rgb(36, 96, 59);">"Preservation"</span>,
+    [n &gt;= <span style="color: rgb(147, 64, 14);">0</span>, invariant(i, total), i &lt; n],
+    invariant(next_i, next_total)
+)
+
+verify(
+    <span style="color: rgb(36, 96, 59);">"Exit"</span>,
+    [n &gt;= <span style="color: rgb(147, 64, 14);">0</span>, invariant(i, total), i &gt;= n],
+    <span style="color: rgb(147, 64, 14);">2</span> * total == n * (n + <span style="color: rgb(147, 64, 14);">1</span>)
+)</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Initialization unsat
+Verified
+
+Preservation unsat
+Verified
+
+Exit unsat
+Verified</code></pre></div><p><span>この検証では、nが10の場合も、100万の場合も、個別にループを実行していない。</span></p><p><span>ループが何回実行されても維持される関係を検証している。</span></p><p><span>ただし、ここまでの検証は、ループが終了した場合に正しい結果を返すという部分正当性（Partial Correctness）に関係する。</span></p><p><span>完全正当性（Total Correctness）を示すには、ループが終了することも確認する必要がある。</span></p><p><span>今回の場合、次の値を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>V = n - i</code></pre></div><p><span>ループ条件が成立している間、Vは正の整数である。</span></p><p><span>各反復でiが1増加するため、Vは1ずつ減少する。</span></p><p><span>非負の整数が無限に減少することはできない。</span></p><p><span>この性質によって、数学的な整数を前提とするモデルでは、ループの終了性も説明できる。</span></p><p><span>このような減少量はランキング関数（Ranking Function）やループ変量と呼ばれる。</span></p><p><span>不変条件と終了性を組み合わせることで、具体的な実行回数に依存しない検証が可能になる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 状態遷移を全探索し、不変条件が破壊される経路を発見する</span></h2><p><span>これまで扱った検証は、主に数値や論理式を対象としていた。</span></p><p><span>しかし、プログラムには複数の内部状態を持つものも存在する。</span></p><p><span>例えば、二つの処理主体が一つの資源を共有するシステムを考える。</span></p><p><span>システムが満たすべき条件は、二つの処理主体が同時に資源を所有しないことである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Invariant:
+
+NOT (A owns resource AND B owns resource)</code></pre></div><p><span>資源の取得を、空き状態の確認と所有状態への変更に分割した場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A: Check resource
+A: Acquire resource
+
+B: Check resource
+B: Acquire resource</code></pre></div><p><span>それぞれの処理が単独で実行される場合、問題は発生しない。</span></p><p><span>しかし、複数の処理が並行して実行される場合、確認と取得の間に別の処理が介入できる。</span></p><p><span>ここでは、状態遷移を全探索する簡略化したモデル検査器を構築する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> collections <span style="color: rgb(92, 42, 133);">import</span> deque
+
+<span style="color: rgb(86, 102, 91);"># 0 = Initial</span>
+<span style="color: rgb(86, 102, 91);"># 1 = Checked</span>
+<span style="color: rgb(86, 102, 91);"># 2 = Acquired</span>
+
+initial = (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> successors(state):
+    <span style="color: rgb(92, 42, 133);">for</span> actor <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">2</span>):
+        current = state[actor]
+
+        <span style="color: rgb(92, 42, 133);">if</span> current == <span style="color: rgb(147, 64, 14);">0</span>:
+            <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> state:
+                updated = list(state)
+                updated[actor] = <span style="color: rgb(147, 64, 14);">1</span>
+
+                yield (
+                    tuple(updated),
+                    f<span style="color: rgb(36, 96, 59);">"{actor}: CHECK"</span>
+                )
+
+        <span style="color: rgb(92, 42, 133);">elif</span> current == <span style="color: rgb(147, 64, 14);">1</span>:
+            updated = list(state)
+            updated[actor] = <span style="color: rgb(147, 64, 14);">2</span>
+
+            yield (
+                tuple(updated),
+                f<span style="color: rgb(36, 96, 59);">"{actor}: ACQUIRE"</span>
+            )
+
+
+<span style="color: rgb(92, 42, 133);">def</span> unsafe(state):
+    <span style="color: rgb(92, 42, 133);">return</span> state == (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> search():
+    queue = deque([(initial, [])])
+    visited = {initial}
+
+    <span style="color: rgb(92, 42, 133);">while</span> queue:
+        state, history = queue.popleft()
+
+        <span style="color: rgb(92, 42, 133);">if</span> unsafe(state):
+            <span style="color: rgb(92, 42, 133);">return</span> history, state
+
+        <span style="color: rgb(92, 42, 133);">for</span> next_state, action <span style="color: rgb(92, 42, 133);">in</span> successors(state):
+            <span style="color: rgb(92, 42, 133);">if</span> next_state <span style="color: rgb(92, 42, 133);">in</span> visited:
+                <span style="color: rgb(92, 42, 133);">continue</span>
+
+            visited.add(next_state)
+
+            queue.append((
+                next_state,
+                history + [(action, next_state)]
+            ))
+
+    <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(92, 42, 133);">None</span>
+
+
+result = search()
+
+<span style="color: rgb(92, 42, 133);">if</span> result is <span style="color: rgb(92, 42, 133);">None</span>:
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"No reachable violation"</span>)
+
+<span style="color: rgb(92, 42, 133);">else</span>:
+    history, state = result
+
+    <span style="color: rgb(92, 42, 133);">for</span> action, next_state <span style="color: rgb(92, 42, 133);">in</span> history:
+        <span style="color: rgb(92, 42, 133);">print</span>(action, next_state)
+
+    <span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Violation:"</span>, state)</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">0</span>: CHECK (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">0</span>)
+<span style="color: rgb(147, 64, 14);">1</span>: CHECK (<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+<span style="color: rgb(147, 64, 14);">0</span>: ACQUIRE (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+<span style="color: rgb(147, 64, 14);">1</span>: ACQUIRE (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)
+Violation: (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">2</span>)</code></pre></div><p><span>このモデルでは、二つの処理主体が資源の空き状態を確認した後、それぞれが資源を取得する。</span></p><p><span>その結果、排他性が破壊される。</span></p><p><span>重要なのは、実際のスレッドを起動して競合が発生するまで待っているわけではないという点である。</span></p><p><span>発生可能な状態遷移を探索し、仕様に違反する状態へ到達できることを示している。</span></p><p><span>このような検証方法がモデル検査（Model Checking）である。</span></p><p><span>有限状態モデルについて到達可能な状態を完全に探索できれば、指定した安全性条件に違反する状態が存在するかを判定できる。</span></p><p><span>一方、実際のシステムでは、メモリ、通信、キュー、スレッド数などによって状態空間が膨大になる。</span></p><p><span>そこで、状態の抽象化、部分順序削減、対称性削減、記号的な状態表現などが使用される。</span></p><p><span>第7回の並行処理、第14回の状態遷移、第15回の分散システムは、いずれもこの検証方法の対象となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. 実際のプログラム解析では複数の技術が組み合わされている</span></h2><p><span>ここまで扱った技術は、それぞれ独立した研究分野として存在する。</span></p><p><span>しかし、実際の解析ツールでは、複数の技術が組み合わされる場合が多い。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>技術</span></th><th><span>主な解析対象</span></th></tr><tr><td><span>Symbolic Execution</span></td><td><span>記号式と実行経路</span></td></tr><tr><td><span>SMT Solving</span></td><td><span>数学的制約の充足可能性</span></td></tr><tr><td><span>Abstract Interpretation</span></td><td><span>状態集合の安全な近似</span></td></tr><tr><td><span>Model Checking</span></td><td><span>状態遷移と仕様違反</span></td></tr><tr><td><span>Deductive Verification</span></td><td><span>仕様と論理的な証明</span></td></tr><tr><td><span>Concolic Execution</span></td><td><span>具体的実行と記号的実行の組み合わせ</span></td></tr><tr><td><span>Bounded Model Checking</span></td><td><span>指定した境界内の実行経路</span></td></tr></tbody></table></div><p><span>代表的な研究・実装環境には、以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ツール</span></th><th><span>主な用途</span></th></tr><tr><td><span>Z3</span></td><td><span>SMT制約の解析</span></td></tr><tr><td><span>KLEE</span></td><td><span>LLVMベースのシンボリック実行</span></td></tr><tr><td><span>angr</span></td><td><span>バイナリ解析とシンボリック実行</span></td></tr><tr><td><span>CBMC</span></td><td><span>C/C++プログラムの有界モデル検査</span></td></tr><tr><td><span>Frama-C</span></td><td><span>Cプログラムの静的解析と検証</span></td></tr><tr><td><span>Dafny</span></td><td><span>仕様記述とプログラムの検証</span></td></tr><tr><td><span>TLA+ / TLC</span></td><td><span>システム設計と状態遷移の検証</span></td></tr></tbody></table></div><p><span>これらのツールは、同じ方法でプログラムを解析しているわけではない。</span></p><p><span>解析対象の表現、扱える言語、保証される性質、必要となる前提条件が異なる。</span></p><p><span>例えば、バイナリ解析では、機械語の処理を中間表現へ変換し、その中間表現に対してシンボリック実行を適用する場合がある。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Executable
+    ↓
+Machine Instructions
+    ↓
+Intermediate Representation
+    ↓
+Symbolic State
+    ↓
+Path Constraints
+    ↓
+SMT Solver
+    ↓
+Counterexample / Reachability Result</code></pre></div><p><span>第4回で扱った機械語の解析が、ここでは数学的な制約の生成へ接続される。</span></p><p><span>また、ファジングによって探索しにくい条件分岐を発見し、シンボリック実行によってその分岐へ到達する入力を生成するという組み合わせも存在する。</span></p><p><span>具体的実行と記号的実行を組み合わせる方法は、Concolic Executionと呼ばれる。</span></p><p><span>すべての状態を数学的に解析するのではなく、実際の実行結果を利用して探索対象を制限する。</span></p><p><span>解析手法の選択は、プログラムの構造と、証明したい性質によって決定される。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. プログラムの正当性は何に対して証明されるのか</span></h2><p><span>形式検証によって、プログラムの性質を数学的に証明できる場合がある。</span></p><p><span>しかし、その証明は無条件にプログラム全体の正しさを保証するものではない。</span></p><p><span>証明には対象が存在する。</span></p><p><span>前提条件が存在する。</span></p><p><span>要求仕様が存在する。</span></p><p><span>実装を表現するモデルが存在する。</span></p><p><span>例えば、ある関数が整数を正しく加算することを証明したとしても、その関数を呼び出す側が適切な値を渡していることまで証明されたわけではない。</span></p><p><span>数学的な整数を使用したモデルでは、固定幅整数のオーバーフローが考慮されていない可能性がある。</span></p><p><span>単一スレッドを前提としたモデルでは、並行処理による状態変化が考慮されていない可能性がある。</span></p><p><span>外部関数を抽象化したモデルでは、その外部関数の実際の動作が前提条件に依存している。</span></p><p><span>さらに、要求仕様そのものが不適切であれば、仕様を完全に満たすプログラムであっても、利用者が期待する動作を実現できない。</span></p><p><span>形式検証における保証は、概念的には以下の関係として表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Assumptions
+    +
+Program Model
+    +
+Specification
+    +
+Verification Method
+    =
+Verified Property</code></pre></div><p><span>どれほど強力な検証技術を使用しても、定義されていない性質を自動的に保証できるわけではない。</span></p><p><span>また、一般のプログラムについて、その停止性や任意の意味的性質を常に判定できる万能な解析器を構築することはできない。</span></p><p><span>停止問題やRiceの定理は、このような計算可能性の限界に関係している。</span></p><p><span>だからこそ、実際の検証では対象を制限する。</span></p><p><span>有限状態へ抽象化する。</span></p><p><span>実行回数に境界を設定する。</span></p><p><span>不変条件を与える。</span></p><p><span>対象となる数学的理論を選択する。</span></p><p><span>証明可能な問題へ変換すること自体が、プログラム解析の重要な技術なのである。</span></p><p><span>これまでのシリーズでは、コンピューターの内部に存在する情報を観測し、その構造を復元してきた。</span></p><p><span>今回は、観測されていない状態も含めて、プログラムが取り得る動作を解析対象とした。</span></p><p><span>実行結果を観測することによって得られる知識と、数学的な制約から導出される知識は異なる。</span></p><p><span>前者は実際に発生した現象を示す。</span></p><p><span>後者は、定義された条件の範囲内で何が発生可能であり、何が発生不可能であるかを示す。</span></p><p><span>コンピューターを理解するということは、実行された処理を説明できることだけではない。</span></p><p><span>まだ実行されていない処理についても、その成立条件と限界を明らかにできることなのである。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><a href="https://theory.stanford.edu/~nikolaj/programmingz3.html" rel="noopener noreferrer"><span>Programming Z3 — Nikolaj Bjørner, Leonardo de Mouraほか</span></a></p></li><li><p><a href="https://github.com/Z3Prover/z3" rel="noopener noreferrer"><span>Z3 — Theorem Prover</span></a></p></li><li><p><a href="https://klee-se.org/" rel="noopener noreferrer"><span>KLEE Symbolic Execution Engine</span></a></p></li><li><p><a href="https://docs.angr.io/" rel="noopener noreferrer"><span>angr Documentation</span></a></p></li><li><p><a href="https://github.com/diffblue/cbmc" rel="noopener noreferrer"><span>CBMC — C Bounded Model Checker</span></a></p></li><li><p><a href="https://frama-c.com/" rel="noopener noreferrer"><span>Frama-C — Framework for Modular Analysis of C Programs</span></a></p></li><li><p><a href="https://dafny.org/" rel="noopener noreferrer"><span>Dafny — Verification-Aware Programming Language</span></a></p></li><li><p><a href="https://lamport.azurewebsites.net/tla/tla.html" rel="noopener noreferrer"><span>TLA+ — Leslie Lamport</span></a></p></li><li><p><a href="https://smt-lib.org/" rel="noopener noreferrer"><span>The SMT-LIB Standard</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
