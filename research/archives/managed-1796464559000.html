@@ -1,0 +1,311 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第14回】コンピューターの内部で起きた過去の出来事はどこまで復元できるのか ―― 実行履歴と状態遷移から失われた情報を再構築する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796464559000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第14回】コンピューターの内部で起きた過去の出来事はどこまで復元できるのか ―― 実行履歴と状態遷移から失われた情報を再構築する"><meta property="og:description" content="コンピューターの内部状態は、処理が実行されるたびに変化する。 メモリへの書き込み、ファイルの更新、レジスタの変更、ネットワークからのデータ受信。 これらの操作によって、それまで存在していた状態が別の状態へ置き換えられる。 しかし、現在の状態を完全に取得できたとしても、そこに至るま"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796464559000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/0/9/09b91f08-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T09:55:59.000Z">2026/12/05</time><h1 itemprop="headline">【第14回】コンピューターの内部で起きた過去の出来事はどこまで復元できるのか ―― 実行履歴と状態遷移から失われた情報を再構築する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/0/9/09b91f08.png" target="_blank" title="a7b46338-406c-4796-8717-776ba9c445d5"><img alt="【第14回】コンピューターの内部で起きた過去の出来事はどこまで復元できるのか ―― 実行履歴と状態遷移から失われた情報を再構築する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/0/9/09b91f08-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. 現在の状態には過去のすべてが残されているわけではない</a></li><li><a href="#nekojiro-jump-2">2. スナップショットとイベント履歴は異なる情報を保存している</a></li><li><a href="#nekojiro-jump-3">3. イベント履歴から状態を復元する実行エンジンを構築する</a></li><li><a href="#nekojiro-jump-4">4. 同じプログラムを再実行しても過去は再現されない</a></li><li><a href="#nekojiro-jump-5">5. 記録された順序と実際の因果関係は一致するのか</a></li><li><a href="#nekojiro-jump-6">6. 過去へ戻るデバッガはどのように成立しているのか</a></li><li><a href="#nekojiro-jump-7">7. 記録された履歴は本当に過去を表しているのか</a></li><li><a href="#nekojiro-jump-8">8. 過去の復元とは情報の制約を解析することである</a></li><li><a href="#nekojiro-jump-9">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span><br/>1. 現在の状態には過去のすべてが残されているわけではない</span></h2><p><span>コンピューターの内部状態は、処理が実行されるたびに変化する。</span></p><p><span>メモリへの書き込み、ファイルの更新、レジスタの変更、ネットワークからのデータ受信。</span></p><p><span>これらの操作によって、それまで存在していた状態が別の状態へ置き換えられる。</span></p><p><span>しかし、現在の状態を完全に取得できたとしても、そこに至るまでの処理を完全に復元できるとは限らない。</span></p><p><span>例えば、ある変数に100という値が格納されているとする。</span></p><p><span>この値は、以下のいずれの処理によっても生成できる。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>x = <span style="color: rgb(147, 64, 14);">100</span>
+
+x = <span style="color: rgb(147, 64, 14);">50</span> + <span style="color: rgb(147, 64, 14);">50</span>
+
+x = <span style="color: rgb(147, 64, 14);">200</span> <span style="color: rgb(86, 102, 91);">// 2</span>
+
+x = <span style="color: rgb(147, 64, 14);">10</span> * <span style="color: rgb(147, 64, 14);">10</span></code></pre></div><p><span>最終的な値は同じである。</span></p><p><span>しかし、その値が成立するまでの過程は異なる。</span></p><p><span>現在の状態だけから、どの処理が実行されたのかを一意に決定することはできない。</span></p><p><span>これは観測能力の不足だけによるものではない。</span></p><p><span>状態遷移の過程で、過去を識別するために必要な情報が失われているからである。</span></p><p><span>一般化すると、コンピューターの状態遷移は次のように表現できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>S(n+<span style="color: rgb(147, 64, 14);">1</span>) = F(S(n), E(n))</code></pre></div><ul><li><p><span>S(n)：現在の状態</span></p></li><li><p><span>E(n)：状態を変化させるイベント</span></p></li><li><p><span>F：状態遷移関数</span></p></li><li><p><span>S(n+1)：変化後の状態</span></p></li></ul><p><span>状態遷移関数が複数の異なる入力を同じ出力へ変換する場合、その出力から元の入力を一意に復元することはできない。</span></p><p><span>例えば、8ビット整数に対して下位4ビットだけを残す操作を考える。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">for</span> x <span style="color: rgb(92, 42, 133);">in</span> range(<span style="color: rgb(147, 64, 14);">256</span>):
+    <span style="color: rgb(92, 42, 133);">if</span> x &amp; 0x0F == 0x05:
+        <span style="color: rgb(92, 42, 133);">print</span>(f<span style="color: rgb(36, 96, 59);">"0x{x:02X}"</span>)</code></pre></div><p><span>結果として、0x05、0x15、0x25から0xF5まで、16個の候補が存在する。</span></p><p><span>最終結果が0x05であるという情報だけでは、元の値を特定できない。</span></p><p><span>上位4ビットが失われているためである。</span></p><p><span>過去を復元するためには、失われる情報を事前に記録するか、残された情報から候補を制約する必要がある。</span></p><p><span>今回は、この問題を実行履歴の記録、状態遷移の再現、因果関係の復元という三つの観点から解析する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. スナップショットとイベント履歴は異なる情報を保存している</span></h2><p><span>コンピューターの状態を保存する方法には、大きく分けて二つの考え方が存在する。</span></p><p><span>一つは、ある時点の状態そのものを保存する方法である。</span></p><p><span>もう一つは、その状態を変化させた操作を保存する方法である。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>保存方式</span></th><th><span>保存する情報</span></th></tr><tr><td><span>Snapshot</span></td><td><span>特定時点の状態</span></td></tr><tr><td><span>Event Log</span></td><td><span>状態を変化させたイベント</span></td></tr><tr><td><span>Undo Log</span></td><td><span>操作前の状態や取り消しに必要な情報</span></td></tr><tr><td><span>Redo Log</span></td><td><span>操作を再適用するための情報</span></td></tr><tr><td><span>Checkpoint</span></td><td><span>復元処理の起点となる状態</span></td></tr><tr><td><span>Execution Trace</span></td><td><span>実行中に観測された処理やイベント</span></td></tr></tbody></table></div><p><span>例えば、あるアプリケーションの内部状態が次のように変化したとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Initial State : <span style="color: rgb(147, 64, 14);">100</span>
+
+Event <span style="color: rgb(147, 64, 14);">1</span> : ADD <span style="color: rgb(147, 64, 14);">50</span>
+Event <span style="color: rgb(147, 64, 14);">2</span> : SUB <span style="color: rgb(147, 64, 14);">20</span>
+Event <span style="color: rgb(147, 64, 14);">3</span> : MUL <span style="color: rgb(147, 64, 14);">2</span>
+
+Final State : <span style="color: rgb(147, 64, 14);">260</span></code></pre></div><p><span>最終状態だけを保存した場合、取得できる値は260である。</span></p><p><span>一方、初期状態とイベント履歴を保存していれば、途中の状態も再構築できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">100</span> → <span style="color: rgb(147, 64, 14);">150</span> → <span style="color: rgb(147, 64, 14);">130</span> → <span style="color: rgb(147, 64, 14);">260</span></code></pre></div><p><span>この考え方をシステムの状態管理に適用したものの一つが、イベントソーシング（Event Sourcing）である。</span></p><p><span>イベントソーシングでは、状態を変化させたイベントの履歴を正本として扱い、その履歴から現在の状態を構築する。</span></p><p><span>ただし、一般的なログファイルが存在するだけでは、イベントソーシングが成立するわけではない。</span></p><p><span>状態の再構築に必要な情報が、欠落なく記録されている必要がある。</span></p><p><span>例えば、次のログでは不十分である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">10</span>:<span style="color: rgb(147, 64, 14);">00</span>:<span style="color: rgb(147, 64, 14);">00</span> Operation started
+<span style="color: rgb(147, 64, 14);">10</span>:<span style="color: rgb(147, 64, 14);">00</span>:<span style="color: rgb(147, 64, 14);">01</span> Data updated
+<span style="color: rgb(147, 64, 14);">10</span>:<span style="color: rgb(147, 64, 14);">00</span>:<span style="color: rgb(147, 64, 14);">02</span> Operation completed</code></pre></div><p><span>データが更新されたことは分かる。</span></p><p><span>しかし、何がどのように更新されたのかは分からない。</span></p><p><span>ログが存在することと、状態を再構築できることは異なるのである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. イベント履歴から状態を復元する実行エンジンを構築する</span></h2><p><span>ここでは、イベントを順番に適用することで内部状態を復元するプログラムを実装する。</span></p><p><span>状態遷移関数には、外部環境へ依存しない処理を使用する。</span></p><p><span>以下を </span><code class="research-inline-code"><span>event_replay.py</span></code><span> として保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> dataclasses <span style="color: rgb(92, 42, 133);">import</span> dataclass
+
+
+@dataclass(frozen=<span style="color: rgb(92, 42, 133);">True</span>)
+<span style="color: rgb(92, 42, 133);">class</span> Event:
+    sequence: int
+    operation: str
+    value: int
+
+
+<span style="color: rgb(92, 42, 133);">def</span> transition(state, event):
+    <span style="color: rgb(92, 42, 133);">if</span> event.operation == <span style="color: rgb(36, 96, 59);">"ADD"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> state + event.value
+
+    <span style="color: rgb(92, 42, 133);">if</span> event.operation == <span style="color: rgb(36, 96, 59);">"SUB"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> state - event.value
+
+    <span style="color: rgb(92, 42, 133);">if</span> event.operation == <span style="color: rgb(36, 96, 59);">"MUL"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> state * event.value
+
+    <span style="color: rgb(92, 42, 133);">if</span> event.operation == <span style="color: rgb(36, 96, 59);">"SET"</span>:
+        <span style="color: rgb(92, 42, 133);">return</span> event.value
+
+    <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Unknown operation"</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> replay(initial, events, start_sequence=<span style="color: rgb(147, 64, 14);">0</span>):
+    state = initial
+    expected = start_sequence + <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">for</span> event <span style="color: rgb(92, 42, 133);">in</span> events:
+        <span style="color: rgb(92, 42, 133);">if</span> event.sequence != expected:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(
+                f<span style="color: rgb(36, 96, 59);">"Invalid sequence: {event.sequence}"</span>
+            )
+
+        state = transition(state, event)
+        expected += <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> state
+
+
+events = [
+    Event(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(36, 96, 59);">"ADD"</span>, <span style="color: rgb(147, 64, 14);">50</span>),
+    Event(<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(36, 96, 59);">"SUB"</span>, <span style="color: rgb(147, 64, 14);">20</span>),
+    Event(<span style="color: rgb(147, 64, 14);">3</span>, <span style="color: rgb(36, 96, 59);">"MUL"</span>, <span style="color: rgb(147, 64, 14);">2</span>),
+    Event(<span style="color: rgb(147, 64, 14);">4</span>, <span style="color: rgb(36, 96, 59);">"SET"</span>, <span style="color: rgb(147, 64, 14);">80</span>),
+    Event(<span style="color: rgb(147, 64, 14);">5</span>, <span style="color: rgb(36, 96, 59);">"ADD"</span>, <span style="color: rgb(147, 64, 14);">10</span>)
+]
+
+
+<span style="color: rgb(92, 42, 133);">if</span> __name__ == <span style="color: rgb(36, 96, 59);">"__main__"</span>:
+    <span style="color: rgb(92, 42, 133);">for</span> i <span style="color: rgb(92, 42, 133);">in</span> range(len(events) + <span style="color: rgb(147, 64, 14);">1</span>):
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            f<span style="color: rgb(36, 96, 59);">"State {i}:"</span>,
+            replay(<span style="color: rgb(147, 64, 14);">100</span>, events[:i])
+        )</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>State <span style="color: rgb(147, 64, 14);">0</span>: <span style="color: rgb(147, 64, 14);">100</span>
+State <span style="color: rgb(147, 64, 14);">1</span>: <span style="color: rgb(147, 64, 14);">150</span>
+State <span style="color: rgb(147, 64, 14);">2</span>: <span style="color: rgb(147, 64, 14);">130</span>
+State <span style="color: rgb(147, 64, 14);">3</span>: <span style="color: rgb(147, 64, 14);">260</span>
+State <span style="color: rgb(147, 64, 14);">4</span>: <span style="color: rgb(147, 64, 14);">80</span>
+State <span style="color: rgb(147, 64, 14);">5</span>: <span style="color: rgb(147, 64, 14);">90</span></code></pre></div><p><span>現在の状態は90である。</span></p><p><span>しかし、イベント履歴を利用することで、第3イベントの終了時点に存在していた260という値も復元できる。</span></p><p><span>特に注目するべきなのは、SET命令である。</span></p><p><span>SET命令は、それまで存在していた値を新しい値へ置き換える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">260</span> → SET <span style="color: rgb(147, 64, 14);">80</span> → <span style="color: rgb(147, 64, 14);">80</span></code></pre></div><p><span>SET命令の実行後に80という値だけを観測しても、以前の値が260であったことは分からない。</span></p><p><span>しかし、初期状態とイベント履歴が存在すれば、SET命令より前の状態を再構築できる。</span></p><p><span>失われた状態を逆算しているのではない。</span></p><p><span>保存された情報から、その状態が存在していた時点までの処理を再実行しているのである。</span></p><h3><span>チェックポイントによる復元処理の短縮</span></h3><p><span>イベント数が数百万件に達した場合、毎回初期状態から再実行することは効率的ではない。</span></p><p><span>そこで、途中の状態をチェックポイントとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> event_replay <span style="color: rgb(92, 42, 133);">import</span> replay, events
+
+checkpoint_sequence = <span style="color: rgb(147, 64, 14);">3</span>
+checkpoint_state = replay(
+    <span style="color: rgb(147, 64, 14);">100</span>, events[:checkpoint_sequence]
+)
+
+restored = replay(
+    checkpoint_state,
+    events[checkpoint_sequence:],
+    start_sequence=checkpoint_sequence
+)
+
+assert restored == replay(<span style="color: rgb(147, 64, 14);">100</span>, events)
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Checkpoint:"</span>, checkpoint_state)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Restored:"</span>, restored)</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Checkpoint: <span style="color: rgb(147, 64, 14);">260</span>
+Restored: <span style="color: rgb(147, 64, 14);">90</span></code></pre></div><p><span>チェックポイントと、その後のイベント履歴があれば、初期状態からすべての処理を再実行する必要はない。</span></p><p><span>ただし、実際のシステムでは、チェックポイントがどのイベントまでを反映しているのかを正確に管理する必要がある。</span></p><p><span>状態の保存とイベント番号の保存が不整合を起こせば、イベントの二重適用や適用漏れが発生する。</span></p><p><span>第10回で扱った永続化と障害復旧の問題が、ここでも関係している。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. 同じプログラムを再実行しても過去は再現されない</span></h2><p><span>実行履歴を記録していても、プログラムを単純に再実行するだけでは同じ結果にならない場合がある。</span></p><p><span>プログラムには、外部環境から取得する情報が存在するからである。</span></p><p><span>代表的なものには以下がある。</span></p><ul><li><p><span>現在時刻</span></p></li><li><p><span>乱数</span></p></li><li><p><span>ファイルの読み取り結果</span></p></li><li><p><span>ネットワークからの応答</span></p></li><li><p><span>ユーザー入力</span></p></li><li><p><span>スレッドの実行順序</span></p></li><li><p><span>非同期イベントの到着順序</span></p></li></ul><p><span>これらは、プログラムのソースコードだけから決定できる情報ではない。</span></p><p><span>過去の実行を再現するためには、こうした非決定的な情報を記録し、再実行時に同じ値を供給する必要がある。</span></p><p><span>この考え方を決定的リプレイ（Deterministic Replay）と呼ぶ。</span></p><p><span>以下では、外部環境から取得する値を記録する仕組みを構築する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> json
+<span style="color: rgb(92, 42, 133);">import</span> random
+<span style="color: rgb(92, 42, 133);">import</span> time
+<span style="color: rgb(92, 42, 133);">from</span> pathlib <span style="color: rgb(92, 42, 133);">import</span> Path
+
+
+<span style="color: rgb(92, 42, 133);">class</span> Environment:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, records=<span style="color: rgb(92, 42, 133);">None</span>):
+        self.replaying = records is <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">None</span>
+        self.records = (
+            list(records) <span style="color: rgb(92, 42, 133);">if</span> self.replaying <span style="color: rgb(92, 42, 133);">else</span> []
+        )
+        self.cursor = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">def</span> observe(self, name, producer):
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> self.replaying:
+            value = producer()
+
+            self.records.append({
+                <span style="color: rgb(36, 96, 59);">"name"</span>: name,
+                <span style="color: rgb(36, 96, 59);">"value"</span>: value
+            })
+
+            <span style="color: rgb(92, 42, 133);">return</span> value
+
+        <span style="color: rgb(92, 42, 133);">if</span> self.cursor &gt;= len(self.records):
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Trace exhausted"</span>)
+
+        record = self.records[self.cursor]
+
+        <span style="color: rgb(92, 42, 133);">if</span> record[<span style="color: rgb(36, 96, 59);">"name"</span>] != name:
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(
+                <span style="color: rgb(36, 96, 59);">"Execution diverged"</span>
+            )
+
+        self.cursor += <span style="color: rgb(147, 64, 14);">1</span>
+        <span style="color: rgb(92, 42, 133);">return</span> record[<span style="color: rgb(36, 96, 59);">"value"</span>]
+
+    <span style="color: rgb(92, 42, 133);">def</span> finish(self):
+        <span style="color: rgb(92, 42, 133);">if</span> self.replaying:
+            <span style="color: rgb(92, 42, 133);">if</span> self.cursor != len(self.records):
+                <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Unused records"</span>)
+
+
+<span style="color: rgb(92, 42, 133);">def</span> application(env):
+    timestamp = env.observe(
+        <span style="color: rgb(36, 96, 59);">"timestamp"</span>,
+        time.time_ns
+    )
+
+    number = env.observe(
+        <span style="color: rgb(36, 96, 59);">"random_number"</span>,
+        lambda: random.randint(<span style="color: rgb(147, 64, 14);">1</span>, <span style="color: rgb(147, 64, 14);">100</span>)
+    )
+
+    <span style="color: rgb(92, 42, 133);">return</span> {
+        <span style="color: rgb(36, 96, 59);">"timestamp"</span>: timestamp,
+        <span style="color: rgb(36, 96, 59);">"number"</span>: number,
+        <span style="color: rgb(36, 96, 59);">"result"</span>: number * <span style="color: rgb(147, 64, 14);">10</span>
+    }
+
+
+path = Path(<span style="color: rgb(36, 96, 59);">"execution_trace.json"</span>)
+
+recording = Environment()
+original = application(recording)
+
+path.write_text(
+    json.dumps(recording.records),
+    encoding=<span style="color: rgb(36, 96, 59);">"utf-8"</span>
+)
+
+records = json.loads(
+    path.read_text(encoding=<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
+)
+
+replaying = Environment(records)
+restored = application(replaying)
+replaying.finish()
+
+assert original == restored
+
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Original:"</span>, original)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Restored:"</span>, restored)
+<span style="color: rgb(92, 42, 133);">print</span>(<span style="color: rgb(36, 96, 59);">"Identical:"</span>, original == restored)</code></pre></div><p><span>このプログラムでは、最初の実行時に現在時刻と乱数を取得する。</span></p><p><span>取得された値はJSONファイルへ記録される。</span></p><p><span>二回目の実行では、現在時刻や乱数を新たに取得しない。</span></p><p><span>以前の実行時に記録された値を使用する。</span></p><p><span>その結果、外部環境が変化していても、同じ結果を生成できる。</span></p><p><span>さらに、記録されたイベントの種類と実行順序を比較することで、再実行時に異なる処理経路へ進んだ場合の一部を検出できる。</span></p><p><span>ただし、これはアプリケーションレベルの簡略モデルである。</span></p><p><span>実際のプロセス全体を決定的に再実行するためには、システムコールの結果、シグナル、共有メモリへのアクセス、スレッドの実行順序なども考慮する必要がある。</span></p><p><span>特に、複数のスレッドが同期されていない共有メモリへアクセスする場合、システムコールの記録だけでは実行結果を再現できない可能性がある。</span></p><p><span>第7回で扱った並行処理の非決定性が、ここで再び研究対象となる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. 記録された順序と実際の因果関係は一致するのか</span></h2><p><span>複数の処理が同時に実行される環境では、ログに記録された時刻だけから、処理の因果関係を正確に復元できるとは限らない。</span></p><p><span>例えば、二つのプロセスが通信しているとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Process A
+    A1: Data generated
+    A2: Message sent
+
+Process B
+    B1: Message received
+    B2: Data processed</code></pre></div><p><span>A2によって送信されたメッセージをB1が受信したのであれば、A2はB1より因果的に先行する。</span></p><p><span>しかし、両プロセスの時計が同期されていなければ、記録された時刻ではB1がA2より先に見える可能性がある。</span></p><p><span>そこで、物理時刻とは別に、イベント間の因果関係を管理する必要がある。</span></p><p><span>Lamport ClockやVector Clockは、この問題に関係する論理時計である。</span></p><p><span>今回は、イベント間の依存関係を有向グラフとして表現する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> graphlib <span style="color: rgb(92, 42, 133);">import</span> TopologicalSorter
+
+dependencies = {
+    <span style="color: rgb(36, 96, 59);">"A1"</span>: set(),
+    <span style="color: rgb(36, 96, 59);">"A2"</span>: {<span style="color: rgb(36, 96, 59);">"A1"</span>},
+    <span style="color: rgb(36, 96, 59);">"B1"</span>: {<span style="color: rgb(36, 96, 59);">"A2"</span>},
+    <span style="color: rgb(36, 96, 59);">"B2"</span>: {<span style="color: rgb(36, 96, 59);">"B1"</span>},
+    <span style="color: rgb(36, 96, 59);">"C1"</span>: set(),
+    <span style="color: rgb(36, 96, 59);">"C2"</span>: {<span style="color: rgb(36, 96, 59);">"C1"</span>},
+    <span style="color: rgb(36, 96, 59);">"D1"</span>: {<span style="color: rgb(36, 96, 59);">"B2"</span>, <span style="color: rgb(36, 96, 59);">"C2"</span>}
+}
+
+order = tuple(
+    TopologicalSorter(
+        dependencies
+    ).static_order()
+)
+
+<span style="color: rgb(92, 42, 133);">print</span>(order)</code></pre></div><p><span>このグラフでは、A1からB2までの処理と、C1からC2までの処理は、互いに独立している。</span></p><p><span>D1は、B2とC2の両方が完了した後で実行される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A1 → A2 → B1 → B2
+                  \
+                   → D1
+                  /
+C1 ──────────→ C2</code></pre></div><p><span>トポロジカルソートによって、依存関係を満たす実行順序の一つを取得できる。</span></p><p><span>ただし、その順序が実際に発生した唯一の実行順序であるとは限らない。</span></p><p><span>依存関係を満たす複数の順序が存在する可能性があるからである。</span></p><p><span>この違いは重要である。</span></p><p><span>復元された順序が観測情報と矛盾しないことと、その順序が実際に発生したことは異なる。</span></p><p><span>過去の状態を解析する際には、確定できる情報と、複数の候補が存在する情報を分離する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 過去へ戻るデバッガはどのように成立しているのか</span></h2><p><span>通常のデバッガでは、プログラムを停止させ、その時点のレジスタ、メモリ、コールスタックなどを確認する。</span></p><p><span>しかし、不具合が発生した時点で停止しても、原因となった処理はすでに終了している場合がある。</span></p><p><span>例えば、あるメモリ領域に不正な値が存在していることを発見したとする。</span></p><p><span>その値を最後に書き込んだ命令が、現在の命令位置より数百万命令前に存在する可能性もある。</span></p><p><span>そこで利用されるのが、逆方向デバッグ（Reverse Debugging）やタイムトラベルデバッグ（Time Travel Debugging）である。</span></p><p><span>これらの技術では、記録された実行情報を利用して、以前の実行位置や内部状態を調べることができる。</span></p><p><span>代表的な実装には以下が存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ツール</span></th><th><span>主な特徴</span></th></tr><tr><td><span>WinDbg TTD</span></td><td><span>Windowsプロセスの記録と再生</span></td></tr><tr><td><span>rr</span></td><td><span>対応するLinux環境での記録・再実行</span></td></tr><tr><td><span>GDB Process Record</span></td><td><span>対応環境における実行記録と逆方向操作</span></td></tr></tbody></table></div><p><span>逆方向デバッグは、CPUの命令を物理的に逆方向へ実行することと同義ではない。</span></p><p><span>記録された情報から以前の状態を再構築することで、過去の実行位置へ移動できるようにしている。</span></p><h3><span>メモリへの書き込み履歴を記録する</span></h3><p><span>簡略化した逆方向デバッグ機構を構築する。</span></p><p><span>今回は、メモリを書き換える前の値を保存することで、操作を取り消せるようにする。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">class</span> TraceMemory:
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self, size):
+        self.memory = bytearray(size)
+        self.history = []
+
+    <span style="color: rgb(92, 42, 133);">def</span> write(self, address, value):
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">0</span> &lt;= address &lt; len(self.memory):
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid address"</span>)
+
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">0</span> &lt;= value &lt;= <span style="color: rgb(147, 64, 14);">255</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> ValueError(<span style="color: rgb(36, 96, 59);">"Invalid value"</span>)
+
+        old = self.memory[address]
+
+        self.history.append(
+            (address, old, value)
+        )
+
+        self.memory[address] = value
+
+    <span style="color: rgb(92, 42, 133);">def</span> reverse(self):
+        <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> self.history:
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"No earlier state"</span>)
+
+        address, old, <span style="color: rgb(92, 42, 133);">new</span> = self.history.pop()
+
+        <span style="color: rgb(92, 42, 133);">if</span> self.memory[address] != <span style="color: rgb(92, 42, 133);">new</span>:
+            <span style="color: rgb(92, 42, 133);">raise</span> RuntimeError(<span style="color: rgb(36, 96, 59);">"Trace inconsistent"</span>)
+
+        self.memory[address] = old
+
+        <span style="color: rgb(92, 42, 133);">return</span> address, <span style="color: rgb(92, 42, 133);">new</span>, old
+
+
+memory = TraceMemory(<span style="color: rgb(147, 64, 14);">256</span>)
+
+memory.write(0x10, 0x11)
+memory.write(0x10, 0x22)
+memory.write(0x10, 0xFF)
+
+<span style="color: rgb(92, 42, 133);">print</span>(hex(memory.memory[0x10]))
+
+<span style="color: rgb(92, 42, 133);">while</span> memory.history:
+    address, before, after = memory.reverse()
+
+    <span style="color: rgb(92, 42, 133);">print</span>(
+        f<span style="color: rgb(36, 96, 59);">"0x{address:02X}: "</span>
+        f<span style="color: rgb(36, 96, 59);">"0x{before:02X} -&gt; 0x{after:02X}"</span>
+    )</code></pre></div><p><span>期待される結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0xff
+0x10: 0xFF -&gt; 0x22
+0x10: 0x22 -&gt; 0x11
+0x10: 0x11 -&gt; 0x00</code></pre></div><p><span>現在の値が0xFFであっても、書き込み履歴を逆方向へ適用することで、それ以前の状態を復元できる。</span></p><p><span>ここで保存しているのは、変更されたアドレスと、変更前後の値である。</span></p><p><span>実際のCPUを対象とする場合には、レジスタ、フラグ、命令位置、メモリ、例外なども記録対象になる。</span></p><p><span>すべての変更を記録すれば、記録量は膨大になる。</span></p><p><span>そこで実際の記録・再生システムでは、チェックポイント、差分記録、非決定的イベントの記録などを組み合わせることがある。</span></p><h3><span>WinDbgによる実際の実行履歴の観測</span></h3><p><span>Windowsでは、WinDbgのTime Travel Debuggingを利用して、自分で作成したプログラムの実行を記録できる。</span></p><p><span>TTDによって記録したトレースを開くと、対応する環境では以下のようなデバッガコマンドを使用できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>!tt <span style="color: rgb(147, 64, 14);">0</span></code></pre></div><p><span>記録された実行の開始位置へ移動する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>!tt <span style="color: rgb(147, 64, 14);">100</span></code></pre></div><p><span>記録された実行の終了位置へ移動する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>g-</code></pre></div><p><span>逆方向へ実行を継続する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>t-</code></pre></div><p><span>逆方向へステップ実行する。</span></p><p><span>さらに、TTDのデータモデルでは、記録された関数呼び出しやメモリアクセスを検索できる。</span></p><p><span>例えば、以下は関数呼び出しを調べるクエリである。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>dx @$cursession.TTD.Calls(<span style="color: rgb(36, 96, 59);">"ntdll!NtWriteFile"</span>)</code></pre></div><p><span>対象プロセスの記録内容やシンボルの状態によって、取得できる結果は異なる。</span></p><p><span>通常のデバッグでは、不具合が発生する前に適切なブレークポイントを設定する必要がある場合が多い。</span></p><p><span>記録・再生型のデバッグでは、実行後に調査対象を決定できるという性質が存在する。</span></p><p><span>これは、プログラムの観測方法そのものを変化させる技術である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 記録された履歴は本当に過去を表しているのか</span></h2><p><span>実行履歴から過去を復元する場合、記録そのものの信頼性も問題になる。</span></p><p><span>ログが欠落している可能性がある。</span></p><p><span>イベントが重複している可能性がある。</span></p><p><span>順序が変更されている可能性がある。</span></p><p><span>記録された内容が後から書き換えられている可能性もある。</span></p><p><span>そこで、第9回で扱ったハッシュ関数を利用し、イベント間に連鎖的な依存関係を構築する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>H0 = Initial Hash
+
+H1 = Hash(H0 || Event1)
+H2 = Hash(H1 || Event2)
+H3 = Hash(H2 || Event3)</code></pre></div><p><span>途中のイベントが変更されると、それ以降のハッシュ値も変化する。</span></p><p><span>以下は簡略化した実装である。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> hashlib
+<span style="color: rgb(92, 42, 133);">import</span> json
+
+
+<span style="color: rgb(92, 42, 133);">def</span> chain(events):
+    previous = bytes(<span style="color: rgb(147, 64, 14);">32</span>)
+    hashes = []
+
+    <span style="color: rgb(92, 42, 133);">for</span> sequence, event <span style="color: rgb(92, 42, 133);">in</span> enumerate(events, <span style="color: rgb(147, 64, 14);">1</span>):
+        payload = json.dumps(
+            {
+                <span style="color: rgb(36, 96, 59);">"sequence"</span>: sequence,
+                <span style="color: rgb(36, 96, 59);">"event"</span>: event
+            },
+            sort_keys=<span style="color: rgb(92, 42, 133);">True</span>,
+            separators=(<span style="color: rgb(36, 96, 59);">","</span>, <span style="color: rgb(36, 96, 59);">":"</span>),
+            ensure_ascii=<span style="color: rgb(92, 42, 133);">False</span>,
+            allow_nan=<span style="color: rgb(92, 42, 133);">False</span>
+        ).encode(<span style="color: rgb(36, 96, 59);">"utf-8"</span>)
+
+        previous = hashlib.sha256(
+            previous + payload
+        ).digest()
+
+        hashes.append(previous.hex())
+
+    <span style="color: rgb(92, 42, 133);">return</span> hashes
+
+
+original = [
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"ADD"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">50</span>},
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"SUB"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">20</span>},
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"MUL"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">2</span>}
+]
+
+modified = [
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"ADD"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">50</span>},
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"SUB"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">90</span>},
+    {<span style="color: rgb(36, 96, 59);">"operation"</span>: <span style="color: rgb(36, 96, 59);">"MUL"</span>, <span style="color: rgb(36, 96, 59);">"value"</span>: <span style="color: rgb(147, 64, 14);">2</span>}
+]
+
+a = chain(original)
+b = chain(modified)
+
+<span style="color: rgb(92, 42, 133);">for</span> index, (left, right) <span style="color: rgb(92, 42, 133);">in</span> enumerate(
+    zip(a, b), <span style="color: rgb(147, 64, 14);">1</span>
+):
+    <span style="color: rgb(92, 42, 133);">print</span>(index, left == right)</code></pre></div><p><span>期待される結果は以下である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">1</span> <span style="color: rgb(92, 42, 133);">True</span>
+<span style="color: rgb(147, 64, 14);">2</span> <span style="color: rgb(92, 42, 133);">False</span>
+<span style="color: rgb(147, 64, 14);">3</span> <span style="color: rgb(92, 42, 133);">False</span></code></pre></div><p><span>第2イベントが変更されると、第2イベント以降のハッシュ値が変化する。</span></p><p><span>ただし、この仕組みだけでは履歴の真正性を保証できない。</span></p><p><span>履歴を書き換えた側が、すべてのハッシュ値を再計算することも可能だからである。</span></p><p><span>検証のためには、信頼できる最終ハッシュ、電子署名、外部に保存されたチェックポイントなどが必要になる。</span></p><p><span>また、記録されなかったイベントをハッシュチェーンによって復元することはできない。</span></p><p><span>記録の完全性、真正性、網羅性は、それぞれ異なる性質である。</span></p><p><span>正しい形式のログが存在していても、それが過去のすべてを表現しているとは限らないのである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 過去の復元とは情報の制約を解析することである</span></h2><p><span>コンピューターの過去を復元する方法は、一つではない。</span></p><p><span>状態そのものを保存する。</span></p><p><span>状態を変化させたイベントを記録する。</span></p><p><span>外部環境から取得した値を保存する。</span></p><p><span>メモリの変更前の値を記録する。</span></p><p><span>イベント間の因果関係を構築する。</span></p><p><span>それぞれの方法は、異なる種類の情報を保存している。</span></p><p><span>ここで、復元能力を次のように分類できる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>復元方式</span></th><th><span>復元できる情報</span></th></tr><tr><td><span>Snapshot Restoration</span></td><td><span>保存時点の状態</span></td></tr><tr><td><span>Event Replay</span></td><td><span>記録されたイベントによる状態遷移</span></td></tr><tr><td><span>Deterministic Replay</span></td><td><span>記録条件の範囲内での実行過程</span></td></tr><tr><td><span>Reverse Debugging</span></td><td><span>以前の実行位置や内部状態</span></td></tr><tr><td><span>Causal Reconstruction</span></td><td><span>イベント間の依存関係</span></td></tr><tr><td><span>Forensic Reconstruction</span></td><td><span>残存情報と制約から推定される過去</span></td></tr></tbody></table></div><p><span>最後のForensic Reconstructionは、完全な実行履歴が存在しない状況で、残された情報から過去を推定する考え方である。</span></p><p><span>メモリダンプ、ファイルのメタデータ、ログ、通信記録などを組み合わせることで、過去の出来事を制約できる場合がある。</span></p><p><span>しかし、制約を満たす過去が複数存在する場合には、その中から実際に発生したものを一意に特定できない。</span></p><p><span>復元できなかった情報を、推測によって確定情報へ変えてはならない。</span></p><p><span>第1回では、プログラムの実行中に発生している現象を観測した。</span></p><p><span>第4回では、機械語から処理の構造を復元した。</span></p><p><span>第8回では、メモリに残された情報から内部構造を解析した。</span></p><p><span>今回は、それらの観測対象に時間という次元を追加した。</span></p><p><span>現在の状態だけでは説明できない現象も、その状態が成立するまでの過程を調べることで理解できる場合がある。</span></p><p><span>一方、過程を構成する情報が失われていれば、どれほど高度な解析技術を使用しても、完全な復元が成立しない場合がある。</span></p><p><span>コンピューターの過去を解析するということは、単に記録を読み取ることではない。</span></p><p><span>何が保存され、何が失われ、何が推定可能なのかを区別することである。</span></p><p><span>そして、その区別を理解することは、コンピューターの内部状態を観測する技術だけでなく、観測によって得られた知識そのものの限界を理解することでもある。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><ul><li><p><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/time-travel-debugging-overview" rel="noopener noreferrer"><span>Microsoft — Time Travel Debugging</span></a></p></li><li><p><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing" rel="noopener noreferrer"><span>Microsoft — Event Sourcing Pattern</span></a></p></li><li><p><a href="https://rr-project.org/" rel="noopener noreferrer"><span>rr — Record and Replay Framework</span></a></p></li><li><p><a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Reverse-Execution.html" rel="noopener noreferrer"><span>GDB — Reverse Execution</span></a></p></li><li><p><a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf" rel="noopener noreferrer"><span>Leslie Lamport — Time, Clocks, and the Ordering of Events in a Distributed System</span></a></p></li><li><p><a href="https://docs.python.org/3/library/graphlib.html" rel="noopener noreferrer"><span>Python — graphlib</span></a></p></li><li><p><a href="https://docs.python.org/3/library/hashlib.html" rel="noopener noreferrer"><span>Python — hashlib</span></a></p></li></ul></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
