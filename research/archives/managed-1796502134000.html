@@ -1,0 +1,262 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第34回】CPUはなぜ同じ機械語を異なる内部処理へ変換するのか ―― マイクロオペレーションと実行ポートから命令の実体を解析する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796502134000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第34回】CPUはなぜ同じ機械語を異なる内部処理へ変換するのか ―― マイクロオペレーションと実行ポートから命令の実体を解析する"><meta property="og:description" content="機械語を解析することによって、プログラムがCPUに対してどのような処理を要求しているのかを理解できる。 しかし、その命令がCPU内部でどのような単位に分解され、どの実行資源によって処理されるのかは、機械語そのものから直接読み取れるとは限らない。 例えば、以下のx86-64命令を考"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796502134000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/b/2/b22871ec-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-05T20:22:14.000Z">2026/12/05</time><h1 itemprop="headline">【第34回】CPUはなぜ同じ機械語を異なる内部処理へ変換するのか ―― マイクロオペレーションと実行ポートから命令の実体を解析する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/b/2/b22871ec.png" target="_blank" title="1dc2e2f2c-8c00-4c5e-b49f-c9b71637b467"><img alt="【第34回】CPUはなぜ同じ機械語を異なる内部処理へ変換するのか ―― マイクロオペレーションと実行ポートから命令の実体を解析する" border="0" class="pict" height="320" hspace="5" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/b/2/b22871ec-s.png" width="480"/></a></figure><article class="research-lb-parity" style="min-width: 0px; overflow-wrap: anywhere;"><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-1" name="nekojiro-jump-1"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><!-- NEKOJIRO_TOC_STYLE_START --><!-- NEKOJIRO_TOC_STYLE_END --><!-- NEKOJIRO_TOC_START --><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. 機械語命令はCPU内部の最小処理単位ではない</a></li><li><a href="#nekojiro-jump-2">2. 命令セットと内部実装の境界</a></li><li><a href="#nekojiro-jump-3">3. x86命令のデコード</a></li><li><a href="#nekojiro-jump-4">4. フロントエンドとバックエンド</a></li><li><a href="#nekojiro-jump-5">5. μopへの分解をモデル化する</a></li><li><a href="#nekojiro-jump-6">6. 実行ポートと実行ユニット</a></li><li><a href="#nekojiro-jump-7">7. 実行ポートのスケジューラーを構築する</a></li><li><a href="#nekojiro-jump-8">8. 実際のシミュレーション結果</a></li><li><a href="#nekojiro-jump-9">9. ポート競合を時間軸で解析する</a></li><li><a href="#nekojiro-jump-10">10. 同じ内部処理でも割り当て順序によって結果が変わる</a></li><li><a href="#nekojiro-jump-11">11. 実行ポートの割り当てを二部グラフとして表現する</a></li><li><a href="#nekojiro-jump-12">12. ポート使用量から処理能力の下界を導出する</a></li><li><a href="#nekojiro-jump-13">13. 命令融合という内部最適化</a></li><li><a href="#nekojiro-jump-14">14. マイクロコードと複雑な命令</a></li><li><a href="#nekojiro-jump-15">15. μopキャッシュによるデコード処理の省略</a></li><li><a href="#nekojiro-jump-16">16. 依存チェーンと独立した命令列</a></li><li><a href="#nekojiro-jump-17">17. IPCだけでは性能を説明できない</a></li><li><a href="#nekojiro-jump-18">18. LLVM MCAによる機械語命令列の解析</a></li><li><a href="#nekojiro-jump-19">19. 実行ポートの負荷を詳細に確認する</a></li><li><a href="#nekojiro-jump-20">20. 実機の性能カウンターによる観測</a></li><li><a href="#nekojiro-jump-21">21. Top-Down Microarchitecture Analysis</a></li><li><a href="#nekojiro-jump-22">22. CPU内部の性能特性を逆方向から推定する</a></li><li><a href="#nekojiro-jump-23">23. 命令性能資料を利用した内部構造の研究</a></li><li><a href="#nekojiro-jump-24">24. 実践研究：内部処理モデルを拡張する</a></li><li><a href="#nekojiro-jump-25">25. 機械語の意味からハードウェア内部の負荷へ</a></li><li><a href="#nekojiro-jump-26">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-27">参考資料</a></li></ol></nav><!-- NEKOJIRO_TOC_END --><h2><span>1. 機械語命令はCPU内部の最小処理単位ではない</span></h2><p><span>機械語を解析することによって、プログラムがCPUに対してどのような処理を要求しているのかを理解できる。</span></p><p><span>しかし、その命令がCPU内部でどのような単位に分解され、どの実行資源によって処理されるのかは、機械語そのものから直接読み取れるとは限らない。</span></p><p><span>例えば、以下のx86-64命令を考える。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>add rax, rbx</code></pre></div><p><span>この命令は、RAXとRBXの値を加算し、その結果をRAXへ格納する。</span></p><p><span>一方、以下の命令では、加算対象の一方がメモリ上に存在する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>add rax, [rbx]</code></pre></div><p><span>ソフトウェアから見れば、どちらもADD命令である。</span></p><p><span>しかし、後者を実行するためには、概念的に以下の処理が必要となる。</span></p><ul><li><p><span>メモリアドレスの計算</span></p></li><li><p><span>メモリからのデータ取得</span></p></li><li><p><span>整数加算</span></p></li><li><p><span>結果とフラグの更新</span></p></li></ul><p><span>命令セット上では一つの命令であっても、CPU内部では複数の処理が必要となる場合がある。</span></p><p><span>ここで、機械語命令とCPU内部の処理単位を区別する必要が生じる。</span></p><p><span>現代の多くのx86プロセッサーでは、機械語命令を内部的な処理単位へ変換して実行する。</span></p><p><span>この処理単位がマイクロオペレーション（Micro-operation：μop）である。</span></p><p><span>第33回では、命令間の依存関係とアウトオブオーダー実行について研究した。</span></p><p><span>今回は、そのスケジューリング対象となる内部処理の構造を解析する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-2" name="nekojiro-jump-2"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>2. 命令セットと内部実装の境界</span></h2><p><span>命令セットアーキテクチャは、CPUがソフトウェアに提供する動作を定義する。</span></p><p><span>例えば、ADD命令については、演算結果、オペランドの扱い、フラグの変化などが定義されている。</span></p><p><span>しかし、その結果を実現するためにCPU内部で何個の演算器を使用するのか、何個の内部処理へ分解するのかまでは、通常、命令セットの仕様によって固定されていない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ソフトウェア
+    ↓
+機械語命令
+    ↓
+命令セットアーキテクチャ
+    ↓
+命令デコード
+    ↓
+マイクロオペレーション
+    ↓
+実行資源</code></pre></div><p><span>この構造によって、同じx86-64命令を実行するCPUであっても、異なる内部実装を採用できる。</span></p><p><span>あるCPUでは単一の内部処理として扱われる命令が、別のCPUでは複数の内部処理へ分解される可能性がある。</span></p><p><span>したがって、以下の情報は独立して扱う必要がある。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>情報</span></th><th><span>意味</span></th></tr><tr><td><span>機械語命令数</span></td><td><span>ソフトウェア上の命令数</span></td></tr><tr><td><span>μop数</span></td><td><span>特定のCPU内部における処理単位数</span></td></tr><tr><td><span>レイテンシ</span></td><td><span>結果が利用可能になるまでの時間</span></td></tr><tr><td><span>スループット</span></td><td><span>単位時間当たりの処理能力</span></td></tr><tr><td><span>実行ポート使用量</span></td><td><span>内部実行資源に対する要求量</span></td></tr></tbody></table></div><p><span>命令数を数えるだけでは、CPU内部の負荷を正確に評価できない理由がここにある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-3" name="nekojiro-jump-3"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>3. x86命令のデコード</span></h2><p><span>x86命令は可変長命令である。</span></p><p><span>命令の種類やオペランドの指定方法によって、命令を構成するバイト数が異なる。</span></p><p><span>代表的な構成要素には、以下のものが存在する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>構成要素</span></th><th><span>役割</span></th></tr><tr><td><span>Prefix</span></td><td><span>命令の動作やオペランド指定を修飾する</span></td></tr><tr><td><span>Opcode</span></td><td><span>命令の種類を指定する</span></td></tr><tr><td><span>ModR/M</span></td><td><span>レジスタやメモリオペランドを指定する</span></td></tr><tr><td><span>SIB</span></td><td><span>スケール、インデックス、ベースを指定する</span></td></tr><tr><td><span>Displacement</span></td><td><span>アドレス計算に使用する変位</span></td></tr><tr><td><span>Immediate</span></td><td><span>命令内に埋め込まれた即値</span></td></tr></tbody></table></div><p><span>すべての命令がこれらの要素を持つわけではない。</span></p><p><span>例えば、以下の命令列を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">48</span> <span style="color: rgb(147, 64, 14);">01</span> D8</code></pre></div><p><span>これはx86-64において、次の命令として解釈できる。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>add rax, rbx</code></pre></div><p><span>構成要素を分離する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">48</span> : REX.W
+
+<span style="color: rgb(147, 64, 14);">01</span> : ADD r/m64, r64
+
+D8 : ModR/M</code></pre></div><p><span>ModR/MバイトのD8を2進数で表現する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">11011000</span>
+
+<span style="color: rgb(147, 64, 14);">11</span> | <span style="color: rgb(147, 64, 14);">011</span> | <span style="color: rgb(147, 64, 14);">000</span>
+
+MOD  REG   R/M</code></pre></div><p><span>MODが11であるため、オペランドはレジスタとして指定される。</span></p><p><span>REGの011はRBX、R/Mの000はRAXに対応する。</span></p><p><span>一方、以下の命令ではModR/Mの値が異なる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">48</span> <span style="color: rgb(147, 64, 14);">03</span> <span style="color: rgb(147, 64, 14);">03</span></code></pre></div><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>add rax, [rbx]</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code><span style="color: rgb(147, 64, 14);">03</span> : <span style="color: rgb(147, 64, 14);">00000011</span>
+
+<span style="color: rgb(147, 64, 14);">00</span> | <span style="color: rgb(147, 64, 14);">000</span> | <span style="color: rgb(147, 64, 14);">011</span>
+
+MOD  REG   R/M</code></pre></div><p><span>この場合、MODが00であるため、R/Mはメモリアドレス指定として解釈される。</span></p><p><span>同じADDという演算であっても、命令のエンコードとオペランドの構造が異なる。</span></p><p><span>CPU内部では、こうした命令の構造を解読したうえで、必要な処理へ変換する。</span></p><p><span>第4回で扱った機械語解析は、このデコード処理をソフトウェア側から理解するための技術である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-4" name="nekojiro-jump-4"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>4. フロントエンドとバックエンド</span></h2><p><span>現代のCPU内部は、概念的にフロントエンドとバックエンドへ分離して理解できる。</span></p><h3><span>フロントエンド</span></h3><p><span>主に、実行する命令を取得し、内部処理へ変換する。</span></p><ul><li><p><span>命令フェッチ</span></p></li><li><p><span>分岐予測</span></p></li><li><p><span>命令境界の識別</span></p></li><li><p><span>命令デコード</span></p></li><li><p><span>μopキャッシュからの供給</span></p></li></ul><h3><span>バックエンド</span></h3><p><span>主に、供給された内部処理を実行する。</span></p><ul><li><p><span>レジスタリネーミング</span></p></li><li><p><span>命令スケジューリング</span></p></li><li><p><span>実行ユニットへの割り当て</span></p></li><li><p><span>メモリアクセス</span></p></li><li><p><span>結果の管理とリタイア</span></p></li></ul><p><span>実際の設計における境界や各段階の分類は、CPUによって異なる。</span></p><p><span>概念的な処理経路は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Instruction Fetch
+        ↓
+Instruction Decode
+        ↓
+Micro-operations
+        ↓
+Rename / Allocate
+        ↓
+Scheduler
+        ↓
+Execution Resources
+        ↓
+Retirement</code></pre></div><p><span>バックエンドに十分な実行能力が存在していても、フロントエンドが必要なμopを供給できなければ、実行資源を使い切ることはできない。</span></p><p><span>逆に、フロントエンドが大量のμopを供給できても、バックエンドの実行資源が不足していれば、処理は滞留する。</span></p><p><span>CPU性能を解析する際には、どの段階が処理能力を制限しているのかを識別する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-5" name="nekojiro-jump-5"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>5. μopへの分解をモデル化する</span></h2><p><span>今回の研究では、実際のCPUとは独立した抽象的な命令変換モデルを定義する。</span></p><p><span>内部処理を以下の三種類に分類する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>L：Load
+
+A：Integer ALU
+
+M：Integer Multiply</code></pre></div><p><span>これらを使用して、機械語命令に相当する処理を表現する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>命令の概念</span></th><th><span>内部処理モデル</span></th></tr><tr><td><span>レジスタ同士の加算</span></td><td><span>A</span></td></tr><tr><td><span>メモリからの読み出し</span></td><td><span>L</span></td></tr><tr><td><span>メモリオペランドを使用する加算</span></td><td><span>L、A</span></td></tr><tr><td><span>整数乗算</span></td><td><span>M</span></td></tr></tbody></table></div><p><span>例えば、メモリ上の値を加算する処理は、今回のモデルでは以下のように分解される。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>ADD RAX, [RBX]
+
+    ↓
+
+L：メモリから値を取得
+
+    ↓
+
+A：取得した値を加算</code></pre></div><p><span>この二つの処理には、データ依存関係が存在する。</span></p><p><span>加算は、読み出し結果が利用可能になるまで開始できない。</span></p><p><span>ただし、実際のx86 CPUでは、内部処理の融合や計数方法によって、フロントエンドとバックエンドで観測されるμop数が異なる場合がある。</span></p><p><span>今回の分類は、特定のCPUにおける実測値ではない。</span></p><p><span>命令の意味と実行資源への要求を分離して研究するためのモデルである。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-6" name="nekojiro-jump-6"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>6. 実行ポートと実行ユニット</span></h2><p><span>CPU内部には、異なる種類の演算を処理する実行資源が存在する。</span></p><p><span>例えば、以下のような処理が考えられる。</span></p><ul><li><p><span>整数加算</span></p></li><li><p><span>整数乗算</span></p></li><li><p><span>浮動小数点演算</span></p></li><li><p><span>SIMD演算</span></p></li><li><p><span>アドレス生成</span></p></li><li><p><span>メモリ読み出し</span></p></li><li><p><span>メモリ書き込み</span></p></li></ul><p><span>実行ポートは、スケジューラーから内部処理を実行資源へ送る経路として理解できる。</span></p><p><span>ポートと実行ユニットが必ず一対一に対応するわけではない。</span></p><p><span>今回のモデルでは、四つの実行ポートを定義する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>ポート</span></th><th><span>対応する内部処理</span></th></tr><tr><td><span>P0</span></td><td><span>整数加算、整数乗算</span></td></tr><tr><td><span>P1</span></td><td><span>整数加算</span></td></tr><tr><td><span>P2</span></td><td><span>メモリ読み出し</span></td></tr><tr><td><span>P3</span></td><td><span>メモリ読み出し</span></td></tr></tbody></table></div><p><span>内部処理ごとに利用可能なポートを表現する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A → P0 または P1
+
+M → P0
+
+L → P2 または P3</code></pre></div><p><span>整数加算は二つのポートを利用できる。</span></p><p><span>整数乗算はP0しか利用できない。</span></p><p><span>したがって、すべての命令が互いに独立していても、乗算命令ばかりが集中するとP0が処理能力の制約となる。</span></p><p><span>一方、メモリ読み出しと整数加算が混在していれば、異なるポートを同時に使用できる可能性がある。</span></p><p><span>これが、実行資源の競合を解析するための基本構造である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-7" name="nekojiro-jump-7"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>7. 実行ポートのスケジューラーを構築する</span></h2><p><span>Pythonを使用して、内部処理を実行ポートへ割り当てるシミュレーターを構築する。</span></p><p><span>今回の実験では、以下の条件を設定する。</span></p><ul><li><p><span>四つの実行ポートを使用する。</span></p></li><li><p><span>各ポートは1サイクルにつき最大1処理を受け付ける。</span></p></li><li><p><span>すべての内部処理は独立している。</span></p></li><li><p><span>実行レイテンシは考慮せず、発行に必要なサイクル数を計算する。</span></p></li><li><p><span>未発行の処理を順番に確認し、利用可能な最初のポートへ割り当てる。</span></p></li></ul><p><span>以下をport_scheduler.pyとして保存する。</span></p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> platform
+<span style="color: rgb(92, 42, 133);">import</span> sys
+
+
+PORTS = {
+    <span style="color: rgb(36, 96, 59);">"L"</span>: (<span style="color: rgb(147, 64, 14);">2</span>, <span style="color: rgb(147, 64, 14);">3</span>),
+    <span style="color: rgb(36, 96, 59);">"A"</span>: (<span style="color: rgb(147, 64, 14);">0</span>, <span style="color: rgb(147, 64, 14);">1</span>),
+    <span style="color: rgb(36, 96, 59);">"M"</span>: (<span style="color: rgb(147, 64, 14);">0</span>,),
+}
+
+
+<span style="color: rgb(92, 42, 133);">def</span> simulate(operations):
+
+    pending = list(operations)
+    cycles = <span style="color: rgb(147, 64, 14);">0</span>
+
+    <span style="color: rgb(92, 42, 133);">while</span> pending:
+
+        used = set()
+        remaining = []
+
+        <span style="color: rgb(92, 42, 133);">for</span> op <span style="color: rgb(92, 42, 133);">in</span> pending:
+
+            port = next(
+                (
+                    p <span style="color: rgb(92, 42, 133);">for</span> p <span style="color: rgb(92, 42, 133);">in</span> PORTS[op]
+                    <span style="color: rgb(92, 42, 133);">if</span> p <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(92, 42, 133);">in</span> used
+                ),
+                <span style="color: rgb(92, 42, 133);">None</span>
+            )
+
+            <span style="color: rgb(92, 42, 133);">if</span> port is <span style="color: rgb(92, 42, 133);">None</span>:
+
+                remaining.append(op)
+
+            <span style="color: rgb(92, 42, 133);">else</span>:
+
+                used.add(port)
+
+        pending = remaining
+        cycles += <span style="color: rgb(147, 64, 14);">1</span>
+
+    <span style="color: rgb(92, 42, 133);">return</span> cycles
+
+
+patterns = [
+    <span style="color: rgb(36, 96, 59);">"AAAAAAAA"</span>,
+    <span style="color: rgb(36, 96, 59);">"MMMMMMMM"</span>,
+    <span style="color: rgb(36, 96, 59);">"LLLLAAAA"</span>,
+    <span style="color: rgb(36, 96, 59);">"LLMALLMA"</span>,
+]
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    platform.system(),
+    sys.version.split()[<span style="color: rgb(147, 64, 14);">0</span>]
+)
+
+<span style="color: rgb(92, 42, 133);">for</span> pattern <span style="color: rgb(92, 42, 133);">in</span> patterns:
+
+    <span style="color: rgb(92, 42, 133);">print</span>(pattern, simulate(pattern))</code></pre></div><p><span>Windowsでは以下のコマンドで実行できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py port_scheduler.py</code></pre></div><p><span>このプログラムは、各サイクルにおける実行ポートの使用状態を集合として管理する。</span></p><p><span>すでに使用されたポートには、新しい処理を割り当てない。</span></p><p><span>利用可能なポートが存在しない処理は、次のサイクルへ持ち越す。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-8" name="nekojiro-jump-8"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>8. 実際のシミュレーション結果</span></h2><p><span>今回、Linux上のPython 3.13.5で、掲載コードと同じポート割り当てアルゴリズムを実行した。</span></p><p><span>取得した結果は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux <span style="color: rgb(147, 64, 14);">3.13</span>.<span style="color: rgb(147, 64, 14);">5</span>
+
+AAAAAAAA <span style="color: rgb(147, 64, 14);">4</span>
+
+MMMMMMMM <span style="color: rgb(147, 64, 14);">8</span>
+
+LLLLAAAA <span style="color: rgb(147, 64, 14);">2</span>
+
+LLMALLMA <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>すべてのパターンにおいて、内部処理数は8である。</span></p><p><span>しかし、必要となる発行サイクル数は異なる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>内部処理列</span></th><th><span>処理数</span></th><th><span>発行サイクル数</span></th><th><span>平均発行数／サイクル</span></th></tr><tr><td><span>AAAAAAAA</span></td><td><span>8</span></td><td><span>4</span></td><td><span>2.0</span></td></tr><tr><td><span>MMMMMMMM</span></td><td><span>8</span></td><td><span>8</span></td><td><span>1.0</span></td></tr><tr><td><span>LLLLAAAA</span></td><td><span>8</span></td><td><span>2</span></td><td><span>4.0</span></td></tr><tr><td><span>LLMALLMA</span></td><td><span>8</span></td><td><span>2</span></td><td><span>4.0</span></td></tr></tbody></table></div><p><span>整数乗算だけを実行する場合、P0しか使用できないため、8サイクル必要となった。</span></p><p><span>一方、メモリ読み出しと整数加算を組み合わせた場合、四つのポートを並行して使用できるため、2サイクルで全処理を発行できた。</span></p><p><span>同じ8個の内部処理でありながら、今回のモデルでは発行時間に最大4倍の差が生じている。</span></p><p><span>ここで確認できたのは、命令の個数だけではなく、命令が要求する実行資源の種類によって処理能力が変化するということである。</span></p><p><span>なお、今回の数値は実行完了時間ではなく、全処理を実行ポートへ発行するために必要なサイクル数である。</span></p><p><span>実際のCPUでは、ここに演算レイテンシ、依存関係、キャッシュ状態などの制約が加わる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-9" name="nekojiro-jump-9"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>9. ポート競合を時間軸で解析する</span></h2><p><span>整数加算だけを8回実行する場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cycle   P0   P1   P2   P3
+
+  <span style="color: rgb(147, 64, 14);">0</span>     A1   A2    -    -
+  <span style="color: rgb(147, 64, 14);">1</span>     A3   A4    -    -
+  <span style="color: rgb(147, 64, 14);">2</span>     A5   A6    -    -
+  <span style="color: rgb(147, 64, 14);">3</span>     A7   A8    -    -</code></pre></div><p><span>P2とP3は使用されていない。</span></p><p><span>CPU内部に四つのポートが存在していても、整数加算に使用できるポートは二つしかないためである。</span></p><p><span>次に、メモリ読み出しと整数加算を混在させる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cycle   P0   P1   P2   P3
+
+  <span style="color: rgb(147, 64, 14);">0</span>     A1   A2   L1   L2
+  <span style="color: rgb(147, 64, 14);">1</span>     A3   A4   L3   L4</code></pre></div><p><span>この場合、四つのポートが使用されている。</span></p><p><span>重要なのは、CPU全体の使用率と、個別の実行資源の使用率が異なることである。</span></p><p><span>ある実行資源が完全に使用されている一方で、別の実行資源が空いている場合がある。</span></p><p><span>処理が遅いからといって、CPU内部のすべての演算器が限界に達しているとは限らない。</span></p><p><span>特定の資源への要求が集中しているだけである可能性も存在する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-10" name="nekojiro-jump-10"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>10. 同じ内部処理でも割り当て順序によって結果が変わる</span></h2><p><span>今回のシミュレーターには、もう一つ興味深い性質が存在する。</span></p><p><span>整数加算AはP0とP1を使用できる。</span></p><p><span>整数乗算MはP0しか使用できない。</span></p><p><span>ここで、以下の二つの処理列を比較する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>MA
+
+AM</code></pre></div><p><span>どちらも整数加算1回と整数乗算1回で構成されている。</span></p><p><span>すべての処理は独立している。</span></p><p><span>先ほどのアルゴリズムを使用して、実際に計算した結果は以下となった。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>MA <span style="color: rgb(147, 64, 14);">1</span>
+
+AM <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>MAの場合、最初に乗算がP0へ割り当てられる。</span></p><p><span>加算はP1を利用できるため、同じサイクルで発行できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cycle   P0   P1
+
+  <span style="color: rgb(147, 64, 14);">0</span>      M    A</code></pre></div><p><span>一方、AMの場合、最初の加算がP0へ割り当てられる。</span></p><p><span>後続の乗算はP0しか利用できないため、次のサイクルまで待機する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Cycle   P0   P1
+
+  <span style="color: rgb(147, 64, 14);">0</span>      A    -
+  <span style="color: rgb(147, 64, 14);">1</span>      M    -</code></pre></div><p><span>ここで発生した差は、命令の依存関係によるものではない。</span></p><p><span>利用可能な実行資源への割り当て方法によって発生している。</span></p><p><span>今回のアルゴリズムは、利用可能な最初のポートを選択する単純な貪欲法である。</span></p><p><span>そのため、局所的には実行可能な選択であっても、全体として最適な割り当てになるとは限らない。</span></p><p><span>この現象は、CPU内部のスケジューリングを組合せ最適化問題として理解するための入口となる。</span></p><p><span>実際のCPUが今回と同じポート選択規則を使用しているという意味ではない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-11" name="nekojiro-jump-11"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>11. 実行ポートの割り当てを二部グラフとして表現する</span></h2><p><span>前節の問題は、グラフ理論によって表現できる。</span></p><p><span>一方の頂点集合を内部処理、もう一方の頂点集合を実行ポートとする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>内部処理           実行ポート
+
+A ───────────── P0
+  └──────────── P1
+
+M ───────────── P0</code></pre></div><p><span>一つの内部処理には一つのポートを割り当てる。</span></p><p><span>一つのポートには、同じサイクル中に一つの内部処理しか割り当てられない。</span></p><p><span>この条件を満たしながら、可能な限り多くの内部処理を割り当てる問題は、二部グラフの最大マッチング問題として表現できる。</span></p><p><span>先ほどの例では、以下の割り当てが最大マッチングとなる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>A → P1
+
+M → P0</code></pre></div><p><span>二つの処理を同時に発行できる。</span></p><p><span>一方、単純な貪欲法では、AをP0へ割り当てることでMの発行可能性を失う場合がある。</span></p><p><span>ここから、CPU内部の実行資源管理には、単なる命令の並べ替えだけではなく、限られた資源に対する割り当て問題が含まれていることが分かる。</span></p><p><span>ただし、各サイクルの最大マッチングが、依存関係や将来の命令まで含めた全体の最適スケジュールを保証するわけではない。</span></p><p><span>また、実際のCPUではスケジューラー自体にも、面積、消費電力、処理時間などの制約が存在する。</span></p><p><span>理論上の最適化と、ハードウェアとして実装可能な最適化は区別する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-12" name="nekojiro-jump-12"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>12. ポート使用量から処理能力の下界を導出する</span></h2><p><span>今回の実行資源モデルでは、内部処理数と利用可能なポート数から、必要となる発行サイクル数の下界を計算できる。</span></p><p><span>例えば、8個の乗算処理が存在する場合を考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>乗算処理数：<span style="color: rgb(147, 64, 14);">8</span>
+
+利用可能なポート数：<span style="color: rgb(147, 64, 14);">1</span>
+
+最低発行サイクル数：<span style="color: rgb(147, 64, 14);">8</span></code></pre></div><p><span>整数加算8個の場合は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>整数加算処理数：<span style="color: rgb(147, 64, 14);">8</span>
+
+利用可能なポート数：<span style="color: rgb(147, 64, 14);">2</span>
+
+最低発行サイクル数：<span style="color: rgb(147, 64, 14);">4</span></code></pre></div><p><span>整数加算4個、メモリ読み出し4個の場合は、異なるポート集合を使用する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>整数加算：<span style="color: rgb(147, 64, 14);">4</span> / <span style="color: rgb(147, 64, 14);">2</span> = <span style="color: rgb(147, 64, 14);">2</span>
+
+メモリ読み出し：<span style="color: rgb(147, 64, 14);">4</span> / <span style="color: rgb(147, 64, 14);">2</span> = <span style="color: rgb(147, 64, 14);">2</span>
+
+最低発行サイクル数：<span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>より一般的には、あるポート集合Sに対して、その集合内のポートしか利用できない処理数をN(S)とする。</span></p><p><span>各ポートが1サイクルにつき1処理を受け付けるモデルでは、以下の下界が得られる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>T ≥ ceil(N(S) / |S|)</code></pre></div><p><span>すべての関連するポート集合について、この制約を満たす必要がある。</span></p><p><span>この考え方は、個々の命令の性能だけではなく、命令列全体がどの実行資源へ負荷を集中させるのかを解析するために使用できる。</span></p><p><span>第33回では、依存関係グラフのクリティカルパスから実行時間の下界を導出した。</span></p><p><span>今回は、実行資源の容量から別の下界を導出している。</span></p><p><span>両者を組み合わせれば、処理時間を制限する二つの主要因を区別できる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>依存関係による制約
+
+実行資源による制約</code></pre></div><p><span>実際のCPUでは、さらにフロントエンドの供給能力、リタイア幅、メモリ階層などが加わる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-13" name="nekojiro-jump-13"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>13. 命令融合という内部最適化</span></h2><p><span>CPU内部では、機械語命令を複数の処理へ分解するだけではなく、複数の処理をまとめて扱う最適化も存在する。</span></p><p><span>代表的なものがマクロフュージョンとマイクロフュージョンである。</span></p><h3><span>マクロフュージョン</span></h3><p><span>特定の条件を満たす複数の機械語命令を、内部で融合して扱う技術である。</span></p><p><span>代表的な候補には、比較命令と条件分岐命令の組み合わせが存在する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>cmp eax, <span style="color: rgb(147, 64, 14);">100</span>
+jne target</code></pre></div><p><span>対応するCPUと条件では、これらが融合された内部処理として扱われる場合がある。</span></p><p><span>ソフトウェア上では二つの命令である。</span></p><p><span>しかし、CPU内部では、融合によってフロントエンドなどの資源使用量を削減できる場合がある。</span></p><h3><span>マイクロフュージョン</span></h3><p><span>一つの機械語命令から生じる複数の内部処理を、一部の内部段階でまとめて扱う技術である。</span></p><p><span>例えば、メモリオペランドを使用する演算が該当する場合がある。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>add eax, [rbx]</code></pre></div><p><span>読み出しと演算を融合した形式で保持し、実行段階では異なる資源を使用する設計が存在する。</span></p><p><span>融合の条件、対応する命令、内部での計数方法はCPUによって異なる。</span></p><p><span>したがって、次の三つを同じ数値として扱うことはできない。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>機械語命令数
+
+フロントエンドで扱うμop数
+
+実行段階で扱う内部処理数</code></pre></div><p><span>CPU性能カウンターや命令性能資料を参照する際には、何を数えているのかを確認する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-14" name="nekojiro-jump-14"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>14. マイクロコードと複雑な命令</span></h2><p><span>すべての機械語命令が、少数の単純なμopへ直接変換されるとは限らない。</span></p><p><span>複雑な命令については、内部的な処理手順を供給するマイクロコードなどの機構が使用される場合がある。</span></p><p><span>概念的には、以下のような構造となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>単純な命令
+    ↓
+通常のデコード経路
+    ↓
+内部処理
+
+
+複雑な命令
+    ↓
+専用の処理経路
+    ↓
+複数の内部処理</code></pre></div><p><span>例えば、文字列操作、複雑なシステム命令、一部の例外的な処理などでは、通常の単純な整数演算とは異なる内部実装が採用される可能性がある。</span></p><p><span>ただし、特定の命令が必ずマイクロコードによって実行されるとは限らない。</span></p><p><span>同じ命令についても、CPU世代によって専用ハードウェア、マイクロコード、その他の内部機構の使い分けが変化する場合がある。</span></p><p><span>マイクロコードの更新によって、機械語命令のエンコードを変更せずに、一部の内部動作や制御機構を修正できる場合もある。</span></p><p><span>これは、ISAとマイクロアーキテクチャが異なる抽象階層として存在していることを示す具体例である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-15" name="nekojiro-jump-15"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>15. μopキャッシュによるデコード処理の省略</span></h2><p><span>同じ命令列が繰り返し実行される場合、毎回同じ機械語を取得し、デコードすることには一定のコストが存在する。</span></p><p><span>一部のCPUでは、デコード済みの内部処理を保持するキャッシュが使用される。</span></p><p><span>これを一般にμopキャッシュなどと呼ぶ。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>通常の経路：
+
+機械語 → デコード → μop
+
+
+キャッシュを利用する経路：
+
+デコード済みμop → 後続処理</code></pre></div><p><span>デコード済みの内部処理を再利用できれば、フロントエンドの処理負荷を軽減できる可能性がある。</span></p><p><span>ただし、キャッシュ容量、配置方法、供給幅、命令境界などの制約が存在する。</span></p><p><span>同じ命令列であっても、内部キャッシュの状態によってフロントエンドの挙動が異なる可能性がある。</span></p><p><span>第32回で研究したデータキャッシュは、主にメモリ上のデータへのアクセスを効率化する機構であった。</span></p><p><span>μopキャッシュは、デコード済みの命令処理を再利用する機構である。</span></p><p><span>対象は異なるが、過去に取得または変換した情報を内部に保持し、再利用するという設計上の共通点を持つ。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-16" name="nekojiro-jump-16"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>16. 依存チェーンと独立した命令列</span></h2><p><span>同じ命令を同じ回数だけ実行しても、依存関係によって性能が変化する。</span></p><p><span>例えば、以下の命令列を考える。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>imul rax, rbx
+imul rax, rbx
+imul rax, rbx
+imul rax, rbx</code></pre></div><p><span>すべての命令が、直前のRAXの結果を必要とする。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>M1 → M2 → M3 → M4</code></pre></div><p><span>一方、次の命令列では異なるレジスタを使用する。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>imul rax, rbx
+imul rcx, rbx
+imul rdx, rbx
+imul rsi, rbx</code></pre></div><p><span>各演算の入力が互いに独立していれば、前の乗算結果を待つ必要がない。</span></p><p><span>ここで、乗算のレイテンシを3サイクル、開始間隔を1サイクルと仮定する。</span></p><p><span>依存チェーンの場合は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>M1：<span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">3</span>
+
+M2：<span style="color: rgb(147, 64, 14);">3</span> → <span style="color: rgb(147, 64, 14);">6</span>
+
+M3：<span style="color: rgb(147, 64, 14);">6</span> → <span style="color: rgb(147, 64, 14);">9</span>
+
+M4：<span style="color: rgb(147, 64, 14);">9</span> → <span style="color: rgb(147, 64, 14);">12</span></code></pre></div><p><span>全処理の完了まで12サイクル必要となる。</span></p><p><span>独立した演算の場合は以下となる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>M1：<span style="color: rgb(147, 64, 14);">0</span> → <span style="color: rgb(147, 64, 14);">3</span>
+
+M2：<span style="color: rgb(147, 64, 14);">1</span> → <span style="color: rgb(147, 64, 14);">4</span>
+
+M3：<span style="color: rgb(147, 64, 14);">2</span> → <span style="color: rgb(147, 64, 14);">5</span>
+
+M4：<span style="color: rgb(147, 64, 14);">3</span> → <span style="color: rgb(147, 64, 14);">6</span></code></pre></div><p><span>全処理の完了まで6サイクルとなる。</span></p><p><span>これは仮定したレイテンシと開始間隔から導出した理論値であり、特定のCPUの測定結果ではない。</span></p><p><span>この違いを理解することによって、命令性能資料に記載されているレイテンシとスループットを、実際の命令列の構造へ結び付けることができる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-17" name="nekojiro-jump-17"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>17. IPCだけでは性能を説明できない</span></h2><p><span>CPU性能を表現する指標の一つにIPCが存在する。</span></p><p><span>IPCはInstructions Per Cycleの略であり、一般には1サイクル当たりにリタイアした命令数などを表す。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>IPC = Instructions / Cycles</code></pre></div><p><span>例えば、1000命令を500サイクルで処理した場合、IPCは2となる。</span></p><p><span>しかし、IPCが高いことと、目的とする計算が高速に完了することは同じではない。</span></p><p><span>例えば、次の二つのプログラムを考える。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>プログラムA
+
+<span style="color: rgb(147, 64, 14);">1000</span>命令
+<span style="color: rgb(147, 64, 14);">500</span>サイクル
+IPC = <span style="color: rgb(147, 64, 14);">2.0</span>
+
+
+プログラムB
+
+<span style="color: rgb(147, 64, 14);">400</span>命令
+<span style="color: rgb(147, 64, 14);">300</span>サイクル
+IPC ≈ <span style="color: rgb(147, 64, 14);">1.33</span></code></pre></div><p><span>同じ計算結果を生成し、動作周波数などの条件も等しいと仮定する。</span></p><p><span>プログラムBのIPCは低い。</span></p><p><span>しかし、必要となるサイクル数は少ない。</span></p><p><span>この場合、プログラムBのほうが短時間で処理を完了する。</span></p><p><span>さらに、SIMD命令では一つの命令が複数のデータ要素を処理する場合がある。</span></p><p><span>命令数、μop数、演算数、処理時間は、それぞれ異なる指標である。</span></p><p><span>性能解析では、目的とする処理に対してどの指標が意味を持つのかを判断する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-18" name="nekojiro-jump-18"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>18. LLVM MCAによる機械語命令列の解析</span></h2><p><span>今回のPythonシミュレーターでは、人工的な実行ポートモデルを使用した。</span></p><p><span>実際のCPUに対応するスケジューリングモデルを使用した解析手段として、LLVM Machine Code Analyzer（LLVM MCA）が存在する。</span></p><p><span>LLVM MCAは、アセンブリ命令列と対象CPUのモデルを使用して、命令の実行特性を解析する。</span></p><p><span>以下のようなアセンブリファイルを用意する。</span></p><p><span>ファイル名：independent.s</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>.intel_syntax noprefix
+
+imul rax, rbx
+imul rcx, rbx
+imul rdx, rbx
+imul rsi, rbx</code></pre></div><p><span>LLVM MCAが利用可能な環境では、例えば以下のコマンドで解析できる。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>llvm-mca -mtriple=x86_64 -mcpu=skylake -iterations=<span style="color: rgb(147, 64, 14);">100</span> independent.s</code></pre></div><p><span>依存チェーンを解析する場合は、以下のファイルを用意する。</span></p><p><span>ファイル名：dependent.s</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>.intel_syntax noprefix
+
+imul rax, rbx
+imul rax, rbx
+imul rax, rbx
+imul rax, rbx</code></pre></div><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>llvm-mca -mtriple=x86_64 -mcpu=skylake -iterations=<span style="color: rgb(147, 64, 14);">100</span> dependent.s</code></pre></div><p><span>LLVM MCAでは、使用するモデルやバージョンに応じて、以下のような情報を取得できる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>項目</span></th><th><span>内容</span></th></tr><tr><td><span>Instructions</span></td><td><span>解析対象となる命令数</span></td></tr><tr><td><span>Total Cycles</span></td><td><span>モデル上の総サイクル数</span></td></tr><tr><td><span>Total uOps</span></td><td><span>モデル上の内部処理数</span></td></tr><tr><td><span>IPC</span></td><td><span>1サイクル当たりの命令数</span></td></tr><tr><td><span>Block RThroughput</span></td><td><span>ブロックの推定逆スループット</span></td></tr><tr><td><span>Resource Pressure</span></td><td><span>実行資源への負荷</span></td></tr></tbody></table></div><p><span>対象CPUの指定を変更すれば、同じ命令列について異なるスケジューリングモデルを比較できる。</span></p><p><span>ただし、LLVM MCAの出力はモデルに基づく推定値である。</span></p><p><span>実際のCPUから直接取得したハードウェア性能測定値ではない。</span></p><p><span>今回、このLLVM MCAによる追加実験は実行していない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-19" name="nekojiro-jump-19"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>19. 実行ポートの負荷を詳細に確認する</span></h2><p><span>LLVM MCAでは、実行資源への負荷や時間軸上の処理状態を確認するためのオプションが存在する。</span></p><p><span>例えば、以下のような解析が可能である。</span></p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>llvm-mca -mtriple=x86_64 -mcpu=skylake -iterations=<span style="color: rgb(147, 64, 14);">4</span> -timeline -resource-pressure independent.s</code></pre></div><p><span>時間軸の解析では、命令がどの段階で待機し、どの段階で処理されたのかをモデル上で確認できる。</span></p><p><span>資源使用量の解析では、各命令がどの実行資源へ負荷を与えるのかを確認できる。</span></p><p><span>ここで注意すべきなのは、ツールが表示するResourceが、必ずしも単一の物理的な実行ポートと一対一に対応しているとは限らないことである。</span></p><p><span>CPUモデルには、実行資源のグループや抽象化された資源が含まれる場合がある。</span></p><p><span>したがって、表示された数値をそのままCPU内部の回路構造とみなすことはできない。</span></p><p><span>解析ツールのモデルそのものを理解することも、性能解析の一部である。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-20" name="nekojiro-jump-20"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>20. 実機の性能カウンターによる観測</span></h2><p><span>CPUには、内部の実行状態に関する情報を計数するPerformance Monitoring Unit（PMU）が存在する場合がある。</span></p><p><span>取得可能なイベントはCPUによって異なる。</span></p><p><span>代表的な観測対象には以下のものが存在する。</span></p><ul><li><p><span>リタイアした命令数</span></p></li><li><p><span>CPUサイクル数</span></p></li><li><p><span>分岐予測失敗</span></p></li><li><p><span>キャッシュミス</span></p></li><li><p><span>μopの供給や実行に関するイベント</span></p></li><li><p><span>フロントエンドの停止</span></p></li><li><p><span>バックエンドの資源不足</span></p></li></ul><p><span>Linuxでは、利用可能なイベントを以下のコマンドで確認できる。</span></p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>perf list</code></pre></div><p><span>基本的な性能情報を取得する例は以下となる。</span></p><div class="research-example-frame"><div class="research-example-label">Bash</div><pre><code>perf stat -e cycles,instructions,branches,branch-misses ./benchmark</code></pre></div><p><span>ただし、PMUへのアクセスにはOSの権限設定が関係する。</span></p><p><span>仮想マシンやWSLなどの環境では、物理CPUの性能カウンターを十分に利用できない場合もある。</span></p><p><span>Windows環境では、対応するCPUに応じてIntel VTune ProfilerやAMD uProfなどの解析ツールを利用できる。</span></p><p><span>ここで重要なのは、性能カウンターがCPU内部の完全な実行履歴を提供するわけではないことである。</span></p><p><span>イベントの種類によっては、特定の条件で発生した現象を集計した値しか得られない。</span></p><p><span>また、イベントによっては計数の誤差やモデル固有の制約が存在する。</span></p><p><span>取得した値から内部状態を推定する際には、イベントの定義と測定条件を確認する必要がある。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-21" name="nekojiro-jump-21"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>21. Top-Down Microarchitecture Analysis</span></h2><p><span>CPU性能の問題を、個別の命令やイベントだけから解析することは容易ではない。</span></p><p><span>複数の制約が同時に存在するためである。</span></p><p><span>そこで、対応するIntel CPUなどでは、Top-Down Microarchitecture Analysisと呼ばれる性能解析手法が使用される。</span></p><p><span>代表的な最上位の分類は以下となる。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>分類</span></th><th><span>概要</span></th></tr><tr><td><span>Retiring</span></td><td><span>有効な処理としてリタイアへ到達する部分</span></td></tr><tr><td><span>Bad Speculation</span></td><td><span>誤った投機などによって失われる処理能力</span></td></tr><tr><td><span>Frontend Bound</span></td><td><span>フロントエンドの供給不足による制約</span></td></tr><tr><td><span>Backend Bound</span></td><td><span>バックエンドの処理能力による制約</span></td></tr></tbody></table></div><p><span>これは、単純に実行時間を四種類へ分割するという意味ではない。</span></p><p><span>対応するCPUのパイプラインスロットや性能イベントなどに基づき、処理能力がどのように使用されているのかを分類する手法である。</span></p><p><span>例えば、Backend Boundが大きい場合には、さらに演算資源の制約とメモリ階層の制約を区別する解析へ進むことができる。</span></p><p><span>Frontend Boundが大きい場合には、命令取得、デコード、内部処理の供給などを調査する。</span></p><p><span>このような階層的な解析によって、CPUが遅いという抽象的な観測結果を、より具体的な内部構造の問題へ変換できる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-22" name="nekojiro-jump-22"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>22. CPU内部の性能特性を逆方向から推定する</span></h2><p><span>ここまでの研究では、内部構造を定義し、その構造から処理性能を導出した。</span></p><p><span>しかし、実際の解析では逆方向の問題も存在する。</span></p><p><span>観測した性能から、CPU内部の構造を推定する問題である。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>内部構造
+    ↓
+実行特性
+    ↓
+観測結果</code></pre></div><p><span>通常の性能モデルでは、この方向に計算する。</span></p><p><span>一方、内部構造が十分に公開されていない場合には、以下の方向から研究することになる。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>観測結果
+    ↓
+実行特性の推定
+    ↓
+内部構造に関する仮説</code></pre></div><p><span>例えば、独立した命令を大量に実行した場合のスループットを測定する。</span></p><p><span>次に、同じ命令を依存チェーンとして実行した場合の性能を測定する。</span></p><p><span>両者の差から、レイテンシと処理開始間隔に関する情報を取得できる。</span></p><p><span>さらに、異なる種類の命令を混在させた場合の性能を比較する。</span></p><p><span>同時に実行した場合に性能が低下するのであれば、共通する実行資源への競合が発生している可能性がある。</span></p><p><span>ただし、観測された性能差だけでは、その原因を一意に特定できない場合がある。</span></p><p><span>フロントエンドの制約、メモリ階層、周波数変動、命令間の依存関係なども、同様の性能差を生じさせる可能性があるためである。</span></p><p><span>したがって、内部構造の推定には、複数の独立した実験条件が必要となる。</span></p><p><span>これは、第2回で扱った未知のファイル構造の推定や、第6回で扱った依存関係解析と同じ研究原理である。</span></p><p><span>観測結果から仮説を構築し、その仮説によって別の観測結果を説明できるか検証する。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-23" name="nekojiro-jump-23"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>23. 命令性能資料を利用した内部構造の研究</span></h2><p><span>x86命令の性能特性を調査する資料として、uops.infoが存在する。</span></p><p><span>この資料では、対応するCPUと命令について、以下のような情報が提供されている。</span></p><ul><li><p><span>命令レイテンシ</span></p></li><li><p><span>スループット</span></p></li><li><p><span>実行されるμop数</span></p></li><li><p><span>実行ポートの使用特性</span></p></li><li><p><span>測定に使用した条件やコード</span></p></li></ul><p><span>例えば、同じIMUL命令であっても、オペランドの種類やCPU世代によって異なる測定結果が存在する。</span></p><p><span>ここで、命令のニーモニックだけを比較してはいけない。</span></p><p><span>以下の命令は、すべて同じ内部特性を持つとは限らない。</span></p><div class="research-example-frame"><div class="research-example-label">asm</div><pre><code>imul eax, ebx
+
+imul rax, rbx
+
+imul rax, [rbx]
+
+imul rax, rbx, <span style="color: rgb(147, 64, 14);">10</span></code></pre></div><p><span>オペランド幅、メモリアクセスの有無、即値の有無などが異なるためである。</span></p><p><span>命令性能資料を利用する際には、対象CPUだけでなく、正確な命令形式まで一致させる必要がある。</span></p><p><span>逆アセンブルによって取得した命令列と、マイクロアーキテクチャに関する測定資料を結び付けることで、ソースコードだけでは把握できない内部処理特性を推定できるようになる。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-24" name="nekojiro-jump-24"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>24. 実践研究：内部処理モデルを拡張する</span></h2><p><span>今回のシミュレーターは、実行ポートへの割り当てだけを対象としている。</span></p><p><span>これを基礎として、さらに詳細なモデルを構築できる。</span></p><h3><span>課題1：ポート選択アルゴリズムの変更</span></h3><p><span>現在のモデルでは、利用可能な最初のポートを選択している。</span></p><p><span>これを、利用可能なポート数が少ない処理から優先的に割り当てる方式へ変更する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>M：利用可能なポート数<span style="color: rgb(147, 64, 14);">1</span>
+
+A：利用可能なポート数<span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>AMとMAの両方について、発行サイクル数がどう変化するか確認する。</span></p><p><span>さらに、二部グラフの最大マッチングを使用する方式と比較する。</span></p><h3><span>課題2：依存関係の追加</span></h3><p><span>第33回のスケジューラーと今回のポートモデルを統合する。</span></p><p><span>各内部処理について、以下の情報を管理する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>処理識別子
+
+依存先
+
+利用可能な実行ポート
+
+実行レイテンシ
+
+発行サイクル
+
+完了サイクル</code></pre></div><p><span>依存関係を満たし、かつ利用可能な実行ポートが存在する場合にだけ発行する。</span></p><p><span>これによって、依存関係による制約と実行資源による制約を同時に解析できる。</span></p><h3><span>課題3：フロントエンドの供給能力</span></h3><p><span>現在のモデルでは、すべての内部処理が最初から利用可能である。</span></p><p><span>これを、1サイクルにつき最大2個または4個の内部処理しか供給できないモデルへ変更する。</span></p><p><span>バックエンドの実行ポート数を増やしても、フロントエンドの供給能力によって性能が制限される状況を再現する。</span></p><h3><span>課題4：CPUモデルの比較</span></h3><p><span>同じ内部処理列に対して、異なるポート構成を定義する。</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CPU Model A
+
+加算ポート：<span style="color: rgb(147, 64, 14);">2</span>
+
+乗算ポート：<span style="color: rgb(147, 64, 14);">1</span>
+
+ロードポート：<span style="color: rgb(147, 64, 14);">2</span></code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>CPU Model B
+
+加算ポート：<span style="color: rgb(147, 64, 14);">4</span>
+
+乗算ポート：<span style="color: rgb(147, 64, 14);">2</span>
+
+ロードポート：<span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>加算中心、乗算中心、ロード中心の処理について比較する。</span></p><p><span>CPU全体の実行資源を増やしても、すべての命令列が同じ割合で高速化するわけではないことを研究する。</span></p><p><span>これらの発展課題は、今回の実行検証には含めていない。</span></p><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-25" name="nekojiro-jump-25"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>25. 機械語の意味からハードウェア内部の負荷へ</span></h2><p><span>今回の研究では、機械語命令とCPU内部の処理単位を分離して考えた。</span></p><p><span>さらに、内部処理を実行ポートへ割り当てるシミュレーターを構築し、処理数が同じであっても、実行資源の使用特性によって必要となる発行サイクル数が変化することを確認した。</span></p><p><span>8個の内部処理を使用した実験では、処理の構成によって2サイクルから8サイクルまでの差が発生した。</span></p><p><span>また、同じ二つの独立した内部処理であっても、単純なポート割り当てアルゴリズムでは、処理順序によって必要となるサイクル数が変化することを確認した。</span></p><p><span>これまでの研究との関係を整理する。</span></p><div class="research-table-scroll research-example-table"><table><tbody><tr><th><span>研究対象</span></th><th><span>取得できる情報</span></th></tr><tr><td><span>ソースコード解析</span></td><td><span>処理の論理構造</span></td></tr><tr><td><span>機械語解析</span></td><td><span>CPUへ要求される操作</span></td></tr><tr><td><span>データフロー解析</span></td><td><span>値の依存関係</span></td></tr><tr><td><span>命令スケジューリング</span></td><td><span>実行可能な順序</span></td></tr><tr><td><span>μop解析</span></td><td><span>内部処理への分解</span></td></tr><tr><td><span>実行ポート解析</span></td><td><span>実行資源への要求</span></td></tr><tr><td><span>性能カウンター解析</span></td><td><span>実機で観測される内部現象</span></td></tr></tbody></table></div><p><span>機械語を理解することと、機械語がCPU内部でどのように処理されるのかを理解することは、異なる研究段階である。</span></p><p><span>命令の意味が分かれば、プログラムの論理的な動作を理解できる。</span></p><p><span>しかし、内部処理への分解、依存関係、実行資源、供給能力まで理解することによって、同じプログラムが異なるCPUで異なる性能を示す理由を解析できるようになる。</span></p><p><span>さらに、実際の観測結果から内部構造を推定するという逆方向の研究も可能になる。</span></p><p><span>機械語は、ソフトウェアとハードウェアの境界に存在する表現である。</span></p><p><span>その境界より下に存在する処理構造を理解することによって、プログラムの実行を、単なる命令列ではなく、有限の資源を使用する計算過程として解析できる。</span></p><p><span>それが、今回のマイクロオペレーション研究の到達点である。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-26" name="nekojiro-jump-26"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>実験環境と検証範囲</span></h2><p><span>実行環境：</span></p><ul><li><p><span>Linux</span></p></li><li><p><span>Python 3.13.5</span></p></li><li><p><span>Python標準ライブラリ</span></p></li></ul><p><span>今回実行した計算処理：</span></p><ul><li><p><span>四つの実行ポートを使用する割り当てモデル</span></p></li><li><p><span>四種類の内部処理列に対する発行サイクル数の計算</span></p></li><li><p><span>AMとMAの割り当て順序による結果の比較</span></p></li></ul><p><span>実際に取得した結果：</span></p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>AAAAAAAA <span style="color: rgb(147, 64, 14);">4</span>
+MMMMMMMM <span style="color: rgb(147, 64, 14);">8</span>
+LLLLAAAA <span style="color: rgb(147, 64, 14);">2</span>
+LLMALLMA <span style="color: rgb(147, 64, 14);">2</span>
+
+MA <span style="color: rgb(147, 64, 14);">1</span>
+AM <span style="color: rgb(147, 64, 14);">2</span></code></pre></div><p><span>掲載コードと同じポート割り当てアルゴリズムを実行し、主要な実験結果を確認した。</span></p><p><span>今回のポート構成は、研究目的で定義した抽象モデルであり、特定のIntelまたはAMDプロセッサーの内部構造を再現したものではない。</span></p><p><span>LLVM MCAによる解析、実機のPMU測定、最大マッチングによる割り当て、依存関係を統合したモデルについては、今回の実行検証には含めていない。</span></p><div><hr/></div><!-- NEKOJIRO_TOC_ANCHOR_START --><a class="nekojiro-toc-anchor" id="nekojiro-jump-27" name="nekojiro-jump-27"></a><!-- NEKOJIRO_TOC_ANCHOR_END --><h2><span>参考資料</span></h2><h3><span>Intel 64 and IA-32 Architectures Software Developer Manuals</span></h3><p><span>x86命令セット、命令エンコード、システムプログラミング、性能監視機構などに関する公式技術資料。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html</span></a></p><h3><span>Intel Optimization Reference Manual</span></h3><p><span>Intelプロセッサーのマイクロアーキテクチャとソフトウェア最適化に関する技術資料。上記のIntel公式マニュアルページから参照できる。</span></p><h3><span>LLVM Machine Code Analyzer</span></h3><p><span>機械語命令列のスケジューリング、スループット、実行資源使用量などを解析するツール。</span></p><p><a href="https://llvm.org/docs/CommandGuide/llvm-mca.html" rel="noopener noreferrer"><span>https://llvm.org/docs/CommandGuide/llvm-mca.html</span></a></p><h3><span>uops.info</span></h3><p><span>x86命令のレイテンシ、スループット、μop数、実行ポート使用特性に関する測定資料。</span></p><p><a href="https://uops.info/" rel="noopener noreferrer"><span>https://uops.info/</span></a></p><h3><span>Agner Fog — Software Optimization Resources</span></h3><p><span>x86プロセッサーの命令性能、マイクロアーキテクチャ、アセンブリ最適化などに関する技術資料。</span></p><p><a href="https://www.agner.org/optimize/" rel="noopener noreferrer"><span>https://www.agner.org/optimize/</span></a></p><h3><span>Intel VTune Profiler</span></h3><p><span>CPU性能イベントやマイクロアーキテクチャ上のボトルネックを解析するためのツール。</span></p><p><a href="https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html" rel="noopener noreferrer"><span>https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html</span></a></p><h3><span>AMD uProf</span></h3><p><span>AMDプロセッサーの性能特性やハードウェア性能イベントを解析するためのツール。</span></p><p><a href="https://www.amd.com/en/developer/uprof.html" rel="noopener noreferrer"><span>https://www.amd.com/en/developer/uprof.html</span></a></p><h3><span>Linux perf</span></h3><p><span>Linux環境におけるソフトウェアおよびハードウェア性能イベントの解析機構。</span></p><p><a href="https://perf.wiki.kernel.org/" rel="noopener noreferrer"><span>https://perf.wiki.kernel.org/</span></a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
