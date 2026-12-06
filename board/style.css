@@ -1098,9 +1098,16 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
 .neko-thread-page #board-reading>.thread-toolbar:first-child>a+a{border-left:1px solid #aaa;padding-left:10px;margin-left:10px}
 .neko-thread-page #neko-thread{padding:0!important;margin:0;border:0;background:transparent;box-shadow:none}
 .neko-thread-page #board-title{font-size:20px;font-weight:400;color:#e00000;line-height:1.5;padding:0 4px;margin:10px 0 28px}
-.neko-thread-page #neko-original-posts{width:calc(100% - 110px)!important;margin:0 0 0 110px!important;padding:0 18px 0 0!important;font-size:16px!important;line-height:1.45!important}
-.neko-thread-page #neko-original-posts .neko-thread,.neko-thread-page #neko-original-posts .neko-res-list{margin:0!important;font-size:16px!important;line-height:1.45!important}
-.neko-thread-page #neko-original-posts .neko-thread:not([style*="padding-inline:"]),.neko-thread-page #neko-original-posts .neko-res-list{padding:0!important}
+.neko-thread-page #neko-original-posts{
+ box-sizing:border-box;width:calc(100% - 110px)!important;min-width:0;
+ margin:0 0 0 110px!important;padding:12px 20px 0 0!important;
+ font-size:16px!important;line-height:1.45!important;overflow-wrap:anywhere
+}
+.neko-thread-page #neko-original-posts :is(.neko-thread,.neko-res-list){
+ box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:0!important;font-size:16px!important;line-height:1.45!important
+}
+.neko-thread-page #neko-original-posts a{overflow-wrap:anywhere}
 .neko-thread-page #neko-original-posts .res{margin:0 0 22px!important;padding:0!important;font-size:16px!important;line-height:1.45!important}
 .neko-thread-page #neko-original-posts .meta,.neko-thread-page #neko-original-posts .body{font-size:16px!important;font-weight:400;line-height:1.45!important}
 .neko-thread-page #neko-comments{margin:26px 18px 0 110px}
@@ -1110,14 +1117,13 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
 .neko-thread-page #board-neighbors{margin-top:20px}
 @media(max-width:700px){
  .neko-thread-page #board-title{font-size:19px;margin-bottom:22px}
- .neko-thread-page #neko-original-posts{width:100%!important;margin:0!important;padding:0 8px!important}
+ .neko-thread-page #neko-original-posts{width:100%!important;margin:0!important;padding:0 10px!important}
  .neko-thread-page #neko-comments{margin:24px 8px 0}
  .neko-thread-page #board-reading>.thread-toolbar:first-child{font-size:12px}
 }
 
 /* Keep archived replies aligned with the FC2 thread layout. */
 .neko-thread-page #board-title{font-size:21px;font-weight:700;line-height:1.4;color:#d00000;margin:12px 0 16px;overflow-wrap:anywhere}
-.neko-thread-page #neko-original-posts{width:100%!important;margin:0!important;padding:0!important;overflow-wrap:anywhere}
 .neko-thread-page #neko-comments{margin:26px 4px 0}
 .neko-thread-page #neko-original-posts>.fc2_footer{display:none}
 .neko-thread-page .board-editorial-reply{scroll-margin-top:24px}
