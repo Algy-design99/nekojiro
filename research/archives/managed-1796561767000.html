@@ -1,0 +1,561 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【第44回】プログラムはなぜ異なる種類のデータを区別できるのか ―― 型システムと実行時表現からデータの意味を管理する機構を構築する｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script><link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/archives/managed-1796561767000.html"><meta property="og:type" content="article"><meta property="og:title" content="【第44回】プログラムはなぜ異なる種類のデータを区別できるのか ―― 型システムと実行時表現からデータの意味を管理する機構を構築する"><meta property="og:description" content="コンピューターのメモリ上には、さまざまなデータが存在する。 整数、浮動小数点数、文字列、関数、オブジェクト、メモリアドレスなどである。 しかし、物理的には、これらはいずれもビット列として表現されている。 例えば、以下の32ビットの値を考える。 この値を符号なし32ビット整数として"><meta property="og:url" content="https://algy-design99.github.io/nekojiro/research/archives/managed-1796561767000.html"><meta property="og:image" content="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/c/4/c4abaaa3-s.png"><meta name="twitter:card" content="summary_large_image"></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">テクノロジー</div><header class="reading-header"><time datetime="2026-12-06T12:56:07.000Z">2026/12/06</time><h1 itemprop="headline">【第44回】プログラムはなぜ異なる種類のデータを区別できるのか ―― 型システムと実行時表現からデータの意味を管理する機構を構築する</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><figure class="research-title-image"><a href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/c/4/c4abaaa3.png"><img alt="【第44回】プログラムはなぜ異なる種類のデータを区別できるのか ―― 型システムと実行時表現からデータの意味を管理する機構を構築する" height="320" loading="eager" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/c/4/c4abaaa3-s.png" width="480"/></a></figure><article class="research-lb-parity"><nav aria-label="目次" id="nekojiro-toc"><div class="nekojiro-toc-title">目次</div><ol><li><a href="#nekojiro-jump-1">1. ビット列には意味が存在するのか</a></li><li><a href="#nekojiro-jump-2">2. 同じデータから異なる意味を取り出す</a></li><li><a href="#nekojiro-jump-3">3. 型が制約するもの</a></li><li><a href="#nekojiro-jump-4">4. 静的型付けと動的型付け</a></li><li><a href="#nekojiro-jump-5">5. 型判断を形式化する</a></li><li><a href="#nekojiro-jump-6">6. 型変数と制約</a></li><li><a href="#nekojiro-jump-7">7. 単一化アルゴリズム</a></li><li><a href="#nekojiro-jump-8">8. 型の内部表現を構築する</a></li><li><a href="#nekojiro-jump-9">9. 型変数の解決機構</a></li><li><a href="#nekojiro-jump-10">10. 無限型とOccurs Check</a></li><li><a href="#nekojiro-jump-11">11. 単一化処理を実装する</a></li><li><a href="#nekojiro-jump-12">12. 研究対象となる式言語</a></li><li><a href="#nekojiro-jump-13">13. 型推論器を実装する</a></li><li><a href="#nekojiro-jump-14">14. 型を表示する</a></li><li><a href="#nekojiro-jump-15">15. 型推論の実行実験</a></li><li><a href="#nekojiro-jump-16">16. 実行結果を解析する</a></li><li><a href="#nekojiro-jump-17">17. 高階関数の型がどのように導出されたのか</a></li><li><a href="#nekojiro-jump-18">18. 実行されない分岐も検査される</a></li><li><a href="#nekojiro-jump-19">19. 自己適用が拒否された理由</a></li><li><a href="#nekojiro-jump-20">20. Hindley-Milner型推論との関係</a></li><li><a href="#nekojiro-jump-21">21. 型安全性をどのように定義するのか</a></li><li><a href="#nekojiro-jump-22">22. 実行時に型を管理する方法</a></li><li><a href="#nekojiro-jump-23">23. ビット単位のタグ付き値</a></li><li><a href="#nekojiro-jump-24">24. ポインタタグ付けとアラインメント</a></li><li><a href="#nekojiro-jump-25">25. NaN Boxing</a></li><li><a href="#nekojiro-jump-26">26. BoxingとUnboxing</a></li><li><a href="#nekojiro-jump-27">27. 型情報とガベージコレクション</a></li><li><a href="#nekojiro-jump-28">28. 型消去</a></li><li><a href="#nekojiro-jump-29">29. ジェネリクスと単相化</a></li><li><a href="#nekojiro-jump-30">30. ソースコードのないプログラムから型を復元する</a></li><li><a href="#nekojiro-jump-31">31. 型の復元を制約問題として扱う</a></li><li><a href="#nekojiro-jump-32">32. 型と抽象解釈</a></li><li><a href="#nekojiro-jump-33">33. 型システムを信頼境界として利用する</a></li><li><a href="#nekojiro-jump-34">34. 実践研究：型推論器を拡張する</a></li><li><a href="#nekojiro-jump-35">35. データの意味を復元するということ</a></li><li><a href="#nekojiro-jump-36">実験環境と検証範囲</a></li><li><a href="#nekojiro-jump-37">参考資料</a></li></ol></nav><h2 id="nekojiro-jump-1">1. ビット列には意味が存在するのか</h2><p>コンピューターのメモリ上には、さまざまなデータが存在する。</p><p>整数、浮動小数点数、文字列、関数、オブジェクト、メモリアドレスなどである。</p><p>しかし、物理的には、これらはいずれもビット列として表現されている。</p><p>例えば、以下の32ビットの値を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x3F800000</code></pre></div><p>この値を符号なし32ビット整数として解釈すると、1065353216となる。</p><p>一方、IEEE 754の単精度浮動小数点数として解釈すると、1.0となる。</p><p>同じビット列であるにもかかわらず、解釈方法によって異なる値が得られる。</p><p>さらに、この値がメモリアドレスとして使用される可能性もある。</p><p>ビット列そのものを観測しただけでは、プログラムがどのような意味を与えているのかは確定しない。</p><p>ここで重要となるのが、データの表現と意味を区別することである。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Physical Representation
+
+        ↓
+
+Interpretation
+
+        ↓
+
+Semantic Meaning</code></pre></div><p>型システムは、プログラムが扱う値の意味と、その値に対して許可される操作を管理する仕組みの一つである。</p><p>今回の研究では、型情報がどのように生成され、どのように伝播し、どの段階で矛盾を検出できるのかを調査する。</p><p>さらに、独自の型推論器を構築し、プログラムを実行することなく、その内部構造に関する情報を導出する。</p><h2 id="nekojiro-jump-2">2. 同じデータから異なる意味を取り出す</h2><p>Pythonのstructモジュールを使用すると、同一のバイト列を異なる形式で解釈できる。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">import</span> struct
+
+raw = bytes.fromhex(<span style="color: rgb(32, 99, 76);">"00 00 80 3F"</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(struct.unpack(<span style="color: rgb(32, 99, 76);">"&lt;I"</span>, raw)[<span style="color: rgb(147, 64, 14);">0</span>])
+<span style="color: rgb(92, 42, 133);">print</span>(struct.unpack(<span style="color: rgb(32, 99, 76);">"&lt;f"</span>, raw)[<span style="color: rgb(147, 64, 14);">0</span>])</code></pre></div><p>期待される出力は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>1065353216
+1.0</code></pre></div><p>ここでは、メモリ上のデータを書き換えていない。</p><p>変更しているのは、データを解釈するための規則である。</p><p>第2回では、仕様書のないバイナリデータから内部構造を復元する方法を研究した。</p><p>その際に必要となるのも、ビット列に対して適切な意味を与えることである。</p><p>例えば、バイナリデータの特定の4バイトが整数なのか、浮動小数点数なのか、別の領域を指すオフセットなのかを判断する必要がある。</p><p>その判断は、周辺のデータ構造や、対象の値を使用する命令から導出できる場合がある。</p><p>型とは、単にプログラミング言語上で変数を分類するための名前ではない。</p><p>データがどのように使用されるのかを記述する情報でもある。</p><h2 id="nekojiro-jump-3">3. 型が制約するもの</h2><p>以下の二つの演算を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10 + 20
+
+"ABC" + "DEF"</code></pre></div><p>Pythonでは、どちらも有効な演算である。</p><p>しかし、内部的な意味は異なる。</p><p>前者は整数加算であり、後者は文字列の連結である。</p><p>一方、以下の演算は通常のPythonでは成立しない。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10 + "ABC"</code></pre></div><p>整数と文字列に対する加算の意味が、その組み合わせについて定義されていないためである。</p><p>型システムは、値の分類だけでなく、演算の成立条件にも関係する。</p><p>例えば、独自の言語に以下の規則を定義できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Int + Int → Int
+
+Bool AND Bool → Bool
+
+String + String → String</code></pre></div><p>これらの規則が存在すれば、実際に値を計算する前に、演算の妥当性を判断できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Int + Bool → Type Error</code></pre></div><p>ただし、これは今回設計する言語の規則である。</p><p>Pythonではboolがintのサブクラスであるため、整数と真偽値の加算が成立する。</p><p>型の意味や演算の成立条件は、すべての言語に共通するものではない。</p><h2 id="nekojiro-jump-4">4. 静的型付けと動的型付け</h2><p>型に関する検査をどの段階で行うのかによって、言語処理系の構造は異なる。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>分類</th><th>主な性質</th></tr><tr><td>静的型付け</td><td>主に実行前に型の整合性を検査する</td></tr><tr><td>動的型付け</td><td>主に実行時に値の型を確認する</td></tr><tr><td>漸進的型付け</td><td>静的な型情報と動的な型検査を組み合わせる</td></tr><tr><td>型推論</td><td>明示されていない型を制約から導出する</td></tr></tbody></table></div><p>静的型付けと型推論は、対立する概念ではない。</p><p>型を明示的に記述しなくても、実行前に型を推論できる言語は存在する。</p><p>例えば、以下のような関数を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>function increment(x):
+    return x + 1</code></pre></div><p>加算演算子が整数同士の演算として定義されている場合、xは整数でなければならない。</p><p>さらに、整数加算の結果も整数となる。</p><p>したがって、関数全体の型を以下のように導出できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>increment : Int → Int</code></pre></div><p>関数の実行結果を観測したわけではない。</p><p>関数内部で使用されている演算の成立条件から、型を導出している。</p><h2 id="nekojiro-jump-5">5. 型判断を形式化する</h2><p>型システムを研究する際には、型に関する判断を形式的に記述する方法が利用される。</p><p>代表的な表記は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Γ ⊢ e : τ</code></pre></div><p>それぞれの意味は以下となる。</p><ul><li><p>Γ：型環境</p></li><li><p>e：式</p></li><li><p>τ：式の型</p></li><li><p>⊢：型環境のもとで判断が成立すること</p></li></ul><p>例えば、型環境Γに以下の情報が存在するとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Γ = { x : Int }</code></pre></div><p>この場合、以下の判断が成立する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Γ ⊢ x : Int</code></pre></div><p>さらに、整数加算について以下の推論規則を定義する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Γ ⊢ a : Int    Γ ⊢ b : Int
+─────────────────────────
+     Γ ⊢ a + b : Int</code></pre></div><p>上段の条件が成立すれば、下段の判断を導出できる。</p><p>このような推論規則を組み合わせることで、複雑な式についても型を判断できる。</p><p>第20回で扱った形式検証と同様に、プログラムに関する性質を、実際の実行とは独立して解析している。</p><h2 id="nekojiro-jump-6">6. 型変数と制約</h2><p>以下の関数を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>function identity(x):
+    return x</code></pre></div><p>この関数は、受け取った値をそのまま返す。</p><p>整数を受け取れば整数を返す。</p><p>真偽値を受け取れば真偽値を返す。</p><p>ここで、引数の型を特定の型へ固定する必要はない。</p><p>未知の型をαとすれば、関数の型を以下のように表現できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>identity : α → α</code></pre></div><p>αは型変数である。</p><p>型変数は、まだ確定していない型や、抽象的な型を表現するために使用される。</p><p>一方、以下の関数では事情が異なる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>function increment(x):
+    return x + 1</code></pre></div><p>最初にxの型をαと仮定する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x : α</code></pre></div><p>しかし、整数加算を使用しているため、以下の制約が発生する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = Int</code></pre></div><p>この制約を解決することで、関数の型を確定できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Int → Int</code></pre></div><p>型推論は、未知の型を推測によって決定する処理ではない。</p><p>プログラムの構造から制約を生成し、その制約を解決する処理として構築できる。</p><h2 id="nekojiro-jump-7">7. 単一化アルゴリズム</h2><p>複数の型表現を一致させるために使用される代表的な技術が、単一化（Unification）である。</p><p>例えば、以下の型を一致させることを考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α → Int
+
+Bool → β</code></pre></div><p>二つの関数型が一致するためには、引数の型と戻り値の型がそれぞれ一致する必要がある。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = Bool
+
+β = Int</code></pre></div><p>したがって、以下の代入を得られる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>{ α ↦ Bool, β ↦ Int }</code></pre></div><p>この代入を適用すると、両方の型は以下になる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Bool → Int</code></pre></div><p>一方、以下の型を一致させることはできない。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Int → Bool
+
+Bool → Int</code></pre></div><p>IntとBoolを異なる基本型として定義しているためである。</p><p>単一化アルゴリズムは、型の内部構造を再帰的に比較し、必要な代入を生成する。</p><p>この技術は型推論だけでなく、論理プログラミングや記号処理などにも関係している。</p><h2 id="nekojiro-jump-8">8. 型の内部表現を構築する</h2><p>今回は、以下の型を持つ小型の式言語を設計する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Type ::= Int
+       | Bool
+       | TypeVariable
+       | Type → Type</code></pre></div><p>型の内部表現には、Pythonのデータクラスを使用する。</p><p>以下をtype_infer.pyとして保存する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">from</span> dataclasses <span style="color: rgb(92, 42, 133);">import</span> dataclass
+<span style="color: rgb(92, 42, 133);">from</span> itertools <span style="color: rgb(92, 42, 133);">import</span> count
+
+
+@dataclass(frozen=<span style="color: rgb(92, 42, 133);">True</span>)
+<span style="color: rgb(92, 42, 133);">class</span> Var:
+    id: int
+
+
+@dataclass(frozen=<span style="color: rgb(92, 42, 133);">True</span>)
+<span style="color: rgb(92, 42, 133);">class</span> Fn:
+    arg: object
+    ret: object</code></pre></div><p>IntとBoolは文字列によって表現する。</p><p>型変数はVar、関数型はFnによって表現する。</p><p>例えば、以下の型である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Int → Bool</code></pre></div><p>内部的には以下となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Fn("Int", "Bool")</code></pre></div><p>さらに、以下の高階関数型を表現できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(Int → Bool) → Int</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Fn(
+    Fn("Int", "Bool"),
+    "Int"
+)</code></pre></div><p>型そのものが再帰的なデータ構造になっている。</p><p>第41回では、プログラムの構文を抽象構文木として表現した。</p><p>今回は、プログラムに関する意味情報も、同様に構造化されたデータとして扱う。</p><h2 id="nekojiro-jump-9">9. 型変数の解決機構</h2><p>型推論器は、型変数に対する代入を管理する必要がある。</p><p>例えば、以下の制約が順番に得られたとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = β
+
+β = γ
+
+γ = Int</code></pre></div><p>この場合、α、β、γは最終的にすべてIntとなる。</p><p>単に最初の代入だけを参照するのではなく、代入関係を再帰的に解決する必要がある。</p><p>以下のInferクラスを追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code><span style="color: rgb(92, 42, 133);">class</span> Infer:
+
+    <span style="color: rgb(92, 42, 133);">def</span> __init__(self):
+        self.ids = count()
+        self.sub = {}
+
+    <span style="color: rgb(92, 42, 133);">def</span> fresh(self):
+        <span style="color: rgb(92, 42, 133);">return</span> Var(next(self.ids))
+
+    <span style="color: rgb(92, 42, 133);">def</span> resolve(self, t):
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(t, Var) and t <span style="color: rgb(92, 42, 133);">in</span> self.sub:
+
+            self.sub[t] = self.resolve(self.sub[t])
+
+            <span style="color: rgb(92, 42, 133);">return</span> self.sub[t]
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(t, Fn):
+
+            <span style="color: rgb(92, 42, 133);">return</span> Fn(
+                self.resolve(t.arg),
+                self.resolve(t.ret)
+            )
+
+        <span style="color: rgb(92, 42, 133);">return</span> t</code></pre></div><p>freshは新しい型変数を生成する。</p><p>resolveは代入関係を再帰的に解決する。</p><p>また、解決した結果をself.subへ書き戻すことで、同じ代入経路を繰り返したどる必要を減らしている。</p><p>この部分には、経路圧縮に類似した考え方が含まれている。</p><p>ただし、今回の実装全体をUnion-Findアルゴリズムとして構成しているわけではない。</p><p>関数型の再帰的な構造も解決する必要があるためである。</p><h2 id="nekojiro-jump-10">10. 無限型とOccurs Check</h2><p>単一化を実装する際には、型変数が自分自身を含む型へ代入される場合を考慮する必要がある。</p><p>例えば、以下の制約である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = α → β</code></pre></div><p>αを展開すると、以下の構造になる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = (α → β) → β</code></pre></div><p>さらに展開する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = ((α → β) → β) → β</code></pre></div><p>展開が終了しない。</p><p>今回設計する型システムでは、このような無限型を許可しない。</p><p>そのため、型変数を別の型へ代入する前に、その型の内部に同じ型変数が存在するかを確認する。</p><p>この検査をOccurs Checkと呼ぶ。</p><p>Inferクラスへ以下のメソッドを追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>    <span style="color: rgb(92, 42, 133);">def</span> occurs(self, v, t):
+
+        t = self.resolve(t)
+
+        <span style="color: rgb(92, 42, 133);">return</span> (
+            v == t
+            or (
+                isinstance(t, Fn)
+                and (
+                    self.occurs(v, t.arg)
+                    or self.occurs(v, t.ret)
+                )
+            )
+        )</code></pre></div><p>この検査によって、循環した代入関係が生成されることを防止できる。</p><p>なお、再帰型を明示的に扱う型システムも存在する。</p><p>今回の実装では、有限の型構造だけを扱うという設計を採用している。</p><h2 id="nekojiro-jump-11">11. 単一化処理を実装する</h2><p>Inferクラスへ、以下のメソッドを追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>    <span style="color: rgb(92, 42, 133);">def</span> unify(self, a, b):
+
+        a = self.resolve(a)
+        b = self.resolve(b)
+
+        <span style="color: rgb(92, 42, 133);">if</span> a == b:
+            <span style="color: rgb(92, 42, 133);">return</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(a, Var):
+
+            <span style="color: rgb(92, 42, 133);">if</span> self.occurs(a, b):
+                <span style="color: rgb(92, 42, 133);">raise</span> TypeError(<span style="color: rgb(32, 99, 76);">"infinite type"</span>)
+
+            self.sub[a] = b
+
+        <span style="color: rgb(92, 42, 133);">elif</span> isinstance(b, Var):
+
+            self.unify(b, a)
+
+        <span style="color: rgb(92, 42, 133);">elif</span> isinstance(a, Fn) and isinstance(b, Fn):
+
+            self.unify(a.arg, b.arg)
+            self.unify(a.ret, b.ret)
+
+        <span style="color: rgb(92, 42, 133);">else</span>:
+
+            <span style="color: rgb(92, 42, 133);">raise</span> TypeError(
+                f<span style="color: rgb(32, 99, 76);">"cannot unify {a} and {b}"</span>
+            )</code></pre></div><p>処理は大きく四種類に分類できる。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>条件</th><th>処理</th></tr><tr><td>同一の型</td><td>何もしない</td></tr><tr><td>一方が型変数</td><td>型変数に対する代入を生成する</td></tr><tr><td>両方が関数型</td><td>引数型と戻り値型を再帰的に単一化する</td></tr><tr><td>一致しない基本型</td><td>型エラーを発生させる</td></tr></tbody></table></div><p>ここまでで、型同士の関係を解析するための機構が完成した。</p><p>次に、プログラムの構造から型の制約を生成する。</p><h2 id="nekojiro-jump-12">12. 研究対象となる式言語</h2><p>今回は、構文解析器を新しく実装する代わりに、抽象構文木を直接記述する。</p><p>対応する構文は以下である。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>構文</th><th>意味</th></tr><tr><td>int</td><td>整数リテラル</td></tr><tr><td>bool</td><td>真偽値リテラル</td></tr><tr><td>var</td><td>変数参照</td></tr><tr><td>lambda</td><td>一引数の関数</td></tr><tr><td>call</td><td>関数適用</td></tr><tr><td>add</td><td>整数加算</td></tr><tr><td>if</td><td>条件分岐</td></tr></tbody></table></div><p>例えば、以下の式である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10 + 20</code></pre></div><p>抽象構文木では以下となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>("add", ("int", 10), ("int", 20))</code></pre></div><p>関数についても同様である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>λx. x + 1</code></pre></div><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(
+    "lambda",
+    "x",
+    (
+        "add",
+        ("var", "x"),
+        ("int", 1)
+    )
+)</code></pre></div><p>この表現によって、構文解析と型推論を分離できる。</p><p>今回の研究対象は、ソースコードの文字列を読み取る処理ではなく、構造化されたプログラムから意味情報を導出する処理である。</p><h2 id="nekojiro-jump-13">13. 型推論器を実装する</h2><p>Inferクラスへ以下のメソッドを追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>    <span style="color: rgb(92, 42, 133);">def</span> infer(self, e, env):
+
+        match e:
+
+            case (<span style="color: rgb(32, 99, 76);">"int"</span>, n) <span style="color: rgb(92, 42, 133);">if</span> type(n) is int:
+
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(32, 99, 76);">"Int"</span>
+
+            case (<span style="color: rgb(32, 99, 76);">"bool"</span>, b) <span style="color: rgb(92, 42, 133);">if</span> type(b) is bool:
+
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(32, 99, 76);">"Bool"</span>
+
+            case (<span style="color: rgb(32, 99, 76);">"var"</span>, name):
+
+                <span style="color: rgb(92, 42, 133);">return</span> env[name]
+
+            case (<span style="color: rgb(32, 99, 76);">"lambda"</span>, name, body):
+
+                v = self.fresh()
+
+                <span style="color: rgb(92, 42, 133);">return</span> Fn(
+                    v,
+                    self.infer(
+                        body,
+                        {**env, name: v}
+                    )
+                )
+
+            case (<span style="color: rgb(32, 99, 76);">"call"</span>, f, x):
+
+                ft = self.infer(f, env)
+                xt = self.infer(x, env)
+
+                r = self.fresh()
+
+                self.unify(ft, Fn(xt, r))
+
+                <span style="color: rgb(92, 42, 133);">return</span> r
+
+            case (<span style="color: rgb(32, 99, 76);">"add"</span>, a, b):
+
+                self.unify(
+                    self.infer(a, env),
+                    <span style="color: rgb(32, 99, 76);">"Int"</span>
+                )
+
+                self.unify(
+                    self.infer(b, env),
+                    <span style="color: rgb(32, 99, 76);">"Int"</span>
+                )
+
+                <span style="color: rgb(92, 42, 133);">return</span> <span style="color: rgb(32, 99, 76);">"Int"</span>
+
+            case (<span style="color: rgb(32, 99, 76);">"if"</span>, c, a, b):
+
+                self.unify(
+                    self.infer(c, env),
+                    <span style="color: rgb(32, 99, 76);">"Bool"</span>
+                )
+
+                ta = self.infer(a, env)
+                tb = self.infer(b, env)
+
+                self.unify(ta, tb)
+
+                <span style="color: rgb(92, 42, 133);">return</span> ta
+
+            case _:
+
+                <span style="color: rgb(92, 42, 133);">raise</span> TypeError(
+                    <span style="color: rgb(32, 99, 76);">"invalid expression"</span>
+                )</code></pre></div><p>この実装では、各構文に対応する型規則を定義している。</p><p>整数リテラルの型はIntである。</p><p>真偽値リテラルの型はBoolである。</p><p>変数の型は型環境から取得する。</p><p>関数を定義する場合には、新しい型変数を生成し、その型変数を引数の型として型環境へ登録する。</p><p>関数を呼び出す場合には、呼び出し対象が適切な関数型になるように制約を生成する。</p><p>条件分岐では、条件式がBoolであることを要求する。</p><p>さらに、二つの分岐が同じ型になることを要求する。</p><p>これらの規則によって、実際の値を計算することなく、式全体の型を導出できる。</p><h2 id="nekojiro-jump-14">14. 型を表示する</h2><p>最後に、内部的な型表現を人間が読める形式へ変換する。</p><p>Inferクラスへ以下のメソッドを追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>    <span style="color: rgb(92, 42, 133);">def</span> show(self, t):
+
+        t = self.resolve(t)
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(t, Var):
+
+            <span style="color: rgb(92, 42, 133);">return</span> f<span style="color: rgb(32, 99, 76);">"t{t.id}"</span>
+
+        <span style="color: rgb(92, 42, 133);">if</span> isinstance(t, Fn):
+
+            <span style="color: rgb(92, 42, 133);">return</span> (
+                f<span style="color: rgb(32, 99, 76);">"({self.show(t.arg)}"</span>
+                f<span style="color: rgb(32, 99, 76);">" -&gt; {self.show(t.ret)})"</span>
+            )
+
+        <span style="color: rgb(92, 42, 133);">return</span> t</code></pre></div><p>これによって、型変数を含む関数型を以下のように表示できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(t0 -&gt; t0)
+
+(Int -&gt; Int)
+
+((t1 -&gt; t2) -&gt; (t1 -&gt; t2))</code></pre></div><p>型変数の番号は、今回の推論器が生成した内部識別子である。</p><p>t0とt1という名前そのものに、特定の型としての意味があるわけではない。</p><h2 id="nekojiro-jump-15">15. 型推論の実行実験</h2><p>以下をtype_infer.pyの末尾へ追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>identity = (
+    <span style="color: rgb(32, 99, 76);">"lambda"</span>,
+    <span style="color: rgb(32, 99, 76);">"x"</span>,
+    (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"x"</span>)
+)
+
+cases = [
+
+    (
+        <span style="color: rgb(32, 99, 76);">"identity"</span>,
+        identity,
+        <span style="color: rgb(32, 99, 76);">"(t0 -&gt; t0)"</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"increment"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"lambda"</span>,
+            <span style="color: rgb(32, 99, 76);">"x"</span>,
+            (
+                <span style="color: rgb(32, 99, 76);">"add"</span>,
+                (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"x"</span>),
+                (<span style="color: rgb(32, 99, 76);">"int"</span>, <span style="color: rgb(147, 64, 14);">1</span>)
+            )
+        ),
+        <span style="color: rgb(32, 99, 76);">"(Int -&gt; Int)"</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"apply"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"lambda"</span>,
+            <span style="color: rgb(32, 99, 76);">"f"</span>,
+            (
+                <span style="color: rgb(32, 99, 76);">"lambda"</span>,
+                <span style="color: rgb(32, 99, 76);">"x"</span>,
+                (
+                    <span style="color: rgb(32, 99, 76);">"call"</span>,
+                    (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"f"</span>),
+                    (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"x"</span>)
+                )
+            )
+        ),
+        <span style="color: rgb(32, 99, 76);">"((t1 -&gt; t2) -&gt; (t1 -&gt; t2))"</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"call"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"call"</span>,
+            identity,
+            (<span style="color: rgb(32, 99, 76);">"bool"</span>, <span style="color: rgb(92, 42, 133);">True</span>)
+        ),
+        <span style="color: rgb(32, 99, 76);">"Bool"</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"bad add"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"add"</span>,
+            (<span style="color: rgb(32, 99, 76);">"int"</span>, <span style="color: rgb(147, 64, 14);">1</span>),
+            (<span style="color: rgb(32, 99, 76);">"bool"</span>, <span style="color: rgb(92, 42, 133);">True</span>)
+        ),
+        <span style="color: rgb(92, 42, 133);">None</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"bad branch"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"if"</span>,
+            (<span style="color: rgb(32, 99, 76);">"bool"</span>, <span style="color: rgb(92, 42, 133);">True</span>),
+            (<span style="color: rgb(32, 99, 76);">"int"</span>, <span style="color: rgb(147, 64, 14);">1</span>),
+            (<span style="color: rgb(32, 99, 76);">"bool"</span>, <span style="color: rgb(92, 42, 133);">False</span>)
+        ),
+        <span style="color: rgb(92, 42, 133);">None</span>
+    ),
+
+    (
+        <span style="color: rgb(32, 99, 76);">"self apply"</span>,
+        (
+            <span style="color: rgb(32, 99, 76);">"lambda"</span>,
+            <span style="color: rgb(32, 99, 76);">"x"</span>,
+            (
+                <span style="color: rgb(32, 99, 76);">"call"</span>,
+                (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"x"</span>),
+                (<span style="color: rgb(32, 99, 76);">"var"</span>, <span style="color: rgb(32, 99, 76);">"x"</span>)
+            )
+        ),
+        <span style="color: rgb(92, 42, 133);">None</span>
+    )
+]
+
+<span style="color: rgb(92, 42, 133);">import</span> platform
+
+<span style="color: rgb(92, 42, 133);">print</span>(
+    platform.system(),
+    platform.python_version()
+)
+
+<span style="color: rgb(92, 42, 133);">for</span> name, e, expected <span style="color: rgb(92, 42, 133);">in</span> cases:
+
+    i = Infer()
+
+    <span style="color: rgb(92, 42, 133);">try</span>:
+
+        result = i.show(
+            i.infer(e, {})
+        )
+
+    <span style="color: rgb(92, 42, 133);">except</span> TypeError as exc:
+
+        assert expected is <span style="color: rgb(92, 42, 133);">None</span>
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            name,
+            <span style="color: rgb(32, 99, 76);">": rejected:"</span>,
+            exc
+        )
+
+    <span style="color: rgb(92, 42, 133);">else</span>:
+
+        assert result == expected
+
+        <span style="color: rgb(92, 42, 133);">print</span>(
+            name,
+            <span style="color: rgb(32, 99, 76);">":"</span>,
+            result
+        )</code></pre></div><p>WindowsのPowerShellでは、以下によって実行できる。</p><div class="research-example-frame"><div class="research-example-label">PowerShell</div><pre><code>py type_infer.py</code></pre></div><p>match文を使用しているため、Python 3.10以降が必要となる。</p><p>今回、Linux上のPython 3.13.5で型推論器を実際に実行した。</p><p>取得された出力は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux 3.13.5
+identity : (t0 -&gt; t0)
+increment : (Int -&gt; Int)
+apply : ((t1 -&gt; t2) -&gt; (t1 -&gt; t2))
+call : Bool
+bad add : rejected: cannot unify Bool and Int
+bad branch : rejected: cannot unify Int and Bool
+self apply : rejected: infinite type</code></pre></div><p>七種類のテストについて、期待される結果との一致をassertによって確認した。</p><p>四種類の式について型が導出され、三種類の式について型の矛盾が検出された。</p><h2 id="nekojiro-jump-16">16. 実行結果を解析する</h2><p>今回の実験では、以下の結果が得られた。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>対象</th><th>推論結果</th></tr><tr><td>恒等関数</td><td>α → α</td></tr><tr><td>インクリメント関数</td><td>Int → Int</td></tr><tr><td>高階関数</td><td>(α → β) → (α → β)</td></tr><tr><td>真偽値への関数適用</td><td>Bool</td></tr><tr><td>整数と真偽値の加算</td><td>型エラー</td></tr><tr><td>異なる型を返す条件分岐</td><td>型エラー</td></tr><tr><td>自己適用</td><td>無限型として拒否</td></tr></tbody></table></div><p>特に重要なのは、今回の推論器が、対象となるプログラムの値を計算していないことである。</p><p>整数加算を実行していない。</p><p>条件分岐のどちらを実行するかも決定していない。</p><p>関数の本体を通常の意味で呼び出してもいない。</p><p>抽象構文木を解析し、型に関する制約を生成しているだけである。</p><p>それにもかかわらず、関数の引数と戻り値の関係を導出し、成立しない演算を検出できた。</p><p>この構造は、静的解析によってプログラムの性質を取得できる理由の一つである。</p><h2 id="nekojiro-jump-17">17. 高階関数の型がどのように導出されたのか</h2><p>今回の実験で使用した高階関数は、以下の構造を持つ。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>λf. λx. f(x)</code></pre></div><p>最初の関数はfを受け取る。</p><p>その戻り値は、xを受け取ってf(x)を実行する関数である。</p><p>型推論の開始時点では、fとxの型は不明である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>f : α
+
+x : β</code></pre></div><p>しかし、fはxを引数として呼び出されている。</p><p>したがって、fは関数型でなければならない。</p><p>戻り値の型をγとすれば、以下の制約が得られる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = β → γ</code></pre></div><p>内側の関数の型は以下となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>β → γ</code></pre></div><p>外側の関数は、βからγへの関数を受け取り、βからγへの関数を返す。</p><p>したがって、最終的な型は以下となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>(β → γ) → (β → γ)</code></pre></div><p>実行結果では、以下の形式で表示された。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>((t1 -&gt; t2) -&gt; (t1 -&gt; t2))</code></pre></div><p>型推論器は、関数がどのような値を計算するのかを知らない。</p><p>しかし、関数の入力と出力の構造的な関係を導出している。</p><h2 id="nekojiro-jump-18">18. 実行されない分岐も検査される</h2><p>今回の実験では、以下の式を拒否した。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>if True then 1 else False</code></pre></div><p>実際に実行すれば、条件はTrueであるため、結果は整数の1になる。</p><p>しかし、今回の型規則では、条件分岐の両方が同じ型であることを要求している。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>then : Int
+
+else : Bool</code></pre></div><p>この二つの型は一致しない。</p><p>したがって、式全体が型エラーとなる。</p><p>この結果は、型推論器が誤動作していることを意味しない。</p><p>今回定義した静的な型規則に従って判断している。</p><p>一方、到達不能な分岐を除外する解析や、条件によって型を絞り込む型システムを採用すれば、異なる判断が可能になる場合もある。</p><p>型検査によって拒否されたプログラムが、必ず実行時に問題を起こすとは限らない。</p><p>静的解析では、正しさを保証するために、実際には問題のないプログラムを拒否する場合もある。</p><p>これは、解析の健全性と完全性に関係する問題である。</p><h2 id="nekojiro-jump-19">19. 自己適用が拒否された理由</h2><p>今回、以下の関数について型推論を行った。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>λx. x(x)</code></pre></div><p>xの型をαとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x : α</code></pre></div><p>xを関数として呼び出しているため、xは関数型でなければならない。</p><p>さらに、その引数もxである。</p><p>戻り値の型をβとすると、以下の制約が発生する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α = α → β</code></pre></div><p>この制約を解決しようとすると、αの内部にα自身が含まれる。</p><p>今回のOccurs Checkは、この構造を検出した。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>self apply : rejected: infinite type</code></pre></div><p>自己適用そのものが、あらゆる言語において禁止されているわけではない。</p><p>動的型付け言語や、異なる型システムを採用する言語では、自己適用を表現できる場合がある。</p><p>今回の結果は、有限の単純型を使用するという設計から導かれたものである。</p><h2 id="nekojiro-jump-20">20. Hindley-Milner型推論との関係</h2><p>今回構築した推論器には、Hindley-Milner型推論で使用される技術と共通する部分が存在する。</p><ul><li><p>型変数の生成</p></li><li><p>型制約の生成</p></li><li><p>単一化</p></li><li><p>Occurs Check</p></li><li><p>関数型の再帰的な解析</p></li></ul><p>しかし、今回の実装は完全なHindley-Milner型推論器ではない。</p><p>特に、let多相を実現するための一般化（Generalization）と具体化（Instantiation）を実装していない。</p><p>例えば、以下のプログラムを考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>let id = λx. x in
+
+    (id(10), id(True))</code></pre></div><p>多相的な恒等関数では、最初の呼び出しにInt、二回目の呼び出しにBoolを使用できる。</p><p>これを形式的には、以下のような型スキームで表現できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>∀α. α → α</code></pre></div><p>呼び出しごとに量化された型変数を新しい型変数へ具体化することで、異なる型に対する利用が可能となる。</p><p>今回の推論器は、単相的な型制約の解決を中心としている。</p><p>恒等関数に型変数が残っていることだけで、完全なlet多相が実装されているとは判断できない。</p><h2 id="nekojiro-jump-21">21. 型安全性をどのように定義するのか</h2><p>型システムの正しさを研究する際には、ProgressとPreservationという二つの性質が重要となる。</p><p>Progressは、適切に型付けされた閉じた式が、すでに値になっているか、次の評価ステップへ進めるという性質である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Well-typed expression
+
+        ↓
+
+Value or next evaluation step</code></pre></div><p>Preservationは、式を一段階評価しても、その型が保存されるという性質である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>e : T
+
+e → e'
+
+ならば
+
+e' : T</code></pre></div><p>例えば、以下の式である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10 + 20 : Int</code></pre></div><p>評価後も整数型となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>30 : Int</code></pre></div><p>これらの性質を、適切に定義された評価規則と型規則について証明することで、型安全性を議論できる。</p><p>ただし、型安全性は、プログラムに一切の不具合が存在しないことを意味しない。</p><p>無限ループ、資源不足、外部システムの障害、仕様上の誤りなどは、型システムだけでは排除できない場合がある。</p><p>今回の推論器についても、七種類の実験によって動作を確認した段階であり、ProgressやPreservationを形式的に証明したわけではない。</p><h2 id="nekojiro-jump-22">22. 実行時に型を管理する方法</h2><p>ここまでは、実行前に型を解析する機構を研究した。</p><p>しかし、動的言語の実行環境では、実行中の値についても型を識別する必要がある。</p><p>そのための代表的な方法が、タグ付き値（Tagged Value）である。</p><p>概念的には、以下のような構造を使用できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>+-----------+----------------+
+| Type Tag  | Payload        |
++-----------+----------------+</code></pre></div><p>Type Tagには値の種類を記録する。</p><p>Payloadには実際の値や、別のメモリ領域への参照などを格納する。</p><p>例えば、独自の実行環境で以下の規則を定義する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Tag 0 : Integer
+
+Tag 1 : Boolean
+
+Tag 2 : Object Reference
+
+Tag 3 : Null</code></pre></div><p>この構造を利用すれば、実行環境は値の種類に応じて処理方法を選択できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>LOAD VALUE
+    |
+    v
+CHECK TAG
+    |
+    +-- Integer → Integer Operation
+    |
+    +-- Boolean → Boolean Operation
+    |
+    +-- Object  → Object Operation</code></pre></div><p>第42回で研究したJITコンパイラのガード条件にも、このような実行時型情報を利用できる。</p><h2 id="nekojiro-jump-23">23. ビット単位のタグ付き値</h2><p>タグとデータを別々の領域へ保存する代わりに、一つの機械語サイズの値へまとめる方法も存在する。</p><p>今回は説明用として、64ビットの値の下位2ビットをタグとして使用するモデルを考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>63                              2  1 0
++--------------------------------+----+
+|           Payload              | Tag|
++--------------------------------+----+</code></pre></div><p>以下のように定義する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>00 : Object Reference
+
+01 : Unsigned Integer
+
+10 : Boolean
+
+11 : Reserved</code></pre></div><p>整数のエンコードとデコードは、以下のように実装できる。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>MASK64 = (<span style="color: rgb(147, 64, 14);">1</span> &lt;&lt; <span style="color: rgb(147, 64, 14);">64</span>) - <span style="color: rgb(147, 64, 14);">1</span>
+TAG_MASK = 0b11
+INT_TAG = 0b01
+
+
+<span style="color: rgb(92, 42, 133);">def</span> encode_int(n):
+
+    <span style="color: rgb(92, 42, 133);">if</span> type(n) is <span style="color: rgb(92, 42, 133);">not</span> int:
+        <span style="color: rgb(92, 42, 133);">raise</span> TypeError(<span style="color: rgb(32, 99, 76);">"integer required"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">0</span> &lt;= n &lt; (<span style="color: rgb(147, 64, 14);">1</span> &lt;&lt; <span style="color: rgb(147, 64, 14);">62</span>):
+        <span style="color: rgb(92, 42, 133);">raise</span> OverflowError(<span style="color: rgb(32, 99, 76);">"payload overflow"</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> (n &lt;&lt; <span style="color: rgb(147, 64, 14);">2</span>) | INT_TAG
+
+
+<span style="color: rgb(92, 42, 133);">def</span> decode_int(word):
+
+    <span style="color: rgb(92, 42, 133);">if</span> type(word) is <span style="color: rgb(92, 42, 133);">not</span> int:
+        <span style="color: rgb(92, 42, 133);">raise</span> TypeError(<span style="color: rgb(32, 99, 76);">"word required"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> <span style="color: rgb(92, 42, 133);">not</span> <span style="color: rgb(147, 64, 14);">0</span> &lt;= word &lt;= MASK64:
+        <span style="color: rgb(92, 42, 133);">raise</span> OverflowError(<span style="color: rgb(32, 99, 76);">"invalid word"</span>)
+
+    <span style="color: rgb(92, 42, 133);">if</span> word &amp; TAG_MASK != INT_TAG:
+        <span style="color: rgb(92, 42, 133);">raise</span> TypeError(<span style="color: rgb(32, 99, 76);">"not an integer"</span>)
+
+    <span style="color: rgb(92, 42, 133);">return</span> word &gt;&gt; <span style="color: rgb(147, 64, 14);">2</span>
+
+
+value = encode_int(<span style="color: rgb(147, 64, 14);">42</span>)
+
+<span style="color: rgb(92, 42, 133);">print</span>(hex(value))
+<span style="color: rgb(92, 42, 133);">print</span>(decode_int(value))</code></pre></div><p>期待される出力は以下である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0xa9
+42</code></pre></div><p>42を2ビット左へ移動すると168となる。</p><p>下位2ビットへ整数タグ01を設定すると169となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>42 &lt;&lt; 2 = 168
+
+168 | 1 = 169
+
+169 = 0xA9</code></pre></div><p>このモデルでは、64ビットの値に型情報と整数値を同時に格納できる。</p><p>一方、タグに2ビットを使用しているため、整数の表現範囲は62ビットに制限される。</p><p>これは今回の説明用モデルであり、特定の言語処理系の内部仕様を再現したものではない。</p><h2 id="nekojiro-jump-24">24. ポインタタグ付けとアラインメント</h2><p>メモリアロケータが、オブジェクトを一定の境界へ整列して配置する場合、アドレスの下位ビットが常にゼロになることがある。</p><p>例えば、8バイト境界へ整列されたアドレスを考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>0x1000
+
+0x1008
+
+0x1010
+
+0x1018</code></pre></div><p>これらのアドレスでは、下位3ビットがゼロとなる。</p><p>この性質を利用して、通常は使用されない下位ビットへ追加情報を格納する方法が存在する。</p><p>これをポインタタグ付け（Pointer Tagging）と呼ぶ。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Original Pointer
+
+0x1000
+
+Tagged Representation
+
+0x1001</code></pre></div><p>ただし、タグを含む値を、そのまま通常のメモリアドレスとして使用してよいわけではない。</p><p>必要に応じてタグを除去し、元のアドレスを復元する。</p><p>この方式の成立条件には、アラインメント、CPUアーキテクチャ、OS、メモリアロケータの仕様などが関係する。</p><p>また、実行環境によってはポインタ認証やハードウェアによるメモリタグ管理など、追加の制約も存在する。</p><h2 id="nekojiro-jump-25">25. NaN Boxing</h2><p>動的言語の実行環境では、整数、浮動小数点数、真偽値、オブジェクト参照などを、共通のサイズで管理したい場合がある。</p><p>そのための表現技術の一つがNaN Boxingである。</p><p>IEEE 754の倍精度浮動小数点数は、64ビットで構成される。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>+------+------------+------------------+
+| Sign | Exponent   | Fraction         |
+| 1bit | 11bits     | 52bits           |
++------+------------+------------------+</code></pre></div><p>指数部のすべてのビットが1であり、仮数部がゼロでない場合、その値はNaNとして扱われる。</p><p>NaNには複数のビット表現が存在する。</p><p>NaN Boxingでは、その表現空間の一部を利用して、浮動小数点数以外の値を格納する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>64-bit Value
+     |
+     +-- Ordinary floating-point value
+     |
+     +-- Reserved NaN representation
+               |
+               +-- Integer
+               +-- Boolean
+               +-- Object Reference
+               +-- Other tagged values</code></pre></div><p>この方式によって、異なる種類の値を共通の64ビット表現で管理できる場合がある。</p><p>ただし、NaNの正規化、利用可能なポインタ幅、CPUの仕様などを考慮する必要がある。</p><p>すべてのNaN表現を自由に使用できるわけではない。</p><p>また、今回の型推論器にはNaN Boxingを実装していない。</p><p>ここでは、型情報と実際のメモリ表現がどのように接続されるのかを理解するための研究対象として扱っている。</p><h2 id="nekojiro-jump-26">26. BoxingとUnboxing</h2><p>実行環境によっては、整数などの基本的な値を、オブジェクトとして管理する場合がある。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Integer Value
+
+42</code></pre></div><p>これを、型情報や管理情報を持つオブジェクトとして表現する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Object
++------------------+
+| Type Information |
+| Management Data  |
+| Value = 42       |
++------------------+</code></pre></div><p>このような変換はBoxingと呼ばれることがある。</p><p>反対に、オブジェクトから基本的な値を取り出す処理をUnboxingと呼ぶ。</p><p>Boxingによって、異なる種類の値を共通のオブジェクト管理機構で扱いやすくなる。</p><p>一方、追加のメモリ割り当て、間接参照、キャッシュ効率の低下などが発生する場合もある。</p><p>JITコンパイラでは、実行時の型情報を利用して、不要なBoxingを削減できる場合がある。</p><p>例えば、整数だけを扱うことが確認できれば、CPUレジスタ上の整数として処理を継続する。</p><p>その値がオブジェクトとして必要になった時点で、Boxingを行う。</p><p>ここでも、型情報が実際の機械語やメモリ使用量に影響している。</p><h2 id="nekojiro-jump-27">27. 型情報とガベージコレクション</h2><p>第43回では、オブジェクトの参照関係から不要なメモリを判定する機構を構築した。</p><p>ガベージコレクターが正確に参照関係を解析するためには、どの値がオブジェクトへの参照なのかを識別する必要がある。</p><p>例えば、以下の二つの値を考える。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Value A = 0x0000000000001000
+
+Value B = 0x0000000000001000</code></pre></div><p>同じビット列であっても、Aは整数であり、Bはオブジェクトへの参照かもしれない。</p><p>正確なガベージコレクターでは、両者を区別するための情報が必要となる。</p><p>その情報は、以下のような場所に存在する場合がある。</p><ul><li><p>値に付与された型タグ</p></li><li><p>オブジェクトの型情報</p></li><li><p>フィールドのレイアウト情報</p></li><li><p>コンパイラが生成したスタックマップ</p></li><li><p>実行環境が管理するハンドル</p></li></ul><p>オブジェクトの型情報は、どのフィールドが参照を保持しているのかを判断するためにも利用できる。</p><p>型システムとメモリ管理機構は、別々の研究領域でありながら、実際の実行環境では相互に接続している。</p><h2 id="nekojiro-jump-28">28. 型消去</h2><p>ソースコードに記述された型情報が、すべて実行時まで保持されるとは限らない。</p><p>コンパイル時に型検査を行い、その後、一部の型情報を取り除く方式が存在する。</p><p>これを型消去（Type Erasure）と呼ぶ。</p><p>例えば、TypeScriptの以下のコードを考える。</p><div class="research-example-frame"><div class="research-example-label">TypeScript</div><pre><code><span style="color: rgb(92, 42, 133);">function</span> identity&lt;T&gt;(value: T): T {
+    <span style="color: rgb(92, 42, 133);">return</span> value;
+}</code></pre></div><p>JavaScriptへ変換すると、通常、型パラメータTは残らない。</p><div class="research-example-frame"><div class="research-example-label">JavaScript</div><pre><code><span style="color: rgb(92, 42, 133);">function</span> identity(value) {
+    <span style="color: rgb(92, 42, 133);">return</span> value;
+}</code></pre></div><p>TypeScriptの型システムは、主に実行前の解析に利用される。</p><p>変換後のJavaScriptが、TypeScriptの型規則を自動的に再検査するわけではない。</p><p>そのため、外部から取得したデータについては、別途実行時検証が必要になる場合がある。</p><p>型検査が存在することと、実行時に型情報が保持されていることは異なる。</p><h2 id="nekojiro-jump-29">29. ジェネリクスと単相化</h2><p>同じ処理を複数の型に対して利用する機構には、複数の実装方式が存在する。</p><p>例えば、Rustの以下の関数である。</p><div class="research-example-frame"><div class="research-example-label">Rust</div><pre><code><span style="color: rgb(92, 42, 133);">fn</span> identity&lt;T&gt;(value: T) -&gt; T {
+    value
+}</code></pre></div><p>整数と真偽値に対して使用する。</p><div class="research-example-frame"><div class="research-example-label">Rust</div><pre><code><span style="color: rgb(92, 42, 133);">let</span> a = identity(10_i32);
+<span style="color: rgb(92, 42, 133);">let</span> b = identity(<span style="color: rgb(92, 42, 133);">true</span>);</code></pre></div><p>コンパイラは、使用される具体的な型に応じたコードを生成できる。</p><p>この方式は単相化（Monomorphization）と呼ばれる。</p><p>概念的には、以下のような変換となる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Generic Function
+       |
+       +-- identity_i32
+       |
+       +-- identity_bool</code></pre></div><p>型ごとに異なる機械語を生成することで、具体的なデータ表現に応じた最適化が可能になる。</p><p>一方、生成されるコードの量が増加する場合がある。</p><div class="research-table-scroll research-example-table"><table><tbody><tr><th>方式</th><th>主な特徴</th></tr><tr><td>型消去</td><td>一部の型情報を取り除き、共通の実行表現を使用する</td></tr><tr><td>単相化</td><td>具体的な型に対応するコードを生成する</td></tr><tr><td>実行時型情報</td><td>実行中に型を識別するための情報を保持する</td></tr></tbody></table></div><p>実際の言語処理系では、これらを組み合わせる場合もある。</p><h2 id="nekojiro-jump-30">30. ソースコードのないプログラムから型を復元する</h2><p>第4回では、ソースコードが存在しないプログラムから、機械語を利用して処理構造を復元した。</p><p>コンパイルされたプログラムでは、ソースコードに存在した型情報の一部が失われている場合がある。</p><p>しかし、機械語に残された処理から、元の型に関する情報を推定できる場合がある。</p><p>例えば、以下のx86-64命令を考える。</p><div class="research-example-frame"><div class="research-example-label">Assembly</div><pre><code>mov eax, dword ptr [rdi]
+add eax, <span style="color: rgb(147, 64, 14);">1</span></code></pre></div><p>この命令列から、RDIが示す位置から4バイトの値を読み取り、整数加算を行っていることが分かる。</p><p>一方、以下の命令では異なる性質が観測される。</p><div class="research-example-frame"><div class="research-example-label">Assembly</div><pre><code>movss xmm0, dword ptr [rdi]
+addss xmm0, xmm1</code></pre></div><p>ADDSSは単精度浮動小数点数の加算命令である。</p><p>したがって、読み取られた値が単精度浮動小数点数として使用されていることを推定できる。</p><p>ただし、機械語上の使用方法から、元のソースコードの型を完全に復元できるとは限らない。</p><p>整数加算命令だけでは、符号付き整数なのか符号なし整数なのかを区別できない場合もある。</p><p>型の復元には、比較命令、条件分岐、関数呼び出し規約、メモリアクセス幅、データフローなど、複数の情報を組み合わせる必要がある。</p><p>今回研究した型制約の生成と単一化は、このような型復元技術にも接続できる。</p><h2 id="nekojiro-jump-31">31. 型の復元を制約問題として扱う</h2><p>以下の機械語を考える。</p><div class="research-example-frame"><div class="research-example-label">Assembly</div><pre><code>mov eax, dword ptr [rdi]
+add eax, <span style="color: rgb(147, 64, 14);">10</span>
+mov dword ptr [rsi], eax</code></pre></div><p>最初の段階では、読み取られる値の型をαとする。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Memory[RDI] : α</code></pre></div><p>4バイトの読み取りが行われているため、32ビットの値として使用されているという制約が得られる。</p><p>さらに、整数加算命令が使用されている。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>α : 32-bit integer-like value</code></pre></div><p>演算結果はRSIが示す位置へ書き込まれる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Memory[RSI] : α</code></pre></div><p>このように、各命令が要求する性質を制約として記録し、データフローに沿って伝播させる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Machine Instructions
+         |
+         v
+Constraint Generation
+         |
+         v
+Constraint Propagation
+         |
+         v
+Type Recovery</code></pre></div><p>ただし、今回構築した型推論器をそのまま機械語へ適用できるわけではない。</p><p>機械語を対象とする場合には、レジスタの部分更新、メモリエイリアス、ポインタ演算、型変換、制御フローの合流などを考慮する必要がある。</p><p>また、同一のメモリ領域が異なる意味で使用される場合もある。</p><p>それでも、未知の型を設定し、観測された操作から制約を生成するという基本構造は共通している。</p><h2 id="nekojiro-jump-32">32. 型と抽象解釈</h2><p>型情報は、プログラムが扱う具体的な値を抽象化した情報としても捉えられる。</p><p>例えば、以下の具体的な値である。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10
+
+20
+
+100
+
+-5</code></pre></div><p>これらをIntという共通の抽象的な分類へ対応させる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>{ ..., -5, 0, 10, 20, 100, ... }
+
+                 ↓
+
+                Int</code></pre></div><p>型だけでは、具体的な値がどの範囲に存在するのかは分からない。</p><p>しかし、より詳細な抽象領域を導入することで、追加の性質を表現できる。</p><p>例えば、整数の範囲を管理する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>x : Int
+
+0 ≤ x ≤ 100</code></pre></div><p>さらに、以下の演算を解析する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>y = x + 10</code></pre></div><p>数学的な整数演算を前提とすれば、以下の範囲を導出できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>10 ≤ y ≤ 110</code></pre></div><p>型情報と値域情報を組み合わせることで、オーバーフローや配列の境界条件などを解析する研究へ発展できる。</p><p>第6回のデータフロー解析、第20回の形式検証、第41回のコンパイラ研究が、ここで接続する。</p><h2 id="nekojiro-jump-33">33. 型システムを信頼境界として利用する</h2><p>型システムは、単なる整数や文字列の分類にとどまらない。</p><p>例えば、外部から取得した文字列と、検証済みの文字列を異なる型として表現できる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>UntrustedString
+
+ValidatedString</code></pre></div><p>検証処理の型を以下のように定義する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>validate :
+
+UntrustedString → Result&lt;ValidatedString, Error&gt;</code></pre></div><p>検証済みの値だけを受け取る処理を定義する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>process :
+
+ValidatedString → Output</code></pre></div><p>この構造では、未検証の文字列をそのままprocessへ渡すことを、型システムによって制限できる。</p><p>同様に、以下のような状態を型で表現する設計も考えられる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Disconnected
+
+Connected
+
+Authenticated
+
+Closed</code></pre></div><p>通信処理について、特定の状態でのみ許可される操作を定義できる。</p><p>このような設計はTypestateと関係している。</p><p>ただし、型を定義しただけで検証処理の正しさが保証されるわけではない。</p><p>検証済みの型を生成する経路が適切に制限され、実際の検証処理も正しく実装されている必要がある。</p><p>型システムは信頼境界を表現する手段であり、その境界の正しさを自動的に保証する万能の機構ではない。</p><h2 id="nekojiro-jump-34">34. 実践研究：型推論器を拡張する</h2><p>今回構築した推論器は、型システムを研究するための最小限の基盤である。</p><p>以下の拡張によって、より複雑な言語処理系へ発展させることができる。</p><h3>課題1：積型を追加する</h3><p>複数の値を組み合わせる型を導入する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Pair&lt;Int, Bool&gt;</code></pre></div><p>内部表現として、以下のようなデータ構造を追加する。</p><div class="research-example-frame"><div class="research-example-label">Python</div><pre><code>@dataclass(frozen=<span style="color: rgb(92, 42, 133);">True</span>)
+<span style="color: rgb(92, 42, 133);">class</span> Pair:
+
+    first: object
+
+    second: object</code></pre></div><p>単一化処理を拡張し、二つの要素の型を再帰的に比較する。</p><h3>課題2：let多相を実装する</h3><p>型スキームを表現する構造を追加する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>∀α. α → α</code></pre></div><p>型環境に含まれない自由型変数を一般化し、変数を参照するたびに具体化する。</p><p>以下のプログラムを受理できるか確認する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>let id = λx. x in
+
+    (id(10), id(True))</code></pre></div><h3>課題3：独立した評価器を構築する</h3><p>型推論器とは別に、式を実際に評価するインタープリターを構築する。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Abstract Syntax Tree
+         |
+         +-- Type Inference
+         |
+         +-- Evaluation</code></pre></div><p>型推論の結果と、評価によって得られた値の型を比較する。</p><h3>課題4：型推論器をファジングする</h3><p>ランダムな抽象構文木を生成し、型推論器へ入力する。</p><p>以下の性質を調査する。</p><ul><li><p>無限再帰が発生しないか</p></li><li><p>型変数の代入が循環しないか</p></li><li><p>不正な構文が適切に拒否されるか</p></li><li><p>受理された式の評価結果が推論された型と一致するか</p></li></ul><p>型エラーが発生すること自体は、不具合ではない。</p><p>型推論器が不正な式を受理したり、正常な解析を継続できなくなったりする条件を調査する。</p><h3>課題5：前回までの実行環境と接続する</h3><p>型推論によって得られた情報を、コード生成器とメモリ管理機構へ引き渡す。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Abstract Syntax Tree
+         |
+         v
+Type Inference
+         |
+         v
+Typed Intermediate Representation
+         |
+         +-- Code Generation
+         |
+         +-- Runtime Optimization
+         |
+         +-- Memory Management</code></pre></div><p>整数型に対しては整数演算命令を生成する。</p><p>浮動小数点型を追加した場合には、対応する浮動小数点演算命令を選択する。</p><p>オブジェクト型については、ガベージコレクターが利用できる参照情報を生成する。</p><p>型推論器を、独立した解析機構から、実行環境全体の情報基盤へ発展させることができる。</p><p>これらの拡張は追加研究課題であり、今回の実行検証には含めていない。</p><h2 id="nekojiro-jump-35">35. データの意味を復元するということ</h2><p>第40回では、命令を実行する仮想CPUを構築した。</p><p>第41回では、プログラムを機械語へ変換するコンパイラを構築した。</p><p>第42回では、実行中に取得した情報によって処理方法を変化させる機構を研究した。</p><p>第43回では、オブジェクトの生存条件を解析する自動メモリ管理機構を構築した。</p><p>今回の研究では、プログラムの構造から型に関する情報を導出する機構を構築した。</p><p>これらを接続すると、言語処理系が単に命令を実行するだけの機構ではないことが分かる。</p><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Source Code
+     |
+     v
+Syntax Analysis
+     |
+     v
+Type Inference
+     |
+     v
+Semantic Analysis
+     |
+     v
+Code Generation
+     |
+     v
+Execution Environment
+     |
+     +-- Runtime Optimization
+     |
+     +-- Memory Management</code></pre></div><p>それぞれの段階では、プログラムに関する異なる情報が生成され、利用される。</p><p>構文情報。</p><p>型情報。</p><p>制御フロー。</p><p>データ依存関係。</p><p>メモリ上の参照関係。</p><p>実行時のプロファイル。</p><p>これらの情報を利用することで、同じプログラムを異なる表現へ変換し、その性質を解析できる。</p><p>今回構築した型推論器は、プログラムを実行していないにもかかわらず、関数の入力と出力の関係を導出した。</p><p>さらに、成立しない演算や、今回の型システムでは表現できない構造を検出した。</p><p>プログラムの意味は、実行結果だけに存在するわけではない。</p><p>構文、演算規則、データの使用方法、制約関係の中にも存在している。</p><p>それらの情報を抽出し、機械的に処理できる構造へ変換する。</p><p>そして、元のプログラムについて新たな情報を導出する。</p><p>型システムを構築することは、プログラムの意味を解析するための機構を構築することでもある。</p><div><hr/></div><h2 id="nekojiro-jump-36">実験環境と検証範囲</h2><p>今回の主要実験は、以下の環境で実際に実行した。</p><ul><li><p>Linux</p></li><li><p>Python 3.13.5</p></li><li><p>dataclasses</p></li><li><p>itertools</p></li><li><p>Python標準ライブラリのみ使用</p></li><li><p>外部ライブラリ不要</p></li></ul><h3>実際に取得した出力</h3><div class="research-example-frame research-diagram-frame"><div class="research-example-label">text</div><pre><code>Linux 3.13.5
+identity : (t0 -&gt; t0)
+increment : (Int -&gt; Int)
+apply : ((t1 -&gt; t2) -&gt; (t1 -&gt; t2))
+call : Bool
+bad add : rejected: cannot unify Bool and Int
+bad branch : rejected: cannot unify Int and Bool
+self apply : rejected: infinite type</code></pre></div><h3>確認した性質</h3><ul><li><p>未知の型を型変数として表現できること</p></li><li><p>演算の成立条件から型を導出できること</p></li><li><p>関数型を再帰的に単一化できること</p></li><li><p>高階関数の型を導出できること</p></li><li><p>関数適用によって型変数を解決できること</p></li><li><p>異なる基本型の矛盾を検出できること</p></li><li><p>Occurs Checkによって無限型を拒否できること</p></li></ul><p>七種類のテストについて、期待される結果との一致をassertによって確認した。</p><h3>検証上の制約</h3><p>今回の実験では、型推論器を一つのPythonスクリプトとして実行した。</p><p>記事掲載用には、内部表現、型変数の解決、単一化、型推論、表示処理、テストコードを分離して説明している。</p><p>掲載時の整形後のコードについては、再結合した状態での再実行を行っていない。</p><p>また、今回の実装は完全なHindley-Milner型推論器ではない。</p><p>以下については、今回の実行検証に含めていない。</p><ul><li><p>let多相</p></li><li><p>型スキームの一般化と具体化</p></li><li><p>再帰型</p></li><li><p>部分型付け</p></li><li><p>依存型</p></li><li><p>独立した式評価器</p></li><li><p>タグ付き値の実行実験</p></li><li><p>NaN Boxingの実装</p></li><li><p>機械語からの自動型復元</p></li><li><p>任意の入力に対する型推論器の形式的な正しさの証明</p></li></ul><div><hr/></div><h2 id="nekojiro-jump-37">参考資料</h2><h3>Types and Programming Languages</h3><p>Benjamin C. Pierceによる型理論、ラムダ計算、型安全性、部分型付けなどに関する専門書。</p><p><a href="https://www.cis.upenn.edu/~bcpierce/tapl/">https://www.cis.upenn.edu/~bcpierce/tapl/</a></p><h3>Software Foundations — Programming Language Foundations</h3><p>型システム、操作的意味論、Progress、Preservationなどに関する形式的な研究資料。</p><p><a href="https://softwarefoundations.cis.upenn.edu/plf-current/index.html">https://softwarefoundations.cis.upenn.edu/plf-current/index.html</a></p><h3>Cornell University — Type Inference</h3><p>型推論と単一化アルゴリズムに関する教育資料。</p><p><a href="https://cs3110.github.io/textbook/chapters/interp/inference.html">https://cs3110.github.io/textbook/chapters/interp/inference.html</a></p><h3>Python — struct</h3><p>バイナリデータの解釈と変換に関する公式資料。</p><p><a href="https://docs.python.org/3/library/struct.html">https://docs.python.org/3/library/struct.html</a></p><h3>Python — dataclasses</h3><p>構造化されたデータ表現を定義するための公式資料。</p><p><a href="https://docs.python.org/3/library/dataclasses.html">https://docs.python.org/3/library/dataclasses.html</a></p><h3>Python — typing</h3><p>Pythonの型注釈と型情報に関する公式資料。</p><p><a href="https://docs.python.org/3/library/typing.html">https://docs.python.org/3/library/typing.html</a></p><h3>LLVM Language Reference Manual</h3><p>型付き中間表現、整数型、浮動小数点型、ポインタ型、命令の意味に関する技術仕様。</p><p><a href="https://llvm.org/docs/LangRef.html">https://llvm.org/docs/LangRef.html</a></p><h3>TypeScript Handbook</h3><p>静的型検査、型推論、ジェネリクスなどに関する公式資料。</p><p><a href="https://www.typescriptlang.org/docs/handbook/intro.html">https://www.typescriptlang.org/docs/handbook/intro.html</a></p><h3>Rust Compiler Development Guide — Monomorphization</h3><p>ジェネリクスの単相化とコード生成に関する技術資料。</p><p><a href="https://rustc-dev-guide.rust-lang.org/backend/monomorph.html">https://rustc-dev-guide.rust-lang.org/backend/monomorph.html</a></p><h3>Rust Reference — Type Layout</h3><p>型のサイズ、アラインメント、メモリ上の配置に関する公式資料。</p><p><a href="https://doc.rust-lang.org/reference/type-layout.html">https://doc.rust-lang.org/reference/type-layout.html</a></p><h3>V8 — Pointer Compression</h3><p>実行環境におけるタグ付き値とポインタ表現の最適化に関する技術資料。</p><p><a href="https://v8.dev/blog/pointer-compression">https://v8.dev/blog/pointer-compression</a></p><h3>Intel — Software Developer Manuals</h3><p>整数演算、浮動小数点演算、命令エンコーディングに関する技術仕様。</p><p><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html">https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html</a></p></article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
