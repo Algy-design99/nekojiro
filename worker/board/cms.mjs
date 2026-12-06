@@ -22,7 +22,12 @@ export function validate(input){
  const category=input.site==='board'?Number(input.category):String(input.category||'').trim();
  if(input.site==='board'&&(!Number.isSafeInteger(category)||category<0))throw Error('板を選んでください。');
  if(typeof category==='string'&&(!category||category.length>80))throw Error('カテゴリを選んでください。');
- return {site:input.site,id,title,body,category,category_name:String(input.category_name||category).slice(0,80),baseRevision:Number(input.baseRevision||0)};
+ const data={site:input.site,id,title,body,category,category_name:String(input.category_name||category).slice(0,80),baseRevision:Number(input.baseRevision||0)};
+ if(input.site==='board'&&input.tags!==undefined){
+  if(!Array.isArray(input.tags)||input.tags.some(tag=>typeof tag!=='string'||tag.length>100||/[\u0000-\u001f\u007f]/.test(tag))||input.tags.length>100)throw Error('タグの形式を確認してください。');
+  data.tags=[...new Set(input.tags.map(tag=>tag.trim()).filter(Boolean))];
+ }
+ return data;
 }
 const ALLOWED=new Set('p br div span section article header footer h1 h2 h3 h4 h5 h6 ul ol li dl dt dd strong em b i u s strike sup sub small mark code pre blockquote a img figure figcaption table thead tbody tfoot tr th td caption hr details summary time'.split(' '));
 export function sanitizeElement(el){
@@ -125,7 +130,7 @@ export class ContentAdmin {
    }
    if(path==='/draft'&&request.method==='PUT'){
     const doc=validate(await inputJSON(request));const prefix='draft-meta:'+doc.site+':'+doc.id;const old=await this.ctx.storage.get(prefix);const remote=old?null:await this.github.read('content/'+doc.site+'/'+doc.id+'.json');const existing=old||remote;const expected=existing?.revision||0;if(doc.baseRevision!==expected)return json({error:'別の更新があります。記事を開き直してください。'},409);
-    const chunks=[];for(let i=0;i<doc.body.length;i+=12000)chunks.push(doc.body.slice(i,i+12000));const {body,baseRevision,...fields}=doc;const preserved=Object.fromEntries(['comments','legacyDate','order'].filter(k=>k in (existing||{})).map(k=>[k,existing[k]]));const meta={...preserved,...fields,status:'draft',createdAt:existing?existing.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),revision:expected+1,chunks:chunks.length,wasPublished:old?.wasPublished||remote?.status==='published'||false};
+    const chunks=[];for(let i=0;i<doc.body.length;i+=12000)chunks.push(doc.body.slice(i,i+12000));const {body,baseRevision,...fields}=doc;const preserved=Object.fromEntries(['comments','legacyDate','order','tags'].filter(k=>k in (existing||{})).map(k=>[k,existing[k]]));const meta={...preserved,...fields,status:'draft',createdAt:existing?existing.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),revision:expected+1,chunks:chunks.length,wasPublished:old?.wasPublished||remote?.status==='published'||false};
     await this.ctx.storage.transaction(async storage=>{const latest=await storage.get(prefix);if((latest?.revision||remote?.revision||0)!==expected)throw Error('別の更新があります。記事を開き直してください。');for(let i=0;i<chunks.length;i++)await storage.put('draft-body:'+doc.site+':'+doc.id+':'+i,chunks[i]);await storage.put(prefix,meta);});return json(meta);
    }
    if(path==='/publish'&&request.method==='POST'){
