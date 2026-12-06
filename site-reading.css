@@ -27,6 +27,7 @@
 [data-neko-layout="dashboard"] :is(.controls,.desk-tools,.tabs) :is(button,select) { min-height: 2.5rem; }
 [data-neko-layout="music"] :is(.back,.list-actions button) { min-height: 2.75rem; }
 [data-neko-layout="music"] .back { display: inline-flex; align-items: center; font-size: .875rem; }
+[data-neko-layout="board"] { --neko-sans: "MS PGothic", "ＭＳ Ｐゴシック", Meiryo, sans-serif; }
 [data-neko-layout="board"] :is(.neko-entry-title,.thread-index-title,.thread-row) { font-family: var(--neko-sans); }
 [data-neko-layout="board"] .thread-row a { line-height: 1.6; overflow-wrap: anywhere; }
 [data-neko-layout="kuronuma"] :is(.copy,.lead,.paper,.records) { font-family: var(--neko-sans); line-height: 1.85; }
