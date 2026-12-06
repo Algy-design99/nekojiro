@@ -1,0 +1,7 @@
+{
+  "name": "nekojiro-board-worker",
+  "private": true,
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
+}

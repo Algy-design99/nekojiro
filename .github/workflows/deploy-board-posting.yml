@@ -29,6 +29,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Worker dependencies
+        working-directory: worker/board
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Prepare private console assets
         run: python worker/board/build-console.py
       - name: Deploy separate posting Worker

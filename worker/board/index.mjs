@@ -1,11 +1,14 @@
 import {ContentAdmin} from './cms.mjs';
 import {consoleResponse} from './console.mjs';
+import {studioNewsResponse, scheduleStudioNews} from './studio-news.mjs';
 export {ContentAdmin};
+export {StudioNews} from './studio-news.mjs';
 const ORIGIN='https://algy-design99.github.io';
 const headers={'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store','Vary':'Origin'};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 export default {async fetch(request,env){
  const url=new URL(request.url),match=url.pathname.match(/^\/api\/threads\/(\d+)$/);
+ if(url.pathname==='/api/studio-news')return studioNewsResponse(request,env);
  if(url.pathname==='/console'||url.pathname.startsWith('/console/'))return consoleResponse(request,env);
  if(url.pathname.startsWith('/api/admin')||url.pathname.startsWith('/api/content/'))return env.ADMIN.get(env.ADMIN.idFromName('content-admin-v1')).fetch(request);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
@@ -19,7 +22,7 @@ export default {async fetch(request,env){
   if(Number(request.headers.get('Content-Length'))>20000)return reply({error:'本文が長すぎます'},413);
  }
  const id=env.BOARD.idFromName('nekojiro-board-v1');return env.BOARD.get(id).fetch(request);
-}};
+}, async scheduled(event,env){await scheduleStudioNews(event,env);}};
 
 export class BoardRoom {
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.ready=ctx.blockConcurrencyWhile(async()=>{let salt=await ctx.storage.get('salt');if(!salt){salt=crypto.randomUUID();await ctx.storage.put('salt',salt);}this.salt=salt;});}
