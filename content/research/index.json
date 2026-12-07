@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16130364",
+    "title": "【第68回】プログラムはなぜ委譲した作業の完了を追跡できるのか ―― Dijkstra–Scholten分散終端検出",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-07T16:16:09.048Z",
+    "updatedAt": "2026-12-07T16:16:16.063Z",
+    "revision": 2,
+    "publishedAt": "2026-12-07T16:16:16.127Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16130334",
     "title": "【第67回】プログラムはなぜ分散システム全体の処理終了を判定できるのか ―― 分散終端検出と安定性述語",
     "category": "テクノロジー",
