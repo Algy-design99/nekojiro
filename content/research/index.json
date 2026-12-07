@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16130392",
+    "title": "【第69回】プログラムはなぜ通信が途絶えても障害を断定できないのか ―― 非同期分散システムと障害検出器",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-07T16:22:49.958Z",
+    "updatedAt": "2026-12-07T16:22:56.314Z",
+    "revision": 2,
+    "publishedAt": "2026-12-07T16:22:56.381Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16130364",
     "title": "【第68回】プログラムはなぜ委譲した作業の完了を追跡できるのか ―― Dijkstra–Scholten分散終端検出",
     "category": "テクノロジー",
