@@ -1,15 +1,27 @@
 [
   {
     "site": "research",
+    "id": "1796393687000",
+    "title": "【第7回】同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-04T14:14:47.000Z",
+    "updatedAt": "2026-12-07T19:49:28.984Z",
+    "revision": 4,
+    "publishedAt": "2026-12-07T19:49:29.131Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16131199",
     "title": "【第73回】分散したレジスターはなぜ一つの値として振る舞えるのか ―― 線形化可能性と履歴検査",
     "category": "テクノロジー",
     "category_name": "テクノロジー",
     "status": "published",
     "createdAt": "2026-12-07T18:44:20.161Z",
-    "updatedAt": "2026-12-07T18:44:28.276Z",
-    "revision": 2,
-    "publishedAt": "2026-12-07T18:44:28.340Z"
+    "updatedAt": "2026-12-07T19:41:12.911Z",
+    "revision": 6,
+    "publishedAt": "2026-12-07T19:41:13.039Z"
   },
   {
     "site": "research",
@@ -789,18 +801,6 @@
     "createdAt": "2026-12-04T14:35:17.000Z",
     "updatedAt": "2026-12-04T17:38:37.530Z",
     "publishedAt": "2026-12-04T14:35:17.000Z",
-    "revision": 2
-  },
-  {
-    "site": "research",
-    "id": "1796393687000",
-    "title": "【第7回】同じプログラムが異なる結果を返すのはなぜか ―― 実行順序と時間的依存関係から内部状態を解析する",
-    "category": "テクノロジー",
-    "category_name": "テクノロジー",
-    "status": "published",
-    "createdAt": "2026-12-04T14:14:47.000Z",
-    "updatedAt": "2026-12-04T17:38:37.530Z",
-    "publishedAt": "2026-12-04T14:14:47.000Z",
     "revision": 2
   },
   {
