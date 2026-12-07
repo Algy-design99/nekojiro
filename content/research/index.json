@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16129015",
+    "title": "【第64回】プログラムはなぜ競合を発見した位置まで戻って検証できるのか ―― バックトラック集合とHappens-before解析",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-07T13:58:31.505Z",
+    "updatedAt": "2026-12-07T13:58:39.663Z",
+    "revision": 2,
+    "publishedAt": "2026-12-07T13:58:39.929Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16128932",
     "title": "【第63回】プログラムはなぜ実行中に必要な検証順序を発見できるのか ―― 動的部分順序削減と依存関係解析",
     "category": "テクノロジー",
