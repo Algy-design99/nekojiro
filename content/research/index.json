@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16129172",
+    "title": "【第65回】プログラムはなぜ時計を使わずに出来事の前後関係を判断できるのか ―― ベクトルクロックと因果関係解析",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
+    "createdAt": "2026-12-07T14:05:33.894Z",
+    "updatedAt": "2026-12-07T14:05:45.040Z",
+    "revision": 2,
+    "publishedAt": "2026-12-07T14:05:45.104Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16129015",
     "title": "【第64回】プログラムはなぜ競合を発見した位置まで戻って検証できるのか ―― バックトラック集合とHappens-before解析",
     "category": "テクノロジー",
