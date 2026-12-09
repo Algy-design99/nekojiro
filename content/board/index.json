@@ -1,48 +1,6 @@
 [
   {
     "tags": [
-      "怪異",
-      "玄関",
-      "鍵",
-      "黒沼幻司",
-      "猫じろう",
-      "管理人",
-      "過去ログ"
-    ],
-    "site": "board",
-    "id": "1796854478323",
-    "title": "夜中に玄関で鍵の音がするんだが",
-    "category": 36,
-    "category_name": "オカルト板",
-    "status": "published",
-    "createdAt": "2026-12-09T22:14:41.247Z",
-    "updatedAt": "2026-12-09T22:15:39.768Z",
-    "revision": 3,
-    "publishedAt": "2026-12-09T22:15:39.845Z"
-  },
-  {
-    "tags": [
-      "Windows",
-      "IIS",
-      "IIS2Bleed",
-      "ASP.NET",
-      "脆弱性",
-      "Microsoft",
-      "セキュリティ"
-    ],
-    "site": "board",
-    "id": "1796853674350",
-    "title": "【Windows】IIS2Bleedの脆弱性を修正　認証なしで秘密情報が漏洩する恐れ",
-    "category": 18,
-    "category_name": "ニュース速報",
-    "status": "published",
-    "createdAt": "2026-12-09T22:01:17.663Z",
-    "updatedAt": "2026-12-09T22:01:29.865Z",
-    "revision": 2,
-    "publishedAt": "2026-12-09T22:01:29.945Z"
-  },
-  {
-    "tags": [
       "トランプ",
       "FRB",
       "FOMC",

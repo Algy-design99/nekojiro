@@ -78,7 +78,7 @@
     {
       "id": 18,
       "name": "ニュース速報",
-      "count": 83
+      "count": 82
     },
     {
       "id": 19,
@@ -168,7 +168,7 @@
     {
       "id": 36,
       "name": "オカルト板",
-      "count": 13
+      "count": 12
     },
     {
       "id": 37,
@@ -1357,24 +1357,6 @@
     }
   ],
   "threads": [
-    {
-      "id": 1796854478323,
-      "title": "夜中に玄関で鍵の音がするんだが",
-      "category": 36,
-      "category_name": "オカルト板",
-      "date": "12/09",
-      "contentPath": "content/board/1796854478323.json",
-      "responses": 192
-    },
-    {
-      "id": 1796853674350,
-      "title": "【Windows】IIS2Bleedの脆弱性を修正　認証なしで秘密情報が漏洩する恐れ",
-      "category": 18,
-      "category_name": "ニュース速報",
-      "date": "12/09",
-      "contentPath": "content/board/1796853674350.json",
-      "responses": 115
-    },
     {
       "id": 1796842611255,
       "title": "【米国】トランプ大統領、FRB理事らにメールで利下げ要求　金融政策会合を前に",
