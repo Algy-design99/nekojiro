@@ -1,70 +1,42 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掲示板のスレ作成、毎回の手作業をなくしたい ―― ツールの「前回分が残る」問題を直した｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">その他</div><header class="reading-header"><time datetime="2026-12-09T21:50:54.302Z">2026/12/09</time><h1 itemprop="headline">掲示板のスレ作成、毎回の手作業をなくしたい ―― ツールの「前回分が残る」問題を直した</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><div id="nekojiro-toc" class="research-toc"><div class="nekojiro-toc-title">目次</div><ol><li class="toc-h2"><a href="#section-25ff1215-b52" rel="noopener noreferrer">1．普段、どこで何をしているのか</a></li><li class="toc-h2"><a href="#section-4855f83a-70e" rel="noopener noreferrer">2．ニュース原稿を貼ったのに、前の設定が残った</a></li><li class="toc-h2"><a href="#section-e67ed767-003" rel="noopener noreferrer">3．スタジオの操作を動画で見る</a></li><li class="toc-h2"><a href="#section-613b7f3b-001" rel="noopener noreferrer">4．再現用の実装で、採用の条件を確かめる</a></li><li class="toc-h2"><a href="#section-b485bfd0-1f7" rel="noopener noreferrer">5．板と本文が食い違うのをどう防ぐか</a></li><li class="toc-h2"><a href="#section-3c84fe1e-404" rel="noopener noreferrer">6．検査・切り替え・復元を実装する</a></li><li class="toc-h2"><a href="#section-6de840d3-5c0" rel="noopener noreferrer">7．三つの挙動を確かめた</a></li><li class="toc-h2"><a href="#section-8efb85c9-025" rel="noopener noreferrer">8．今回確かめた範囲</a></li></ol></div><article class="research-lb-parity">
-  
-  
-  <p>ふだんのスレ作りから話を始め、ニュース原稿が途中で止まった場面をたどる。スタジオの操作をスクショと動画で見たあと、原稿の検査と復元をコードで確かめる。</p>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掲示板のスレ作成、毎回の手作業をなくしたい ―― ツールの「前回分が残る」問題を直した｜猫じろう調査室</title><link rel="stylesheet" href="../reading.css?v=8cc8a5ea81ce"><script defer data-site="article" src="https://algy-design99.github.io/nekojiro/site-income.js?v=1"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script></head><body class="page-article"><header class="site-head"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><nav aria-label="サイト内メニュー"><a href="../">トップ</a><a href="../#themes">調査テーマ</a><a href="../#about">調査室について</a><a href="../#latest">記事を探す</a></nav></div></header><section class="hero"><div class="hero-copy"><span class="eyebrow">THE RESEARCH ARCHIVE</span><div class="hero-title">知れば、世界は<br>もっとおもしろい。</div></div></section><main class="reading-page wrap"><div class="breadcrumb"><a href="../">トップ</a> / <a href="../#latest">調査記録</a></div><div class="reading-layout"><article class="reading-sheet" itemscope="" itemtype="http://schema.org/BlogPosting"><div class="reading-label">その他</div><header class="reading-header"><time datetime="2026-12-09T21:57:57.876Z">2026/12/09</time><h1 itemprop="headline">掲示板のスレ作成、毎回の手作業をなくしたい ―― ツールの「前回分が残る」問題を直した</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody"><details class="research-toc" open=""><summary>目次</summary><ol><li class="toc-h2"><a href="#section-7da2374b-6a7" rel="noopener noreferrer">1．貼り付けただけでは、下書きを入れ替えられない</a></li><li class="toc-h2"><a href="#section-ff471bc1-b4d" rel="noopener noreferrer">2．板と本文が食い違うのをどう防ぐか</a></li><li class="toc-h2"><a href="#section-85c2c01e-f79" rel="noopener noreferrer">3．検査・切り替え・復元を実装する</a></li><li class="toc-h2"><a href="#section-da83276d-3f8" rel="noopener noreferrer">4．三つの挙動を確かめた</a></li><li class="toc-h2"><a href="#section-d9a8e505-d79" rel="noopener noreferrer">5．今回確かめた範囲</a></li></ol></details><div><p></p><div><a target="_blank" title="猫じろう_原稿取り込み解説_表紙案" href="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/9/5/95bb5ecf.png" rel="noopener noreferrer"><img class="pict" alt="猫じろう_原稿取り込み解説_表紙案" height="320" width="480" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/9/5/95bb5ecf-s.png"></a></div><br>ニュースのスレを作ろうとして原稿を貼る。ところが、スタジオには前に選んだ「オカルト」が残っている。新しい原稿を優先したい。でも、貼り付けたデータに板の情報がなければ、何を根拠に切り替えればいいのだろう。<p></p>
+  <p>この作業中に起きた問題を出発点に、二つの原稿を持つ小さな編集画面を作った。どの時点で板と本文が変わるのか、取り込みに失敗したときに何が残るのかを、実際に動かして確かめた。</p>
   <strong>目次</strong><ol>
-    <li><a href="#workflow" rel="noopener noreferrer">普段、どこで何をしているのか</a></li>
-    <li><a href="#trouble" rel="noopener noreferrer">ニュース原稿を貼ったのに、前の設定が残った</a></li>
-    <li><a href="#operation" rel="noopener noreferrer">スタジオの操作を動画で見る</a></li>
-    <li><a href="#problem" rel="noopener noreferrer">再現用の実装で、採用の条件を確かめる</a></li>
-    <li><a href="#order" rel="noopener noreferrer">板と本文が食い違うのをどう防ぐか</a></li>
-    <li><a href="#implementation" rel="noopener noreferrer">検査・切り替え・復元を実装する</a></li>
-    <li><a href="#test" rel="noopener noreferrer">三つの挙動を確かめた</a></li>
-    <li><a href="#scope" rel="noopener noreferrer">今回確かめた範囲</a></li>
+    <li><a href="#neko-draft-problem" rel="noopener noreferrer">貼り付けただけでは、下書きを入れ替えられない</a></li>
+    <li><a href="#neko-draft-order" rel="noopener noreferrer">板と本文が食い違うのをどう防ぐか</a></li>
+    <li><a href="#neko-draft-implementation" rel="noopener noreferrer">検査・切り替え・復元を実装する</a></li>
+    <li><a href="#neko-draft-test" rel="noopener noreferrer">三つの挙動を確かめた</a></li>
+    <li><a href="#neko-draft-scope" rel="noopener noreferrer">今回確かめた範囲</a></li>
   </ol>
-  <section id="workflow">
-  <h2 id="section-25ff1215-b52">1．普段、どこで何をしているのか</h2>
-  <p>猫じろう掲示板では、<a href="https://jig0u.fc2.net/" rel="noopener noreferrer">FC2版</a>と<a href="https://algy-design99.github.io/nekojiro/board/" rel="noopener noreferrer">GitHub版</a>にスレを載せている。完成したスレは、掲示板ではこう表示される。</p>
-  <figure class="shot"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/7/77c540bf.png" alt="猫じろう掲示板のニュース速報板に載ったスレの表示例。スレのタイトルと、1番目から7番目までの書き込みが並んでいる。"><figcaption>実画面　掲示板に載ったスレの例。この記事の検証用原稿とは別のスレで、後の操作例とは対応しない。</figcaption></figure>
-  <p>このスレを「スレ作成スタジオ」で準備している。まず題材を入力して、ChatGPTに渡す制作指示を作る。</p>
-  <figure class="shot"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/2/721f430b.png" alt="スレ作成スタジオの題材欄と制作指示をコピーするボタン"><figcaption>実画面①　題材を選び、ChatGPTに渡す指示をコピーする。表示は記事用の架空例。</figcaption></figure>
-  <p>ChatGPTから返った完成原稿をスタジオへ貼り付け、「検査・HTML生成」を押す。ここで内容を検査し、投稿先に渡すHTMLを用意する。</p>
-  <figure class="shot"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/2/5/25f64ecc.png" alt="スレ作成スタジオの完成原稿の貼り付け欄と検査ボタン"><figcaption>実画面②　完成原稿を貼る場所。画面は前のオカルト板の原稿を取り込んだ状態。</figcaption></figure>
-</section>
-<section id="trouble">
-  <h2 id="section-4855f83a-70e">2．ニュース原稿を貼ったのに、前の設定が残った</h2>
-  <p>今回はニュース速報のスレを作ろうとして、返ってきた原稿を同じ欄へ貼った。ところが前に使った「オカルト」の設定が残っていて、ニュースのスレを生成するところで止まった。</p>
-  <p>そこで考えた。新しい原稿を優先できれば、毎回板を手で選び直さずに済む。ただ、板が空欄の原稿まで採用すると、書きかけの下書きを失うかもしれない。<strong>いつ新しい原稿を採用し、そのとき前の下書きをどう残せばいいのか。</strong></p>
-</section>
-<section id="operation">
-  <h2 id="section-e67ed767-003">3．スタジオの操作を動画で見る</h2>
-  <p>記事用の架空原稿を使い、スタジオ v3.9 を動かした。板が空欄の原稿は検査で止まり、HTMLの出力欄がいったん閉じる。板を指定した原稿はニュース速報として取り込める。「前の原稿に戻す」を押すと、オカルト板の原稿が戻る。</p>
-  <figure class="shot">
-    <a href="https://youtu.be/e5YKXjclFOY" rel="noopener noreferrer">動画を再生できない場合はYouTubeで見る</a><p>再生できない場合: <a href="https://youtu.be/e5YKXjclFOY" rel="noopener noreferrer">https://youtu.be/e5YKXjclFOY</a></p>
-    <figcaption>約20秒・音付き。題材入力、原稿の貼り付け、検査、切り替え、復元を収録。</figcaption>
-  </figure>
-</section>
-<section id="problem">
-    <h2 id="section-613b7f3b-001">4．再現用の実装で、採用の条件を確かめる</h2>
-    <p>ここからは切り替えの順番を検証するために作った小さな実装を使う。この実装では、不足があれば前の下書きを表示したままにする。</p>
+  <section id="neko-draft-problem">
+    <h2 id="section-7da2374b-6a7">1．貼り付けただけでは、下書きを入れ替えられない</h2>
     <p>貼ったニュース原稿に板の指定がない場合、いま開いている板をそのまま使えば「オカルト」に入ってしまう。一方、貼り付けた時点で前の下書きを上書きすると、入力が不完全でも書きかけの本文を失う。そこで、貼った原稿は候補として別に持ち、足りない項目を知らせる。</p>
-    <figure class="shot">
-  <img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/b/7b8430c6.png" alt="左は板が空欄のニュース原稿。右にはオカルトの下書きが残り、下部に警告が表示されている。">
+    <figure>
+  <img alt="左は板が空欄のニュース原稿。右にはオカルトの下書きが残り、下部に警告が表示されている。" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/a/3/a334be3a.png" height="390" width="920">
   <figcaption>図1　再現画面。板の指定が空欄だったため取り込みを保留した。右の下書きはタイトル・板・タグ・本文のすべてが元のまま。</figcaption>
 </figure>
   </section>
-  <section id="order">
-    <h2 id="section-b485bfd0-1f7">5．板と本文が食い違うのをどう防ぐか</h2>
+  <section id="neko-draft-order">
+    <h2 id="section-ff471bc1-b4d">2．板と本文が食い違うのをどう防ぐか</h2>
     <p>タイトル、板、タグ、本文を一つの原稿として扱う。検査中に作業中の原稿を部分更新せず、採用できた時点で原稿全体を入れ替える。そうすれば、本文だけニュースに変わって板がオカルトのまま、という組み合わせを作らずに済む。</p>
-    <figure class="diagram">
+    <figure>
       <p><strong>正常</strong>　貼り付け → 必須項目を検査 → 作業中の原稿を退避 → 新しい原稿に切り替え</p>
       <p><strong>不足</strong>　貼り付け → 不足項目を表示 → 作業中の原稿を保持</p>
     </figure>
-    <div class="table-wrap"><div class="research-table-scroll"><table style="width: 100%; border-collapse: collapse; text-align: left;">
-      <thead><tr><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top; background-color: rgb(234, 242, 236);">操作</th><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top; background-color: rgb(234, 242, 236);">作業中の原稿</th><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top; background-color: rgb(234, 242, 236);">復元できる原稿</th></tr></thead>
-      <tbody><tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">板が空欄の原稿を取り込む</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">オカルトの下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">なし</td></tr>
-      <tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">板を指定して取り込む</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">ニュース速報の下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">オカルトの下書き</td></tr>
-      <tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">前の下書きに戻す</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">オカルトの下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); vertical-align: top;">なし</td></tr></tbody>
-    </table></div></div>
-    <figure class="shot">
-  <img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/c/6/c62d9dee.png" alt="左右ともニュース速報の原稿。前の下書きに戻すボタンが利用できる。">
+    <div><div class="research-table-scroll"><table style="width:100%;border-collapse:collapse;text-align:left">
+      <thead><tr><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); background-color: rgb(234, 242, 236);">操作</th><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); background-color: rgb(234, 242, 236);">作業中の原稿</th><th scope="col" style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221); background-color: rgb(234, 242, 236);">復元できる原稿</th></tr></thead>
+      <tbody><tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">板が空欄の原稿を取り込む</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">オカルトの下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">なし</td></tr>
+      <tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">板を指定して取り込む</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">ニュース速報の下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">オカルトの下書き</td></tr>
+      <tr><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">前の下書きに戻す</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">オカルトの下書き</td><td style="padding: 9px 12px; border-width: 1px; border-style: solid; border-color: rgb(219, 227, 221);">なし</td></tr>
+    </tbody></table></div></div>
+    <figure>
+  <img alt="左右ともニュース速報の原稿。前の下書きに戻すボタンが利用できる。" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/d/0/d091a41c.png" height="390" width="920">
   <figcaption>図2　再現画面。板を指定して検査を通すと、右の作業中の原稿全体がニュース速報に切り替わる。</figcaption>
 </figure>
   </section>
-  <section id="implementation">
-    <h2 id="section-3c84fe1e-404">6．検査・切り替え・復元を実装する</h2>
+  <section id="neko-draft-implementation">
+    <h2 id="section-85c2c01e-f79">3．検査・切り替え・復元を実装する</h2>
     <p>検査で不足が見つかったら、その場で処理を返す。通過したときだけ前の原稿を退避する。復元は直前の一件を戻した時点で使い切る。次のコードを再現画面と自動検査の両方で使った。</p>
-    <pre style="overflow: auto; border-radius: 9px; background-color: rgb(23, 42, 36); color: rgb(237, 246, 237); padding: 14px 16px; font-style: normal; font-weight: normal; font-size: 13px; line-height: 1.65; font-family: Consolas, monospace; tab-size: 2; white-space: pre !important;"><code>function createEditor(initial) {
+    <pre style="white-space: pre; overflow-x: auto; border-radius: 9px; background-color: rgb(23, 42, 36); color: rgb(237, 246, 237); padding: 14px 16px; font-style: normal; font-weight: normal; font-size: 13px; line-height: 1.65; font-family: Consolas, monospace; border-width: 1px; border-style: solid; border-color: rgb(23, 55, 46);"><code>function createEditor(initial) {
   const copy = draft =&gt; ({ ...draft, tags: [...draft.tags] });
   let current = copy(initial);
   let previous = null;
@@ -93,21 +65,21 @@
   };
 }</code></pre>
   </section>
-  <section id="test">
-    <h2 id="section-6de840d3-5c0">7．三つの挙動を確かめた</h2>
+  <section id="neko-draft-test">
+    <h2 id="section-da83276d-3f8">4．三つの挙動を確かめた</h2>
     <p>WindowsのNode.js v24.22.3 で、操作のあとにタイトル・板・タグ・本文と復元可否を照合した。Edgeでも同じ操作を行い、画面に表示された値が期待どおりであることを確認した。以下はNode.jsの出力。</p>
-    <pre class="log" style="overflow: auto; border-radius: 9px; padding: 14px 16px; font-style: normal; font-weight: normal; font-size: 13px; line-height: 1.65; font-family: Consolas, monospace; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; background-color: rgb(233, 240, 233); color: rgb(35, 61, 49); border-width: 1px; border-style: solid; border-color: rgb(199, 215, 201);"><code>{"current":{"title":"深夜の公園で見た光","board":"オカルト","tags":["目撃談","公園"],"body":"夜の散歩中、池の近くに小さな光が見えた。"},"canRestore":false}
+    <pre style="white-space: pre-wrap; overflow-wrap: anywhere; background-color: rgb(233, 240, 233); color: rgb(35, 61, 49); border-width: 1px; border-style: solid; border-color: rgb(199, 215, 201); border-radius: 9px; padding: 14px 16px;"><code>{"current":{"title":"深夜の公園で見た光","board":"オカルト","tags":["目撃談","公園"],"body":"夜の散歩中、池の近くに小さな光が見えた。"},"canRestore":false}
 {"current":{"title":"駅前広場の工事が始まる","board":"ニュース速報","tags":["地域","交通"],"body":"駅前広場の工事が始まり、通行経路が変わる。"},"canRestore":true}
 {"current":{"title":"深夜の公園で見た光","board":"オカルト","tags":["目撃談","公園"],"body":"夜の散歩中、池の近くに小さな光が見えた。"},"canRestore":false}
 3件の検査に合格。復元枠を使い切った後の再操作も拒否。</code></pre>
-    <figure class="shot">
-  <img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/0/d/0dbbd944.png" alt="左はニュース速報の候補のまま。右にはタイトル、板、タグ、本文が元のオカルトの下書きに戻っている。">
+    <figure>
+  <img alt="左はニュース速報の候補のまま。右にはタイトル、板、タグ、本文が元のオカルトの下書きに戻っている。" src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/4/c/4cd6a99b.png" height="390" width="920">
   <figcaption>図3　再現画面。左の候補はニュース原稿のまま。右の作業中の下書きだけが、板・タグ・本文ごとオカルトに戻る。</figcaption>
 </figure>
   </section>
-  <section id="scope">
-    <h2 id="section-8efb85c9-025">8．今回確かめた範囲</h2>
+  <section id="neko-draft-scope">
+    <h2 id="section-d9a8e505-d79">5．今回確かめた範囲</h2>
     <p>架空の原稿を使い、同じ画面を開いている間に行う一段の復元を検証した。検査条件はタイトル・板・本文が空でないこと。板名が実在するかの照合、再読み込み後の保持、投稿先との連携は今回の実験範囲外。</p>
     <p>元の下書きを残したまま新しい原稿を優先するには、取り込む判断と、現在の下書きを更新する操作の順序が重要になる。結果を確かめたいときは、本文だけでなく、板とタグも一緒に見ればいい。</p>
   </section>
-</article></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
+</div></div></article><aside class="side"><section class="side-card"><h2>新着調査ファイル</h2><ul><li><a href="15928596.html">【見ないためのモニター】HDMIダミープラグ、誰も見ていない画面をわざわざ作る理由</a></li><li><a href="15928356.html">【まだ引退させません】2012年発売のPaSoRi RC-S380、後継機が登場してもマイナンバーカードに対応している理由</a></li><li><a href="15919371.html">【腐っても鯛】生産終了から10年、アースソフトPT3の中古価格が発売当時の新品を超える理由</a></li><li><a href="15899189.html">【逆転】ポイントサイト比較、2,000円の入会特典より100円から換金できる仕組みが強い場合もある件ｗｗ</a></li></ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside></div></main><footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-symbol" aria-hidden="true">◈</span><span><small>NEKOJIRO / INDEPENDENT RESEARCH</small><strong>猫じろう調査室</strong></span></a><p>当サイトはアフィリエイト広告を利用しています。記事内容は公開時点の情報に基づきます。</p></div><a class="neko-public-contact" data-neko-contact href="https://algy-design99.github.io/nekojiro/portfolio/contact/">お問い合わせ</a></footer></body></html>
