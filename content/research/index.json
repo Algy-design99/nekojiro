@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16183741",
+    "title": "【消防車はどれも同じに見えるけど】モリタは何を変えて一台をつくるのか",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T21:16:14.866Z",
+    "updatedAt": "2026-12-10T21:16:22.587Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T21:16:22.640Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16183571",
     "title": "【毎日開くホームドア、誰が点検してる？】日本信号の機器を支える駅の保守の仕事",
     "category": "その他",
