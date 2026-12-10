@@ -40,13 +40,13 @@
 </div>
 </section>
 <section class="connection"><div><strong id="connection-label">接続を確認しています</strong><p id="connection-note">未接続でも、この端末での下書き作成・プレビュー・ファイル保存ができます。</p></div><form id="login-form" hidden><label for="password">管理者パスワード</label><div class="row"><input id="password" type="password" autocomplete="current-password" maxlength="256"><button id="login-button" disabled>ログイン</button><button type="button" id="logout" hidden>ログアウト</button></div></form></section>
-<p id="message" role="status" aria-live="polite"></p>
 <div class="workspace"><aside><label for="site">投稿先</label><select id="site"><option value="research">猫じろう調査室</option><option value="board" selected>猫じろう掲示板</option><option value="work">しごとの整理室</option><option value="living">間と日々</option><option value="food">匙とひと息</option><option value="travel">まちの余白</option><option value="craft">手のあと</option></select><div class="row"><button id="new" type="button">＋ 新しい記事</button><button id="reload" type="button">一覧更新</button></div><label for="search">記事を探す</label><input id="search" type="search" placeholder="タイトルで検索"><p class="muted" id="list-note"></p><ul id="article-list"></ul></aside>
 <section class="editor"><div class="editor-heading"><h2 id="editor-heading">新しい記事</h2><span id="article-state" class="badge">この端末の下書き</span></div>
 <form id="editor-form">
 <div class="editing-actions" role="group" aria-label="記事の操作">
 <div class="actions"><button type="button" id="preview">プレビュー</button><button type="button" id="save" disabled>下書きを保存</button><button type="button" id="publish" class="primary" disabled>公開する</button><button type="button" id="delete" class="danger" disabled>下書きを削除</button></div>
 <div class="secondary-actions"><button type="button" id="export">下書きをファイル保存</button><button type="button" id="copy-public-link" hidden>記事URLをコピー</button><a id="public-link" href="#" target="_blank" rel="noopener" hidden>公開ページを開く ↗</a><button type="button" id="unpublish" disabled>非公開にする</button></div>
+<p id="message" role="status" aria-live="polite"></p>
 </div>
 <label for="title">タイトル</label><input id="title" maxlength="180" required placeholder="記事・スレッドのタイトル"><label for="category" id="category-label">カテゴリ</label><select id="category" required></select>
 <div id="board-picker" hidden><p>板 <strong id="selected-board"></strong></p><details id="board-change"><summary>板を変える</summary><label for="board-query">板名検索</label><input id="board-query" type="search" autocomplete="off" placeholder="例：生活、ゲーム"><div id="board-choices" class="row"></div><p id="board-choice-note" role="status"></p></details></div>

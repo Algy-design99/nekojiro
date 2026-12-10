@@ -33,6 +33,11 @@ export function normalizeYoutube(documentBody) {
     if (url) replace(frame, url);
     else frame.remove();
   }
+  for (const node of [...documentBody.childNodes]) {
+    if (node.nodeType !== 3) continue;
+    const url = youtubeEmbed(node.nodeValue || '');
+    if (url) replace(node, url);
+  }
   for (const node of documentBody.querySelectorAll('p,div')) {
     if (node.closest('pre,code')) continue;
     const link = node.childElementCount === 1 ? node.firstElementChild : null;

@@ -226,7 +226,7 @@ function hasContent(payload){
  if(payload.site!=='research')return !!$('body').value.trim();
  const body=new DOMParser().parseFromString(payload.body,'text/html').body;
  body.querySelectorAll('.research-toc,.research-cover,.research-sources').forEach(node=>node.remove());
- return !!(body.textContent.trim()||body.querySelector('img'));
+ return !!(body.textContent.trim()||body.querySelector('img,iframe[src]'));
 }
 async function save(){
  const payload=documentValue(), version=changeVersion;

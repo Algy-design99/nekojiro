@@ -45,7 +45,8 @@ footer{color:#a8b5c5}
 .editing-actions .secondary-actions{margin-top:.45rem}
 #body,.rich-body{min-height:0;height:clamp(11rem,48dvh,34rem);max-height:65dvh;overflow:auto}
 #body{resize:vertical}
-#message:not(:empty){position:sticky;bottom:0;top:auto;z-index:6;background:#1b2028;padding:.55rem .8rem;border-radius:6px}
+.editing-actions #message{min-height:0;margin:0}
+.editing-actions #message:not(:empty){margin-top:.45rem}
 .rich-body img,#research-card-preview img{max-width:100%;height:auto}
 .rich-body table{border-collapse:collapse;max-width:100%}
 .rich-body td,.rich-body th{border:1px solid #7c8798;padding:.35rem}
