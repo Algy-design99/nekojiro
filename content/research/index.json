@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16180626",
+    "title": "【捨てたらもったいない？】古いPCのパーツ流用で自作費用はいくら安くなるのか、SSD・ケース・電源を比較",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T14:43:15.596Z",
+    "updatedAt": "2026-12-10T14:43:25.859Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T14:43:25.930Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16180089",
     "title": "【倍にしたら何が変わる？】ゲーム録画のメモリは16GBで足りるのか、32GBが必要になる条件",
     "category": "その他",
