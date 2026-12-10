@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16183459",
+    "title": "【惣菜パックの値札は誰がつける？】寺岡精工の計量値付機と、スーパーの売り場の裏側",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T20:28:58.753Z",
+    "updatedAt": "2026-12-10T20:29:05.933Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T20:29:05.993Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16183225",
     "title": "【つまむと崩れず、口ではほぐれる】鈴茂器工の寿司ロボットはシャリをどう握るのか",
     "category": "その他",
