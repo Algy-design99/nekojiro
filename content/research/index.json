@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16180089",
+    "title": "【倍にしたら何が変わる？】ゲーム録画のメモリは16GBで足りるのか、32GBが必要になる条件",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T13:19:06.485Z",
+    "updatedAt": "2026-12-10T13:19:14.882Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T13:19:14.949Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16179554",
     "title": "【ゲームは普通に動いてるぞ？】OBSで録画した動画だけカクつく理由と、GPUが抱える二つの仕事",
     "category": "その他",
