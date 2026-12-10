@@ -499,7 +499,7 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
     $('body-label').textContent = html ? '本文のHTMLコード' : '本文';
     $('body-mode-hint').hidden = raw.hidden;
     $('body-mode-hint').textContent = html
-      ? 'この欄にHTMLコードを貼り付け、下の「プレビュー」で表示を確認します。'
+      ? 'この欄にHTMLコードを貼り付け、上の「プレビュー」で表示を確認します。'
       : 'HTMLコードを貼る場合は、入力形式で「HTMLコードを貼り付ける」を選びます。';
     raw.placeholder = html ? '<p>本文</p>' : '本文を入力';
   }
@@ -570,6 +570,14 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
     return notes;
   }
 
-  return {load,body:savedBody,issues,status,hydrate};
+  function insertVideo(html) {
+    if(sourceMode){
+      raw.setRangeText('\n'+html+'\n',raw.selectionStart,raw.selectionEnd,'end');
+      raw.focus();
+      changed();
+    }else execute('insertHTML',html);
+  }
+
+  return {load,body:savedBody,issues,status,hydrate,insertVideo};
 };
 

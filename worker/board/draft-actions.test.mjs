@@ -33,6 +33,15 @@ test('a stale edit cannot delete or bring back a saved draft', async()=>{
  assert.equal((await request('/draft','PUT',{site:'board',id:'123',baseRevision:2,title:'test',body:'test',category:18})).status,409);
  assert.equal((await request('/publish','POST',{site:'board',id:'123',revision:3})).status,409);
  assert.equal(values.get('draft-body:board:123:0'),'<p>test</p>');
+ values.set(key,{id:'123',site:'board',revision:6,status:'draft',chunks:1,wasPublished:true});
+ values.set('live-meta:board:123',{id:'123',site:'board',status:'published',title:'公開済み',revision:5,chunks:1});
+ values.set('live-body:board:123:0','<p>公開済みの本文</p>');
+ assert.equal((await (await remove(6)).json()).status,'published');
+ const restored=await (await request('/article?site=board&id=123','GET')).json();
+ assert.equal(restored.body,'<p>公開済みの本文</p>');
+ assert.equal(restored.status,'published');
+ assert.equal(restored.revision,7);
+ assert.equal(values.get('live-meta:board:123').revision,5);
 });
 
 test('YouTube URLs normalize and only the approved iframe attributes survive',()=>{

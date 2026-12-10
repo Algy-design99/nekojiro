@@ -152,14 +152,29 @@ export class ContentAdmin {
    if((path==='/unpublish'||path==='/delete')&&request.method==='POST'){
     const req=await inputJSON(request,4000);if(!validKey(req.site,req.id))return json({error:'記事が不正です。'},400);const k='draft-meta:'+req.site+':'+req.id;
     if(path==='/delete'&&req.draftOnly===true){
+     const snapshot=await this.ctx.storage.get(k);
+     if(!snapshot||snapshot.status==='trash')return json({error:'下書きが見つかりません。'},404);
+     if(snapshot.status!=='draft'||snapshot.revision!==req.revision)return json({error:'記事の状態が変わりました。一覧を更新して開き直してください。'},409);
+     const canonical=await this.live(req.site,req.id)||
+      (snapshot.wasPublished?await this.github.read('content/'+req.site+'/'+req.id+'.json'):null);
+     if(canonical?.status==='published'&&!snapshot.wasPublished)return json({error:'公開版を確認しました。記事を開き直してください。'},409);
      return this.ctx.storage.transaction(async storage=>{
       const draft=await storage.get(k);
-      if(!draft||draft.status==='trash')return json({error:'下書きが見つかりません。'},404);
       const live=await storage.get('live-meta:'+req.site+':'+req.id);
-      if(draft.status!=='draft'||draft.wasPublished||live?.status==='published'||draft.revision!==req.revision){
+      if(draft?.status!=='draft'||draft.revision!==req.revision||
+         (live?.status==='published'&&(!canonical||live.revision!==canonical.revision))){
        return json({error:'記事の状態が変わりました。一覧を更新して開き直してください。'},409);
       }
-      await storage.put(k,{...draft,status:'trash',revision:draft.revision+1,updatedAt:new Date().toISOString()});
+      const revision=draft.revision+1,updatedAt=new Date().toISOString();
+      if(canonical?.status==='published'){
+       const {body,...published}=canonical;
+       const chunks=[];
+       for(let i=0;i<body.length;i+=12000)chunks.push(body.slice(i,i+12000));
+       for(let i=0;i<chunks.length;i++)await storage.put('draft-body:'+req.site+':'+req.id+':'+i,chunks[i]);
+       await storage.put(k,{...published,status:'published',wasPublished:true,revision,updatedAt,chunks:chunks.length});
+       return json({status:'published',message:'編集中の下書きを削除しました。公開版を表示しています。'});
+      }
+      await storage.put(k,{...draft,status:'trash',revision,updatedAt});
       return json({status:'trash',message:'下書きを削除しました。'});
      });
     }

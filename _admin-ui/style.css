@@ -45,6 +45,11 @@ footer{color:#a8b5c5}
 .editing-actions .secondary-actions{margin-top:.45rem}
 #body,.rich-body{min-height:0;height:clamp(11rem,48dvh,34rem);max-height:65dvh;overflow:auto}
 #body{resize:vertical}
+.youtube-tool{margin:.75rem 0;padding:.65rem;border:1px solid #58677d;border-radius:6px}
+.youtube-tool summary{cursor:pointer}
+.youtube-tool .row{margin:.45rem 0}
+.youtube-tool textarea{min-height:0;font-family:monospace}
+.youtube-tool p:empty{display:none}
 .editing-actions #message{min-height:0;margin:0}
 .editing-actions #message:not(:empty){margin-top:.45rem}
 .rich-body img,#research-card-preview img{max-width:100%;height:auto}

@@ -1,5 +1,5 @@
 'use strict';
-import {normalizeYoutube} from './youtube.mjs';
+import {normalizeYoutube,youtubeEmbed,youtubeFrameAttributes} from './youtube.mjs';
 (()=>{
 const $=id=>document.getElementById(id),ORIGIN='https://algy-design99.github.io/nekojiro/';let api=location.origin+'/console',token='console-session',current=null,articles=[],boards=[],busy=false,dirty=false;const blobURLs=[];
 let researchEnabled=false, draftTimer, changeVersion=0;
@@ -23,19 +23,54 @@ const researchEditor=createResearchEditor({
  },
  report:message,
 });
+function convertYoutube(){
+ const value=$('youtube-input').value.trim();
+ const status=$('youtube-status'),output=$('youtube-output');
+ const parsed=value.startsWith('<')?new DOMParser().parseFromString(value,'text/html'):null;
+ const frames=parsed?.querySelectorAll('iframe');
+ const src=youtubeEmbed(parsed?(frames.length===1?frames[0].getAttribute('src')||'':''):value);
+ const frame=src?document.createElement('iframe'):null;
+ if(frame)for(const [name,setting] of Object.entries(youtubeFrameAttributes(src)))frame.setAttribute(name,setting);
+ output.value=frame?.outerHTML||'';
+ output.hidden=!frame;
+ $('youtube-copy').disabled=$('youtube-insert').disabled=!frame;
+ status.textContent=frame?'埋め込みHTMLを作成しました。':value?'個別のYouTube動画のURLか埋め込みコードを入力してください。':'';
+ return !!frame;
+}
+$('youtube-input').addEventListener('input',convertYoutube);
+$('youtube-convert').onclick=convertYoutube;
+$('youtube-copy').onclick=async()=>{
+ const output=$('youtube-output');
+ try{await navigator.clipboard.writeText(output.value);$('youtube-status').textContent='埋め込みHTMLをコピーしました。';}
+ catch{output.focus();output.select();$('youtube-status').textContent='Ctrl+Cで埋め込みHTMLをコピーしてください。';}
+};
+$('youtube-insert').onclick=()=>{
+ if(!convertYoutube())return;
+ researchEditor.insertVideo($('youtube-output').value);
+ $('youtube-status').textContent='本文に動画を挿入しました。';
+};
 function bodyHTML(){if(researchSelected())return researchEditor.body();return rawBodyHTML();}
 function rawBodyHTML(){const value=$('body').value;return $('format').value==='html'?value:value.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replaceAll('\n','<br>')+'</p>').join('\n');}
 function documentValue(){const site=$('site').value;return {site,id:current?.id||String(Date.now()),title:$('title').value.trim(),category:site==='board'?Number($('category').value):$('category').value,category_name:$('category').selectedOptions[0]?.textContent||'',body:bodyHTML(),baseRevision:current?.revision||0,...(site==='board'?{tags:$('board-tags').value.split(/[,，、]/).map(tag=>tag.trim()).filter(Boolean)}:{})};}
 function documentRaw(){return researchSelected()?bodyHTML():$('body').value;}
-function localSave(){if(!current||!dirty)return;try{const payload=documentValue();const data={...payload,rawBody:researchSelected()?payload.body:$('body').value,format:researchSelected()?'html':$('format').value,updatedAt:new Date().toISOString(),revision:current.revision||0,status:'local'};localStorage.setItem(localKey(data.site,data.id),JSON.stringify(data));if(researchSelected())researchEditor.status('この端末に保存済み');}catch{if(researchSelected())researchEditor.status('端末への保存に失敗');message('この端末の保存容量が不足しています。「下書きをファイル保存」を使ってください。',true);}}
+function localSave(){if(!current||!dirty)return;try{const payload=documentValue();const data={...payload,rawBody:researchSelected()?payload.body:$('body').value,format:researchSelected()?'html':$('format').value,updatedAt:new Date().toISOString(),revision:current.revision||0,status:'local',baseStatus:current.baseStatus||current.status,wasPublished:current.wasPublished};localStorage.setItem(localKey(data.site,data.id),JSON.stringify(data));if(researchSelected())researchEditor.status('この端末に保存済み');}catch{if(researchSelected())researchEditor.status('端末への保存に失敗');message('この端末の保存容量が不足しています。「下書きをファイル保存」を使ってください。',true);}}
+function draftTarget(doc){
+ const status=doc.status==='local'?doc.baseStatus:doc.status;
+ if(status==='draft'&&doc.revision)return 'server';
+ if(dirty||doc.status==='local')return 'device';
+ return '';
+}
 function updateButtons(){
  const connected=token&&(!researchSelected()||researchEnabled);
- const publicArticle=current&&(current.wasPublished||['published','publishing'].includes(current.status));
- const localOnly=current&&['draft','local'].includes(current.status)&&!current.revision;
- const hasLocalInput=localOnly&&dirty&&($('title').value.trim()||(researchSelected()?$('research-body').innerHTML:$('body').value).trim());
+ const publicArticle=current&&(current.wasPublished||[current.status,current.baseStatus].some(status=>['published','publishing'].includes(status)));
+ const target=current?draftTarget(current):'';
+ const deviceInput=current&&(current.revision||$('title').value.trim()||
+  (researchSelected()?$('research-body').textContent.trim()||$('research-body').querySelector('img,iframe[src]'):$('body').value.trim())||
+  (researchSelected()&&!$('body').hidden&&$('body').value.trim()&&!/^<p>\s*<\/p>$/.test($('body').value.trim())));
  $('publish').textContent=publicArticle?'更新する':'公開する';
- $('delete').textContent=publicArticle?'記事を削除':'下書きを削除';
- $('delete').disabled=busy||!current||(localOnly?!hasLocalInput:!connected);
+ $('delete').disabled=busy||!target||(target==='server'?!connected:!deviceInput);
+ $('delete-article').hidden=!publicArticle;
+ $('delete-article').disabled=busy||!connected;
  $('unpublish').disabled=busy||!connected||!publicArticle;
  for(const id of ['save','publish','image'])$(id).disabled=!connected||busy;
  $('login-button').disabled=!api||busy;
@@ -148,7 +183,11 @@ async function request(path,{method='GET',data}={}){
 
 function displayList(){const q=$('search').value.normalize('NFKC').toLowerCase();$('article-list').replaceChildren();for(const doc of articles.filter(x=>(x.title||'').normalize('NFKC').toLowerCase().includes(q))){const li=document.createElement('li'),button=document.createElement('button'),small=document.createElement('small');button.type='button';button.textContent=doc.title||'無題';small.textContent=(labels[doc.status]||doc.status)+' · '+(doc.category_name||doc.category||'');button.append(small);button.onclick=()=>openArticle(doc);li.append(button);$('article-list').append(li);}}
 async function list(){try{let data;if(token&&($('site').value!=='research'||researchEnabled))data=(await request('/list?site='+encodeURIComponent($('site').value))).articles;else{const r=await fetch(ORIGIN+'content/'+$('site').value+'/index.json',{cache:'no-store'});data=r.ok?await r.json():[];}
- const merged=new Map(data.map(x=>[String(x.id),x]));for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('tsukasa-cms-draft:'+$('site').value+':')){try{const local=JSON.parse(localStorage.getItem(k));if(!merged.has(String(local.id))||(local.updatedAt||'')>(merged.get(String(local.id)).updatedAt||''))merged.set(String(local.id),local);}catch{}}}articles=[...merged.values()].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));$('list-note').textContent=articles.length+'件 · '+(token?'公開記事と保存済み下書き':'公開記事とこの端末の下書き');displayList();}catch(e){message(e.message,true);}}
+ const merged=new Map(data.map(x=>[String(x.id),x]));for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('tsukasa-cms-draft:'+$('site').value+':')){try{
+  const local=JSON.parse(localStorage.getItem(k)), id=String(local.id), saved=merged.get(id);
+  if(local.revision&&token&&local.revision!==saved?.revision)continue;
+  if(!saved||(local.updatedAt||'')>(saved.updatedAt||''))merged.set(id,{...local,baseStatus:saved?.status||local.baseStatus,wasPublished:saved?.wasPublished||local.wasPublished});
+ }catch{}}}articles=[...merged.values()].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));$('list-note').textContent=articles.length+'件 · '+(token?'公開記事と保存済み下書き':'公開記事とこの端末の下書き');displayList();}catch(e){message(e.message,true);}}
 async function openArticle(doc){localSave();try{if(doc.status==='local'){show(doc);return;}let data;if(token&&(doc.site!=='research'||researchEnabled))data=await request('/article?site='+doc.site+'&id='+doc.id);else{let r;if(api&&doc.site==='board')r=await fetch(api+'/api/content/article?site=board&id='+encodeURIComponent(doc.id),{cache:'no-store'});if(r?.status===410)throw Error('この記事は非公開です。ログインして開いてください。');if(!r?.ok)r=await fetch(ORIGIN+'content/'+doc.site+'/'+doc.id+'.json',{cache:'no-store'});if(!r.ok)throw Error('記事を開けませんでした。');data=await r.json();}show(data);}catch(e){message(e.message,true);}}
 const previewViewport=$('preview-viewport');
 new ResizeObserver(([entry])=>{
@@ -209,7 +248,7 @@ async function preview(){for(const u of blobURLs)URL.revokeObjectURL(u);blobURLs
  $('preview-frame').srcdoc=research?await researchPreview(parsed.body.innerHTML):'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data: blob:; style-src \'unsafe-inline\'"><style>body{font:16px/1.85 system-ui,sans-serif;color:#26343c;margin:24px;overflow-wrap:anywhere}img{max-width:100%;height:auto}h1{font-size:25px}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccc;padding:7px}blockquote{border-left:3px solid #adbfc6;padding-left:15px;color:#60717b}.res{margin-bottom:18px}.meta{font-size:13px;color:#466754}</style><h1>'+esc($('title').value)+'</h1>'+parsed.body.innerHTML;$('preview-area').hidden=false;$('preview-area').scrollIntoView({behavior:'smooth',block:'start'});}
 function editorChanged(){
  dirty=true;changeVersion++;localSave();
- if(current&&!current.revision&&['draft','local'].includes(current.status))updateButtons();
+ if(current&&current.status!=='draft')updateButtons();
  if(!researchSelected()||!researchEnabled||!token)return;
  clearTimeout(draftTimer);
  draftTimer=setTimeout(autoSaveResearch,1800);
@@ -235,7 +274,7 @@ async function save(){
  if(researchSelected())researchEditor.status('サーバーに保存中…');
  const d=await request('/draft',{method:'PUT',data:payload});
  if(current?.id!==payload.id||current.site!==payload.site)return d;
- current={...current,...d};
+ current={...current,...d,baseStatus:undefined};
  $('article-state').textContent=labels.draft;
  if(version===changeVersion){
   dirty=false;localStorage.removeItem(localKey(current.site,current.id));
@@ -249,23 +288,30 @@ async function action(fn){if(busy)return;busy=true;updateButtons();try{await fn(
 $('editor-form').addEventListener('submit',e=>e.preventDefault());$('editor-form').addEventListener('input',event=>{if(event.target!==$('board-query')&&!$('research-editor').contains(event.target))editorChanged();});$('search').addEventListener('input',displayList);$('new').onclick=()=>{localSave();newArticle();message('新しい下書きを作成します。');};$('reload').onclick=list;$('site').onchange=()=>{newArticle();list();};$('preview').onclick=()=>action(preview);$('close-preview').onclick=()=>{$('preview-area').hidden=true;};
 $('save').onclick=()=>action(async()=>{await save();rememberBoard();await list();message('下書きを非公開の保存先へ保存しました。');});
 $('publish').onclick=()=>action(async()=>{const question=current.wasPublished||['published','publishing'].includes(current.status)?'この記事を更新しますか？':'この記事を公開しますか？';const issues=researchSelected()?researchEditor.issues():[];if(!confirm([question,...issues].join('\n')))return;const saved=await save();if(dirty||current.id!==String(saved.id)||current.site!==saved.site)throw Error('編集内容が変わりました。もう一度公開を押してください。');const r=await request('/publish',{method:'POST',data:{site:current.site,id:current.id,revision:current.revision}});current.status=r.status;$('article-state').textContent=labels[r.status]||r.status;showPublicLink(true);message(r.message);await list();});
-$('delete').onclick=()=>action(async()=>{
- const {site,id,revision,status,wasPublished}=current;
- const onDevice=['draft','local'].includes(status)&&!revision;
- const draftOnly=!wasPublished&&!['published','publishing'].includes(status);
+$('delete').onclick=()=>removeCurrent(true);
+$('delete-article').onclick=()=>removeCurrent(false);
+function removeCurrent(draftOnly){return action(async()=>{
+ const {site,id,revision}=current;
+ const target=draftOnly?draftTarget(current):'server';
+ if(!target)return;
  const question=draftOnly?'この下書きを削除しますか？':'この記事を公開先から外し、管理画面の一覧から削除しますか？';
  if(!confirm(question))return;
- if(!onDevice)await request('/delete',{method:'POST',data:{site,id,revision,draftOnly}});
+ const result=target==='server'?await request('/delete',{method:'POST',data:{site,id,revision,draftOnly}}):null;
  localStorage.removeItem(localKey(site,id));
  if(current?.site===site&&current.id===id){
   newArticle();
+  if(result?.status==='published'||(target==='device'&&revision)){
+   await openArticle({site,id});
+   await list();message(result?.message||'この端末の編集内容を削除しました。');
+   return;
+  }
   const url=new URL(location.href);
   if(url.searchParams.get('id')===id&&url.searchParams.get('site')===site){
    url.searchParams.delete('id');history.replaceState(history.state,'',url);
   }
  }
  await list();message(draftOnly?'下書きを削除しました。':'記事を削除しました。');
-});
+});}
 $('unpublish').onclick=()=>action(async()=>{
  if(!confirm('この記事を非公開にしますか？'))return;
  const {site,id,revision}=current;
@@ -283,7 +329,7 @@ $('import').onchange=()=>action(async()=>{const file=$('import').files[0];if(!fi
 async function uploadImage(file){if(file.size>2097152)throw Error('画像は2MB以内にしてください。');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});const r=await request('/image',{method:'POST',data:{type:file.type,base64}});return r.url;}
 $('image').onchange=()=>action(async()=>{const file=$('image').files[0];if(!file)return;const src=await uploadImage(file);if($('format').value==='plain'){$('body').value=bodyHTML();$('format').value='html';}$('body').value+='\n<figure><img src="'+esc(src)+'" alt="'+esc(file.name)+'"></figure>';dirty=true;localSave();message('非公開の下書き画像を本文末尾に追加しました。');$('image').value='';});
 const editParams=new URLSearchParams(location.search),editSite=editParams.get('site'),editId=editParams.get('id');
-async function openRequestedArticle(){if(!['board',...Object.keys(themes)].includes(editSite)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(editId||''))return;$('site').value=editSite;const local=localStorage.getItem(localKey(editSite,editId));if(local){try{show(JSON.parse(local));await list();return;}catch{}}await openArticle({site:editSite,id:editId});await list();}
+async function openRequestedArticle(){if(!['board',...Object.keys(themes)].includes(editSite)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(editId||''))return;$('site').value=editSite;await openArticle(articles.find(doc=>String(doc.id)===editId)||{site:editSite,id:editId});}
 async function init(){
  try {
   const options=await request('/options');
