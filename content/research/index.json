@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16182647",
+    "title": "【ゲームは普通に動くのに？】メモリ16GBと32GBの違いをゲーム録画・動画編集まで含めて考える",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T18:12:02.770Z",
+    "updatedAt": "2026-12-10T18:12:10.095Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T18:12:10.151Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182482",
     "title": "【残りの446Wは何に使うの？】消費電力304Wのグラボに750W電源が推奨される理由",
     "category": "その他",
