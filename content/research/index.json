@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16182102",
+    "title": "【そこだけ交換したいんだが】古いPCはグラボだけ新しくできるのか、電源・ケース・CPUの確認ポイント",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T17:11:32.623Z",
+    "updatedAt": "2026-12-10T17:11:40.283Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T17:11:40.342Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16181190",
     "title": "【何円安ければ納得する？】中古グラボは新品よりどれだけ安ければ買いなのか、保証・送料・性能差まで比較",
     "category": "その他",
