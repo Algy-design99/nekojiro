@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16183225",
+    "title": "【つまむと崩れず、口ではほぐれる】鈴茂器工の寿司ロボットはシャリをどう握るのか",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T19:45:07.037Z",
+    "updatedAt": "2026-12-10T19:45:13.419Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T19:45:13.475Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16183189",
     "title": "【ホタテの貝殻が黒板に？】日本理化学工業のチョークができるまで",
     "category": "その他",
