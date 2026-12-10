@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16178973",
+    "title": "【1TBもあるのに？】OBSのゲーム録画は何時間でSSDを埋めるのか、録画容量と保存期間を計算してみた",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T11:23:42.314Z",
+    "updatedAt": "2026-12-10T11:24:06.445Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T11:24:06.522Z"
+  },
+  {
+    "site": "research",
     "id": "1796852284148",
     "title": "掲示板のスレ作成、毎回の手作業をなくしたい ―― ツールの「前回分が残る」問題を直した",
     "category": "その他",
