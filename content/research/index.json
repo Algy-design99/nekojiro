@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16179554",
+    "title": "【ゲームは普通に動いてるぞ？】OBSで録画した動画だけカクつく理由と、GPUが抱える二つの仕事",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T12:33:15.270Z",
+    "updatedAt": "2026-12-10T12:36:18.319Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T12:36:18.479Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16178973",
     "title": "【1TBもあるのに？】OBSのゲーム録画は何時間でSSDを埋めるのか、録画容量と保存期間を計算してみた",
     "category": "その他",
