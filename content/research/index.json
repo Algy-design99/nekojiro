@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16183117",
+    "title": "【夏でも氷があるのはなぜ？】札幌のカーリング場を支える前川製作所の製氷設備",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T19:21:56.655Z",
+    "updatedAt": "2026-12-10T19:22:03.289Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T19:22:03.346Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182816-r2",
     "title": "【朝にはもう道が通れる】北海道の雪を飛ばすロータリ除雪車と、NICHIJOがつくる機械",
     "category": "その他",
