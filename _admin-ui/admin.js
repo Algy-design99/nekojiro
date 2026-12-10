@@ -8,6 +8,19 @@ const themes={research:['歴史','企業','テクノロジー','投資','社会'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error);}
 function localKey(site,id){return 'tsukasa-cms-draft:'+site+':'+id;}
+function localDraft(key){
+ try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
+}
+function localDrafts(site){
+ const prefix=localKey(site,'');
+ return Object.keys(localStorage).filter(key=>key.startsWith(prefix)).flatMap(key=>{
+  const draft=localDraft(key);
+  return draft&&draft.site===site&&key===localKey(site,draft.id)?[[key,draft]]:[];
+ });
+}
+function isUntitledDraft(draft){
+ return draft.status==='local'&&!draft.revision&&['','無題'].includes(String(draft.title||'').trim());
+}
 const researchSelected=()=>$('site').value==='research';
 const researchEditor=createResearchEditor({
  normalizeYoutube,
@@ -53,7 +66,24 @@ function bodyHTML(){if(researchSelected())return researchEditor.body();return ra
 function rawBodyHTML(){const value=$('body').value;return $('format').value==='html'?value:value.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replaceAll('\n','<br>')+'</p>').join('\n');}
 function documentValue(){const site=$('site').value;return {site,id:current?.id||String(Date.now()),title:$('title').value.trim(),category:site==='board'?Number($('category').value):$('category').value,category_name:$('category').selectedOptions[0]?.textContent||'',body:bodyHTML(),baseRevision:current?.revision||0,...(site==='board'?{tags:$('board-tags').value.split(/[,，、]/).map(tag=>tag.trim()).filter(Boolean)}:{})};}
 function documentRaw(){return researchSelected()?bodyHTML():$('body').value;}
-function localSave(){if(!current||!dirty)return;try{const payload=documentValue();const data={...payload,rawBody:researchSelected()?payload.body:$('body').value,format:researchSelected()?'html':$('format').value,updatedAt:new Date().toISOString(),revision:current.revision||0,status:'local',baseStatus:current.baseStatus||current.status,wasPublished:current.wasPublished};localStorage.setItem(localKey(data.site,data.id),JSON.stringify(data));if(researchSelected())researchEditor.status('この端末に保存済み');}catch{if(researchSelected())researchEditor.status('端末への保存に失敗');message('この端末の保存容量が不足しています。「下書きをファイル保存」を使ってください。',true);}}
+function localSave(){
+ if(!current||!dirty)return;
+ try{
+  const key=localKey(current.site,current.id), stored=localDraft(key);
+  if(stored?.discarded)return;
+  const payload=documentValue();
+  if(!stored&&!current.revision&&!payload.title){
+   const body=new DOMParser().parseFromString(payload.body,'text/html').body;
+   if(!body.textContent.trim()&&!body.querySelector('img,iframe,table,hr'))return;
+  }
+  const data={...payload,rawBody:researchSelected()?payload.body:$('body').value,format:researchSelected()?'html':$('format').value,updatedAt:new Date().toISOString(),revision:current.revision||0,status:'local',baseStatus:current.baseStatus||current.status,wasPublished:current.wasPublished};
+  localStorage.setItem(key,JSON.stringify(data));
+  if(researchSelected())researchEditor.status('この端末に保存済み');
+ }catch{
+  if(researchSelected())researchEditor.status('端末への保存に失敗');
+  message('この端末の保存容量が不足しています。「下書きをファイル保存」を使ってください。',true);
+ }
+}
 function draftTarget(doc){
  const status=doc.status==='local'?doc.baseStatus:doc.status;
  if(status==='draft'&&doc.revision)return 'server';
@@ -64,7 +94,7 @@ function updateButtons(){
  const connected=token&&(!researchSelected()||researchEnabled);
  const publicArticle=current&&(current.wasPublished||[current.status,current.baseStatus].some(status=>['published','publishing'].includes(status)));
  const target=current?draftTarget(current):'';
- const deviceInput=current&&(current.revision||$('title').value.trim()||
+ const deviceInput=current&&(current.revision||localStorage.getItem(localKey(current.site,current.id))||$('title').value.trim()||
   (researchSelected()?$('research-body').textContent.trim()||$('research-body').querySelector('img,iframe[src]'):$('body').value.trim())||
   (researchSelected()&&!$('body').hidden&&$('body').value.trim()&&!/^<p>\s*<\/p>$/.test($('body').value.trim())));
  $('publish').textContent=publicArticle?'更新する':'公開する';
@@ -183,11 +213,20 @@ async function request(path,{method='GET',data}={}){
 
 function displayList(){const q=$('search').value.normalize('NFKC').toLowerCase();$('article-list').replaceChildren();for(const doc of articles.filter(x=>(x.title||'').normalize('NFKC').toLowerCase().includes(q))){const li=document.createElement('li'),button=document.createElement('button'),small=document.createElement('small');button.type='button';button.textContent=doc.title||'無題';small.textContent=(labels[doc.status]||doc.status)+' · '+(doc.category_name||doc.category||'');button.append(small);button.onclick=()=>openArticle(doc);li.append(button);$('article-list').append(li);}}
 async function list(){try{let data;if(token&&($('site').value!=='research'||researchEnabled))data=(await request('/list?site='+encodeURIComponent($('site').value))).articles;else{const r=await fetch(ORIGIN+'content/'+$('site').value+'/index.json',{cache:'no-store'});data=r.ok?await r.json():[];}
- const merged=new Map(data.map(x=>[String(x.id),x]));for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('tsukasa-cms-draft:'+$('site').value+':')){try{
-  const local=JSON.parse(localStorage.getItem(k)), id=String(local.id), saved=merged.get(id);
+ const merged=new Map(data.map(x=>[String(x.id),x]));
+ const drafts=localDrafts($('site').value).map(([,draft])=>draft);
+ for(const local of drafts){
+  if(local.discarded)continue;
+  const id=String(local.id), saved=merged.get(id);
   if(local.revision&&token&&local.revision!==saved?.revision)continue;
   if(!saved||(local.updatedAt||'')>(saved.updatedAt||''))merged.set(id,{...local,baseStatus:saved?.status||local.baseStatus,wasPublished:saved?.wasPublished||local.wasPublished});
- }catch{}}}articles=[...merged.values()].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));$('list-note').textContent=articles.length+'件 · '+(token?'公開記事と保存済み下書き':'公開記事とこの端末の下書き');displayList();}catch(e){message(e.message,true);}}
+ }
+ const untitled=drafts.filter(isUntitledDraft), discarded=untitled.filter(draft=>draft.discarded).length;
+ $('discard-untitled').hidden=untitled.length===discarded;
+ $('discard-untitled').textContent='無題の下書きを削除（'+(untitled.length-discarded)+'件）';
+ $('restore-untitled').hidden=discarded===0;
+ $('restore-untitled').textContent='無題の下書きを復元（'+discarded+'件）';
+ articles=[...merged.values()].sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));$('list-note').textContent=articles.length+'件 · '+(token?'公開記事と保存済み下書き':'公開記事とこの端末の下書き');displayList();}catch(e){message(e.message,true);}}
 async function openArticle(doc){localSave();try{if(doc.status==='local'){show(doc);return;}let data;if(token&&(doc.site!=='research'||researchEnabled))data=await request('/article?site='+doc.site+'&id='+doc.id);else{let r;if(api&&doc.site==='board')r=await fetch(api+'/api/content/article?site=board&id='+encodeURIComponent(doc.id),{cache:'no-store'});if(r?.status===410)throw Error('この記事は非公開です。ログインして開いてください。');if(!r?.ok)r=await fetch(ORIGIN+'content/'+doc.site+'/'+doc.id+'.json',{cache:'no-store'});if(!r.ok)throw Error('記事を開けませんでした。');data=await r.json();}show(data);}catch(e){message(e.message,true);}}
 const previewViewport=$('preview-viewport');
 new ResizeObserver(([entry])=>{
@@ -269,6 +308,7 @@ function hasContent(payload){
 }
 async function save(){
  const payload=documentValue(), version=changeVersion;
+ if(localDraft(localKey(payload.site,payload.id))?.discarded)throw Error('削除済みの下書きです。一覧から復元して開き直してください。');
  if(!hasContent(payload))throw Error('タイトルと本文を入力してください。');
  localSave();
  if(researchSelected())researchEditor.status('サーバーに保存中…');
@@ -290,6 +330,17 @@ $('save').onclick=()=>action(async()=>{await save();rememberBoard();await list()
 $('publish').onclick=()=>action(async()=>{const question=current.wasPublished||['published','publishing'].includes(current.status)?'この記事を更新しますか？':'この記事を公開しますか？';const issues=researchSelected()?researchEditor.issues():[];if(!confirm([question,...issues].join('\n')))return;const saved=await save();if(dirty||current.id!==String(saved.id)||current.site!==saved.site)throw Error('編集内容が変わりました。もう一度公開を押してください。');const r=await request('/publish',{method:'POST',data:{site:current.site,id:current.id,revision:current.revision}});current.status=r.status;$('article-state').textContent=labels[r.status]||r.status;showPublicLink(true);message(r.message);await list();});
 $('delete').onclick=()=>removeCurrent(true);
 $('delete-article').onclick=()=>removeCurrent(false);
+$('discard-untitled').onclick=()=>changeUntitledDrafts(true);
+$('restore-untitled').onclick=()=>changeUntitledDrafts(false);
+function changeUntitledDrafts(discarded){return action(async()=>{
+ const site=$('site').value;
+ const drafts=localDrafts(site).filter(([,draft])=>isUntitledDraft(draft)&&!!draft.discarded!==discarded);
+ if(!drafts.length)return;
+ if(discarded&&!confirm('この投稿先で、この端末に保存した無題の下書き'+drafts.length+'件を削除しますか？ 一覧から復元できます。'))return;
+ for(const [key,draft] of drafts)localStorage.setItem(key,JSON.stringify({...draft,discarded}));
+ if(discarded&&current?.site===site&&drafts.some(([,draft])=>String(draft.id)===current.id))newArticle();
+ await list();message('無題の下書きを'+drafts.length+'件'+(discarded?'削除':'復元')+'しました。');
+});}
 function removeCurrent(draftOnly){return action(async()=>{
  const {site,id,revision}=current;
  const target=draftOnly?draftTarget(current):'server';
@@ -297,7 +348,9 @@ function removeCurrent(draftOnly){return action(async()=>{
  const question=draftOnly?'この下書きを削除しますか？':'この記事を公開先から外し、管理画面の一覧から削除しますか？';
  if(!confirm(question))return;
  const result=target==='server'?await request('/delete',{method:'POST',data:{site,id,revision,draftOnly}}):null;
- localStorage.removeItem(localKey(site,id));
+ const key=localKey(site,id), saved=localDraft(key);
+ if(target==='device'&&saved&&isUntitledDraft(saved))localStorage.setItem(key,JSON.stringify({...saved,discarded:true}));
+ else localStorage.removeItem(key);
  if(current?.site===site&&current.id===id){
   newArticle();
   if(result?.status==='published'||(target==='device'&&revision)){
