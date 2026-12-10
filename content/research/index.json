@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16182482",
+    "title": "【残りの446Wは何に使うの？】消費電力304Wのグラボに750W電源が推奨される理由",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T18:00:17.126Z",
+    "updatedAt": "2026-12-10T18:00:25.666Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T18:00:25.721Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182360",
     "title": "【13倍速いんじゃないの？】SSDの最大読み込み速度とゲームのロード時間が比例しない理由",
     "category": "その他",
