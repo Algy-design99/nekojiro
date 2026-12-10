@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16182235",
+    "title": "【自分で作るのに？】自作PCがBTOより安いとは限らない理由、AMD構成の総額を比較",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T17:26:30.895Z",
+    "updatedAt": "2026-12-10T17:26:37.253Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T17:26:37.313Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182102",
     "title": "【そこだけ交換したいんだが】古いPCはグラボだけ新しくできるのか、電源・ケース・CPUの確認ポイント",
     "category": "その他",
