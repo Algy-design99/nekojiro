@@ -4,19 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>買う前の比較ガイド | 猫じろう調査室</title>
-<meta name="description" content="配信機材や中古GPU、通販で買う前に確認したい点を、猫じろう調査室の記事から探せます。">
+<meta name="description" content="初めての自作PC、手持ちPCの増設、配信・録画用の構成を比較。CPU・マザーボード・GPU・メモリ・SSD・電源を買う前に確認するポイントをまとめています。">
 <link rel="canonical" href="https://algy-design99.github.io/nekojiro/research/buying-guide.html">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#192c24;font:16px/1.7 system-ui,sans-serif}header,main,footer{max-width:860px;margin:auto;padding:18px 20px}header a,footer a{color:#174b39}h1{font-size:clamp(28px,5vw,44px);line-height:1.3;margin:0 0 12px}main>p{margin:8px 0 16px}.notice{font-size:14px;background:#fffaf0;border-left:4px solid #a58145;padding:8px 12px}.cards{display:grid;gap:14px}article{padding:16px 18px;background:#fff;border:1px solid #d8ded4;border-radius:9px}h2{font-size:20px;line-height:1.4;margin:0 0 8px}ul{margin:0 0 12px;padding-left:1.3em}.cta{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:5px;background:#174b39;color:#fff;font-weight:700;text-decoration:none}.cta:hover{text-decoration:underline}.cta:focus-visible{outline:3px solid #ac7829;outline-offset:3px}footer{font-size:14px}
-dl{margin:0 0 12px}dt{font-weight:700;margin-top:8px}dd{margin:2px 0 10px}article p{margin:0 0 12px}.guide-topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.guide-topics a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid #698574;border-radius:5px;color:#174b39;background:#fff}.cta+.cta{margin:6px 0 0 6px}article{scroll-margin-top:12px}</style>
+dl{margin:0 0 12px}dt{font-weight:700;margin-top:8px}dd{margin:2px 0 10px}article p{margin:0 0 12px}.guide-topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.guide-topics a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid #698574;border-radius:5px;color:#174b39;background:#fff}.cta+.cta{margin:6px 0 0 6px}article{scroll-margin-top:12px}
+.guide-checklist{padding-left:1.45em;margin:0 0 14px}.guide-checklist li+li{margin-top:5px}.guide-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}.guide-parts>div{padding:10px 12px;border:1px solid #d8ded4;border-radius:6px;background:#fbfaf6}.guide-parts dt{margin-top:0}.guide-parts dd{margin-bottom:0}.guide-source{font-size:14px}.guide-source a{color:#174b39}.guide-actions{display:flex;flex-wrap:wrap;gap:8px}.guide-actions .cta{margin:0}@media(max-width:600px){.guide-parts{grid-template-columns:minmax(0,1fr)}}</style>
 <script defer data-site="buying-guide" src="../site-income.js?v=5"></script><script defer src="https://algy-design99.github.io/nekojiro/site-contact.js"></script></head>
 <body>
 <header><a href="./">猫じろう調査室</a></header>
 <main>
 <h1>買う前の比較ガイド</h1>
-<p>検討しているものを選んで、用途と確認項目を整理できます。まずこのページで判断し、背景や具体例は各記事で確認できます。</p>
+<p>自作PCを組む、手持ちのPCを増設する、ゲーム配信の環境を整える。やりたいことから、買う部品と確認すべき仕様を絞れます。</p>
 <p class="notice">リンク先の記事には広告・アフィリエイトリンクが含まれます。</p>
-<nav class="guide-topics" aria-label="比較する分野"><a href="#capture">配信・録画</a><a href="#gpu">中古GPU</a><a href="#shopping">通販</a><a href="#tofu">手作り豆腐</a></nav><div class="cards">
+<nav class="guide-topics" aria-label="比較する分野">
+<a href="#build">初めての自作PC</a><a href="#parts">パーツの選び方</a><a href="#upgrade">手持ちPCを増設</a><a href="#obs-build">OBS・録画</a><a href="#gpu">中古GPU</a><a href="#capture">映像取り込み・遠隔操作</a><a href="#shopping">通販</a><a href="#tofu">手作り豆腐</a>
+</nav>
+<div class="cards">
+<article id="build"><h2>初めて自作PCを組む</h2>
+<ol class="guide-checklist">
+<li><strong>使うソフトと目標を決める。</strong> ゲームなら解像度と目標fps、エミュレーターなら機種と描画設定、編集なら素材の解像度と使うソフトを書き出します。配信や録画を同時に行うかも決めます。</li>
+<li><strong>使い回せるものを拾う。</strong> モニターや周辺機器に加え、手持ちのSSDやケースを新しい構成で使えるか確認します。</li>
+<li><strong>候補の型番を揃えて総額を比べる。</strong> パーツ代にOS、必要な周辺機器、送料を含めます。BTOも候補なら、同じ用途で必要な性能と保証まで比較します。</li>
+<li><strong>注文前に干渉と接続を確認する。</strong> メーカー仕様で、マザーボードのCPU対応・必要なBIOS、メモリ規格、GPUとクーラーの寸法、電源コネクタを照合します。</li>
+</ol>
+<div class="guide-actions"><a class="cta" href="#parts">パーツごとの確認項目を見る</a><a class="cta" href="#upgrade">手持ちPCの増設から考える</a></div>
+</article>
+<article id="parts"><h2>自作PCのパーツを選ぶ</h2>
+<dl class="guide-parts">
+<div><dt>CPU・マザーボード</dt><dd>使うソフトやゲームでの性能を確認。マザーボードのCPU対応表と必要なBIOS、USB端子・M.2スロットの数を照合します。</dd></div>
+<div><dt>グラフィックボード</dt><dd>目的の解像度での性能、VRAM、使うソフトの対応を比較。カードの長さ・厚み、電源容量と補助電源も確認します。</dd></div>
+<div><dt>メモリ</dt><dd>ゲーム・OBS・ブラウザなどを同時に使う場面を基準に容量を決めます。DDR4かDDR5か、対応容量、空きスロットを確認します。</dd></div>
+<div><dt>SSD・保存先</dt><dd>ゲーム、録画、編集素材にそれぞれどれだけ置くかを見積もります。M.2は基板の長さとNVMe／SATAの対応を確認します。</dd></div>
+<div><dt>電源</dt><dd>CPUとGPUの構成に必要な容量、補助電源の種類と本数、ケース側の対応規格を揃えます。流用時は電源本体の型番を確認します。</dd></div>
+<div><dt>ケース・冷却</dt><dd>マザーボードのサイズ、GPUの長さ、CPUクーラーの高さを照合。設置場所で吸排気口をふさがないか、端子に手が届くかも確認します。</dd></div>
+</dl>
+<div class="guide-actions"><a class="cta" href="#gpu">GPUを中古で選ぶ場合</a><a class="cta" href="archives/14935428.html">Core UltraとRyzenの設計比較を読む</a></div>
+<p class="guide-source"><a href="https://www.intel.co.jp/content/www/jp/ja/gaming/resources/how-to-build-a-gaming-pc.html">参考：インテルの組み立て・互換性ガイド</a></p>
+</article>
+<article id="upgrade"><h2>手持ちPCを増設する前に、詰まり方を確認する</h2>
+<dl>
+<dt>ゲームだけでも設定を下げないと重い</dt><dd>同じ場面で画質や解像度を下げ、fpsとGPU使用率の変化を見ます。遊ぶゲームで再現してから、GPUやCPUの候補を絞ります。</dd>
+<dt>ゲームは動くが、OBSやブラウザを開くと重い</dt><dd>実際の作業中にメモリ使用量を見ます。録画だけがカクつく場合は、OBSの「統計」でレンダリング遅延・エンコード遅延も確認します。</dd>
+<dt>録画やゲームで空き容量が足りない</dt><dd>普段の設定で録ったファイルの大きさと、残したい録画時間を基準に容量を決めます。購入前にドライブの空き端子と取り付け場所を確認します。</dd>
+</dl>
+<div class="guide-actions"><a class="cta" href="#obs-build">録画に必要な容量を見積もる</a><a class="cta" href="#shopping">価格と保証を比較する</a></div>
+</article>
+<article id="obs-build"><h2>OBS・ゲーム録画用のPCを考える</h2>
+<dl>
+<dt>1台でゲームと録画を行う</dt><dd>ゲーム単体と録画中でfpsを見比べ、OBSの統計も確認します。エンコーダーや録画解像度を変える場合は、1項目ずつ変えて効果を見ます。</dd>
+<dt>横長・縦型の録画を保存する</dt><dd>使うシーンを各10分録り、ファイルの大きさを比べます。10分で1.5GBなら同じペースで1時間約9GBです。画面の動きや品質設定で増減するため、実際に録る内容で見積もります。</dd>
+<dt>ゲーム機や別PCの映像も取り込む</dt><dd>映像の入力に必要な機材と、別室のPCを操作するための機材を用途別に確認します。</dd>
+</dl>
+<div class="guide-actions"><a class="cta" href="#capture">映像取り込み・遠隔操作の機材を見る</a></div>
+<p class="guide-source"><a href="https://obsproject.com/kb/encoding-performance-troubleshooting/">参考：OBS公式の負荷とコマ落ちの切り分け</a></p>
+</article>
 <article id="capture"><h2>配信・遠隔操作の機材を選ぶ</h2>
 <dl><dt>画面なしのPCを遠隔で操作したい</dt><dd>接続先で画面が認識されない場合は、HDMIダミープラグが候補です。既にモニターや仮想ディスプレイで解決しているなら、買い足す必要はありません。</dd>
 <dt>ゲーム機や別のPCの映像をOBSに映したい</dt><dd>必要なのは映像を取り込むキャプチャー機器です。ダミープラグでは映像を取り込めません。</dd></dl>
@@ -38,7 +80,7 @@ dl{margin:0 0 12px}dt{font-weight:700;margin-top:8px}dd{margin:2px 0 10px}articl
 <script>
 const medium = new URLSearchParams(location.search).get('ref');
 if (['fc2-board','github-board'].includes(medium)) {
- for (const anchor of document.querySelectorAll('.cta')) {
+ for (const anchor of document.querySelectorAll('a.cta[href^="archives/"]')) {
   const url = new URL(anchor.href);
   url.searchParams.set('ref', medium);
   url.searchParams.set('via','buying-guide');
