@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16183189",
+    "title": "【ホタテの貝殻が黒板に？】日本理化学工業のチョークができるまで",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T19:33:09.707Z",
+    "updatedAt": "2026-12-10T19:33:15.567Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T19:33:15.638Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16183117",
     "title": "【夏でも氷があるのはなぜ？】札幌のカーリング場を支える前川製作所の製氷設備",
     "category": "その他",
