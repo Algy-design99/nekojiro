@@ -8,6 +8,7 @@ const types = new Map([
   ['/console/style.css', 'style.css'],
   ['/console/admin.js', 'admin.js'],
   ['/console/research-editor.js', 'research-editor.js'],
+  ['/console/youtube.mjs', 'youtube.mjs'],
 ]);
 
 function response(body, status, extra = {}) {
@@ -86,5 +87,5 @@ export async function consoleResponse(request, env) {
   }
   if (!isRead || !types.has(path)) return response('Not found',404);
   const asset = await env.CONSOLE_ASSETS.fetch(new Request(new URL('/secured/'+types.get(path),url),{method:request.method}));
-  return response(asset.body,asset.status,{'Content-Type':asset.headers.get('Content-Type') || 'application/octet-stream'});
+  return response(asset.body,asset.status,{'Content-Type':path.endsWith('.mjs')?'text/javascript; charset=utf-8':asset.headers.get('Content-Type') || 'application/octet-stream'});
 }

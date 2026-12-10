@@ -40,6 +40,12 @@ footer{color:#a8b5c5}
 .editor-tools label{margin:0}
 .editor-tools input[type=checkbox]{width:auto}
 .rich-body{min-height:19rem;padding:1rem;border:1px solid #677488;border-radius:6px;overflow-wrap:anywhere;outline-offset:3px;line-height:1.8}
+.editing-actions{position:sticky;top:0;z-index:5;background:#1b2028;padding:.55rem 0;border-bottom:1px solid #465264}
+.editing-actions :is(.actions,.secondary-actions){margin:0;padding:0;border:0;justify-content:flex-start}
+.editing-actions .secondary-actions{margin-top:.45rem}
+#body,.rich-body{min-height:0;height:clamp(11rem,48dvh,34rem);max-height:65dvh;overflow:auto}
+#body{resize:vertical}
+#message:not(:empty){position:sticky;bottom:0;top:auto;z-index:6;background:#1b2028;padding:.55rem .8rem;border-radius:6px}
 .rich-body img,#research-card-preview img{max-width:100%;height:auto}
 .rich-body table{border-collapse:collapse;max-width:100%}
 .rich-body td,.rich-body th{border:1px solid #7c8798;padding:.35rem}

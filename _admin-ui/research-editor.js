@@ -1,6 +1,6 @@
 'use strict';
 
-window.createResearchEditor = function createResearchEditor({onChange, upload, fetchImage, report}) {
+window.createResearchEditor = function createResearchEditor({onChange, upload, fetchImage, report, normalizeYoutube}) {
   const $ = (id) => document.getElementById(id);
   const editor = $('research-body');
   const panel = $('research-editor');
@@ -12,7 +12,7 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
   const coverState = $('research-cover-state');
   const toc = $('research-toc');
   const allowed = new Set('p br div span section article header footer h1 h2 h3 h4 h5 h6 ul ol li dl dt dd strong em b i u s strike small mark code pre blockquote a img figure figcaption table thead tbody tfoot tr th td caption hr details summary time sup sub'.split(' '));
-  const drop = 'script,style,iframe,object,embed,form,svg,math,template,link,meta,base';
+  const drop = 'script,style,object,embed,form,svg,math,template,link,meta,base';
   const attributes = new Set('class id href src alt title width height colspan rowspan scope open datetime start type target rel loading'.split(' '));
   const articleToc = '.research-toc,#nekojiro-toc';
   const layoutProperties = new Set(('background background-color color border border-top border-right border-bottom border-left border-color border-style border-width border-radius border-collapse box-sizing font font-family font-size font-style font-weight line-height margin margin-top margin-right margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left max-width min-width width height overflow overflow-x overflow-y white-space overflow-wrap text-align vertical-align tab-size').split(' '));
@@ -69,7 +69,9 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
       }
     }
     body.querySelectorAll(drop).forEach(node => node.remove());
+    normalizeYoutube(body);
     for (const node of body.querySelectorAll('*')) {
+      if(node.localName==='iframe')continue;
       if (!allowed.has(node.localName)) { node.replaceWith(...node.childNodes); continue; }
       const draftImage=node.getAttribute('data-draft-image');
       const keepLayout=node.matches('pre,table,td,th,div:has(> pre),.research-table-scroll')||

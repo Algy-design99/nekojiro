@@ -1,4 +1,5 @@
 'use strict';
+import {normalizeYoutube} from './youtube.mjs';
 (()=>{
 const $=id=>document.getElementById(id),ORIGIN='https://algy-design99.github.io/nekojiro/';let api=location.origin+'/console',token='console-session',current=null,articles=[],boards=[],busy=false,dirty=false;const blobURLs=[];
 let researchEnabled=false, draftTimer, changeVersion=0;
@@ -9,6 +10,7 @@ function message(text,error=false){$('message').textContent=text;$('message').cl
 function localKey(site,id){return 'tsukasa-cms-draft:'+site+':'+id;}
 const researchSelected=()=>$('site').value==='research';
 const researchEditor=createResearchEditor({
+ normalizeYoutube,
  onChange:editorChanged,
  upload:async file=>{
   if(!token||!researchEnabled)throw Error('画像ファイルのアップロードには管理者ログインが必要です。画像URLはログイン前でも使えます。');
@@ -26,7 +28,18 @@ function rawBodyHTML(){const value=$('body').value;return $('format').value==='h
 function documentValue(){const site=$('site').value;return {site,id:current?.id||String(Date.now()),title:$('title').value.trim(),category:site==='board'?Number($('category').value):$('category').value,category_name:$('category').selectedOptions[0]?.textContent||'',body:bodyHTML(),baseRevision:current?.revision||0,...(site==='board'?{tags:$('board-tags').value.split(/[,，、]/).map(tag=>tag.trim()).filter(Boolean)}:{})};}
 function documentRaw(){return researchSelected()?bodyHTML():$('body').value;}
 function localSave(){if(!current||!dirty)return;try{const payload=documentValue();const data={...payload,rawBody:researchSelected()?payload.body:$('body').value,format:researchSelected()?'html':$('format').value,updatedAt:new Date().toISOString(),revision:current.revision||0,status:'local'};localStorage.setItem(localKey(data.site,data.id),JSON.stringify(data));if(researchSelected())researchEditor.status('この端末に保存済み');}catch{if(researchSelected())researchEditor.status('端末への保存に失敗');message('この端末の保存容量が不足しています。「下書きをファイル保存」を使ってください。',true);}}
-function updateButtons(){const connected=token&&($('site').value!=='research'||researchEnabled);$('publish').textContent=current&&(current.wasPublished||['published','publishing'].includes(current.status))?'更新する':'公開する';for(const id of ['save','publish','unpublish','delete'])$(id).disabled=!connected||busy;$('image').disabled=!connected||busy;$('login-button').disabled=!api||busy;}
+function updateButtons(){
+ const connected=token&&(!researchSelected()||researchEnabled);
+ const publicArticle=current&&(current.wasPublished||['published','publishing'].includes(current.status));
+ const localOnly=current&&['draft','local'].includes(current.status)&&!current.revision;
+ const hasLocalInput=localOnly&&dirty&&($('title').value.trim()||(researchSelected()?$('research-body').innerHTML:$('body').value).trim());
+ $('publish').textContent=publicArticle?'更新する':'公開する';
+ $('delete').textContent=publicArticle?'記事を削除':'下書きを削除';
+ $('delete').disabled=busy||!current||(localOnly?!hasLocalInput:!connected);
+ $('unpublish').disabled=busy||!connected||!publicArticle;
+ for(const id of ['save','publish','image'])$(id).disabled=!connected||busy;
+ $('login-button').disabled=!api||busy;
+}
 $('copy-public-link').onclick=()=>action(async()=>{
  await navigator.clipboard.writeText(publicURL());message('記事URLをコピーしました。');
 });
@@ -155,7 +168,7 @@ async function researchPreview(body){
  page.querySelectorAll('script,iframe,object,embed,form').forEach(el=>el.remove());
  const base=page.createElement('base');base.href=url.href;page.head.prepend(base);
  const csp=page.createElement('meta');csp.httpEquiv='Content-Security-Policy';
- csp.content="default-src 'none'; style-src 'unsafe-inline' "+url.origin+"; img-src "+url.origin+" https: data: blob:; base-uri "+url.origin;
+ csp.content="default-src 'none'; style-src 'unsafe-inline' "+url.origin+"; img-src "+url.origin+" https: data: blob:; frame-src https://www.youtube-nocookie.com; base-uri "+url.origin;
  page.head.prepend(csp);
  page.title=$('title').value||'無題';
  page.querySelector('.reading-header h1').textContent=page.title;
@@ -166,9 +179,8 @@ async function researchPreview(body){
  page.querySelectorAll('.side a').forEach(link=>link.removeAttribute('href'));
  return '<!doctype html>'+page.documentElement.outerHTML;
 }
-async function preview(){for(const u of blobURLs)URL.revokeObjectURL(u);blobURLs.length=0;const parsed=new DOMParser().parseFromString(bodyHTML(),'text/html');parsed.querySelectorAll('script,iframe,object,embed,form,link,meta,base').forEach(x=>x.remove());parsed.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name.startsWith('on')||(['href','src'].includes(a.name)&&/^\s*javascript:/i.test(a.value)))el.removeAttribute(a.name);});
+async function preview(){for(const u of blobURLs)URL.revokeObjectURL(u);blobURLs.length=0;const research=researchSelected(),parsed=new DOMParser().parseFromString(bodyHTML(),'text/html');parsed.querySelectorAll('script,object,embed,form,link,meta,base'+(research?'':',iframe')).forEach(x=>x.remove());if(research)normalizeYoutube(parsed.body);parsed.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name.startsWith('on')||(['href','src'].includes(a.name)&&/^\s*javascript:/i.test(a.value)))el.removeAttribute(a.name);});
  for(const image of parsed.querySelectorAll('img')){const src=image.getAttribute('src')||'';if(src.startsWith('cms-image://')&&token){try{const r=await fetch(api+'/api/admin/image?id='+encodeURIComponent(src.slice(12)),{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const u=URL.createObjectURL(await r.blob());blobURLs.push(u);image.src=u;}catch{image.alt='下書き画像を取得できません';image.removeAttribute('src');}}}
- const research=researchSelected();
  const check=$('research-preview-check');
  check.hidden=!research;
  if(research){
@@ -189,11 +201,15 @@ async function preview(){for(const u of blobURLs)URL.revokeObjectURL(u);blobURLs
  }
  $('preview-widths').hidden=!research;
  $('preview-note').textContent=research?'PCとスマホの表示幅を切り替えられます。':'本文の確認用です。';
+ const canPlayVideo=research&&!!parsed.body.querySelector('iframe');
+ $('preview-frame').setAttribute('sandbox',canPlayVideo?'allow-scripts allow-same-origin':'');
+ $('preview-frame').referrerPolicy='strict-origin-when-cross-origin';
  if(!research)delete $('preview-frame').dataset.width;
  else $('preview-frame').dataset.width=document.querySelector('[data-preview-width][aria-pressed=true]').dataset.previewWidth;
  $('preview-frame').srcdoc=research?await researchPreview(parsed.body.innerHTML):'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data: blob:; style-src \'unsafe-inline\'"><style>body{font:16px/1.85 system-ui,sans-serif;color:#26343c;margin:24px;overflow-wrap:anywhere}img{max-width:100%;height:auto}h1{font-size:25px}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccc;padding:7px}blockquote{border-left:3px solid #adbfc6;padding-left:15px;color:#60717b}.res{margin-bottom:18px}.meta{font-size:13px;color:#466754}</style><h1>'+esc($('title').value)+'</h1>'+parsed.body.innerHTML;$('preview-area').hidden=false;$('preview-area').scrollIntoView({behavior:'smooth',block:'start'});}
 function editorChanged(){
  dirty=true;changeVersion++;localSave();
+ if(current&&!current.revision&&['draft','local'].includes(current.status))updateButtons();
  if(!researchSelected()||!researchEnabled||!token)return;
  clearTimeout(draftTimer);
  draftTimer=setTimeout(autoSaveResearch,1800);
@@ -233,7 +249,34 @@ async function action(fn){if(busy)return;busy=true;updateButtons();try{await fn(
 $('editor-form').addEventListener('submit',e=>e.preventDefault());$('editor-form').addEventListener('input',event=>{if(event.target!==$('board-query')&&!$('research-editor').contains(event.target))editorChanged();});$('search').addEventListener('input',displayList);$('new').onclick=()=>{localSave();newArticle();message('新しい下書きを作成します。');};$('reload').onclick=list;$('site').onchange=()=>{newArticle();list();};$('preview').onclick=()=>action(preview);$('close-preview').onclick=()=>{$('preview-area').hidden=true;};
 $('save').onclick=()=>action(async()=>{await save();rememberBoard();await list();message('下書きを非公開の保存先へ保存しました。');});
 $('publish').onclick=()=>action(async()=>{const question=current.wasPublished||['published','publishing'].includes(current.status)?'この記事を更新しますか？':'この記事を公開しますか？';const issues=researchSelected()?researchEditor.issues():[];if(!confirm([question,...issues].join('\n')))return;const saved=await save();if(dirty||current.id!==String(saved.id)||current.site!==saved.site)throw Error('編集内容が変わりました。もう一度公開を押してください。');const r=await request('/publish',{method:'POST',data:{site:current.site,id:current.id,revision:current.revision}});current.status=r.status;$('article-state').textContent=labels[r.status]||r.status;showPublicLink(true);message(r.message);await list();});
-for(const name of ['unpublish','delete'])$(name).onclick=()=>action(async()=>{if(!confirm(name==='delete'?'この記事を公開先から外し、管理画面の一覧から削除しますか？':'この記事を非公開にしますか？'))return;const r=await request('/'+name,{method:'POST',data:{site:current.site,id:current.id,revision:current.revision}});localStorage.removeItem(localKey(current.site,current.id));await list();if(name==='delete')newArticle();else{current.status='draft';$('article-state').textContent=labels.draft;current.wasPublished=false;showPublicLink(false);}message(r.message);});
+$('delete').onclick=()=>action(async()=>{
+ const {site,id,revision,status,wasPublished}=current;
+ const onDevice=['draft','local'].includes(status)&&!revision;
+ const draftOnly=!wasPublished&&!['published','publishing'].includes(status);
+ const question=draftOnly?'この下書きを削除しますか？':'この記事を公開先から外し、管理画面の一覧から削除しますか？';
+ if(!confirm(question))return;
+ if(!onDevice)await request('/delete',{method:'POST',data:{site,id,revision,draftOnly}});
+ localStorage.removeItem(localKey(site,id));
+ if(current?.site===site&&current.id===id){
+  newArticle();
+  const url=new URL(location.href);
+  if(url.searchParams.get('id')===id&&url.searchParams.get('site')===site){
+   url.searchParams.delete('id');history.replaceState(history.state,'',url);
+  }
+ }
+ await list();message(draftOnly?'下書きを削除しました。':'記事を削除しました。');
+});
+$('unpublish').onclick=()=>action(async()=>{
+ if(!confirm('この記事を非公開にしますか？'))return;
+ const {site,id,revision}=current;
+ const result=await request('/unpublish',{method:'POST',data:{site,id,revision}});
+ localStorage.removeItem(localKey(site,id));
+ if(current?.site===site&&current.id===id){
+  current.status='draft';current.wasPublished=false;
+  $('article-state').textContent=labels.draft;showPublicLink(false);
+ }
+ await list();message(result.message);
+});
 $('logout').onclick=async()=>{const response=await fetch('/console/logout',{method:'POST'});if(response.ok||response.status===401)location.reload();else message('ログアウトできませんでした。');};
 $('export').onclick=()=>{localSave();const data={...documentValue(),rawBody:documentRaw(),format:researchSelected()?'html':$('format').value,status:'draft',revision:current?.revision||0};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download=($('title').value.trim()||'下書き').replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('下書きファイルを保存しました。');};
 $('import').onchange=()=>action(async()=>{const file=$('import').files[0];if(!file)return;if(file.size>600000)throw Error('原稿ファイルは600KB以内にしてください。');const raw=await file.text();if(file.name.endsWith('.json')){const d=JSON.parse(raw);if(!['board',...Object.keys(themes)].includes(d.site)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(String(d.id)))throw Error('この下書き形式には対応していません。');$('site').value=d.site;show(d);await list();}else{const doc=new DOMParser().parseFromString(raw,'text/html');if(!$('title').value)$('title').value=doc.title||doc.querySelector('h1')?.textContent||'';const boardMarker=doc.body.querySelector(':scope > .neko-thread[data-board-id]');if($('site').value==='board'&&boardMarker){const board=boards.find(item=>String(item.id)===boardMarker.dataset.boardId);if(!board)throw Error('原稿の板IDが見つかりません。');$('category').value=String(board.id);}$('body').value=/\.html?$/i.test(file.name)?doc.body.innerHTML:raw;$('format').value=/\.html?$/i.test(file.name)?'html':'plain';if(researchSelected())researchEditor.load(true,rawBodyHTML(),current.id);}editorChanged();message('原稿を読み込みました。プレビューで確認してください。');$('import').value='';});

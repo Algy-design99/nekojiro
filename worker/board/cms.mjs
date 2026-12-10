@@ -1,3 +1,4 @@
+import {youtubeEmbed,youtubeFrameAttributes} from '../../_admin-ui/youtube.mjs';
 const ORIGIN='https://algy-design99.github.io';
 const REPO='Algy-design99/nekojiro';
 const SITES=['board','work','living','food','travel','craft','research'];
@@ -30,7 +31,15 @@ export function validate(input){
  return data;
 }
 const ALLOWED=new Set('p br div span section article header footer h1 h2 h3 h4 h5 h6 ul ol li dl dt dd strong em b i u s strike sup sub small mark code pre blockquote a img figure figcaption table thead tbody tfoot tr th td caption hr details summary time'.split(' '));
-export function sanitizeElement(el){
+export function sanitizeElement(el,allowYoutube=false){
+ if(el.tagName==='iframe'&&allowYoutube){
+  const src=youtubeEmbed(el.getAttribute('src')||'');
+  if(!src){el.remove();return;}
+  for(const [name] of [...el.attributes])el.removeAttribute(name);
+  for(const [name,value] of Object.entries(youtubeFrameAttributes(src)))el.setAttribute(name,value);
+  el.setInnerContent('');
+  return;
+ }
  if(['script','style','iframe','object','embed','form','input','button','textarea','select','svg','math','template','link','meta','base'].includes(el.tagName)){el.remove();return;}
  if(!ALLOWED.has(el.tagName)){el.removeAndKeepContent();return;}
  for(const [name,value]of [...el.attributes]){
@@ -44,7 +53,7 @@ export function sanitizeElement(el){
  }
  if(el.tagName==='a')el.setAttribute('rel','noopener noreferrer');
 }
-async function sanitize(body){return new HTMLRewriter().on('*',{element:sanitizeElement}).transform(new Response(body)).text();}
+async function sanitize(body,site){return new HTMLRewriter().on('*',{element:el=>sanitizeElement(el,site==='research')}).transform(new Response(body)).text();}
 async function inputJSON(request,limit=600000){if(Number(request.headers.get('Content-Length'))>limit)throw Error('データが大きすぎます。');const raw=await request.text();if(encoder.encode(raw).length>limit)throw Error('データが大きすぎます。');return JSON.parse(raw);}
 export class GitHub {
  constructor(token,fetcher=(...args)=>fetch(...args)){this.token=token;this.fetcher=fetcher;}
@@ -123,25 +132,38 @@ export class ContentAdmin {
    }
    const site=url.searchParams.get('site'),id=url.searchParams.get('id');
    if(path==='/article'&&request.method==='GET'){
-    if(!validKey(site,id))return json({error:'記事が不正です。'},400);const meta=await this.ctx.storage.get('draft-meta:'+site+':'+id);if(meta)return json({...meta,body:await this.body(site,id,meta)});const article=await this.github.read('content/'+site+'/'+id+'.json');return article?json(article):json({error:'記事が見つかりません。'},404);
+    if(!validKey(site,id))return json({error:'記事が不正です。'},400);const meta=await this.ctx.storage.get('draft-meta:'+site+':'+id);if(meta?.status==='trash')return json({error:'削除済みの記事です。'},404);if(meta)return json({...meta,body:await this.body(site,id,meta)});const article=await this.github.read('content/'+site+'/'+id+'.json');return article?json(article):json({error:'記事が見つかりません。'},404);
    }
    if(path==='/image'&&request.method==='GET'){
     const imageId=url.searchParams.get('id');if(!/^[0-9a-f-]{36}$/.test(imageId||''))return json({error:'画像が不正です。'},400);const meta=await this.ctx.storage.get('image-meta:'+imageId);if(!meta)return json({error:'画像がありません。'},404);let encoded='';for(let i=0;i<meta.chunks;i++)encoded+=await this.ctx.storage.get('image-body:'+imageId+':'+i)||'';return new Response(un64(encoded),{headers:{...cors,'Content-Type':meta.type}});
    }
    if(path==='/draft'&&request.method==='PUT'){
-    const doc=validate(await inputJSON(request));const prefix='draft-meta:'+doc.site+':'+doc.id;const old=await this.ctx.storage.get(prefix);const remote=old?null:await this.github.read('content/'+doc.site+'/'+doc.id+'.json');const existing=old||remote;const expected=existing?.revision||0;if(doc.baseRevision!==expected)return json({error:'別の更新があります。記事を開き直してください。'},409);
+    const doc=validate(await inputJSON(request));const prefix='draft-meta:'+doc.site+':'+doc.id;const old=await this.ctx.storage.get(prefix);if(old?.status==='trash')return json({error:'削除済みの下書きは保存できません。'},409);const remote=old?null:await this.github.read('content/'+doc.site+'/'+doc.id+'.json');const existing=old||remote;const expected=existing?.revision||0;if(doc.baseRevision!==expected)return json({error:'別の更新があります。記事を開き直してください。'},409);
     const chunks=[];for(let i=0;i<doc.body.length;i+=12000)chunks.push(doc.body.slice(i,i+12000));const {body,baseRevision,...fields}=doc;const preserved=Object.fromEntries(['comments','legacyDate','order','tags'].filter(k=>k in (existing||{})).map(k=>[k,existing[k]]));const meta={...preserved,...fields,status:'draft',createdAt:existing?existing.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),revision:expected+1,chunks:chunks.length,wasPublished:old?.wasPublished||remote?.status==='published'||false};
     await this.ctx.storage.transaction(async storage=>{const latest=await storage.get(prefix);if((latest?.revision||remote?.revision||0)!==expected)throw Error('別の更新があります。記事を開き直してください。');for(let i=0;i<chunks.length;i++)await storage.put('draft-body:'+doc.site+':'+doc.id+':'+i,chunks[i]);await storage.put(prefix,meta);});return json(meta);
    }
    if(path==='/publish'&&request.method==='POST'){
-    const req=await inputJSON(request,4000);if(!validKey(req.site,req.id))return json({error:'記事が不正です。'},400);const k='draft-meta:'+req.site+':'+req.id,meta=await this.ctx.storage.get(k);if(!meta||meta.revision!==req.revision)return json({error:'下書きを保存してから公開してください。'},409);
+    const req=await inputJSON(request,4000);if(!validKey(req.site,req.id))return json({error:'記事が不正です。'},400);const k='draft-meta:'+req.site+':'+req.id,meta=await this.ctx.storage.get(k);if(!meta||meta.status==='trash'||meta.revision!==req.revision)return json({error:'下書きを保存してから公開してください。'},409);
     let body=await this.body(req.site,req.id,meta);const imageIds=[...new Set([...body.matchAll(/cms-image:\/\/([0-9a-f-]{36})/g)].map(m=>m[1]))];if(imageIds.length>8)return json({error:'画像は1記事につき8枚までです。'},400);const assets=[];
     for(const imageId of imageIds){const image=await this.ctx.storage.get('image-meta:'+imageId);if(!image)throw Error('下書き画像が見つかりません。画像を追加し直してください。');let encoded='';for(let i=0;i<image.chunks;i++)encoded+=await this.ctx.storage.get('image-body:'+imageId+':'+i)||'';const blob=await this.github.call('git/blobs','POST',{content:encoded,encoding:'base64'});const imagePath='media/'+imageId+'.'+image.ext;assets.push({path:imagePath,mode:'100644',type:'blob',sha:blob.sha});body=body.replaceAll('cms-image://'+imageId,url.origin+'/api/content/image?id='+imageId);}
-    body=await sanitize(body);const {chunks,wasPublished,...fields}=meta;const doc={...fields,body,status:'published',publishedAt:new Date().toISOString()};for(const imageId of imageIds)await this.ctx.storage.put('image-public:'+imageId,true);if(req.site==='board')await this.setLive(doc,assets);else await this.github.publish('content/'+req.site+'/'+req.id+'.json',doc,assets);
+    body=await sanitize(body,req.site);const {chunks,wasPublished,...fields}=meta;const doc={...fields,body,status:'published',publishedAt:new Date().toISOString()};for(const imageId of imageIds)await this.ctx.storage.put('image-public:'+imageId,true);if(req.site==='board')await this.setLive(doc,assets);else await this.github.publish('content/'+req.site+'/'+req.id+'.json',doc,assets);
     const latest=await this.ctx.storage.get(k);if(latest?.revision===meta.revision)await this.ctx.storage.put(k,{...meta,status:req.site==='board'?'published':'publishing',wasPublished:true});return json({status:req.site==='board'?'published':'publishing',message:req.site==='board'?'公開しました。GitHubへのバックアップは自動で続行します。':'公開処理を受け付けました。サイトへの反映を待っています。'});
    }
    if((path==='/unpublish'||path==='/delete')&&request.method==='POST'){
-    const req=await inputJSON(request,4000);if(!validKey(req.site,req.id))return json({error:'記事が不正です。'},400);const k='draft-meta:'+req.site+':'+req.id;let meta=await this.ctx.storage.get(k);const remote=await this.live(req.site,req.id)||await this.github.read('content/'+req.site+'/'+req.id+'.json');let commit=null;if((meta?.revision??remote?.revision??0)!==req.revision)return json({error:'別の更新があります。記事を開き直してください。'},409);
+    const req=await inputJSON(request,4000);if(!validKey(req.site,req.id))return json({error:'記事が不正です。'},400);const k='draft-meta:'+req.site+':'+req.id;
+    if(path==='/delete'&&req.draftOnly===true){
+     return this.ctx.storage.transaction(async storage=>{
+      const draft=await storage.get(k);
+      if(!draft||draft.status==='trash')return json({error:'下書きが見つかりません。'},404);
+      const live=await storage.get('live-meta:'+req.site+':'+req.id);
+      if(draft.status!=='draft'||draft.wasPublished||live?.status==='published'||draft.revision!==req.revision){
+       return json({error:'記事の状態が変わりました。一覧を更新して開き直してください。'},409);
+      }
+      await storage.put(k,{...draft,status:'trash',revision:draft.revision+1,updatedAt:new Date().toISOString()});
+      return json({status:'trash',message:'下書きを削除しました。'});
+     });
+    }
+    let meta=await this.ctx.storage.get(k);const remote=await this.live(req.site,req.id)||await this.github.read('content/'+req.site+'/'+req.id+'.json');let commit=null;if((meta?.revision??remote?.revision??0)!==req.revision)return json({error:'別の更新があります。記事を開き直してください。'},409);
     if(remote?.status==='published'){
      if(!meta){const {body,...rest}=remote;const chunks=[];for(let i=0;i<body.length;i+=12000)chunks.push(body.slice(i,i+12000));meta={...rest,chunks:chunks.length,wasPublished:true};for(let i=0;i<chunks.length;i++)await this.ctx.storage.put('draft-body:'+req.site+':'+req.id+':'+i,chunks[i]);}
      const tombstone={site:req.site,id:String(req.id),status:'unpublished',updatedAt:new Date().toISOString(),revision:meta.revision};if(req.site==='board'){await this.setLive(tombstone);commit='queued';}else commit=await this.github.publish('content/'+req.site+'/'+req.id+'.json',tombstone);
