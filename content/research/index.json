@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16182360",
+    "title": "【13倍速いんじゃないの？】SSDの最大読み込み速度とゲームのロード時間が比例しない理由",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-10T17:43:04.686Z",
+    "updatedAt": "2026-12-10T17:43:14.925Z",
+    "revision": 2,
+    "publishedAt": "2026-12-10T17:43:14.986Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182235",
     "title": "【自分で作るのに？】自作PCがBTOより安いとは限らない理由、AMD構成の総額を比較",
     "category": "その他",
