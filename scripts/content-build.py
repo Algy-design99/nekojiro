@@ -83,6 +83,35 @@ def prepare_research_disclosures(parts):
   body=body[:start]+addition+body[start:]
  return body
 
+def render_research_products(body):
+ # Give the product a readable caption independent of the optional image.
+ parts=Parts(body)
+ cards=sorted((n for n in parts.nodes if n['tag']=='div' and
+               'nekojiro-amazon-card' in n['attrs'].get('class','').split()),
+              key=lambda n:n['start'],reverse=True)
+ for card in cards:
+  inner=parts.inside(card)
+  markup=Parts(inner)
+  links=sorted((n for n in markup.nodes if n['tag']=='a'),key=lambda n:n['start'])
+  if not links:continue
+  href=links[0]['attrs'].get('href') or ''
+  if not re.fullmatch(r'https://(?:(?:(?:www\\.|smile\\.)?amazon\\.(?:co\\.jp|com|co\\.uk|ca|de|fr|it|es|com\\.au))|link\\.amazon|amzn\\.(?:to|asia))(?::443)?/[^\\s<>]+',href,re.I):
+   continue
+  if any(link['attrs'].get('href')!=href for link in links):continue
+  picture=FirstImage(markup.inside(links[0])).image
+  if not picture:continue
+  names=[plain(markup.inside(link)).strip() for link in links[1:]]
+  title=next((name for name in names if name and name not in ('Amazonで見る','Amazonで購入')),picture[1])
+  if not title:continue
+  metadata=[markup.inside(n) for n in markup.nodes if n['tag']=='p' and 'nekojiro-amazon-meta' in n['attrs'].get('class','').split()]
+  meta=''.join(f'<p class="nekojiro-amazon-meta">{value}</p>' for value in metadata)
+  image=html.escape(picture[0],quote=True)
+  url=html.escape(href,quote=True)
+  caption=f'<figcaption><strong>{html.escape(title)}</strong>{meta}<div><a href="{url}" rel="sponsored noopener noreferrer">Amazonで見る</a></div></figcaption>'
+  product=f'<figure class="research-product"><img src="{image}" alt="" loading="lazy">{caption}</figure>'
+  body=body[:card['start']]+product+body[card['end']:]
+ return body
+
 def render_research():
  research=ROOT/'research'
  archives=research/'archives'
@@ -100,7 +129,7 @@ def render_research():
   filename='managed-'+d['id']+'.html'
   body=d['body']
   body_parts=Parts(body)
-  body=prepare_research_disclosures(body_parts)
+  body=render_research_products(prepare_research_disclosures(body_parts))
   title_image=next((node for node in body_parts.nodes if node['tag']=='figure' and 'research-title-image' in node['attrs'].get('class','').split()),None)
   covers=[node for node in body_parts.nodes if node['tag']=='figure' and 'research-cover' in node['attrs'].get('class','').split()]
   cover=body_parts.inside(title_image or covers[0]) if title_image or covers else ''
