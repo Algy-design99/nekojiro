@@ -84,7 +84,7 @@ def prepare_research_disclosures(parts):
  return body
 
 def render_research_products(body):
- # Give the product a readable caption independent of the optional image.
+ # Keep names and links outside the optional image and its container.
  parts=Parts(body)
  cards=sorted((n for n in parts.nodes if n['tag']=='div' and
                'nekojiro-amazon-card' in n['attrs'].get('class','').split()),
@@ -107,8 +107,10 @@ def render_research_products(body):
   meta=''.join(f'<p class="nekojiro-amazon-meta">{value}</p>' for value in metadata)
   image=html.escape(picture[0],quote=True)
   url=html.escape(href,quote=True)
-  caption=f'<figcaption><strong>{html.escape(title)}</strong>{meta}<div><a href="{url}" rel="sponsored noopener noreferrer">Amazonで見る</a></div></figcaption>'
-  product=f'<figure class="research-product"><img src="{image}" alt="" loading="lazy">{caption}</figure>'
+  title_line=f'<p class="research-product-title"><strong>{html.escape(title)}</strong></p>'
+  link=f'<p class="research-product-link"><a href="{url}" rel="sponsored noopener noreferrer">Amazonで見る</a></p>'
+  cover=f'<figure class="research-product-image"><img src="{image}" alt="" loading="lazy"></figure>'
+  product=title_line+meta+link+cover
   body=body[:card['start']]+product+body[card['end']:]
  return body
 
