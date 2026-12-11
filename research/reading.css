@@ -375,3 +375,38 @@ body { font-family: var(--neko-sans); }
   .page-article .reading-page:has(.research-lb-parity) { padding: 30px 14px 70px; }
   .page-article .reading-sheet:has(.research-lb-parity) { padding: 26px 20px; }
 }
+
+/* The publisher removes article-level styles, so use the saved fold classes. */
+.reading-body details.nekojiro-ld-fold-v1 {
+  --fold-background: #eef5fa;
+  --fold-border: #5b7f9c;
+  --fold-heading: #254864;
+  box-sizing: border-box;
+  margin: 1em 0;
+  padding: 0 .8em;
+  border: 1px solid var(--fold-border);
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+  background: var(--fold-background);
+  overflow-wrap: anywhere;
+}
+.reading-body details.nekojiro-ld-fold-v1[data-nekojiro-fold-references] {
+  --fold-background: #f1f7ef;
+  --fold-border: #64815a;
+  --fold-heading: #34522a;
+}
+.reading-body details.nekojiro-ld-fold-v1 > summary {
+  padding: .65em 0;
+  color: var(--fold-heading);
+  cursor: pointer;
+  font-weight: 700;
+}
+.reading-body .nekojiro-ld-fold-answer-v1 {
+  display: block;
+  margin: .15em 0 .4em;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.reading-body details.nekojiro-ld-fold-v1[open] > summary .nekojiro-ld-fold-answer-v1 {
+  display: none;
+}
