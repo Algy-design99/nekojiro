@@ -78,3 +78,8 @@ footer{color:#a8b5c5}
 .site-access summary { min-height:2.55rem; padding-block:.45rem; cursor:pointer; font-weight:650; }
 .site-access-note { margin-top:.4rem !important; }
 @media(max-width: 42rem){.site-access-grid { grid-template-columns:minmax(0,1fr); } .site-access li a{ min-height:2.75rem; }}
+
+.desk-nav{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
+.desk-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid currentColor;border-radius:7px;font-weight:650}
+.desk-nav a:focus-visible{outline:3px solid #9e781c;outline-offset:3px}
+#desk-editor,#editing-actions,#desk-review,#site-access{scroll-margin-top:16px}

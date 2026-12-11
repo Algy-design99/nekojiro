@@ -30,6 +30,7 @@
     link.className = 'neko-public-contact';
     link.href = dest;
     link.textContent = label;
+    link.dataset.journeyAction = topic === '制作' ? 'consult_from_content' : 'contact_from_footer';
     return link;
   }
 
@@ -163,12 +164,21 @@
     });
     copy.addEventListener('click', () => copyShare(actions, status, publicURL(anchor).href, 'link'));
     actions.append(share, copyPost, copy);
-    if (consult) actions.append(contactLink('制作を相談する', publicURL(anchor), '制作'));
+    if (consult) actions.append(contactLink('取材・制作を相談する', publicURL(anchor), '制作'));
     actions.append(social, status);
     target.append(actions);
   }
 
   function render() {
+    // This shared script also runs in the existing Livedoor theme.
+    if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
+        && !document.querySelector('script[src*="site-income.js"]')) {
+      const income = document.createElement('script');
+      income.src = 'https://algy-design99.github.io/nekojiro/site-income.js?v=6';
+      income.dataset.site = 'article';
+      income.dataset.eventsOnly = '';
+      document.head.append(income);
+    }
     if (!document.querySelector('link[data-neko-public-controls]')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
@@ -180,11 +190,11 @@
     if (host === 'jig0u.fc2.net' && /^\/blog-entry-\d+\.html$/.test(path)) {
       addShare(document.querySelector('#neko-thread .thread-body, #neko-thread, article.thread'));
     } else if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)) {
-      addShare(document.querySelector('.reading-body, .article-body-inner, .article-body'));
+      addShare(document.querySelector('.reading-body, .article-body-inner, .article-body'), {consult:true});
     } else if (board && new URLSearchParams(location.search).has('thread')) {
       addShare(document.querySelector('#board-reading'));
     } else if (root && /^(?:research\/(?:archives\/[^/]+\.html|buying-guide\.html)|(?:food|travel|living|craft|work)\/article-[^/]+\.html)$/.test(route)) {
-      addShare(document.querySelector('.reading-body, .article-body, article, main'));
+      addShare(document.querySelector('.reading-body, .article-body, article, main'), {consult:route.startsWith('research/archives/')});
     } else if (root && /^portfolio\/(?:index\.html)?$/.test(route)) {
       for (const project of document.querySelectorAll('.project[id], .migration-case[id]')) {
         addShare(project, { anchor: project.id, title: project.querySelector('h2,h3')?.textContent.trim(), consult: true });

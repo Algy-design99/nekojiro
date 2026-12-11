@@ -5,12 +5,13 @@
  const base = new URL('.', source.src);
  const site = source.dataset.site;
  const analyticsOnly = source.hasAttribute('data-analytics-only');
+ const eventsOnly = source.hasAttribute('data-events-only');
  const id = 'G-JJ59JV8FLB';
  const fc2 = /\.fc2\.(net|com)$/.test(location.hostname);
  const parameters = new URLSearchParams(location.search);
  const ref = parameters.get('ref');
  const boardSource = ['fc2-board','github-board'].includes(ref) ? ref : '';
- const origin = boardSource || (fc2 ? 'fc2-' + site : 'github-' + site);
+ const origin = boardSource || (fc2 ? 'fc2-' + site : (location.hostname==='animer0n.blog.jp' ? 'livedoor-' : 'github-') + site);
  const hasSiteLinks = !analyticsOnly || ['dougubako','rekishiita'].includes(site);
  const route = parameters.get('via');
  const medium = parameters.get('utm_medium');
@@ -41,7 +42,7 @@
   tag('js',new Date());
   let pageReferrer = '';
   try { if (document.referrer) pageReferrer = new URL(document.referrer).origin; } catch {}
-  tag('config',id,{send_page_view:analyticsOnly,allow_google_signals:false,allow_ad_personalization_signals:false,
+  tag('config',id,{send_page_view:analyticsOnly&&!eventsOnly,allow_google_signals:false,allow_ad_personalization_signals:false,
    ...(analyticsOnly ? {content_group:site,page_location:currentPage.url,page_referrer:pageReferrer} : {}),
    ...(social ? {campaign_source:sourceName,campaign_medium:medium,campaign_name:campaign} : {})});
   const context = {site_section:site,entry_source:social ? 'x-'+campaign : origin,entry_route:via,page_location:currentPage.url,page_referrer:pageReferrer,
@@ -54,7 +55,7 @@
     tag('event','thread_link_click',saved.event);
    }
   } catch {}
-  if (!analyticsOnly) tag('event','page_view',context);
+  if (!analyticsOnly && !eventsOnly) tag('event','page_view',context);
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
@@ -103,11 +104,14 @@
     });
    }
   }
-  if (!hasSiteLinks) return;
   document.addEventListener('click',event => {
    const a = event.target.closest?.('a[href]');
    if (!a) return;
    const target = new URL(a.href, location.href);
+   const journeyAction = a.dataset.journeyAction;
+   if (/^[a-z][a-z0-9_]{1,45}$/.test(journeyAction || '')) {
+    tag('event','journey_click',{...context,journey_action:journeyAction,link_domain:target.hostname});
+   }
    if (currentPage.threadId && site === 'board' && /^https?:$/.test(target.protocol)) {
     const destination = boardPage(target);
     if (destination.url !== currentPage.url) {
@@ -132,15 +136,19 @@
     }
    }
    const host = a.hostname.toLowerCase();
-   const partner = /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|link\.amazon)$/.test(host) ? 'amazon'
+   const partner = /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|amzn\.asia|link\.amazon)$/.test(host) ? 'amazon'
       : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
-   if (partner) tag('event','affiliate_click',{...context,partner});
+   if (partner) {
+    const productId=partner==='amazon' ? target.pathname.match(/\/(?:dp|gp\/product)\/([a-z0-9]{10})(?:\/|$)/i)?.[1] : '';
+    const placement=a.closest('.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options') ? 'product_card' : 'editorial_link';
+    tag('event','affiliate_click',{...context,partner,placement,...(productId ? {product_id:productId.toUpperCase()} : {})});
+   }
    else if (a.closest('[data-neko-route],.board-guides') || a.classList.contains('cta') && site==='buying-guide') {
     tag('event','guide_click',{...context,destination:a.pathname});
    }
   });
  }
- if (!hasSiteLinks) return;
+ if (!hasSiteLinks || eventsOnly) return;
  if (site === 'buying-guide' && boardSource) {
   for (const link of document.querySelectorAll('.cta[href]')) {
    const target = new URL(link.href);
@@ -167,7 +175,8 @@
   sites:[['買う前の比較ガイド','research/buying-guide.html'],['制作実績と依頼窓口','portfolio/']],
   news:[['猫じろう情報局を見る','signal/'],['ニュースサイトの制作事例','portfolio/case-studies.html#signal']]
  };
- if (!routes[site] || document.querySelector('[data-neko-route]')) return;
+ if (!routes[site] || document.querySelector('[data-neko-route]') || ['home','sites'].includes(site) ||
+    (site==='portfolio' && document.getElementById('selected'))) return;
  const section = document.createElement('nav');
  section.dataset.nekoRoute = '';
  section.setAttribute('aria-label','関連記事と制作実績');
@@ -291,7 +300,7 @@
    cta.textContent='依頼・相談';
    cta.className='hero-link';
    cta.style.marginInlineStart='12px';
-   hero.querySelector('a[href="#works"]')?.after(cta);
+   if (!document.getElementById('selected')) hero.querySelector('a[href="#works"]')?.after(cta);
    for(const [project,fragment] of [['market','economy'],['news','signal'],['music','music']]){
     const card=document.getElementById('work-'+project);
     if(!card)continue;
