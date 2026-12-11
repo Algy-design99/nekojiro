@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16184869",
+    "title": "【値段が書いてないのに、なぜ値段が分かる？】JANコードとスーパーのレジをつなぐ商品マスターの仕組み",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-11T00:21:07.504Z",
+    "updatedAt": "2026-12-11T00:21:14.852Z",
+    "revision": 2,
+    "publishedAt": "2026-12-11T00:21:14.908Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16184821",
     "title": "【壊れた部品がもう売ってない】古い機械を直し続ける人は、代わりの部品をどう見つけるのか",
     "category": "その他",
