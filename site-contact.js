@@ -213,29 +213,35 @@
   else render();
 })();
 
-/* Link both board editions to the standalone History Board. */
+/* Give both board editions access to the related board and its production case. */
 (() => {
   'use strict';
   const onGitHubBoard = location.hostname === 'algy-design99.github.io'
     && /^\/nekojiro\/board(?:\/|$)/.test(location.pathname);
   if (!onGitHubBoard && location.hostname !== 'jig0u.fc2.net') return;
 
-  function renderHistoryLink() {
+  function renderBoardLinks() {
     const nav = document.querySelector('#bbs-header .bbs-nav');
     if (!nav) return;
-    const url = 'https://algy-design99.github.io/nekojiro-rekishiita/';
-    if ([...nav.querySelectorAll('a')].some(link => link.href === url)) return;
-    const separator = document.createElement('span');
-    separator.textContent = '｜';
-    separator.setAttribute('aria-hidden', 'true');
-    const link = document.createElement('a');
-    link.href = url;
-    link.textContent = '歴史板＠猫じろう（別サイト）';
-    nav.append(separator, link);
+    const destinations = [
+      ['https://algy-design99.github.io/nekojiro-rekishiita/', '歴史板＠猫じろう（別サイト）', 'board_history'],
+      ['https://algy-design99.github.io/nekojiro/portfolio/#writing', '掲示板・記事の制作実績', 'board_production_case'],
+    ];
+    for (const [url,label,action] of destinations) {
+      if ([...nav.querySelectorAll('a')].some(link => link.href === url)) continue;
+      const separator = document.createElement('span');
+      separator.textContent = '｜';
+      separator.setAttribute('aria-hidden', 'true');
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = label;
+      link.dataset.journeyAction = action;
+      nav.append(separator, link);
+    }
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderHistoryLink, { once: true });
+    document.addEventListener('DOMContentLoaded', renderBoardLinks, { once: true });
   } else {
-    renderHistoryLink();
+    renderBoardLinks();
   }
 })();
