@@ -64,6 +64,25 @@ class FirstImage(HTMLParser):
     src=urljoin('archives/',src)
    self.image=src,(values.get('alt') or '')
 
+def prepare_research_disclosures(parts):
+ edits=[]
+ summaries=sorted((node for node in parts.nodes if node['tag']=='summary'),key=lambda node:node['start'])
+ for node in parts.nodes:
+  if node['tag']!='details':continue
+  attrs=node['attrs']
+  classes=(attrs.get('class') or '').split()
+  start=node['inner']-1
+  if 'research-toc' in classes and 'open' not in attrs:
+   edits.append((start,' open'))
+  if 'nekojiro-ld-fold-v1' in classes and 'data-nekojiro-fold-references' not in attrs:
+   label=next((value for value in summaries if node['inner']<=value['start']<node['endinner']),None)
+   if label and plain(parts.inside(label)).strip()=='参考資料・出典を見る':
+    edits.append((start,' data-nekojiro-fold-references'))
+ body=parts.s
+ for start,addition in sorted(edits,reverse=True):
+  body=body[:start]+addition+body[start:]
+ return body
+
 def render_research():
  research=ROOT/'research'
  archives=research/'archives'
@@ -81,10 +100,7 @@ def render_research():
   filename='managed-'+d['id']+'.html'
   body=d['body']
   body_parts=Parts(body)
-  # Open existing editor-generated outlines without rewriting saved articles.
-  outline_starts=[node['inner']-1 for node in body_parts.nodes if node['tag']=='details' and 'research-toc' in node['attrs'].get('class','').split() and 'open' not in node['attrs']]
-  for start in sorted(outline_starts,reverse=True):
-   body=body[:start]+' open'+body[start:]
+  body=prepare_research_disclosures(body_parts)
   title_image=next((node for node in body_parts.nodes if node['tag']=='figure' and 'research-title-image' in node['attrs'].get('class','').split()),None)
   covers=[node for node in body_parts.nodes if node['tag']=='figure' and 'research-cover' in node['attrs'].get('class','').split()]
   cover=body_parts.inside(title_image or covers[0]) if title_image or covers else ''
