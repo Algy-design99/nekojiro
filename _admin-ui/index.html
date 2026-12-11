@@ -41,16 +41,29 @@
 <section id="preview-area" hidden><div class="editor-heading"><h2>公開前の確認</h2><button type="button" id="close-preview">閉じる</button></div><div class="preview-widths" id="preview-widths" hidden><button type="button" data-preview-width="desktop" aria-pressed="true">PC</button><button type="button" data-preview-width="mobile" aria-pressed="false">スマホ</button></div><div id="preview-viewport"><iframe id="preview-frame" title="記事プレビュー" sandbox=""></iframe></div><div id="research-card-preview" hidden></div><p id="research-preview-check" class="muted" hidden></p><p class="muted small" id="preview-note">本文の確認用です。</p></section></section></div>
 <section id="desk-review" class="site-access" aria-labelledby="desk-review-title">
 <h2 id="desk-review-title">公開後の確認・計測</h2><div class="site-access-grid">
-<section><h3>読者がどこまで進んだか</h3><ul>
-<li><a href="https://analytics.google.com/" target="_blank" rel="noopener">GA4で比較記事・問い合わせへのクリックを見る</a></li>
+<section><h3>商品が選ばれるまで</h3><ul>
+<li><a href="https://analytics.google.com/analytics/web/#/a417474646p565906558/reports/explorer?r=top-events" target="_blank" rel="noopener">猫じろうGA4のイベントレポート</a></li>
 <li><a href="https://affiliate.amazon.co.jp/home/reports" target="_blank" rel="noopener">アソシエイトでクリック・注文を確認</a></li>
 <li><a href="https://search.google.com/search-console/" target="_blank" rel="noopener">検索流入を確認</a></li>
-</ul></section>
-<section><h3>公開されたページを開く</h3><ul>
+</ul><p><strong>記事表示 → 商品欄の表示 → Amazonへのクリック → 注文</strong></p>
+<p>商品欄までの表示が少ない記事は配置を、商品欄が表示されても押されない記事は商品と比較の説明を見直します。注文はアソシエイト側で同じ期間の数字を確認します。</p></section>
+<section><h3>企業・個人からの相談が届くまで</h3><ul>
 <li><a href="https://algy-design99.github.io/nekojiro/portfolio/" target="_blank" rel="noopener">企業向けポートフォリオ</a></li>
-<li><a href="https://algy-design99.github.io/nekojiro/research/buying-guide.html" target="_blank" rel="noopener">買う前の比較ガイド</a></li>
+<li><a href="https://analytics.google.com/analytics/web/#/a417474646p565906558/explorations" target="_blank" rel="noopener">猫じろうGA4の探索</a></li>
+<li><a href="https://docs.google.com/forms/u/0/" target="_blank" rel="noopener">Googleフォームで問い合わせの受信を確認</a></li>
 <li><a href="#site-access">媒体別の公開ページ・管理リンク</a></li>
-</ul></section></div></section><section class="site-access" id="site-access" aria-labelledby="site-access-title">
+</ul><p><strong>実績ページ表示 → 相談ボタン → 問い合わせページ → 実際の受信</strong></p>
+<p>相談ボタンまでの反応が少なければ、何を依頼できるかと代表作を見直します。フォームの送信数はGoogleフォームの回答を基準にします。</p></section></div>
+<details><summary>GA4で見るイベントと、前回の基準値</summary>
+<dl class="desk-metrics">
+<dt>比較ガイド・対象の比較記事</dt><dd><code>comparison_guide_view</code> / <code>comparison_article_view</code></dd>
+<dt>商品欄の表示・Amazonへのクリック</dt><dd><code>product_offer_view</code> / <code>amazon_product_click</code></dd>
+<dt>ポートフォリオ・制作相談ボタン・問い合わせページ</dt><dd><code>service_page_view</code> / <code>contact_intent_click</code> / <code>contact_page_view</code></dd>
+<dt>フォームを別画面で開く・ココナラへの移動</dt><dd><code>contact_form_open</code> / <code>service_marketplace_click</code></dd>
+</dl>
+<p>探索では、イベント名とページパスごとに件数を確認できます。「収益導線」「商品ID」「商品リンクの位置」も選べます。</p>
+<p class="site-access-note">2026年11月13日〜12月10日の基準値は、GA4プロパティ全体でページ表示1,984回、既存の <code>affiliate_click</code> は1回。集計対象が異なるので、この2つから商品欄のクリック率は算出できません。</p>
+</details></section><section class="site-access" id="site-access" aria-labelledby="site-access-title">
 <h2 id="site-access-title">サイト一覧・アクセス解析</h2>
 <p>公開ページと、媒体ごとのアクセス解析を確認できます。</p><p>比較するときは期間を直近28日間に揃え、閲覧数・検索クリック・読者の反応をそれぞれ確認してください。</p>
 <div class="site-access-grid">

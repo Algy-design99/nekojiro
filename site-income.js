@@ -34,6 +34,16 @@
   };
  };
  const currentPage = boardPage(new URL(location.href));
+ const comparison = /\/(?:managed-ld-)?(16180626|16181190|16178973)\.html$/.test(location.pathname);
+ function affiliatePartner(host) {
+  return /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|amzn\.asia|link\.amazon)$/.test(host) ? 'amazon'
+    : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
+ }
+ const productCards = '.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options';
+ function productLinks() {
+  return [...document.querySelectorAll(productCards)].filter(card => [...card.querySelectorAll('a[href]')]
+    .some(anchor => affiliatePartner(anchor.hostname)==='amazon'));
+ }
  if (navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
   window.dataLayer = window.dataLayer || [];
   const tag = window.gtag || function () { window.dataLayer.push(arguments); };
@@ -56,6 +66,19 @@
    }
   } catch {}
   if (!analyticsOnly && !eventsOnly) tag('event','page_view',context);
+  const stage = comparison ? 'comparison_article_view' : ({
+   portfolio:'service_page_view', contact:'contact_page_view', 'buying-guide':'comparison_guide_view',
+  })[site];
+  if (stage) tag('event',stage,context);
+  if (['article','buying-guide','research'].includes(site) && 'IntersectionObserver' in window) {
+   const products=productLinks();
+   const offers=new IntersectionObserver(entries => {
+    if (!entries.some(entry=>entry.isIntersecting)) return;
+    tag('event','product_offer_view',context);
+    offers.disconnect();
+   },{threshold:0});
+   products.forEach(card=>offers.observe(card));
+  }
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
@@ -111,6 +134,8 @@
    const journeyAction = a.dataset.journeyAction;
    if (/^[a-z][a-z0-9_]{1,45}$/.test(journeyAction || '')) {
     tag('event','journey_click',{...context,journey_action:journeyAction,link_domain:target.hostname});
+    if (journeyAction.startsWith('consult_')) tag('event','contact_intent_click',context);
+    if (journeyAction === 'contact_form_open') tag('event','contact_form_open',context);
    }
    if (currentPage.threadId && site === 'board' && /^https?:$/.test(target.protocol)) {
     const destination = boardPage(target);
@@ -135,18 +160,37 @@
      if (!sendFromNextPage) tag('event','thread_link_click',clickData);
     }
    }
-   const host = a.hostname.toLowerCase();
-   const partner = /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|amzn\.asia|link\.amazon)$/.test(host) ? 'amazon'
-      : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
+   const partner = affiliatePartner(a.hostname.toLowerCase());
    if (partner) {
     const productId=partner==='amazon' ? target.pathname.match(/\/(?:dp|gp\/product)\/([a-z0-9]{10})(?:\/|$)/i)?.[1] : '';
     const placement=a.closest('.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options') ? 'product_card' : 'editorial_link';
     tag('event','affiliate_click',{...context,partner,placement,...(productId ? {product_id:productId.toUpperCase()} : {})});
+    if (partner==='amazon') tag('event','amazon_product_click',context);
+    if (partner==='coconala') tag('event','service_marketplace_click',context);
    }
    else if (a.closest('[data-neko-route],.board-guides') || a.classList.contains('cta') && site==='buying-guide') {
     tag('event','guide_click',{...context,destination:a.pathname});
    }
   });
+ }
+ if (comparison) {
+  const article=document.querySelector('.reading-body > article,.article-body-inner,.entry-body,.reading-body');
+  const heading=document.querySelector('.reading-header h1,h1.article-title,h1.entry-title');
+  const first=productLinks().find(card=>article?.contains(card));
+  if (first && heading && !document.querySelector('[data-comparison-shortcut]')) {
+   const mark=document.createElement('span');
+   mark.id='neko-product-options';
+   first.before(mark);
+   const shortcut=document.createElement('p');
+   shortcut.dataset.comparisonShortcut='';
+   shortcut.className='neko-purchase-shortcut';
+   const link=document.createElement('a');
+   link.href='#neko-product-options';
+   link.textContent='記事内の商品候補へ移動';
+   link.dataset.journeyAction='product_options_jump';
+   shortcut.append(link, ' · 広告リンクを含みます');
+   heading.after(shortcut);
+  }
  }
  if (!hasSiteLinks || eventsOnly) return;
  if (site === 'buying-guide' && boardSource) {

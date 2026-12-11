@@ -174,7 +174,7 @@
     if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
         && !document.querySelector('script[src*="site-income.js"]')) {
       const income = document.createElement('script');
-      income.src = 'https://algy-design99.github.io/nekojiro/site-income.js?v=6';
+      income.src = 'https://algy-design99.github.io/nekojiro/site-income.js?v=7';
       income.dataset.site = 'article';
       income.dataset.eventsOnly = '';
       document.head.append(income);

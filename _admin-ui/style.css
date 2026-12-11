@@ -83,3 +83,7 @@ footer{color:#a8b5c5}
 .desk-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid currentColor;border-radius:7px;font-weight:650}
 .desk-nav a:focus-visible{outline:3px solid #9e781c;outline-offset:3px}
 #desk-editor,#editing-actions,#desk-review,#site-access{scroll-margin-top:16px}
+#desk-review details{margin-top:14px;padding:12px;border:1px solid #d6ded8;border-radius:7px}
+#desk-review summary{cursor:pointer;font-weight:650}
+.desk-metrics dt{font-weight:700;margin:.65rem 0 .1rem}
+.desk-metrics dd{margin:0;overflow-wrap:anywhere}

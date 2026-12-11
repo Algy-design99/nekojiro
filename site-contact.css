@@ -12,3 +12,7 @@ footer .neko-public-contact,#footer .neko-public-contact,#bbs-footer .neko-publi
 .project>.neko-public-share{padding:12px;margin:0 12px 12px}
 #board-reading>.neko-public-share{margin:14px 0;padding-inline:10px}
 @media(max-width:480px){.neko-public-share{gap:6px}.neko-public-share button,.neko-public-share a{padding-inline:9px}}
+.neko-purchase-shortcut{font-size:.9rem;line-height:1.5;margin:.7rem 0;color:inherit}
+.neko-purchase-shortcut a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid #617e6d;border-radius:6px;color:#174438;background:#f8fbf8;font-weight:700}
+.neko-purchase-shortcut a:focus-visible{outline:3px solid #9c691d;outline-offset:3px}
+#neko-product-options{display:block;scroll-margin-top:28px}

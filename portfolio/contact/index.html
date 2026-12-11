@@ -8,12 +8,13 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#1d392e;font:16px/1.65 system-ui,sans-serif}header,main,footer{width:min(100% - 32px,790px);margin:auto}header{padding-top:26px}h1{margin:12px 0 0;font-size:clamp(1.6rem,4vw,2.35rem)}a{color:#1f684b;text-underline-offset:3px}p{margin:10px 0}iframe{display:block;width:100%;height:975px;border:1px solid #d3ddd5;border-radius:12px;background:white;margin:20px 0}footer{padding-bottom:28px}.from{font-size:.88em;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="../../journey.css"><script defer data-site="contact" src="../../site-income.js?v=6"></script></head>
+<link rel="stylesheet" href="../../journey.css"><script defer data-site="contact" src="../../site-income.js?v=7"></script></head>
 <body>
 <header><a href="../">← ポートフォリオ</a><h1>お問い合わせ</h1></header>
 <main>
 <div class="journey journey-panel"><h2>取材・制作のご相談</h2>
 <p>会社名・お名前、取り上げたい仕事や製品、希望の掲載先が分かると相談がスムーズです。テーマだけ決まっている段階でも構いません。</p>
+<p id="request-type" hidden></p>
 <p class="journey-notice">情報提供、記事の訂正、サイトの不具合も同じフォームで受け付けています。</p></div>
 <p class="from" id="from" hidden></p>
 <p><a id="open-form" data-journey-action="contact_form_open" href="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform">フォームを別画面で開く ↗</a></p>
@@ -26,6 +27,12 @@
   const frame = document.getElementById('contact-form');
   const params = new URLSearchParams(location.search);
   const form = new URL(formLink.href);
+  const request = new Map([['article','企業・製品の紹介記事'],['site','既存サイトや記事の整理'],['tool','小さなWebツールの制作']]).get(params.get('request'));
+  if (request) {
+    const label = document.getElementById('request-type');
+    label.textContent = 'ご相談内容：' + request;
+    label.hidden = false;
+  }
   const page = params.get('from');
   if (page) {
     try {
