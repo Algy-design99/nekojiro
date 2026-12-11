@@ -48,8 +48,107 @@ window.createResearchEditor = function createResearchEditor({onChange, upload, f
       (image && /^(cms-image:\/\/[0-9a-f-]{36}$|data:image\/(png|jpeg|webp|gif);base64,)/i.test(normalized)) ? url : '';
   }
 
+function normalizeResearchArticle(body) {
+  const headings = new Map([...body.querySelectorAll('h2[id],h3[id],h4[id]')].map(h => [h.id, h.textContent.trim()]));
+  const normalizeLabel = s => s.replace(/\s+/g,'').trim();
+  function tocLinks(block) {
+    const links = [...block.querySelectorAll('a[href]')];
+    return links.length >= 3 && links.every(a => {
+      const href = a.getAttribute('href');
+      return href.startsWith('#') && headings.has(href.slice(1)) && normalizeLabel(a.textContent) === normalizeLabel(headings.get(href.slice(1)));
+    });
+  }
+  for (const label of body.querySelectorAll('p,div,span,strong,summary,h2,h3')) {
+    if (label.textContent.trim() !== '目次' || !body.contains(label) || label.closest('.research-toc,#nekojiro-toc')) continue;
+    let marked = false;
+    for (let node = label.parentElement; node && node !== body && node.matches('p,div,section,nav,details'); node = node.parentElement) {
+      if (node.querySelector('h2:not(:first-child),h3:not(:first-child),img,pre,table') || !tocLinks(node)) continue;
+      const rest = node.cloneNode(true);
+      rest.querySelectorAll('a').forEach(a => a.remove());
+      if (normalizeLabel(rest.textContent) !== '目次') continue;
+      node.classList.add('research-toc');
+      marked = true;
+      break;
+    }
+    if (marked) continue;
+    const line = label.closest('p') || label;
+    const list = line.nextElementSibling;
+    if (!list?.matches('ol,ul,div,p') || !tocLinks(list)) continue;
+    const rest = list.cloneNode(true);
+    rest.querySelectorAll('a').forEach(a => a.remove());
+    if (rest.textContent.trim() || rest.querySelector('img,pre,table,h2,h3')) continue;
+    const outline = body.ownerDocument.createElement('nav');
+    outline.className = 'research-toc';
+    line.before(outline);
+    outline.append(line,list);
+  }
+
+  function product(anchor) {
+    try {
+      const url = new URL(anchor.getAttribute('href'));
+      if (url.protocol !== 'https:' || url.username || url.password || !['www.amazon.co.jp','amazon.co.jp'].includes(url.hostname)) return '';
+      const asin = url.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/i)?.[1];
+      return asin ? `${asin.toUpperCase()}:${url.searchParams.get('tag') || ''}` : '';
+    } catch { return ''; }
+  }
+  function add(tag, text, className) {
+    const node = body.ownerDocument.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  const seen = new Set();
+  for (const a of body.querySelectorAll('a[href]:has(> img)')) {
+    const key = product(a);
+    if (!key || !body.contains(a)) continue;
+    let box = null;
+    for (let node = a.parentElement; node && node !== body && node.matches('div,span,section,figure,p'); node = node.parentElement) {
+      if (node.querySelector('h1,h2,h3,h4,h5,h6,nav,pre,table,iframe,blockquote') || node.textContent.trim().length > 380) break;
+      const links = [...node.querySelectorAll('a[href]')];
+      if (links.some(anchor => product(anchor) !== key)) break;
+      const hasName = links.some(anchor => anchor.textContent.trim() && !/^(?:Amazonで見る|Amazonで購入する|商品を見る)$/.test(anchor.textContent.trim()));
+      if (hasName && node.matches('div,section,figure,p')) box = node;
+    }
+    if (!box) continue;
+    if (box.matches('.nekojiro-amazon-card') && !seen.has(key)) {seen.add(key);continue;}
+    if (seen.has(key)) {box.remove();continue;}
+    seen.add(key);
+    const named = [...box.querySelectorAll('a[href]')].find(link => link.textContent.trim() && !/^(?:Amazonで見る|Amazonで購入する|商品を見る)$/.test(link.textContent.trim()));
+    const displayName = named.textContent.trim();
+    const href = named.getAttribute('href');
+    const copy = box.cloneNode(true);
+    copy.querySelectorAll('a,style,script,br').forEach(node => node.remove());
+    const textWalker = body.ownerDocument.createTreeWalker(copy,4);
+    const parts = new Set();
+    let entry;
+    while ((entry=textWalker.nextNode())) {
+      const value = entry.nodeValue.trim();
+      if (value && value !== displayName) parts.add(value);
+    }
+    const card = add('div','', 'nekojiro-amazon-card');
+    const imageLink = add('a');
+    imageLink.href = href;
+    const image = a.querySelector('img').cloneNode(true);
+    image.alt = image.alt || displayName;
+    imageLink.append(image);
+    const content = add('div');
+    const title = add('a',displayName);
+    title.href = href;
+    content.append(title);
+    if (parts.size) content.append(add('p',[...parts].join(' · '), 'nekojiro-amazon-meta'));
+    const action = add('div');
+    const button = add('a','Amazonで見る');
+    button.href = href;
+    action.append(button);
+    content.append(action);
+    card.append(imageLink,content);
+    box.replaceWith(card);
+  }
+}
+
   function clean(html) {
     const body = new DOMParser().parseFromString(html, 'text/html').body;
+    normalizeResearchArticle(body);
     const suppliedToc=body.querySelector('nav#nekojiro-toc');
     const formattedArticle=suppliedToc?.closest('article')||body.querySelector('article:has(pre[style],table[style])');
     formattedArticle?.classList.add('research-lb-parity');
