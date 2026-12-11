@@ -410,3 +410,37 @@ body { font-family: var(--neko-sans); }
 .reading-body details.nekojiro-ld-fold-v1[open] > summary .nekojiro-ld-fold-answer-v1 {
   display: none;
 }
+
+.reading-body .research-product {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 4vw, 20px);
+  box-sizing: border-box;
+  margin: 1.15em 0;
+  padding: clamp(10px, 3vw, 16px);
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+}
+.reading-body .research-product > img {
+  flex: 0 1 132px;
+  width: min(132px, 30%);
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+}
+.reading-body .research-product > figcaption {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+  color: #222;
+  overflow-wrap: anywhere;
+}
+.reading-body .research-product figcaption strong,
+.reading-body .research-product figcaption a { display: inline-block; }
+.reading-body .research-product figcaption a {
+  margin-top: .4em;
+  text-decoration: underline;
+}
