@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <meta name="description" content="ライブドアとGitHubで運営するメディアのスマホ表示を改修。公開記事475本を調べ、対象52本を更新し、164件の紹介URLを照合した自主制作の事例です。">
+  <title>公開中のメディアを作りながら直す｜TSUKASA 制作事例</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { --ink:#193029; --ink-muted:#40554d; --accent:#155147; --line:#d4e0d9; --paper:#f4f7f5; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.8 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif; overflow-wrap:anywhere; }
+    .wrap { width:min(1060px,calc(100% - 48px)); margin-inline:auto; }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    a:focus-visible { outline:3px solid #ad7e28; outline-offset:4px; }
+    header { border-bottom:1px solid var(--line); }
+    .bar { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:62px; }
+    .brand { font-weight:800; text-decoration:none; }
+    .contact-link { font-size:.9rem; }
+    main { padding-block:clamp(30px,6vw,70px) 55px; }
+    .hero { display:grid; grid-template-columns:1fr 1fr; gap:clamp(23px,4.5vw,58px); align-items:center; }
+    .hero-cover { margin:0; border-radius:12px; overflow:hidden; background:#20382d; }
+    .hero-cover img { width:100%; height:auto; display:block; }
+    .scope { color:var(--ink-muted); font-weight:700; font-size:.9rem; margin:0 0 10px; }
+    h1,h2,h3 { line-height:1.35; margin-top:0; }
+    h1 { font-size:clamp(29px,4.8vw,54px); letter-spacing:-.04em; margin-bottom:14px; }
+    h2 { font-size:clamp(23px,3.1vw,31px); margin-bottom:14px; }
+    h3 { font-size:19px; margin-bottom:6px; }
+    p { margin:0 0 12px; }
+    .lead { margin:0; color:var(--ink-muted); }
+    .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:clamp(24px,5vw,50px) 0 0; border-block:1px solid var(--line); }
+    .metrics div { padding:16px 18px; border-right:1px solid var(--line); }
+    .metrics div:first-child { padding-left:0; }
+    .metrics div:last-child { border-right:0; }
+    .metrics dt { font-size:.84rem; color:var(--ink-muted); }
+    .metrics dd { margin:0; color:var(--accent); font-size:clamp(22px,4vw,36px); font-weight:800; line-height:1.25; }
+    .metrics small { font-size:.78rem; }
+    .story { max-width:760px; }
+    section { margin-top:clamp(32px,6vw,64px); }
+    .timeline { padding:0; margin:0; list-style:none; }
+    .timeline li { padding:14px 0 15px; border-top:1px solid var(--line); }
+    .timeline li:last-child { border-bottom:1px solid var(--line); }
+    .timeline p { color:var(--ink-muted); margin:0; }
+    .evidence { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .sample { display:grid; grid-template-rows:auto 1fr; margin:0; padding:16px; background:#fff; border:1px solid var(--line); border-radius:10px; }
+    .sample img { width:min(100%,360px); height:auto; display:block; margin-inline:auto; align-self:start; }
+    .sample figcaption { margin-bottom:13px; color:var(--ink-muted); font-size:.9rem; }
+    .sample figcaption strong { display:block; color:var(--ink); }
+    .roles { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .roles dl { margin:0; padding-top:11px; border-top:1px solid var(--line); }
+    .roles dt { font-weight:800; }
+    .roles dd { margin:4px 0 0; color:var(--ink-muted); }
+    .work-links { display:flex; flex-wrap:wrap; gap:8px 21px; margin-top:16px; }
+    .ask { border-radius:12px; background:#193e33; color:#fff; padding:clamp(19px,4vw,34px); }
+    .ask p { max-width:67ch; }
+    .button { display:inline-block; background:#fff; color:#193e33; padding:8px 17px; border-radius:7px; text-decoration:none; font-weight:750; }
+    footer { border-top:1px solid var(--line); padding-block:19px; color:var(--ink-muted); font-size:.85rem; }
+    @media (max-width:690px) { .wrap { width:calc(100% - 34px); } .hero { grid-template-columns:1fr; } .metrics div { padding:12px 7px; } .evidence { gap:10px; } .sample { padding:9px; } .roles { grid-template-columns:1fr; gap:13px; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap bar"><a class="brand" href="./">TSUKASA ポートフォリオ</a><a class="contact-link" href="contact/?topic=%E5%88%B6%E4%BD%9C&amp;request=site">改善のご相談</a></div></header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="scope">既存サイトの改善・記事運用 ／ 自主制作</p>
+        <h1>公開中のメディアを、作りながら直す。</h1>
+        <p class="lead">スマートフォンで商品画像が表示されない問題に対応。公開済みの記事に一括で反映し、以後の記事も、いつもの制作手順で同じ形に出力できるようにしました。</p>
+      </div>
+      <figure class="hero-cover"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/3/330a53a4.png" width="1280" height="853" alt="解説記事の表紙。猫じろうが、商品画像の消えたスマートフォンの画面を見ている。"></figure>
+    </div>
+    <dl class="metrics">
+      <div><dt>調査した公開記事</dt><dd>475<small>本</small></dd></div>
+      <div><dt>対象53本のうち追加で更新</dt><dd>52<small>本</small></dd></div>
+      <div><dt>元と一致した紹介URL</dt><dd>164<small>件</small></dd></div>
+    </dl>
+    <section class="story" aria-labelledby="problem">
+      <h2 id="problem">何が起きて、どう直したか</h2>
+      <ol class="timeline">
+        <li><h3>手元のiPhoneで再現</h3><p>Safariで記事を確認すると商品画像が消え、コンテンツブロッカーを切ると表示されました。画像だけを隠す最初のテストでは問題を再現しきれず、実機で表示されないことを確認して修正をやり直しました。</p></li>
+        <li><h3>商品名・リンク・画像を分ける</h3><p>画像の枠が非表示でも、商品名とAmazonへのリンクを独立して表示できる構成にしました。GitHub調査室で確認したあと、ライブドアにも同じ構成を入れました。</p></li>
+        <li><h3>既存記事に反映し、新しい記事にも適用</h3><p>標準形式は一括で処理し、入れ子や旧形式の4本は個別に対応しました。対象53本の公開ページを開き、164件のURLがアソシエイトIDやその他のパラメーターまで元と一致することを確認。ライブドア用の制作ツールとGitHub調査室の記事生成にも同じ変更を組み込みました。</p></li>
+      </ol>
+    </section>
+    <section aria-labelledby="evidence">
+      <h2 id="evidence">表示の確認</h2>
+      <div class="evidence">
+        <figure class="sample"><figcaption><strong>公開記事の商品欄</strong>ライブドア公開版をスマートフォン幅で表示。</figcaption><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/c/4/c4a5af44.jpg" width="340" height="490" loading="lazy" alt="商品名、Amazonへのリンク、書籍画像が表示されたライブドアの記事"></figure>
+        <figure class="sample"><figcaption><strong>画像枠を隠したテスト</strong>3商品の名前とリンクを確認した検証用画面。</figcaption><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/1/6/1607c6a2.jpg" width="390" height="486" loading="lazy" alt="商品画像の枠を隠した状態で、3商品の名前とAmazonへのリンクが表示されている"></figure>
+      </div>
+      <div class="work-links"><a href="../research/archives/managed-1797028306814.html">調査室の解説記事とコードを見る</a><a href="https://animer0n.blog.jp/archives/16196093.html">ライブドア版を見る</a></div>
+    </section>
+    <section aria-labelledby="roles">
+      <h2 id="roles">担当</h2>
+      <div class="roles">
+        <dl><dt>TSUKASA（運営・検証）</dt><dd>iPhoneでの問題発見と再確認、改善対象の判断、元の紹介URLを維持する要件の決定、事例記事の制作。</dd></dl>
+        <dl><dt>AI（調査・実装支援）</dt><dd>HTMLの調査、表示と制作ツールの改修、過去記事の更新、公開ページでの件数とURLの照合。</dd></dl>
+      </div>
+    </section>
+    <section class="ask" aria-labelledby="contact">
+      <h2 id="contact">既存サイトや記事の改善をご相談ください</h2>
+      <p>スマホ表示の改善、過去記事への一括反映、制作・更新手順の見直しに対応します。対象のURLと困っていることをお聞きし、作業範囲や記事数に応じてお見積もりします。</p>
+      <a class="button" href="contact/?topic=%E5%88%B6%E4%BD%9C&amp;request=site" data-journey-action="consult_site_improvement">サイト・記事の改善を相談する</a>
+    </section>
+  </main>
+  <footer><div class="wrap">TSUKASA ／ 自主制作事例</div></footer>
+</body>
+</html>
