@@ -64,15 +64,21 @@
   return [...offers];
  }
  const products = ['article','buying-guide','research'].includes(site) || comparison ? productLinks() : [];
- // Test visits can be muted per tab and origin, including subsequent page navigation.
+ // Review visits can be muted for one tab or for this browser on the current origin.
  const measurement = parameters.get('neko_measure');
- let muteMeasurement = measurement === 'off';
+ const key = 'nekojiro-measurement-muted';
+ let muteMeasurement = measurement === 'off' || measurement === 'owner';
  try {
-  const key = 'nekojiro-measurement-muted';
+  if (measurement === 'owner') localStorage.setItem(key,'1');
+  if (measurement === 'on') localStorage.removeItem(key);
+  if (measurement !== 'on') muteMeasurement ||= localStorage.getItem(key) === '1';
+ } catch {}
+ try {
   if (measurement === 'off') sessionStorage.setItem(key,'1');
   if (measurement === 'on') sessionStorage.removeItem(key);
   if (measurement !== 'on') muteMeasurement ||= sessionStorage.getItem(key) === '1';
  } catch {}
+ if (muteMeasurement) window['ga-disable-' + id] = true;
  if (!muteMeasurement && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
   window.dataLayer = window.dataLayer || [];
   const tag = window.gtag || function () { window.dataLayer.push(arguments); };
