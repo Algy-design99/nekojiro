@@ -47,6 +47,9 @@
  }
  const productCards = '.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options';
  const article = comparison ? document.querySelector('.reading-body > article,.article-body-inner,.entry-body,.reading-body') : null;
+ const usedInventory = comparisonId === '16181190' && article && [...article.querySelectorAll('a[href]')].find(link =>
+  link.hostname === 'www.janpara.co.jp' && link.pathname === '/sale/search/result/' &&
+  link.textContent?.trim() === 'じゃんぱらで中古RTX 5060の在庫を見る');
  function productLinks() {
   const cards = [...document.querySelectorAll(productCards)].filter(card => [...card.querySelectorAll('a[href]')]
     .some(anchor => affiliatePartner(anchor.hostname)==='amazon'));
@@ -98,6 +101,7 @@
   if (stage) tag('event',stage,context);
   let offerSeen = false;
   let comparisonClick = false;
+  let inventoryClick = false;
   const recordOffer = () => {
    if (offerSeen) return;
    offerSeen = true;
@@ -163,6 +167,10 @@
    const a = event.target.closest?.('a[href]');
    if (!a) return;
    const target = new URL(a.href, location.href);
+   if (a === usedInventory && !inventoryClick) {
+    inventoryClick = true;
+    tag('event','comparison_used_inventory_click',{...context,link_domain:target.hostname});
+   }
    const journeyAction = a.dataset.journeyAction;
    if (/^[a-z][a-z0-9_]{1,45}$/.test(journeyAction || '')) {
     tag('event','journey_click',{...context,journey_action:journeyAction,link_domain:target.hostname});
@@ -227,7 +235,15 @@
    link.href='#neko-product-options';
    link.textContent=comparisonLabels[comparisonId];
    link.dataset.journeyAction='product_options_jump';
-   shortcut.append(link, ' · 広告リンクを含みます');
+   shortcut.append(link, '（広告リンクを含みます）');
+   if (usedInventory) {
+    usedInventory.id ||= 'neko-used-inventory';
+    const inventoryShortcut = document.createElement('a');
+    inventoryShortcut.href = '#'+usedInventory.id;
+    inventoryShortcut.textContent = '中古の在庫リンクを見る';
+    inventoryShortcut.dataset.journeyAction = 'used_inventory_jump';
+    shortcut.append(' ／ ',inventoryShortcut);
+   }
    heading.after(shortcut);
   }
  }
