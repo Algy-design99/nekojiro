@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16195479",
+    "title": "【完成したのに、なぜ仕事が終わらない？】無料ソフトの裏側にあるメンテナーという仕事",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-11T21:24:19.457Z",
+    "updatedAt": "2026-12-11T21:24:26.488Z",
+    "revision": 2,
+    "publishedAt": "2026-12-11T21:24:26.546Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16195263",
     "title": "【新車と同じ色を塗ったら、色が合わない？】古くなった車の塗装を再現する調色技術",
     "category": "その他",
