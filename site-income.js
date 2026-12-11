@@ -40,9 +40,19 @@
     : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
  }
  const productCards = '.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options';
+ const article = comparison ? document.querySelector('.reading-body > article,.article-body-inner,.entry-body,.reading-body') : null;
  function productLinks() {
-  return [...document.querySelectorAll(productCards)].filter(card => [...card.querySelectorAll('a[href]')]
+  const cards = [...document.querySelectorAll(productCards)].filter(card => [...card.querySelectorAll('a[href]')]
     .some(anchor => affiliatePartner(anchor.hostname)==='amazon'));
+  if (!article) return cards;
+  const offers = new Set();
+  for (const link of article.querySelectorAll('a[href]')) {
+   if (affiliatePartner(link.hostname)!=='amazon') continue;
+   const card = link.closest(productCards);
+   if (card) offers.add(card);
+   else if (link.querySelector('img') || /\/(?:dp|gp\/product)\//i.test(link.pathname)) offers.add(link);
+  }
+  return [...offers];
  }
  if (navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
   window.dataLayer = window.dataLayer || [];
@@ -174,8 +184,7 @@
   });
  }
  if (comparison) {
-  const article=document.querySelector('.reading-body > article,.article-body-inner,.entry-body,.reading-body');
-  const heading=document.querySelector('.reading-header h1,h1.article-title,h1.entry-title');
+  const heading=document.querySelector('.reading-header h1,.reading-sheet h1[itemprop="headline"],h1.article-title,h1.entry-title');
   const first=productLinks().find(card=>article?.contains(card));
   if (first && heading && !document.querySelector('[data-comparison-shortcut]')) {
    const mark=document.createElement('span');
