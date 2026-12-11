@@ -106,8 +106,9 @@ function normalizeResearchArticle(body) {
       if (node.querySelector('h1,h2,h3,h4,h5,h6,nav,pre,table,iframe,blockquote') || node.textContent.trim().length > 380) break;
       const links = [...node.querySelectorAll('a[href]')];
       if (links.some(anchor => product(anchor) !== key)) break;
+      if ([...node.querySelectorAll('p')].some(p => p.textContent.trim() && !p.closest('.amazon,.nekojiro-amazon-card,.neko-ssd-product') && !p.querySelector('a[href]'))) break;
       const hasName = links.some(anchor => anchor.textContent.trim() && !/^(?:Amazonで見る|Amazonで購入する|商品を見る)$/.test(anchor.textContent.trim()));
-      if (hasName && node.matches('div,section,figure,p')) box = node;
+      if (hasName && node.matches('div,section,figure')) box = node;
     }
     if (!box) continue;
     if (box.matches('.nekojiro-amazon-card') && !seen.has(key)) {seen.add(key);continue;}
