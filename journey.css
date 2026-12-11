@@ -4,9 +4,14 @@
 .journey p{line-height:1.75}
 .journey a:focus-visible{outline:3px solid #b58010;outline-offset:4px}
 .journey-banner{margin:24px 0 0;padding:clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--j-green);color:#fff9e9;border-radius:20px}
-.journey-banner h1{font-size:clamp(2rem,5.5vw,4rem);margin:0 0 14px}
+.journey-banner h1{font-size:clamp(1.9rem,4.2vw,3.4rem);margin:0 0 14px;text-wrap:balance}
 .journey-banner p{margin:0;color:#edf2e8;max-width:44ch}
 .journey-banner img{width:100%;height:auto;display:block;border-radius:10px}
+.journey-feature{display:block;color:#fff9e9;text-decoration:none}
+.journey-feature:hover{text-decoration:underline;text-underline-offset:4px}
+.journey-feature img{aspect-ratio:3/2;object-fit:contain;background:#101d16}
+.journey-feature span{display:block;margin-top:7px;font-size:.84rem}
+html[data-neko-layout="portfolio"] .header nav{flex-wrap:wrap;gap:6px 17px}
 .journey-identity{font-size:.91rem;font-weight:700;color:var(--j-gold);display:block;margin-bottom:8px}
 .journey-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .journey-button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:0;padding:8px 15px;border:1px solid var(--j-line);border-radius:8px;font-weight:700;text-decoration:none;line-height:1.45;color:var(--j-ink);background:#fff}
