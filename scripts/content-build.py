@@ -95,7 +95,7 @@ def render_research_products(body):
   links=sorted((n for n in markup.nodes if n['tag']=='a'),key=lambda n:n['start'])
   if not links:continue
   href=links[0]['attrs'].get('href') or ''
-  if not re.fullmatch(r'https://(?:(?:(?:www\\.|smile\\.)?amazon\\.(?:co\\.jp|com|co\\.uk|ca|de|fr|it|es|com\\.au))|link\\.amazon|amzn\\.(?:to|asia))(?::443)?/[^\\s<>]+',href,re.I):
+  if not re.fullmatch(r'https://(?:(?:(?:www\.|smile\.)?amazon\.(?:co\.jp|com|co\.uk|ca|de|fr|it|es|com\.au))|link\.amazon|amzn\.(?:to|asia))(?::443)?/[^\s<>]+',href,re.I):
    continue
   if any(link['attrs'].get('href')!=href for link in links):continue
   picture=FirstImage(markup.inside(links[0])).image
