@@ -34,7 +34,13 @@
   };
  };
  const currentPage = boardPage(new URL(location.href));
- const comparison = /\/(?:managed-ld-)?(16180626|16181190|16178973)\.html$/.test(location.pathname);
+ const comparisonLabels = {
+  '16180626': '買い替える部品・構成例を見る',
+  '16181190': '比較に使った新品GPUを見る',
+  '16178973': '録画用SSDの候補を見る',
+ };
+ const comparisonId = location.pathname.match(/\/(?:managed-ld-)?(16180626|16181190|16178973)\.html$/)?.[1];
+ const comparison = Boolean(comparisonId);
  function affiliatePartner(host) {
   return /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|amzn\.asia|link\.amazon)$/.test(host) ? 'amazon'
     : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
@@ -54,7 +60,17 @@
   }
   return [...offers];
  }
- if (navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
+ const products = ['article','buying-guide','research'].includes(site) || comparison ? productLinks() : [];
+ // Test visits can be muted per tab and origin, including subsequent page navigation.
+ const measurement = parameters.get('neko_measure');
+ let muteMeasurement = measurement === 'off';
+ try {
+  const key = 'nekojiro-measurement-muted';
+  if (measurement === 'off') sessionStorage.setItem(key,'1');
+  if (measurement === 'on') sessionStorage.removeItem(key);
+  if (measurement !== 'on') muteMeasurement ||= sessionStorage.getItem(key) === '1';
+ } catch {}
+ if (!muteMeasurement && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
   window.dataLayer = window.dataLayer || [];
   const tag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag = tag;
@@ -80,13 +96,19 @@
    portfolio:'service_page_view', contact:'contact_page_view', 'buying-guide':'comparison_guide_view',
   })[site];
   if (stage) tag('event',stage,context);
-  if (['article','buying-guide','research'].includes(site) && 'IntersectionObserver' in window) {
-   const products=productLinks();
+  let offerSeen = false;
+  let comparisonClick = false;
+  const recordOffer = () => {
+   if (offerSeen) return;
+   offerSeen = true;
+   tag('event','product_offer_view',context);
+  };
+  if (products.length && 'IntersectionObserver' in window) {
    const offers=new IntersectionObserver(entries => {
-    if (!entries.some(entry=>entry.isIntersecting)) return;
-    tag('event','product_offer_view',context);
+    if (!entries.some(entry=>entry.isIntersecting && (entry.intersectionRatio ?? 0) >= 0.15)) return;
+    recordOffer();
     offers.disconnect();
-   },{threshold:0});
+   },{threshold:0.15});
    products.forEach(card=>offers.observe(card));
   }
   const script = document.createElement('script');
@@ -173,9 +195,17 @@
    const partner = affiliatePartner(a.hostname.toLowerCase());
    if (partner) {
     const productId=partner==='amazon' ? target.pathname.match(/\/(?:dp|gp\/product)\/([a-z0-9]{10})(?:\/|$)/i)?.[1] : '';
-    const placement=a.closest('.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options') ? 'product_card' : 'editorial_link';
-    tag('event','affiliate_click',{...context,partner,placement,...(productId ? {product_id:productId.toUpperCase()} : {})});
-    if (partner==='amazon') tag('event','amazon_product_click',context);
+    const inOffer = products.some(offer => offer === a || offer.contains(a));
+    const placement=a.closest(productCards) || inOffer ? 'product_card' : 'editorial_link';
+    const productContext = {...context,partner,placement,...(productId ? {product_id:productId.toUpperCase()} : {})};
+    tag('event','affiliate_click',productContext);
+    if (partner==='amazon' && !comparison) tag('event','amazon_product_click',productContext);
+    if (partner==='amazon' && comparison && inOffer && !comparisonClick) {
+     // A product interaction also establishes exposure if the observer has not fired yet.
+     recordOffer();
+     comparisonClick = true;
+     tag('event','amazon_product_click',productContext);
+    }
     if (partner==='coconala') tag('event','service_marketplace_click',context);
    }
    else if (a.closest('[data-neko-route],.board-guides') || a.classList.contains('cta') && site==='buying-guide') {
@@ -185,7 +215,7 @@
  }
  if (comparison) {
   const heading=document.querySelector('.reading-header h1,.reading-sheet h1[itemprop="headline"],h1.article-title,h1.entry-title');
-  const first=productLinks().find(card=>article?.contains(card));
+  const first=products.find(card=>article?.contains(card));
   if (first && heading && !document.querySelector('[data-comparison-shortcut]')) {
    const mark=document.createElement('span');
    mark.id='neko-product-options';
@@ -195,7 +225,7 @@
    shortcut.className='neko-purchase-shortcut';
    const link=document.createElement('a');
    link.href='#neko-product-options';
-   link.textContent='記事内の商品候補へ移動';
+   link.textContent=comparisonLabels[comparisonId];
    link.dataset.journeyAction='product_options_jump';
    shortcut.append(link, ' · 広告リンクを含みます');
    heading.after(shortcut);

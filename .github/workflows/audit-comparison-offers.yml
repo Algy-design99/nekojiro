@@ -1,0 +1,26 @@
+name: Check comparison article product links
+
+on:
+  push:
+    paths:
+      - '.github/workflows/audit-comparison-offers.yml'
+      - 'scripts/audit-comparison-offers.cjs'
+      - 'research/archives/managed-ld-16178973.html'
+      - 'research/archives/managed-ld-16180626.html'
+      - 'research/archives/managed-ld-16181190.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare GitHub product links with the published Livedoor originals
+        run: node scripts/audit-comparison-offers.cjs --github-local
