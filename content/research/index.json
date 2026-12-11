@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16193814",
+    "title": "【弁当のフタ、なぜ汁が漏れにくい？】容器メーカーが考えている、持ち帰りの数十分",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-11T16:40:25.412Z",
+    "updatedAt": "2026-12-11T16:40:34.707Z",
+    "revision": 2,
+    "publishedAt": "2026-12-11T16:40:34.765Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16184869",
     "title": "【値段が書いてないのに、なぜ値段が分かる？】JANコードとスーパーのレジをつなぐ商品マスターの仕組み",
     "category": "その他",
