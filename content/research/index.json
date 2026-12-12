@@ -1,6 +1,30 @@
 [
   {
     "site": "research",
+    "id": "ld-16182816-r2",
+    "title": "【朝にはもう道が通れる】北海道の雪を飛ばすロータリ除雪車と、NICHIJOがつくる機械",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-10T18:59:18.816Z",
+    "updatedAt": "2026-12-12T23:16:26.174Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:16:26.232Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16183117",
+    "title": "【夏でも氷があるのはなぜ？】札幌のカーリング場を支える前川製作所の製氷設備",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-10T19:21:56.655Z",
+    "updatedAt": "2026-12-12T23:16:13.429Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:16:13.488Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16183189",
     "title": "【ホタテの貝殻が黒板に？】日本理化学工業のチョークができるまで",
     "category": "企業",
@@ -334,30 +358,6 @@
     "updatedAt": "2026-12-11T22:38:06.519Z",
     "revision": 3,
     "publishedAt": "2026-12-11T22:38:06.585Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16183117",
-    "title": "【夏でも氷があるのはなぜ？】札幌のカーリング場を支える前川製作所の製氷設備",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-10T19:21:56.655Z",
-    "updatedAt": "2026-12-10T19:22:03.289Z",
-    "revision": 2,
-    "publishedAt": "2026-12-10T19:22:03.346Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16182816-r2",
-    "title": "【朝にはもう道が通れる】北海道の雪を飛ばすロータリ除雪車と、NICHIJOがつくる機械",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-10T18:59:18.816Z",
-    "updatedAt": "2026-12-10T19:00:16.824Z",
-    "revision": 2,
-    "publishedAt": "2026-12-10T19:00:16.924Z"
   },
   {
     "site": "research",
