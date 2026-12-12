@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16204299",
+    "title": "【電気も通っていないのに、なぜ光る？】道路の白線に埋め込まれたガラスビーズと再帰反射の仕組み",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T15:08:49.388Z",
+    "updatedAt": "2026-12-12T15:08:56.477Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T15:08:56.564Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16204144",
     "title": "【一人なのに、なぜ何十種類も作れる？】小さなパン屋が同時に進める仕込み・発酵・焼成の仕事",
     "category": "その他",
