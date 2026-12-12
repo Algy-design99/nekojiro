@@ -1,8 +1,379 @@
 {
-  "updated_at": "2026-12-12T07:51:52.248506Z",
+  "updated_at": "2026-12-12T10:15:57.493499Z",
   "max_age_hours": 36,
   "count": 60,
   "items": [
+    {
+      "title": "12月12日(土)子育てしやすい街 - 選挙ドットコム",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5MSDBxS3R1NmNKaE1PUWR5NGd0X2lhcGUzNXhQYmVad1BEQzYtUVcyc1JoRWdna0hmMXJnSkdhbElLTy1NLVRDWlVqVlJNdHN5M3BieURDUzB6RzVzZWc?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-12T10:07:07Z"
+    },
+    {
+      "title": "経済研究所、見通し引き下げ - Economic Media Bulletin Limited (EMB)",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE40bk1xWU1nb1ZPOWZlT01CcW5pQUNmUE1Mcm1RTkU3aUFYQjRhb0VfMDVIcGRpTDNPckExQjI5VmFaejlnVTlDellzXy16OVE?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T10:06:47Z"
+    },
+    {
+      "title": "トランプ家関連のTrump Media、150枚のBitcoinをBinanceへ送金 約700万ドル相当の資金移動に注目 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5MZ05mcVZmSlc5WFd3SXdwMVR4NmVBWnlJa3dVZE1DZmZBLXIxOTV0S3EyYVp6VXhzanNvRmRQR0FhN3F2VjNxLWhjNUVkNVVuaGpyNFVSVE5kV2JwTUxkUkozc2hZUzVoR3R0MVZHNGxBaXk3?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T10:05:00Z"
+    },
+    {
+      "title": "世界市場はFRB後にECB、BOE、日銀の決定に注目 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5yV0FUOTFlMjdlbFpRV3J0dzJTSFVwbUN4UF8tQktQazJVQXVOX2pLVWhpSHZGTFgyRGVIXzZjQmcyQUhGM295NUt5cnFhOWRjWEg4dVNlU3haRklLUGNwZ2c1UHE0My00OWpaNnZsQksxemxw?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T09:35:00Z"
+    },
+    {
+      "title": "発展を軸に世界経済の課題解決を目指す 習近平主席とG20 - UQライフ",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTEh5Mk0wdEhqQ2U4RDBHcWJDbmlkSnRYVTNueG5fb3ZCVUFQSjRYZUprdHJuRjN3cFVxdVIyUGxacGdkYlJGd0VNQmhfV2p4dExZNHlSY2pTNUdzTUNNeXpjZEdvUFVJZGtudmJtN3F3ZnFpbmh3emRZblVkLXplNA?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T09:24:03Z"
+    },
+    {
+      "title": "アジア最高の法人税率を上げたら日本経済は沈没する - アゴラ 言論プラットフォーム",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9aMGxBNDRlNW1EVkdYWG9JWjk1SnJrQ3E3QzVBUEM2bGxQRzU4X1ZjMkZnZTF5V2NtbE5pN2NHd0h4WkE1VDRGd1ktb2k5bW5qamRhTDRFMDNpcWs?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-12T09:10:45Z"
+    },
+    {
+      "title": "TOPIXの指数情報・推移 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1DeFBMbTJZUmR2akJBZlhCYU12WGMyZ3U3TEVkTm5JOUZHenE2eWRfanNXb0Zvc3NYWFRZSTZSbWdvTDllbjcwejhfSGN3b0ZiUzJxXw?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T09:07:00Z"
+    },
+    {
+      "title": "米ホワイトハウスのサイバー覚書、30日以内の棚卸しを義務付け ビットコインと量子暗号規則は不変 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1fVnQ3MHAyWkNQcVg1ZWFXbVVxR0dueTVzZ2RSVVpTLXpSMTBGNGNNVl9Bbk9TLTJaYVdJcktaQVpiUDFYOTZSbXdncXhRSk5iWkd4UGluMHhsQm5YTEItS3Q2X1FUQlgtRDVLZk8tRmFRdU1v?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T09:05:00Z"
+    },
+    {
+      "title": "eMAXIS Slim国内株式(TOPIX)【03317172】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBSalpJb2FzZjBqSU1vTFo3RVd1X3liczdRc25wZU9jMVI2dWJ0R0xDcU1UaWhMOUNxODRGdlNhMU5JYkUzaWJnNEk1QThpODAwM2x4Yg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T09:04:02Z"
+    },
+    {
+      "title": "発展を軸に世界経済の課題解決を目指す　習近平主席とG20 - ｄメニューニュース",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQSkk0ZnZ0QTZDSW9oZEpIbDNWQVpfNXdNMjhwaUdJY1E1UVRiT09SQXduNzdwT2RrME9SMVUydlUtMjhWRVBBOXdueHU1bzVtVDViM0JWMmw4M2RIbkRjeW5YaDExM2JhTnkyeHhmdEJfRGtEV2w1NHVWRDZvZE1DNWtDTjhGUWVLeEFTNkF1WUjSAZABQVVfeXFMUEpJNGZ2dEE2Q0lvaGRKSGwzVkFaXzV3TTI4cGlHSWNRNVFUYk9PUkF3bjc3cE9kazBPUjFVMnZVLTI4VkVQQTl3bnh1NW81bVQ1YjNCVjJsODNkSG5EY3luWGgxMTNiYU55Mnh4ZnRCX0RrRFdsNTR1VkQ2b2RNQzVrQ044RlFlS3hBUzZBdVlI?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T09:04:00Z"
+    },
+    {
+      "title": "メタ・プラットフォームズ【META】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1iRVdlOGJYbVVWM0F2TVZHNUJHM3hqYkZSaTU1Skgzem9VWXlaakVwb3JaZmk1QmFzcE5WRV81dm00MlRoVFZKSkVaN21CcWc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T09:00:54Z"
+    },
+    {
+      "title": "ビットコインは環境に良い存在か、2031〜47年にCO2削減が排出上回る可能性＝アナリスト試算 - CoinPost",
+      "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1rRnhyQkc0WEh5LUt6LTMyTFVFSFhMUlZGbXZqLTBIcjd3TWJTSU1JbUw0eGxMSzhqYnJBbjZPQVpzRVE?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T09:00:22Z"
+    },
+    {
+      "title": "軟調の米国株、景気減速シナリオ意識 「2018年型株安」市場身構え - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5Ha3RaVHAzck9ybXY1cE56RGhONUZZaEs4a0ZfSURRZV9KUzZWOUdNOEsydjdCeEV0UlA3dk42UGh0WnFhWkthZE5NUU1fMm44STRtWjhwWlhhZXpDVzFUOVBCQWxXRjVTUTd4Uw?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T09:00:00Z"
+    },
+    {
+      "title": "FRBのウォーシュ議長、AIを使うサイバー攻撃に警戒―金融機関が共有するクラウドに波及リスク - 財経新聞",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9QU2RYODNONENOUjNDU2Y0bWdqWWRPTjZNeXk2aVQwSkxmTGtjVFJmZ1ZCLXhnc0w2bDE2V2xiTEhMcFFCLWdrOUs5RUJJcHhPSEFnRVpfX1E5S2tDSmJ0UTA2ONIBaEFVX3lxTFBxRlZwVmt3b283WkNvcE1lcEV0MW5LMkhjN0lRUU82LXItU056S0k1NVptcGRsYzRURjJDRl9XSnVHazNBMngwS05hTEVwbjNYUTF1QVNsbGlOZWF4LTZRRllMbG9GMlVl?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T08:57:03Z"
+    },
+    {
+      "title": "ビル・ゲイツ氏「AIがビットコインの暗号を破る可能性も…金融システム再構築に5年」 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5kYkxwWVhZYlF4aVNxVkowRXBxOW41b0JTRWFreFJGS3BOZkZLMkg0N2xudFlway1RVUZzaFkwdnUtVjdNVGRtU19Kb2dualFuTmNNVTFzN01aTG4wTFBYbU5tSXFTNXBCVjVxR2FIeXNDTDhh?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:55:00Z"
+    },
+    {
+      "title": "NYダウの指数情報・推移 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9RX1F0c3NoRW1WOGhKVzFzd0tzWTlBS0NtMVZFbUUyZm14Z1Y5VWhzMjctd201Y2RMTFhBSGx0Rmdqc0ZFY1R2VzZUUG9PVjdUaXc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:52:51Z"
+    },
+    {
+      "title": "５０代男性 暗号資産４００万円詐欺被害｜ニュース - 伊那谷ねっと",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBiSFFENWhwNWFSTFNzSlBvOTUyYzdnRFkzcGJPYjBzbjgtUm01SHlDdEMxSl9GRVdkMk1OQWxSeUtvTXFRcFFjTG5UUmNSU3VkbnJfSmxzaw?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:51:39Z"
+    },
+    {
+      "title": "ジャガイモ病害、米で別型発生 日本侵入なら被害深刻（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1Kc3BLVUdzbGJyVW1hcHBObTdyZzBMZzRSZmd6VWxRZVlSNVhwNXc5czNLWm1ETjg5ei1vb2NfOXBhd0FxdmJPaDhEQXlMRjVqZ0p4QUhaWlhKUng1eXhWNFVmLWptQkFtakttSkpOcjlNZ2t2RzFzbTl5dFRYdEU?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T08:44:28Z"
+    },
+    {
+      "title": "フィデリティ･米国株式ファンドDコース(分配重視型･為替ヘッジなし)【32315185】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFA2UDZ1QjZ4bTBDbE5tRzBTcEpJVktPdWtXV3M1RWNDRXJhd2JRQnRoUXFWbXNwUUdjMWV2NjNCaE50RkRRT2hCN29jdjNyanJZQ0E5Qg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:42:36Z"
+    },
+    {
+      "title": "アメリカ ドル / 日本 円【USDJPY=X】：為替レート・相場 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBQa1U5NTk2aS1xRjBZb0dxSzJocWtGel9GdVBUTEx4TVhJY0R1cHB1aGlFZnltb1dpQ3lYVmd2M09TUnMxXzV2cE1GR1kxbGhHWXNGUQ?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T08:41:12Z"
+    },
+    {
+      "title": "📢今夜22時に新しい動画を公開します🎥失われた30年を終わらせ、日本経済を再び成長軌道に乗せる... - 選挙ドットコム",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE82SjdBRVowZjdMYmtnM1FHTWI1ZE5LM0dZY2tubW5NeWdfVDAxZ2doZm53TjRud0tWcUQtVHFCMVYzMlBhVXptUmtsSEFZM255WnlNa1lQRW1WM1BhQ1BZ?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-12T08:40:45Z"
+    },
+    {
+      "title": "米ゲームストップ、ビットコイン3858BTCを約529億円で売却―10月末の保有残高ゼロ - 財経新聞",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9XRnpiZXRSMnJpaE5pYTg5MHZyY0M3V1pjRmViQ1JIU1ZFbFRFSkNYdm93OEU2cFVhV1ExRi1leVEzcnl2RXp1VE9jZkt4UXg5OUNxd3VpbUxKaUkwZVpUbEhLWdIBaEFVX3lxTE1IMFhFWUNXZHY2UWN4bThCUGhZU2RlQjR2ZzFPaE9mWmhIOEdZXzdRNU0zcUg2MThJZXp6dzhHZE80T3FFb3hqTEVLRkhLeTNoUWNydnVtV2I2T1FIOVdsMzRKQnQzeUV1?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:37:52Z"
+    },
+    {
+      "title": "ビットコイン考案者サトシの資産、凍結か放置か－量子耐性で業界二分 - TBS NEWS DIG",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBFV1JjX3lyTWhCaXhsVXFQZjBoNTYyTmwtTl9xS2NnRVdlbEw4dmlyVUlseUZkd0dwWV9XbGdBU0lIeFNpWE1uRDliUXJGN29lZ3FKZHVObHZEUHZHV1g5M2JmSEU0a25tenNTN1ZPMGtoc2Qt?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:30:00Z"
+    },
+    {
+      "title": "世界遺産クレーン取り外し 老朽化で三菱重工調査へ（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE04b0hON2pjU0tVMTFVM0RMdWUtMExFUFBnaDAzeGcxVldnZ1lYTkZ5Z19YcjY4dGV5TTA1VlRaTF8zQnJZSnZfTlNLb2lfQy1aN2VacHNXa3JvUGVmUXVnT3ZmYnVlUmJNeU5pVEdoeEtFTEtVV0lUYXZKQW1sc1E?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T08:27:17Z"
+    },
+    {
+      "title": "アルファベット【GOOG】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1razdWeTFYd2FjWm9WUVlraE9tOEVLXzYzd1FiZ21ueHpaUUNLMl9vdzNrc1BJejVyckVfdnRmaWlpUEg4dDVYOHVXc2xYbkE?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:20:59Z"
+    },
+    {
+      "title": "ブラックロック、暗号資産で319兆ドルの成長機会 - BeInCrypto",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQR1d0UGIxRklXTklGZGJwODExaG41RjRfa3ZrMF9wTkY1U3Rqa0pnblF6X19UaGd0NklzNGdrVWsycjNzUmpZejJpM1ZIRUZiN2RTa1JPdzRpLXl2cGJSNWhBS29OOWlqNUZ4QXNqV2JVeV91MVBhRkNfQjZLQzB3aF9R?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:16:15Z"
+    },
+    {
+      "title": "永守重信氏らに4400億円請求 香港ファンドがニデック旧経営陣を提訴 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5hY3JmdUFHT2t1Zm5sT1QyWVduY3BmSWRHdnRPVXpydk9iWFVQaWhyRnpQQ2NydWFULWZlbzI3TlowSFAtakdQelNQb29Jc2JwZEYtVjNuM2VLai1hSHY2OExHYkhNMXhIZjV5MA?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T08:15:00Z"
+    },
+    {
+      "title": "(NEXT FUNDS)日経平均高配当株50指数連動型ETF【1489】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QSENxNlJuMUI2TzlkUldaZ3JEc1Y4Vk9Zb2RPb1FNZnJQaXR4OFc3SVhRYS1FWDBHTFlidkhfd3YzVl9RZklERWhvajJfaVViQ3c?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:07:09Z"
+    },
+    {
+      "title": "暗号資産83組織が耐量子暗号の移行計画を公表へ―共同書簡に期限・署名方式の明記なし - 財経新聞",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE0tbUxDVEY2OHNGR2ptWUVxVUU0ejR0RUdnSS11eUlxZERUekczNTdpMGkxa1NDZlprVmZqLUNjSGNLR2xpMUNIYzBzTGlFT014bXJZbGNjLVFqVVNfT2ltQ2dCUdIBaEFVX3lxTFBvZXJlc1hPZHhfMHVGelhxODJNcGtLaDZHWGdkRHJfV19mVzQ4NGtWNEV0VlRzZUlwT0xBU01KcXpfeDJ1anpmTmx0dXoySlNFUkdkYVplN3Q5N09TaHFoTEhjNi1jN0po?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:05:23Z"
+    },
+    {
+      "title": "$ビットコイン (BTC.CC)$ 上げか下げか？ - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOdXAtQXNoeGNydWQwM3BkMUdKdDVkbmpWeDZrUHFCeFByeWZDZlQyMm5qUVN5T1dGTFJ4aU4zVEV5OWlpZC1haEdfNld5WjlvUXplWjU0Y1JiQ3BwU0w2LWU1bzVVNm82LVNvYVBHa3VkSkJUd1FDTWhBS0xrVnpiOGNpXzhCdDlPdkE?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:05:17Z"
+    },
+    {
+      "title": "米AI株の重し続く、オラクルとマイクロン決算が試金石に - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE83MGI2YTVBX3BPODRBdmNZY3EwR1MyendiY0pLTG1pZmh6UXhKMWNvUFFpRHJ6dTFib0pLa3c4dUFjdXljNUNaLUlWdUM3SVhrOWpBQlpHR1FyY2JuYXVXaFA2Qmc4QVUzWjBENnZvMVBnYVNC?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T08:05:00Z"
+    },
+    {
+      "title": "ファーウェイのAI半導体「昇騰」、出荷100万個突破 今後5年で10倍増を見込む - 中国経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBWSmwxYTMwcExNNkpiNVRKeWdpZVEyc05PY3l3ZkE1eDIxSi1xUzQ1TDJESHV1SDV2MEJVWTJjNVctaXd6ZUhUQnpLdw?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T08:05:00Z"
+    },
+    {
+      "title": "XRPの量子耐性セキュリティ発表、6カ月以内の可能性＝アナリスト - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBUTzQycmEyRjFpcGo1Ul8tTmF2QjFzNzJFTjlJZ1FLR0RyZnRTVnpVQ0liU2xSeEc1Z3pONkxVVGRINjFNOHMzM18xT19UY1ViNy1sc0p3N2xmaHZEamdPVGk1OGpEeXNoSjlGTU1zOV9IS0Zt?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:05:00Z"
+    },
+    {
+      "title": "eMAXIS 日経半導体株インデックス【03311247】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1WcnBkNXkzRS1PdnNIWkxieGVIMWw3YjRKMXZON1NIZlpIQjd1Z09ETlVHUWdXUmthamQ3LWdyakFSd1hMU0Z5cWVuSkF3Z0tGY0Q1Vg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:02:42Z"
+    },
+    {
+      "title": "ブロードコム【AVGO】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBGNXR3V0ZSZ3pxX0cyLUlrRUVPV0w2bEpCQUUzWXM4ck5xYVhOY1QwaW9sMHhpSVBqRUVoMmtTd05NMm9pT2hZZTZpZlZ2dms?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T08:02:41Z"
+    },
+    {
+      "title": "【来週の注目材料】日、欧、英の中銀が利上げの見込み - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFBqMURyT3J2d2FKUjd1cGlKNzNyTjByLW1pU1F5NkRHb1cyRE1MMzZvSXZPemxTOURJdXk5ejZNT0lBaXNHS2N6Ug?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T08:00:43Z"
+    },
+    {
+      "title": "「チャッピーは日常の一部」若者の生成ＡＩ利用率は８割、２０２４年の３割から上昇…仙台大調査 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1wbjJ3RmJuN002aHZ4c2VFOUQyOFhJLURTekl1bm9aamJiVVV6LXFVMTJxcWpmVXRFakhueVFNbkNrX0tsVjNOODlvRDFGWVBZYlB1dkhYTUg0X0VKYTNsTlhDRFU?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T08:00:00Z"
+    },
+    {
+      "title": "米金融大手、BTC関連の上場投信で申請の撤回求める（NADA NEWS） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFA5SkpZenRTTVRHNl92R1dsWlZvZW16bDV1WDQ1bzhBVXlaVHlkcUUwcHBkYllPVHUyWkpubk9ETzB4X0hGN0RVRVhnSlVSNHVrdFN0QmgxUHVjYjFoS3RLOVB4dVItcnNYemhsRTFVVG1OcFVxY29NQ1E5VzYzMEE?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T08:00:00Z"
+    },
+    {
+      "title": "中国は習近平国家主席のG20サミットにおける議題を明らかにした。 - Vietnam.vn",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNdnlsQ1FPUW9tYm5BWllab2lXM2RxQVQ3c2RMUGJfXzdwb0libEFjNVNjb3ZKanVjRVVZcldzLWE1NW43cFJ2T2NWc0FSVmhHSXlxVkdkTFVJaWdLZkx5UzhNbGNwVGJ5cHlCV096eUJJOEZNY25CVUVHMG9FU3BIUGZtSGdDLVpmUS13eExWNUd1YUt0eFM3Q21DNXMwUQ?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T07:59:58Z"
+    },
+    {
+      "title": "マーケット - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMi4gJBVV95cUxPbFhFazdPcEZvRTM5c3dvTmt4RkZOdEtqdVJfWXFQaVFfTWxybFF5S1JKeDc2T25pd0lCMGNWMTlmcUI1T2JwdEVUcnozaC15V3pNUGw4RUhoRXlvR2l4SXc0RFU3d2VVRU9TdFVWRmlHWWw3QmNfeGxqeGF3V0o1TFJVem43VlJ5eFVrTlpWTVlwSDU4T195b20tSm5TV0xoTmg5S2FVZlBVY2M3VUUxZ0laVW5XWmZkbDVlZktTc25WRV82MEVIWWxmWHVHZnR0azBHZ093VmYwdl9fNGNyNkxObFp5eG5GQkdGNG1yY1R3bGRrNGZ0UTZucUJidzBPQVNteUFFamc4TVlneklfYlVrYkU3TG9DYXY2Rm9YYUlpVjRkUHB0Wm5OSW9CV25IY2NyLW9oeXRwZ1ptbllnekJnWVFKM0JLdXlLOU5RLXVvU040a3F4T3BHY3hPRThUVEE?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-12T07:55:47Z"
+    },
+    {
+      "title": "カルダノのADAパーペチュアル先物、ロビンフッドとRevolut Xで取引開始もドイツは対象外 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9BTW83Wlp1MHh6TDRLeW4xQ0pscTNmakVtdlpkNVF3WXp6ZXAwM25fTk8yMklNZ2s3OEVpZUptMEpsSm1QbzY5dFpVX0JWdlVBR0tGbHdlb09TWUx3NmstWS1ORUNaUEk5UWRzb2lkUUFvMFFD?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-12T07:55:00Z"
+    },
+    {
+      "title": "ビットコインの量子対策、コード自体は数週間で完成も「ネットワーク全体の合意形成」が真の難関 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5iVExuUEVJejZZeG04MEcwcEo5c0ZXUHp6YmF5SndHNmdBcTlibkIxM1NYMWtORm1fVDl2YWlCZUhaajN0MnU0WUtENFpyN21hMjF3dkljbEdXWEF5UURFTXBjTHZYTDVtQThhak5vekxPTG5G?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T07:55:00Z"
+    },
+    {
+      "title": "サトシ保有100万BTCが流出しても「価格下落は一時的」 BitGo CEOが量子攻撃巡り見解 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9UQjJWWFdTSXRwN2EwSkk0YjJ0WmpQVXRrd2FHUE03V3AybWtjV0dHT2p1WDNfWjY4Tll2bGtiM2QwNUtjS0RXYUlTWjRnZ2loaXkwVy1MRHpmSWxUWmVobFhQT0hNX3NFTTJ1ZlZtdWtFd3Fw?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T07:55:00Z"
+    },
+    {
+      "title": "キオクシアホールディングス(株)【KXIAY】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9pbVFlSFVNYzQ3S19xRzJBS2ppUEJDaUZXNlgxTjl0Zmx1Z2xNR0ZZVE9qMXVFdlkyUEFjdnV5d29vX2NQRWNCaHhOaGZXbjBG?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:54:46Z"
+    },
+    {
+      "title": "コヒレント【COHR】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9uNlJZWEpEVEZ4OEItMFU2Mm14SEFmbG4yVkxodjJQUDFRNUtyNUs0a241Q2U5SHl6QTBFT3N6TGRZUVJhLWw0X1hkUVMxbTg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:51:15Z"
+    },
+    {
+      "title": "ディズニー顧客情報流出か 外部委託先に不正アクセス（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9zODNfVFNnUXpYOFo0bGl1QlVNZ0duNUhNZGE0eVBqOEpwWlJTMG5oSHc2N0g2bHpGZHR3X3NSY08wLU96bTF4UVgzRGVPVWktQmlFbk5RUDNSQm9IdUlldERiRlhHalk2U2xsVUZOVV9VNUJkXzJRcnBmbmlEckk?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T07:50:33Z"
+    },
+    {
+      "title": "テスラ【TSLA】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5vR2owRXJLX1dwYUtHY05wNjVKVmVrTHNXdm5yRGJ0NHJzSzZTaEgxWFo0WmNBOWUxV2tXcHljUWlYaG92bll2YUNIQzJlVE0?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:48:58Z"
+    },
+    {
+      "title": "マイクロン・テクノロジー【MU】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1BWGZRaUxVc1QtTUlxSzBRTXVrVlFPSlBBUEx6QVJSZG9nOXd2c3ktRHh4SjVtd2NESGRoT2JyX1IyQTRtZ3kzRVEybkg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:42:45Z"
+    },
+    {
+      "title": "米ドル/円【USDJPY】：外国為替相場FXレート・チャートをリアルタイム表示 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBzbWxqc1ltSU1ndEE0VElnZldUTGdyRVJpOTdKeXBsc0RDSm40dm9kLTJqaDZlOVpoR2E5eEZIX1o0bFR1SFR2N2k4WjRiTnN5dHVBTHJn?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-12T07:36:50Z"
+    },
+    {
+      "title": "イチから分かる「麻生コンクリート工業の不正生コン出荷問題」 - 西日本新聞me",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBmU2pseGdWcEhnWWFzNDNvVmozMmZaa2prUkFWVmhrckNqamp5Y0xSSHk4RXMzZzVpRkRLV19Bd19BdHhJcklEQ0lTdzFSLTNGVDZqUWdB?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T07:36:46Z"
+    },
+    {
+      "title": "日経平均株価の指数情報・推移 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5SRDk1ZENIQUIzSUZyMHZRNHpCR2xlcTI5UTJRYXVoMDBrM3BmNndBT29vV0dDZWdQazZHb2tURGZNYy1OMU93R0kyUUZUT3VmU2VhbA?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:34:46Z"
+    },
+    {
+      "title": "MAXIS 米国株式(S&P500)上場投信【2558】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9TVGJvT1lKczNhYmJ5TmRKTmlhTUdEMFRMOXhkOU81SC1ERkY1dGtHSGJ0QzdLTEl1Z082YW1iVkd3T2t1ejBnb3FDWDlBbzh4cWc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:33:03Z"
+    },
+    {
+      "title": "コインベース・グローバル【COIN】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1xS1AtNGxhUmpxM21fVFFHcWF1bkxHanNTQms0REN5U0gtUnllNzgtaEFzWXJ5RmVsWnVtVnVrdzZQUVlJbmpJUnlTREdzQnM?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:32:21Z"
+    },
     {
       "title": "11日の米国株はS&P500とナスダックが反発、原油は6%安―シカゴ連銀総裁はインフレ悪化を警告 - 財経新聞",
       "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9tZHlQQ2FqMlZtVGNRQ3ZOSzA4WDN0cjBkcG5jNXQtTXFKRHQ2UHN2V0tSUmZJei1NMVY4Z3gtWU01a2dkLUFrYVhiUmpSTG1uUnZuSU9WdmxJbExCeWl5eTdQVdIBaEFVX3lxTFBCUnF4TVpxUWM1QWRxZTg5clF3YVpoX1JFVjJxdXhtcDlSQkd4RkdoVzdtXzRnRFdjWkFtcThHVHNPQWkwZ1ZKd01VSGhGbHdHaEZaWXlrRkVmSmsyc3MyRXhfMW9ILVk3?oc=5",
@@ -18,6 +389,13 @@
       "published_at": "2026-12-12T07:28:58Z"
     },
     {
+      "title": "【速報】Kalshiの専門家らは、ビットコインが今月中に41,000ドルに達すると見ている。 さらに安値を更新する可能性も… - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOWExfOXhWcmhsS0kyYms3YVFLR2psVFJNSlFuc1VoVjlFdzUxYlJic0tLM3BPV2Fkeng0MzV2VDNaSVhsdVdRZ09PcWFKSmMxRExmTTZtV1AwbEVrbmd2cUJTM25uelNDUEpnUGl0YXRXNEN3WG05dzl0bm9LMzI1bUtLazMwR21BRjZPZ3RSNTVQX0k0UHBFWi0ycjlnS2lqWW5halpUMzNuQkJaM2xHRVNVcHAzTXVM?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-12T07:27:02Z"
+    },
+    {
       "title": "ビットコイン、4万7000ドル割れ AI暗号解読懸念とFRBのタカ派姿勢が重石 - BigGo ファイナンス",
       "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5ZcVNKT041U1MwTmhCUmRmWkpSSHMxN2xndGp5UjdQY0NkWFMtaWRxNlFRSGtnLW9iWDRBTlpENnhnUXFPSHVSbjhlaXUtODFDTUhkZ0M4Q2FUbGZoZzBocTYwbzNoMkJ2ZGtyTkc5YUN1TVVn?oc=5",
       "source": "為替・金融",
@@ -25,403 +403,25 @@
       "published_at": "2026-12-12T07:25:00Z"
     },
     {
+      "title": "トヨタ自動車(株)【TM】：株価・株式情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBBVUdJM0U0aFlkR0FQN05mMW1YR2VRTlVLdEE1d19aRE9MWndrR1NnWTJZb1VtZmtjSGxRTzZseVZQaVhNU1NNUUJFSU8?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-12T07:19:25Z"
+    },
+    {
+      "title": "大阪・道頓堀「グリコ」看板、色鮮やかな背景に白いランナーの特別幕…来年２月まで - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE96bXVXTW02WDN4Y3lqMjVYVUJhR3RwRmpHZ3JZaGxEdEZ4c0FuYnh5cXJkOWpOYUc3b2VfQ25CUUdWakNkOWxERnFXTHFiaGQybXB1ZVdTTlp4UDZjd0pPczhSQmw?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-12T07:15:00Z"
+    },
+    {
       "title": "ビットコイン考案者の保有分、売りに出ても値動きは短期との見方（NADA NEWS） - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5lazJTNFVMNUstWWpUbnVZQTd0YXJ0Y3MzWmY1enlsbjY0eWxmd3N6aUtBV3NackRXb0p0TWVUTVRNUlFqN21xZkZaVjVaTXlCT096cjFFUTVEWGt5bmdId3M4TWhSMk92VU5hTl96b2R5Y0Y5NXB0OEFwS1l6TGM?oc=5",
       "source": "暗号資産",
       "category": "暗号資産",
       "published_at": "2026-12-12T07:15:00Z"
-    },
-    {
-      "title": "ハン・ジュンホ氏の暗号資産問題を受け…人事革新処「システム上の表示方式が原因」と釈明 - 매일경제",
-      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFA4QllfdEhqMHNCSnltVWtFdzJIRGUzMlExaDFhRUVkTGUwdVN2bXQzbzY4bmlURjlXQmRsa1Y0TExWSFhqZ291bUpvTkNFek94OXVr?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T07:11:40Z"
-    },
-    {
-      "title": "ビットコインが取引所から急速に流出、12月5日安値以降2万8000BTCが引き出し - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5YbFBSdkk3YkxLUHBMdWdoemdMMzg1ZmVkeEZ6UUh4UWF0aVZRaGNsSDVKV1ducUNLN0dNQVY0NjZMTkZWZEhfRmFiYUlhQXdFSEszTmdYR0l3RzQ2aXJiMWpvT08yUTE3UFM1eG9pMnRwWlN3?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T07:05:00Z"
-    },
-    {
-      "title": "日本の半導体技術に熱視線、半導体製造装置や素材関連技術に強み…セミコン・ジャパンで展示（読売新聞オンライン） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBnU2JVU3RuU3IwZnQ4MGVkMUZnaV9vbk84T21VTmFXZ2ljQ1RPUDBrdDhQNl9mTHVJcDBYam1OUjc4emhsZ21ucnFVYmtMVm9ZLWVPVkJhemZVaERVYll5T3pyWFJXXzduVnVZbEtaMWt3Q3hCNkt4Zk9PWl9nTEE?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-12T07:01:15Z"
-    },
-    {
-      "title": "仏発祥の認知症ケア広がる12月12日付日本経済新聞より抜粋｜石井則好 - JIJICO",
-      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE84QVRkZ0JGZjRheF9Sc19zeUhTV0h0cy04SG56RWlDdy1VSGVsRklnMVpyTVpPWlBOejZWT2M3OU8tamlQanN0MU1rNEY4bjJjV3dTaTNFSzVBblJ0bzdYWW5sYkhDeW5X?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-12T06:51:23Z"
-    },
-    {
-      "title": "定期預金「1年もので金利1.8％」満期のたびに継続したが「金利上昇で国債や投信が気になる」満期前に解約したら金利はどうなる（LIMO） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9ic01YNUNWR1U5UnZXLWs4ZnF0Z29ZckpyTEhoeFJvTzlLZWx5VGlpaGVoNzBuMlFPU1hQck92djlmSG9FMFZRbDIxMEFSZUphaW45RWFjQkkzUzRUdFhHODNxZ2xKYW5NMmt1RHREdGRqXzJETnFySGFfZkx6dUE?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T06:49:00Z"
-    },
-    {
-      "title": "アメリカ ドル / 日本 円【USDJPY=X】：為替レート・相場 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBQa1U5NTk2aS1xRjBZb0dxSzJocWtGel9GdVBUTEx4TVhJY0R1cHB1aGlFZnltb1dpQ3lYVmd2M09TUnMxXzV2cE1GR1kxbGhHWXNGUQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T06:34:34Z"
-    },
-    {
-      "title": "カナン【CAN】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9GWGVqRlhISk0zb3hDTnFjdm5PclpiTmVaZUdKNFF3R05fcjRMbF94QVZhWk93UWxlU2hoaFgxN1N0YzEweWxtSHJ3bzVrUQ?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:33:20Z"
-    },
-    {
-      "title": "(NEXT FUNDS)日経平均レバレッジ上場投信【1570】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBoSXJOa2dkbWprTUdFYWNqMS1TUks2aF82bXFUblhxcThHSmY3S1I0cWJWeWlqc3QyalZoM3pUMFRpZVhQa3FidUcweFVhUFplRFE?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:28:31Z"
-    },
-    {
-      "title": "スノーフレイク【SNOW】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5zZ2xuc0lxXzYyMkloYkk3OE5McHZtRlNrQldXOTRnazBjbWxHbGt2X3BXaHdDRDYzbW9EdWlPQUtuX3Z5eFRrRTRPLWcxUWc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:25:06Z"
-    },
-    {
-      "title": "eMAXIS Slim国内株式(日経平均)【03311182】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9zdkVBRWpTSVZ3Y2YxbjVlS2RTTG5aZElFZGx6Vnd3Y1BJUk9KSVduckVyUnUxZWFtcFN4em5TbXJQcUUwanQ0c1FmMVRvMFNDdGR4cw?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:22:32Z"
-    },
-    {
-      "title": "サンディスク【SNDK】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE4yRGE0cG1GNW1GcS1aQWs1bTNUaGhRM0llaEU1UHh1S0dRVVhLNkwtdDRwWjRYbGZyaEk2cEZndDNiQmdtUkVkWVhaTVNycnc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:20:31Z"
-    },
-    {
-      "title": "前倒し開業なるか JR北海道「期待の新駅」見てきた タワマン・ホテル・商業施設… 野球を核に「新たな街」Fビレッジ（1/3 ページ） - 乗りものニュース",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBXZnE1VFE2NHZKZDBFbVQ5aF83NjcwSHpPaFFsWU5UeHd6TThNTGJxZDBodkZSa2F3MXBiQnpDeVRrLU8zU0ZqNnFR?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-12T06:17:48Z"
-    },
-    {
-      "title": "米国株式市場見通し：AI関連の不透明感続く中、オラクルやマイクロンの決算に注目 - ｄメニューニュース",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQN241SFFKWHVRVUtzR01vRUZJbHBQY2laQWktR25TV0dvM2Vpa0hpXzRHOG9jZHJneTBTOFgtZUJBUzRlZ3Z6V2RhbUcyRFQ2NWd0bXczRGx4dHk4c1BGMW5DUnJBYW5mQl9nMGpFa2lRN2wzNmFPTWRoTjQxVlFWeTJvYUJMN2fSAYwBQVVfeXFMTVlBVGNuNkV4M0s2ZS1wenczd0FESmVSZU1IOXhqYkZJTGYxb3JsRUloN3RmVzRfMkxpU0xNVFdIOWMwZ3lBZklDNzVIOVlSOEl5YWdLNTJ1TDRobER5U28wUmpocXZMYWdub2kzN2lCenlsek83SmRHVGp1aU80QTE0UjlETk84ZHJVOUc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:08:00Z"
-    },
-    {
-      "title": "SBI 日本株4.3ブル【8931317C】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE0wNm41RkZ0R2lEbUJoU3cwaGpwV0JTR1VvVFJVZ0F4TjFUM1ZjQkhrajZKSFNQVWx5ZElFRjM1WkdGRTIwVDdFclpfMmRYX1puTTZVbg?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T06:06:29Z"
-    },
-    {
-      "title": "米FRB高官がタカ派姿勢示す、中国ADRと半導体株がそろって上昇 - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1tb1lpelZHanp6aVVKUU10cXFlT1N0VFZWMzFZcWl0SzRqeTlDVC1YNDFRWGxBVXRVZ2I1TERfU0QxTER0Vm44NlZMTlAwdW5aMzBYSkl3bDFtTldEQTZVbmxaWGVwcGd1b3VwZkwwNW11Sngz?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T06:05:00Z"
-    },
-    {
-      "title": "ビットコイン急落、米長期金利5％台が示す「機会費用」の重み - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE51U2xBVGZ1ZWphVC1SQklKUHMzZlZ5T2x5bmhEdkZrVlBfZjd2ejR3S2M0cjRTQWtXX3ZPNERCUmdDMElqRG1sYk5JbFRncExBZ08zdVBPMi0tX0VtMi16Q2VyOEc4YzRnV0tudGZiMktwZTJw?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T06:05:00Z"
-    },
-    {
-      "title": "中国は習近平国家主席のG20サミット出席を確認した。 - Vietnam.vn",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNN25WeHZVQXRGZVFfT0tuRFVhR2RvcmVlUUFaaE1hUk9lT0RoaTZQNVNlT3ljbUlNeWxYN3RzMnB3YkpGaTFOY05yd0JKcnZHbVBPN2VsUGxiTFFjSllhUXdoUHh3R00wMkJQMjN3dVl5WHJPOGYteVlPem5MZUg1cEk1TVRGdEhyNFZvekQ3b3dzbFNPRXNvQXJ2OA?oc=5",
-      "source": "世界経済",
-      "category": "世界経済",
-      "published_at": "2026-12-12T05:55:27Z"
-    },
-    {
-      "title": "マーケット - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOR0h2NThnZDdFSjctTWVicUNXUFVDM0dsRnhSczJFdDMyQ2hQRGRKc3UyZkxodk1RdFhTM1NxOHNvTWg5VmhtdjlMb1o4OGc5c1RvdkpvdHpiTWxjRlpwYjVVanZ4dWxiV0lPSlFYNEtwX29NQUpZczFKZlNnZ2V2NFl3bkRaaWMyTWw5RGRnd2l0aldpd2RHejYyWmY4YWZtSHZqQkNjNFdXbF81RUE?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T05:55:22Z"
-    },
-    {
-      "title": "サイバー攻撃被害のサントリーHD、12日出荷再開 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ncVl4Zl84TGZHRHZGRjNhUW41T21MSEd1bmN2ZlBTRDlxbE10N2I1clV4T2xhbnBZQ2E2cVZ2ejRKUENseTVtcHB3SXNXWW5kMTFlYTRsSEpoUEExNEl5cVNPUDFiTGx4VjFZeA?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-12T05:55:20Z"
-    },
-    {
-      "title": "再送-ソフトバンクＧ、データセンター新興売却 アリス氏との関係懸念＝ＷＳＪ（ロイター） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBwbi1lX1U1eUM1Mm02ZElhSG5kdDZKdUpvM29VZm5aX2xGMUJkMXRleUp1VG4wYWViLTNSa01mRU9QSjN6d3d1bTBUZzFwSkhZZWRmNW5oQjZuOUZXVUZnY3VRajJxQ2l6TU9lNzJjaTlzT0Y5NmNiVFc2al9FbWs?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-12T05:53:06Z"
-    },
-    {
-      "title": "NYダウの指数情報・推移 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9RX1F0c3NoRW1WOGhKVzFzd0tzWTlBS0NtMVZFbUUyZm14Z1Y5VWhzMjctd201Y2RMTFhBSGx0Rmdqc0ZFY1R2VzZUUG9PVjdUaXc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:52:28Z"
-    },
-    {
-      "title": "Bitcoinと量子コンピュータ、本当のリスクはどこまで大きいのか - Pasquale Pillitteri",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQZDNsVktfaU1GRlZNU2FJR0REaGlXWXVuLTdrTm15SFFMTmpiMy1FamZodTIyeXhOcllXeWlmN0hmLWFGMFRWZVBjTDBuV3hXYjB6MThtbGYtTUdXTnhKNVAwMEhTcnJEVW9xR3M1dkFqaHhyUXNod2d4R0NBcWNUQUJJa0F1VmlJMlUxSg?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T05:40:22Z"
-    },
-    {
-      "title": "シールエスキュー【LAES】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE95cm44Sk1LdUxvWTF1M2x2ekk2V1VjNkVGQlV5QWFJcHpHTFAxXzcwMzZuUnJCSkY1Q0x4YnM1QjVpTFVHbjJyS0w2ZXJoNjA?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:34:32Z"
-    },
-    {
-      "title": "柴崎友香「訪れる人」（101） - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBPd2hnVllmSlhudmlZWlZBR0pCUFFKc01hOEllN0ZraDZzcm5LZ0RqY3JDV2lnN3Z6aEhvOVExaU9WbkZSMUVKby1QZTJkQWpEQ01SX2I4ekpya3I4a0lXRnN5WDg0XzY4NnNNNA?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-12T05:30:00Z"
-    },
-    {
-      "title": "アマゾン・ドット・コム【AMZN】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBzTnQyYlJ6WnJHU21Uc2JIMXNkN0JRbEJSbU9RTzdOeUN6d1p1cGRjaXhuNE1WSXZONk9mdkt1RUloanBaeEh1NDZmLVVhVEU?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:22:20Z"
-    },
-    {
-      "title": "シ・ジンフェン国家主席がG20 サミットで中国のグローバル経済成長促進提案を提示 - VOI.ID",
-      "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE9pYUI4eWxnTzhfNF9VQ2x5MUhCVF9wTlVaNWlKWEpwTm1od1Zzc2dlNndkbHVsMUQ4NzhvWFJtZEZCNHM?oc=5",
-      "source": "世界経済",
-      "category": "世界経済",
-      "published_at": "2026-12-12T05:20:14Z"
-    },
-    {
-      "title": "変動10年の個人向け国債を「金利が上がりそうだから500万円ずつ2回にわけて購入」した66歳男性「3カ月ごとに利子が入る」 - LIMO | くらしとお金の経済メディア",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5ESVRJRVFwYUlOWTdyMDBkUWtRb0ZrRkZTUDkzX2hYNmVQTVNJeG44VHpWNnc0WkhCSDBubklnYTVXVWtaci05LWdjaldPcU5TSV9BNl9BQ09GRk0?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T05:19:00Z"
-    },
-    {
-      "title": "アルファベット【GOOG】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1razdWeTFYd2FjWm9WUVlraE9tOEVLXzYzd1FiZ21ueHpaUUNLMl9vdzNrc1BJejVyckVfdnRmaWlpUEg4dDVYOHVXc2xYbkE?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:18:21Z"
-    },
-    {
-      "title": "アルファベット【GOOGL】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE51dGFhYjlhSlY1QUVNc3JyX3JCbW5kNzBUeG9Zd0tuTk9XQlkyckVWVThuRlJ2Q0dPNjhxVVd1eW1kRHdUR1l3aGJ1Y0JDLVAz?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:18:21Z"
-    },
-    {
-      "title": "BTC耐量子論争「もう黙ってくれ」クラウドフレアCEO発言に業界猛反発 - BitTimes",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBBUFJHNXFZSU1YcV85bTBvYW10N003UVdMUE15NDgzNXBPSXRKeE8yajRVelhSaThnUFlfMXRWR2l3RmVuM2FiSkFVNVp1Zw?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T05:17:49Z"
-    },
-    {
-      "title": "暗号資産のハッキング被害、前年比3.3倍の約1.4兆円＝調査 - NADA NEWS",
-      "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE01SVJmeHBCVVdLM2RETmRLbzU5TENpUlJ0QUxFVFRTZlkyV0Jub2NkcWpZelp4eFd1YlU1NVdDeG52bkM3VzY0?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T05:15:00Z"
-    },
-    {
-      "title": "$ビットコイン (BTC.CC)$ - Moomoo",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5WRU9aOWxDdTRCYU40RDdIV2RXbnQxU0N0ZTI5aFhyTnlMblMzZ19xUmdyYUFXVTJVd3dZSzVReGVxbGRtUHZWMklUWXVROTNXOWt5elBScUk3a3g2M0lIT1JULUVUVW5JNEhvenBTWG1icnJHdjRfdkhyOA?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T05:11:28Z"
-    },
-    {
-      "title": "アドバンスト・マイクロ・デバイセズ【AMD】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1XMlFpV2lBbGlNY0ZmdVpmamxPWHFnNWhzSW4xVW16SXpNbllBRmtGWHZ5QzB6VGNfODRrWGp3dWFhXzBhaENZanoxcjg3dw?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:10:19Z"
-    },
-    {
-      "title": "スターバックス【SBUX】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE05YjlPV09OcnJkQ3hKc0k3RDkzQkpUemFMTDJuTUdPaDlUeTQtckVsanlycHZMM0dPeTJRZkdrLWd4dVJNaUxGX0c0Q01wLXM?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:09:17Z"
-    },
-    {
-      "title": "(NEXT FUNDS)日経平均高配当株50指数連動型ETF【1489】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5QSENxNlJuMUI2TzlkUldaZ3JEc1Y4Vk9Zb2RPb1FNZnJQaXR4OFc3SVhRYS1FWDBHTFlidkhfd3YzVl9RZklERWhvajJfaVViQ3c?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:06:44Z"
-    },
-    {
-      "title": "ブロードコム【AVGO】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBGNXR3V0ZSZ3pxX0cyLUlrRUVPV0w2bEpCQUUzWXM4ck5xYVhOY1QwaW9sMHhpSVBqRUVoMmtTd05NMm9pT2hZZTZpZlZ2dms?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T05:02:48Z"
-    },
-    {
-      "title": "旅行業の倒産、前年の1.4倍に増加 中国客減、円安も打撃 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9kQ0FNaU9KM3ZZdUVSdGU0ZENDRDI1UGIyUlZ4Tk90RFpUbjI3MHpkaWZiNmMtem13aWR1TGtwR0NGTkp6VHU0elhGLVB2QU9T?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-12T05:01:57Z"
-    },
-    {
-      "title": "Ledger、旧BTCアプリに脆弱性「約1,200BTC」が流出危機か - BitTimes",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1GUEduZVNDWVJrU1hoaWpkdXNtaVlKdHZPSkxMQ0FFMlRBRUNDNEdzaFpXNG9QNFU2MVVCN2JuY1RjWFpfRGU3N2Z3V3k0Zw?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T05:00:05Z"
-    },
-    {
-      "title": "目印を付けるblaze（Step up English） - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBMWmdBU2ZGbFhUUGRwTUtZQ3NVMXpmMVpOM0FuNXJvdmFUd0xCcThWRzN0Q0U0aF84cUtQWngzenNYWlYwaUdRanFOTlgzS3ZIM0IyYktWYXozMEhEZXVnSUI1RHdqRXp1dHFRXw?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-12T05:00:00Z"
-    },
-    {
-      "title": "eMAXIS 日経半導体株インデックス【03311247】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1WcnBkNXkzRS1PdnNIWkxieGVIMWw3YjRKMXZON1NIZlpIQjd1Z09ETlVHUWdXUmthamQ3LWdyakFSd1hMU0Z5cWVuSkF3Z0tGY0Q1Vg?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:58:18Z"
-    },
-    {
-      "title": "ビル・ゲイツ「AIでビットコインの暗号技術を破れる」と発言 業界リーダーの見解は？ - CoinPost",
-      "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1KZUgwT0hzcXRYdkI3OVNoLWEyZWMyWlN4a2Vrc0kzenIyMDRvUWNsT2d0bUR1bVlwUG16VUlOd2tMZlU?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T04:55:29Z"
-    },
-    {
-      "title": "為替週間見通し：底堅いか、日銀利上げの公算もドル買いは変わらず 執筆 Fisco - Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9DSXkxSTVrSlRsNG1RWW50Y3ZvQzk0MDZBMUJIREN3OEJnQW00VFF0NmVDdWRMNmxTUklBU2xkOFZETDdDajRtOVRfTWVlbEZBWmVaclNucUgtb1RSOGNja2RRMHZaRjQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T04:53:00Z"
-    },
-    {
-      "title": "テスラ【TSLA】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5vR2owRXJLX1dwYUtHY05wNjVKVmVrTHNXdm5yRGJ0NHJzSzZTaEgxWFo0WmNBOWUxV2tXcHljUWlYaG92bll2YUNIQzJlVE0?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:48:28Z"
-    },
-    {
-      "title": "「雇用なき成長」が金融政策を狂わせる？ FRBを悩ませる「AIのジレンマ」 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxObGpnUzFhMGtrVE1kNWVEenpaeHl0QmNzZEdjV3BpOUIzY3FjcGg2SXJiMHBhS0x6VExwY21WRld1Y21IeURGN0R6Y0xWWkRXajJCRlIxeFRTZ0RtZE45TzBJb1VHOFdDVjR1WTRCdW9zRUVQSmVrTkJBMXRvRXN2RmN6Unc5dnNCQ3RkUTlR?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T04:40:37Z"
-    },
-    {
-      "title": "フィッチ、世界経済の成長率見通しを上方修正 - VOV World",
-      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOWVRpdl9CRXExUmMwR2Q5ZFFxaVZBZGFZalhoTkVmY25XSkFlenlVZ1lqalRwb1RRWktWcUhmOWVJY0QycUNOajEyWUsyaEFBX3pYMXN3MWQwc2pjZmVSVzdSblVoRjY2cDNpQ3pXZmdqM0NNN2stQnMwc0FKMzhMU2tsSEtZUTVGSlN5bmwxSDJsa3luZU9nbjcyUF9WZ0RIVjVzMl9UMzNfYlYtdnZQUQ?oc=5",
-      "source": "世界経済",
-      "category": "世界経済",
-      "published_at": "2026-12-12T04:40:15Z"
-    },
-    {
-      "title": "全日本空輸の「ポケモンジェット 青」運航開始、初便がポケモン空港に到着…ピカチュウなど祝う - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBLZEdnRmdmYnowQWFiQktBTnAyYUpGRksxMXlTUVd6SzhON1djNVZKT2Z6ZGNtMUVtV0EwdXoxLWZLMExyZjhYc3dPMlQxMENLSXB6RmhIR3Q4MkMzRGxNVnRQSGI?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-12T04:40:00Z"
-    },
-    {
-      "title": "ビットコインのハッシュレートが971EH/sに回復、11月の底値から持ち直し - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBrTlhablYwQldnRl9xZFBWU0JPS2lLVWNMbUo2SWcxcDk3cUw4QmZXcWpmWU1CQXJjOHVqN1EyMnVDa0E0ZkRKREp1Z2hpeW1BY2FOOVZ4dU5NRTdvTDJEMGMtMEItd1VVM3Z2VnhJMzI2dFF3?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-12T04:35:00Z"
-    },
-    {
-      "title": "日経平均株価の指数情報・推移 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5SRDk1ZENIQUIzSUZyMHZRNHpCR2xlcTI5UTJRYXVoMDBrM3BmNndBT29vV0dDZWdQazZHb2tURGZNYy1OMU93R0kyUUZUT3VmU2VhbA?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:34:59Z"
-    },
-    {
-      "title": "FRBの利上げ局面に潜む「AIの死角」、労働分配率が過去最低——生産性革命が金融政策を揺さぶる - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0wSkFna01ZZnhjeVBtclJGdFEwb3ppYUNtNVF5eWJXUk9GSEtNN2EtUHVfc1lBV0pqVG0tR1VLTDRHVngtcjM4UlVRR2lnaFRWSm1QdlhNTEg5b3FUYzJ3ZlRLY1RCV1lqbkxFb1htUjd0b1hJ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T04:25:00Z"
-    },
-    {
-      "title": "インベスコ 世界厳選株式オープン＜為替ヘッジなし＞(毎月決算型)【18312991】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBDTjlOZzdQUEdTdXdtbG1meUpMcWtGZmZhdmhuYkhadW1qbURDdkpYMTB2TWF6cWYwSzdTQVlpZ0pXbzZuVl9QMnlFRlFHRC1wMTZydw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T04:20:12Z"
-    },
-    {
-      "title": "アップル【AAPL】：株価・株式情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5zdy1BbWVMbngtc25KdnZTclVZbTFNZ1h4dVZCeTZ6c2pUM1k2SVFzZTdiaHZqTFFKZ1pvcUFrdjlhMUVjYXRLLWdjTmZ5Y28?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:14:21Z"
-    },
-    {
-      "title": "ベトナムとブルガリアは、原子力発電と柔軟な電力システムに関する経験を交換する。 - Vietnam.vn",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPQmxQSjJIZ0ZsQThxTHFTZlJocElBbDZmSHZJVUNGT3FpcU1KdllhaFg1UFI0andFc2Z1Ync4ZFNBenNlYnVHTGF5NEtLQ0pydERtT2ROUDl4T1lqazNHcVk5R2l1RDYwT0FmTWotN1B6QXczVlg3UXBHTGVlNWVzV2VsV21qYjFITkJjTmlFUFFja0lUbU85c3dhNVFfcktBMnZQRnVEdzc?oc=5",
-      "source": "世界経済",
-      "category": "世界経済",
-      "published_at": "2026-12-12T04:06:03Z"
-    },
-    {
-      "title": "楽天・全米株式インデックス･ファンド【9I312179】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9wR29ZX1lUTG5JaHZOaWV4Z1UzRDRTdEtjbzVKQjVrVm9SZThpQThsZGJyQktxNzZONjJrOGowUExUVmVpbHZhazNsVXprRzdPWHNlaA?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:04:12Z"
-    },
-    {
-      "title": "(NEXT FUNDS) 日経半導体株指数連動型上場投信【200A】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9VS2pDdHZPSTQtaE56MUxrRUxzVENvU2QwdTlpclBITmt5aGhlWnRKaGNNNk9YT0dsRUtTT0ZHUmxLNEY0elMwTmJIN2NNY0ltOGc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T04:02:06Z"
-    },
-    {
-      "title": "「雇用なき成長」が金融政策を狂わせる？ FRBを悩ませる「AIのジレンマ」 - Forbes JAPAN",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE81ZlR5ZG1VR2xXQ2o0a2RXS3ljcW1WcExqUFpzd3N5ei1tZ1EwQmtpT0Exc3Fjd3ZqcXpmaHE5NFhuZTZXbzR0ZUoxa3gyX3JaVmVtVFZwRjJZUQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-12T04:00:00Z"
-    },
-    {
-      "title": "eMAXIS Slim米国株式(S&P500)【03311187】：基準価格・投資信託情報 - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBEMU9Tck5nc1F6c2FMaUVWSm52cXRNVUY1b0cwYXZHZlFpRHlQNlZtTHp2eGZBZFAzQTVhaW9LVlNhREtGT0dQNnl3X25HRlRaNUF4RA?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-12T03:52:03Z"
     }
   ],
   "errors": []
