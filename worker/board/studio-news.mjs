@@ -14,15 +14,19 @@ const SOURCES = [
   ['4Gamer', 'https://www.4gamer.net/rss/index.xml'],
   ['GIGAZINE', 'https://gigazine.net/news/rss_2.0/'],
   ['くるまのニュース', 'https://kuruma-news.jp/feed'],
+  ['BBC News', 'https://feeds.bbci.co.uk/news/world/rss.xml', 'en'],
+  ['UN News', 'https://news.un.org/feed/subscribe/en/news/all/rss.xml', 'en'],
+  ['NASA', 'https://www.nasa.gov/news-release/feed/', 'en'],
 ];
 const MAX_AGE = 36 * 60 * 60 * 1000;
 const MAX_BYTES = 500_000;
 const STORAGE_KEY = 'latest';
 const CANDIDATE_LIMIT = 60;
+const ENGLISH_LIMIT = 30;
 const RESERVED_PER_SOURCE = 3;
 const DUBLIN_CORE = 'http://purl.org/dc/elements/1.1/';
 
-function readItems(xml, source, now) {
+function readItems(xml, source, now, language) {
   const parser = new SaxesParser({xmlns:true});
   const items = [];
   let depth = 0, itemDepth = 0, field, item;
@@ -52,7 +56,7 @@ function readItems(xml, source, now) {
           const url = new URL(item.link.trim());
           if (url.protocol === 'https:' && !url.username && !url.password) {
             url.hash = '';
-            items.push({title, url:url.href, source, published_at:new Date(time).toISOString()});
+            items.push({title, url:url.href, source, published_at:new Date(time).toISOString(), ...(language ? {language} : {})});
           }
         } catch { /* Skip an invalid article link. */ }
       }
@@ -64,7 +68,7 @@ function readItems(xml, source, now) {
   return items;
 }
 
-async function readSource([source, url], now, get) {
+async function readSource([source, url, language], now, get) {
   const response = await get(url, {
     headers:{Accept:'application/rss+xml, application/xml, text/xml'},
     signal:AbortSignal.timeout(10_000),
@@ -83,15 +87,17 @@ async function readSource([source, url], now, get) {
       }
       xml += decoder.decode(value,{stream:true});
     }
-    return readItems(xml + decoder.decode(), source, now);
+    return readItems(xml + decoder.decode(), source, now, language);
   } finally { reader.releaseLock(); }
 }
+
+const newestFirst = (a,b) => b.published_at.localeCompare(a.published_at);
 
 export async function collectStudioNews(now, get = fetch) {
   const results = await Promise.allSettled(SOURCES.map(entry => readSource(entry,now,get)));
   const items = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
   if (!items.length) throw Error('No recent RSS articles found');
-  const newestFirst = (a,b) => b.published_at.localeCompare(a.published_at);
+
   const isGoogle = item => item.source === 'Google ニュース';
   const links = new Set(), titles = new Set();
   const unique = items.sort((a,b) => Number(isGoogle(a)) - Number(isGoogle(b)) || newestFirst(a,b)).filter(item => {
@@ -104,14 +110,19 @@ export async function collectStudioNews(now, get = fetch) {
     titles.add(title);
     return true;
   }).sort(newestFirst);
+  return selectCandidates(unique.filter(item=>!item.language), CANDIDATE_LIMIT)
+    .concat(selectCandidates(unique.filter(item=>item.language==='en'), ENGLISH_LIMIT)).sort(newestFirst);
+}
+
+function selectCandidates(items, limit) {
   // Keep quieter feeds represented when a high-volume feed publishes many headlines.
   const perSource = new Map(), reserved = [], extra = [];
-  for (const item of unique) {
+  for (const item of items) {
     const count = perSource.get(item.source) || 0;
     (count < RESERVED_PER_SOURCE ? reserved : extra).push(item);
     perSource.set(item.source, count + 1);
   }
-  return reserved.concat(extra).slice(0, CANDIDATE_LIMIT).sort(newestFirst);
+  return reserved.concat(extra).slice(0, limit);
 }
 
 const stub = env => env.STUDIO_NEWS.get(env.STUDIO_NEWS.idFromName('latest'));
