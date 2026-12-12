@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16207136",
+    "title": "【消えかけた白線は、誰が見つける？】道路に線を引く職人と、AIで摩耗を調べる人たちの仕事",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T17:52:24.397Z",
+    "updatedAt": "2026-12-12T17:52:32.686Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T17:52:32.749Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16204454",
     "title": "【道路の白線に使う粒は、誰が作っている？】ガラスビーズメーカーと雨の夜にも見える反射材料の開発",
     "category": "その他",
