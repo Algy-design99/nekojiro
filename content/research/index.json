@@ -1,6 +1,42 @@
 [
   {
     "site": "research",
+    "id": "ld-16195479",
+    "title": "【完成したのに、なぜ仕事が終わらない？】無料ソフトの裏側にあるメンテナーという仕事",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-11T21:24:19.457Z",
+    "updatedAt": "2026-12-12T23:12:54.090Z",
+    "revision": 5,
+    "publishedAt": "2026-12-12T23:12:54.148Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16197022",
+    "title": "【まだ普通に動いているのに、なぜ修理する？】エレベーターの故障を未然に防ぐ予兆診断と保守点検",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T00:53:17.458Z",
+    "updatedAt": "2026-12-12T23:12:38.983Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:12:39.040Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16204144",
+    "title": "【一人なのに、なぜ何十種類も作れる？】小さなパン屋が同時に進める仕込み・発酵・焼成の仕事",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T14:51:31.218Z",
+    "updatedAt": "2026-12-12T23:12:27.886Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:12:27.946Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16204299",
     "title": "【電気も通っていないのに、なぜ光る？】道路の白線に埋め込まれたガラスビーズと再帰反射の仕組み",
     "category": "企業",
@@ -133,30 +169,6 @@
   },
   {
     "site": "research",
-    "id": "ld-16204144",
-    "title": "【一人なのに、なぜ何十種類も作れる？】小さなパン屋が同時に進める仕込み・発酵・焼成の仕事",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T14:51:31.218Z",
-    "updatedAt": "2026-12-12T14:51:37.384Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T14:51:37.444Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16197022",
-    "title": "【まだ普通に動いているのに、なぜ修理する？】エレベーターの故障を未然に防ぐ予兆診断と保守点検",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T00:53:17.458Z",
-    "updatedAt": "2026-12-12T00:53:23.677Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T00:53:23.738Z"
-  },
-  {
-    "site": "research",
     "id": "ld-16196731",
     "title": "【お店の味を、なぜ別の会社が作っている？】明治のそば屋から始まった月星食品と調味料OEMの仕事",
     "category": "その他",
@@ -178,18 +190,6 @@
     "updatedAt": "2026-12-11T22:38:06.519Z",
     "revision": 3,
     "publishedAt": "2026-12-11T22:38:06.585Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16195479",
-    "title": "【完成したのに、なぜ仕事が終わらない？】無料ソフトの裏側にあるメンテナーという仕事",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-11T21:24:19.457Z",
-    "updatedAt": "2026-12-11T21:45:44.376Z",
-    "revision": 4,
-    "publishedAt": "2026-12-11T21:45:44.434Z"
   },
   {
     "site": "research",
