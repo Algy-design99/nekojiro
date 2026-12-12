@@ -1,6 +1,54 @@
 [
   {
     "site": "research",
+    "id": "ld-16204299",
+    "title": "【電気も通っていないのに、なぜ光る？】道路の白線に埋め込まれたガラスビーズと再帰反射の仕組み",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T15:08:49.388Z",
+    "updatedAt": "2026-12-12T23:12:09.969Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:12:10.027Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16204454",
+    "title": "【道路の白線に使う粒は、誰が作っている？】ガラスビーズメーカーと雨の夜にも見える反射材料の開発",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T15:32:54.211Z",
+    "updatedAt": "2026-12-12T23:11:59.584Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:11:59.648Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16208382-r2",
+    "title": "【冷凍庫は冷たいまま、人だけ外へ】ダイフクと日幸産業運輸が変えたマイナス25℃の倉庫作業",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T21:50:03.242Z",
+    "updatedAt": "2026-12-12T23:11:47.039Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:11:47.121Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16208659",
+    "title": "【トンネルの中を照らすのに、なぜ外の明るさを調べる？】岩崎電気のLED照明設計と、人間の目の仕組み",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T22:20:12.622Z",
+    "updatedAt": "2026-12-12T23:11:35.536Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:11:35.593Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208583-r2",
     "title": "【右に曲がりたいのに、左にも舵を切る？】大型船の曲がりすぎを防ぐ東京計器のオートパイロット",
     "category": "企業",
@@ -82,54 +130,6 @@
     "updatedAt": "2026-12-12T23:08:56.283Z",
     "revision": 3,
     "publishedAt": "2026-12-12T23:08:56.343Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16208659",
-    "title": "【トンネルの中を照らすのに、なぜ外の明るさを調べる？】岩崎電気のLED照明設計と、人間の目の仕組み",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T22:20:12.622Z",
-    "updatedAt": "2026-12-12T22:20:17.672Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T22:20:17.730Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16208382-r2",
-    "title": "【冷凍庫は冷たいまま、人だけ外へ】ダイフクと日幸産業運輸が変えたマイナス25℃の倉庫作業",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T21:50:03.242Z",
-    "updatedAt": "2026-12-12T21:50:11.107Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T21:50:11.163Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16204454",
-    "title": "【道路の白線に使う粒は、誰が作っている？】ガラスビーズメーカーと雨の夜にも見える反射材料の開発",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T15:32:54.211Z",
-    "updatedAt": "2026-12-12T15:33:01.163Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T15:33:01.227Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16204299",
-    "title": "【電気も通っていないのに、なぜ光る？】道路の白線に埋め込まれたガラスビーズと再帰反射の仕組み",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T15:08:49.388Z",
-    "updatedAt": "2026-12-12T15:08:56.477Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T15:08:56.564Z"
   },
   {
     "site": "research",
