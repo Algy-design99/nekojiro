@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16204144",
+    "title": "【一人なのに、なぜ何十種類も作れる？】小さなパン屋が同時に進める仕込み・発酵・焼成の仕事",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T14:51:31.218Z",
+    "updatedAt": "2026-12-12T14:51:37.384Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T14:51:37.444Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16197022",
     "title": "【まだ普通に動いているのに、なぜ修理する？】エレベーターの故障を未然に防ぐ予兆診断と保守点検",
     "category": "その他",
