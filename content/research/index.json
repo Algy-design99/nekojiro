@@ -1,6 +1,30 @@
 [
   {
     "site": "research",
+    "id": "ld-16207136",
+    "title": "【消えかけた白線は、誰が見つける？】道路に線を引く職人と、AIで摩耗を調べる人たちの仕事",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T17:52:24.397Z",
+    "updatedAt": "2026-12-12T23:09:15.644Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:09:15.704Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16207958",
+    "title": "【食品を調べる前に、調べ方を調べる？】約300種類の検査プログラムから選ぶイシダのX線検査装置",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T20:02:01.878Z",
+    "updatedAt": "2026-12-12T23:08:56.283Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:08:56.343Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208922",
     "title": "【缶詰のフタは、どうやって閉じている？】東洋製罐の二重巻締と、5層に重なる金属の秘密",
     "category": "その他",
@@ -70,30 +94,6 @@
     "updatedAt": "2026-12-12T21:50:11.107Z",
     "revision": 2,
     "publishedAt": "2026-12-12T21:50:11.163Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16207958",
-    "title": "【食品を調べる前に、調べ方を調べる？】約300種類の検査プログラムから選ぶイシダのX線検査装置",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T20:02:01.878Z",
-    "updatedAt": "2026-12-12T20:02:08.414Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T20:02:08.471Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16207136",
-    "title": "【消えかけた白線は、誰が見つける？】道路に線を引く職人と、AIで摩耗を調べる人たちの仕事",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T17:52:24.397Z",
-    "updatedAt": "2026-12-12T17:52:32.686Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T17:52:32.749Z"
   },
   {
     "site": "research",
