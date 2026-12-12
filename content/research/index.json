@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16208659",
+    "title": "【トンネルの中を照らすのに、なぜ外の明るさを調べる？】岩崎電気のLED照明設計と、人間の目の仕組み",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T22:20:12.622Z",
+    "updatedAt": "2026-12-12T22:20:17.672Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T22:20:17.730Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208583-r2",
     "title": "【右に曲がりたいのに、左にも舵を切る？】大型船の曲がりすぎを防ぐ東京計器のオートパイロット",
     "category": "その他",
