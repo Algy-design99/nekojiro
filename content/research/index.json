@@ -1,15 +1,39 @@
 [
   {
     "site": "research",
-    "id": "ld-16195479",
-    "title": "【完成したのに、なぜ仕事が終わらない？】無料ソフトの裏側にあるメンテナーという仕事",
+    "id": "ld-16193814",
+    "title": "【弁当のフタ、なぜ汁が漏れにくい？】容器メーカーが考えている、持ち帰りの数十分",
     "category": "企業",
     "category_name": "企業",
     "status": "published",
+    "createdAt": "2026-12-11T16:40:25.412Z",
+    "updatedAt": "2026-12-12T23:13:28.925Z",
+    "revision": 4,
+    "publishedAt": "2026-12-12T23:13:28.987Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16195263",
+    "title": "【新車と同じ色を塗ったら、色が合わない？】古くなった車の塗装を再現する調色技術",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-11T20:08:36.358Z",
+    "updatedAt": "2026-12-12T23:13:17.638Z",
+    "revision": 7,
+    "publishedAt": "2026-12-12T23:13:17.698Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16195479",
+    "title": "【完成したのに、なぜ仕事が終わらない？】無料ソフトの裏側にあるメンテナーという仕事",
+    "category": "テクノロジー",
+    "category_name": "テクノロジー",
+    "status": "published",
     "createdAt": "2026-12-11T21:24:19.457Z",
-    "updatedAt": "2026-12-12T23:12:54.090Z",
-    "revision": 5,
-    "publishedAt": "2026-12-12T23:12:54.148Z"
+    "updatedAt": "2026-12-12T23:13:03.212Z",
+    "revision": 6,
+    "publishedAt": "2026-12-12T23:13:03.269Z"
   },
   {
     "site": "research",
@@ -190,30 +214,6 @@
     "updatedAt": "2026-12-11T22:38:06.519Z",
     "revision": 3,
     "publishedAt": "2026-12-11T22:38:06.585Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16195263",
-    "title": "【新車と同じ色を塗ったら、色が合わない？】古くなった車の塗装を再現する調色技術",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-11T20:08:36.358Z",
-    "updatedAt": "2026-12-11T20:42:00.432Z",
-    "revision": 6,
-    "publishedAt": "2026-12-11T20:42:00.500Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16193814",
-    "title": "【弁当のフタ、なぜ汁が漏れにくい？】容器メーカーが考えている、持ち帰りの数十分",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-11T16:40:25.412Z",
-    "updatedAt": "2026-12-11T16:49:28.666Z",
-    "revision": 3,
-    "publishedAt": "2026-12-11T16:49:28.747Z"
   },
   {
     "site": "research",
