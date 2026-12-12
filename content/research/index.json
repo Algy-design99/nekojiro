@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16208922",
+    "title": "【缶詰のフタは、どうやって閉じている？】東洋製罐の二重巻締と、5層に重なる金属の秘密",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T23:06:44.932Z",
+    "updatedAt": "2026-12-12T23:06:49.703Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T23:06:49.773Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208783",
     "title": "【印刷を速くしたら、インクを固める時間はどうする？】ウシオ電機の印刷用UV-LEDと高照度化の技術",
     "category": "その他",
