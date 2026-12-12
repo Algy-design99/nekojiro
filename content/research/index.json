@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16208583",
+    "title": "【右に曲がりたいのに、左にも舵を切る？】大型船の曲がりすぎを防ぐ東京計器のオートパイロット",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T22:04:12.722Z",
+    "updatedAt": "2026-12-12T22:04:18.773Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T22:04:18.836Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208382-r2",
     "title": "【冷凍庫は冷たいまま、人だけ外へ】ダイフクと日幸産業運輸が変えたマイナス25℃の倉庫作業",
     "category": "その他",
