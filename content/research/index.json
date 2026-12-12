@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16208714",
+    "title": "【蛇口の水圧を一定にするために、なぜポンプの水圧を変える？】荏原（えばら）製作所の推定末端圧力一定制御",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T22:34:16.705Z",
+    "updatedAt": "2026-12-12T22:34:22.647Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T22:34:22.703Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16208659",
     "title": "【トンネルの中を照らすのに、なぜ外の明るさを調べる？】岩崎電気のLED照明設計と、人間の目の仕組み",
     "category": "その他",
