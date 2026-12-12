@@ -14,7 +14,13 @@ export async function session(secret,now=Date.now()){const payload=url64(encoder
 export async function authorized(request,secret,now=Date.now()){try{const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');const parts=token.split('.');if(parts.length!==2)return false;const valid=await crypto.subtle.verify('HMAC',await key(secret),fromURL64(parts[1]),encoder.encode(parts[0]));const data=JSON.parse(decoder.decode(fromURL64(parts[0])));return valid&&data.scope==='content-admin'&&Number.isFinite(data.exp)&&data.exp>now&&data.exp<=now+7200000;}catch{return false;}}
 async function sameSecret(a,b){const aa=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(a))),bb=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(b)));let mismatch=0;for(let i=0;i<aa.length;i++)mismatch|=aa[i]^bb[i];return mismatch===0;}
 export function validKey(site,id){return SITES.includes(site)&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(String(id));}
-export function validate(input){
+export function publishedResearchCategory(saved, live){
+ if(saved.site!=='research'||!['published','publishing'].includes(saved.status)||
+    live?.status!=='published'||live.revision!==saved.revision)return {};
+ return {category:live.category,category_name:live.category_name||live.category};
+}
+
+function validate(input){
  if(!input||typeof input!=='object'||!SITES.includes(input.site))throw Error('投稿先を選んでください。');
  const id=String(input.id||Date.now());if(!validKey(input.site,id)||(input.site==='board'&&(!/^\d+$/.test(id)||!Number.isSafeInteger(Number(id))||Number(id)<1)))throw Error('記事IDが不正です。');
  const title=String(input.title||'').trim(),body=String(input.body||'');
@@ -128,11 +134,16 @@ export class ContentAdmin {
    if(path==='/options'&&request.method==='GET'){const catalog=await this.github.read('board/catalog.json');return json({sites:SITES,boards:catalog.categories});}
    if(path==='/list'&&request.method==='GET'){
     const site=url.searchParams.get('site')||'board';if(!SITES.includes(site))return json({error:'投稿先が不正です。'},400);
-    const published=await this.github.read('content/'+site+'/index.json')||[];const drafts=await this.ctx.storage.list({prefix:'draft-meta:'+site+':',limit:1000});const merged=new Map(published.map(x=>[String(x.id),x]));for(const meta of drafts.values()){const live=merged.get(meta.id);merged.set(meta.id,{...live,...meta,status:meta.status==='publishing'&&live?.status==='published'&&live.revision>=meta.revision?'published':meta.status});}return json({articles:[...merged.values()].filter(x=>x.status!=='trash').map(({chunks,...x})=>x)});
+    const published=await this.github.read('content/'+site+'/index.json')||[];const drafts=await this.ctx.storage.list({prefix:'draft-meta:'+site+':',limit:1000});const merged=new Map(published.map(x=>[String(x.id),x]));for(const meta of drafts.values()){const live=merged.get(meta.id);merged.set(meta.id,{...live,...meta,...publishedResearchCategory(meta,live),status:meta.status==='publishing'&&live?.status==='published'&&live.revision>=meta.revision?'published':meta.status});}return json({articles:[...merged.values()].filter(x=>x.status!=='trash').map(({chunks,...x})=>x)});
    }
    const site=url.searchParams.get('site'),id=url.searchParams.get('id');
    if(path==='/article'&&request.method==='GET'){
-    if(!validKey(site,id))return json({error:'記事が不正です。'},400);const meta=await this.ctx.storage.get('draft-meta:'+site+':'+id);if(meta?.status==='trash')return json({error:'削除済みの記事です。'},404);if(meta)return json({...meta,body:await this.body(site,id,meta)});const article=await this.github.read('content/'+site+'/'+id+'.json');return article?json(article):json({error:'記事が見つかりません。'},404);
+    if(!validKey(site,id))return json({error:'記事が不正です。'},400);const meta=await this.ctx.storage.get('draft-meta:'+site+':'+id);if(meta?.status==='trash')return json({error:'削除済みの記事です。'},404);if(meta){
+     const live=site==='research'&&['published','publishing'].includes(meta.status)?
+      await this.github.read('content/'+site+'/'+id+'.json'):null;
+     return json({...meta,...publishedResearchCategory(meta,live),body:await this.body(site,id,meta)});
+    }
+    const article=await this.github.read('content/'+site+'/'+id+'.json');return article?json(article):json({error:'記事が見つかりません。'},404);
    }
    if(path==='/image'&&request.method==='GET'){
     const imageId=url.searchParams.get('id');if(!/^[0-9a-f-]{36}$/.test(imageId||''))return json({error:'画像が不正です。'},400);const meta=await this.ctx.storage.get('image-meta:'+imageId);if(!meta)return json({error:'画像がありません。'},404);let encoded='';for(let i=0;i<meta.chunks;i++)encoded+=await this.ctx.storage.get('image-body:'+imageId+':'+i)||'';return new Response(un64(encoded),{headers:{...cors,'Content-Type':meta.type}});

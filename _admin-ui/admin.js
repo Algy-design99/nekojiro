@@ -4,7 +4,7 @@ import {normalizeYoutube,youtubeEmbed,youtubeFrameAttributes} from './youtube.mj
 const $=id=>document.getElementById(id),ORIGIN='https://algy-design99.github.io/nekojiro/';let api=location.origin+'/console',token='console-session',current=null,articles=[],boards=[],busy=false,dirty=false;const blobURLs=[];
 let researchEnabled=false, draftTimer, changeVersion=0;
 const labels={draft:'下書き',published:'公開中',publishing:'反映待ち',local:'この端末の下書き',unpublished:'非公開'};
-const themes={research:['歴史','企業','テクノロジー','投資','社会','その他'],work:['ほどく','整える','試す'],living:['空間','動線','居場所'],food:['一杯','ひと皿','ひと息'],travel:['街歩き','食と店','風景'],craft:['使う','比べる','作る']};
+const themes={research:['歴史','企業','テクノロジー','自作PC','投資','社会','その他'],work:['ほどく','整える','試す'],living:['空間','動線','居場所'],food:['一杯','ひと皿','ひと息'],travel:['街歩き','食と店','風景'],craft:['使う','比べる','作る']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error);}
 function localKey(site,id){return 'tsukasa-cms-draft:'+site+':'+id;}
