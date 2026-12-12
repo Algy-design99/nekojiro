@@ -1,6 +1,42 @@
 [
   {
     "site": "research",
+    "id": "ld-16184574",
+    "title": "【紙になる前は99％が水？】日本フイルコンの製紙用ワイヤーが繊維を紙の形にするまで",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-10T23:44:19.967Z",
+    "updatedAt": "2026-12-12T23:15:04.998Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:15:05.058Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16184633",
+    "title": "【賞状も値札も同じ会社？】「タカ印」のササガワがつくる、暮らしの中の紙製品",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-10T23:56:53.292Z",
+    "updatedAt": "2026-12-12T23:14:53.730Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:14:53.792Z"
+  },
+  {
+    "site": "research",
+    "id": "ld-16196731",
+    "title": "【お店の味を、なぜ別の会社が作っている？】明治のそば屋から始まった月星食品と調味料OEMの仕事",
+    "category": "企業",
+    "category_name": "企業",
+    "status": "published",
+    "createdAt": "2026-12-12T00:04:40.854Z",
+    "updatedAt": "2026-12-12T23:14:40.181Z",
+    "revision": 3,
+    "publishedAt": "2026-12-12T23:14:40.239Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16184821",
     "title": "【壊れた部品がもう売ってない】古い機械を直し続ける人は、代わりの部品をどう見つけるのか",
     "category": "歴史",
@@ -217,18 +253,6 @@
   },
   {
     "site": "research",
-    "id": "ld-16196731",
-    "title": "【お店の味を、なぜ別の会社が作っている？】明治のそば屋から始まった月星食品と調味料OEMの仕事",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-12T00:04:40.854Z",
-    "updatedAt": "2026-12-12T00:04:48.488Z",
-    "revision": 2,
-    "publishedAt": "2026-12-12T00:04:48.578Z"
-  },
-  {
-    "site": "research",
     "id": "1797028306814",
     "title": "【作りながら直す】スマホで商品画像が消えたとき、公開記事475本をどう見直したか",
     "category": "テクノロジー",
@@ -238,30 +262,6 @@
     "updatedAt": "2026-12-11T22:38:06.519Z",
     "revision": 3,
     "publishedAt": "2026-12-11T22:38:06.585Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16184633",
-    "title": "【賞状も値札も同じ会社？】「タカ印」のササガワがつくる、暮らしの中の紙製品",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-10T23:56:53.292Z",
-    "updatedAt": "2026-12-10T23:56:58.605Z",
-    "revision": 2,
-    "publishedAt": "2026-12-10T23:56:58.671Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16184574",
-    "title": "【紙になる前は99％が水？】日本フイルコンの製紙用ワイヤーが繊維を紙の形にするまで",
-    "category": "その他",
-    "category_name": "その他",
-    "status": "published",
-    "createdAt": "2026-12-10T23:44:19.967Z",
-    "updatedAt": "2026-12-10T23:44:26.178Z",
-    "revision": 2,
-    "publishedAt": "2026-12-10T23:44:26.236Z"
   },
   {
     "site": "research",
