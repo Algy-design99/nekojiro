@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16196731",
+    "title": "【お店の味を、なぜ別の会社が作っている？】明治のそば屋から始まった月星食品と調味料OEMの仕事",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-12T00:04:40.854Z",
+    "updatedAt": "2026-12-12T00:04:48.488Z",
+    "revision": 2,
+    "publishedAt": "2026-12-12T00:04:48.578Z"
+  },
+  {
+    "site": "research",
     "id": "1797028306814",
     "title": "【作りながら直す】スマホで商品画像が消えたとき、公開記事475本をどう見直したか",
     "category": "テクノロジー",
