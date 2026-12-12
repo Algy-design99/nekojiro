@@ -4,24 +4,39 @@ const SOURCES = [
   ['Google ニュース', 'https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja'],
   ['NHK', 'https://www.nhk.or.jp/rss/news/cat0.xml'],
   ['Yahoo!ニュース', 'https://news.yahoo.co.jp/rss/topics/top-picks.xml'],
+  ['毎日新聞', 'https://mainichi.jp/rss/etc/mainichi-flash.rss'],
+  ['Yahoo!ニュース（経済）', 'https://news.yahoo.co.jp/rss/topics/business.xml'],
+  ['Yahoo!ニュース（スポーツ）', 'https://news.yahoo.co.jp/rss/topics/sports.xml'],
+  ['Yahoo!ニュース（科学）', 'https://news.yahoo.co.jp/rss/topics/science.xml'],
+  ['ITmedia NEWS', 'https://rss.itmedia.co.jp/rss/2.0/news_bursts.xml'],
+  ['PC Watch', 'https://pc.watch.impress.co.jp/data/rss/1.0/pcw/feed.rdf'],
+  ['GAME Watch', 'https://game.watch.impress.co.jp/data/rss/1.0/gmw/feed.rdf'],
+  ['4Gamer', 'https://www.4gamer.net/rss/index.xml'],
+  ['GIGAZINE', 'https://gigazine.net/news/rss_2.0/'],
+  ['くるまのニュース', 'https://kuruma-news.jp/feed'],
 ];
 const MAX_AGE = 36 * 60 * 60 * 1000;
 const MAX_BYTES = 500_000;
 const STORAGE_KEY = 'latest';
+const CANDIDATE_LIMIT = 60;
+const RESERVED_PER_SOURCE = 3;
+const DUBLIN_CORE = 'http://purl.org/dc/elements/1.1/';
 
 function readItems(xml, source, now) {
-  const parser = new SaxesParser();
+  const parser = new SaxesParser({xmlns:true});
   const items = [];
   let depth = 0, itemDepth = 0, field, item;
   parser.on('doctype', () => { throw Error('Unexpected RSS doctype'); });
-  parser.on('opentag', ({name}) => {
+  parser.on('opentag', ({local, uri}) => {
     depth++;
-    if (name === 'item' && !item) {
+    if (local === 'item' && !item) {
       item = {};
       itemDepth = depth;
-    } else if (item && depth === itemDepth + 1 && ['title','link','pubDate'].includes(name)) {
-      field = name;
-      item[field] = '';
+    } else if (item && depth === itemDepth + 1) {
+      if (['title','link','pubDate'].includes(local) || (local === 'date' && uri === DUBLIN_CORE)) {
+        field = local;
+        item[field] = '';
+      }
     }
   });
   function append(value) { if (field) item[field] += value; }
@@ -31,7 +46,7 @@ function readItems(xml, source, now) {
     if (depth === itemDepth + 1) field = undefined;
     if (item && depth === itemDepth) {
       const title = item.title?.replace(/\s+/g, ' ').trim().slice(0,240);
-      const time = Date.parse(item.pubDate);
+      const time = Date.parse(item.pubDate || item.date);
       if (title && time <= now && now - time <= MAX_AGE && item.link?.length <= 2500) {
         try {
           const url = new URL(item.link.trim());
@@ -76,14 +91,27 @@ export async function collectStudioNews(now, get = fetch) {
   const results = await Promise.allSettled(SOURCES.map(entry => readSource(entry,now,get)));
   const items = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
   if (!items.length) throw Error('No recent RSS articles found');
+  const newestFirst = (a,b) => b.published_at.localeCompare(a.published_at);
+  const isGoogle = item => item.source === 'Google ニュース';
   const links = new Set(), titles = new Set();
-  return items.sort((a,b) => b.published_at.localeCompare(a.published_at)).filter(item => {
-    const title = item.title.normalize('NFKC').toLowerCase();
-    if (links.has(item.url) || titles.has(title)) return false;
-    links.add(item.url);
+  const unique = items.sort((a,b) => Number(isGoogle(a)) - Number(isGoogle(b)) || newestFirst(a,b)).filter(item => {
+    const url = new URL(item.url);
+    if (url.hostname === 'news.yahoo.co.jp' && url.pathname.startsWith('/pickup/')) url.searchParams.delete('source');
+    const title = (isGoogle(item) ? item.title.replace(/\s+-\s+[^-]+$/, '') : item.title)
+      .normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+    if (links.has(url.href) || titles.has(title)) return false;
+    links.add(url.href);
     titles.add(title);
     return true;
-  }).slice(0,30);
+  }).sort(newestFirst);
+  // Keep quieter feeds represented when a high-volume feed publishes many headlines.
+  const perSource = new Map(), reserved = [], extra = [];
+  for (const item of unique) {
+    const count = perSource.get(item.source) || 0;
+    (count < RESERVED_PER_SOURCE ? reserved : extra).push(item);
+    perSource.set(item.source, count + 1);
+  }
+  return reserved.concat(extra).slice(0, CANDIDATE_LIMIT).sort(newestFirst);
 }
 
 const stub = env => env.STUDIO_NEWS.get(env.STUDIO_NEWS.idFromName('latest'));
