@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16221755",
+    "title": "【電気機器は熱に弱いのに、なぜ温める？】篠原電機のスペースヒーターと制御盤の結露対策",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-13T16:04:04.369Z",
+    "updatedAt": "2026-12-13T16:06:01.459Z",
+    "revision": 2,
+    "publishedAt": "2026-12-13T16:06:01.540Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16221555",
     "title": "【ごみを押しつぶしたら、水はどこへ行く？】新明和工業のごみ収集車に隠された汚水タンクの仕組み",
     "category": "企業特集",
