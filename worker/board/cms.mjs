@@ -20,6 +20,17 @@ export function publishedResearchCategory(saved, live){
  return {category:live.category,category_name:live.category_name||live.category};
 }
 
+async function deployedArticleIndex(site){
+ try{
+  const url=new URL('/nekojiro/content/'+site+'/index.json',ORIGIN);
+  url.searchParams.set('neko_measure','off');
+  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(4000)});
+  if(!response.ok)return new Map();
+  const articles=await response.json();
+  return new Map(articles.map(article=>[String(article.id),article]));
+ }catch{return new Map();}
+}
+
 function validate(input){
  if(!input||typeof input!=='object'||!SITES.includes(input.site))throw Error('投稿先を選んでください。');
  const id=String(input.id||Date.now());if(!validKey(input.site,id)||(input.site==='board'&&(!/^\d+$/.test(id)||!Number.isSafeInteger(Number(id))||Number(id)<1)))throw Error('記事IDが不正です。');
@@ -134,7 +145,18 @@ export class ContentAdmin {
    if(path==='/options'&&request.method==='GET'){const catalog=await this.github.read('board/catalog.json');return json({sites:SITES,boards:catalog.categories});}
    if(path==='/list'&&request.method==='GET'){
     const site=url.searchParams.get('site')||'board';if(!SITES.includes(site))return json({error:'投稿先が不正です。'},400);
-    const published=await this.github.read('content/'+site+'/index.json')||[];const drafts=await this.ctx.storage.list({prefix:'draft-meta:'+site+':',limit:1000});const merged=new Map(published.map(x=>[String(x.id),x]));for(const meta of drafts.values()){const live=merged.get(meta.id);merged.set(meta.id,{...live,...meta,...publishedResearchCategory(meta,live),status:meta.status==='publishing'&&live?.status==='published'&&live.revision>=meta.revision?'published':meta.status});}return json({articles:[...merged.values()].filter(x=>x.status!=='trash').map(({chunks,...x})=>x)});
+    const published=await this.github.read('content/'+site+'/index.json')||[];
+    const drafts=await this.ctx.storage.list({prefix:'draft-meta:'+site+':',limit:1000});
+    const pending=site!=='board'&&[...drafts.values()].some(meta=>meta.status==='publishing');
+    const deployed=pending?await deployedArticleIndex(site):new Map();
+    const merged=new Map(published.map(article=>[String(article.id),article]));
+    for(const meta of drafts.values()){
+     const live=merged.get(meta.id);
+     const deployedArticle=deployed.get(meta.id);
+     const reflected=meta.status==='publishing'&&deployedArticle?.status==='published'&&deployedArticle.revision>=meta.revision;
+     merged.set(meta.id,{...live,...meta,...publishedResearchCategory(meta,live),status:reflected?'published':meta.status});
+    }
+    return json({articles:[...merged.values()].filter(x=>x.status!=='trash').map(({chunks,...x})=>x)});
    }
    const site=url.searchParams.get('site'),id=url.searchParams.get('id');
    if(path==='/article'&&request.method==='GET'){

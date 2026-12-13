@@ -3,19 +3,31 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['content/**', 'scripts/content-build.py', 'research/reading.css', '.github/workflows/content-publish.yml']
+  # GITHUB_TOKEN pushes from these workflows do not trigger new push workflows.
+  workflow_run:
+    workflows:
+      - Update all Nekojiro news feeds
+      - Update Nekojiro news
+      - Update Nekojiro Signal news
+      - Update Nekojiro Economy news
+      - Restore board assets
+      - Deploy anonymous board posting
+    branches: [main]
+    types: [completed]
 permissions:
   actions: read
   contents: write
   pages: write
   id-token: write
 concurrency:
-  group: managed-content-publish
+  # Each run fetches the latest main, including updates from any replaced pending run.
+  group: nekojiro-pages
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -39,17 +51,34 @@ jobs:
             if [ "$attempt" -lt 5 ]; then sleep 3; fi
           done
           exit 1
+      - name: Check whether the latest commit is already live
+        id: release
+        run: |
+          sha=$(git rev-parse HEAD)
+          deployed_sha=$(curl --fail --silent --max-time 8 -H 'Cache-Control: no-cache' \
+            "https://algy-design99.github.io/nekojiro/pages-build.json?neko_measure=off&check=$GITHUB_RUN_ID" \
+            | jq -r '.sha // empty') || deployed_sha=
+          if [ "$sha" = "$deployed_sha" ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/configure-pages@v5
+        if: steps.release.outputs.deploy == 'true'
       - name: Stage public site without administrative source
+        if: steps.release.outputs.deploy == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/nekojiro-pages"
           rsync -a --exclude='.git/' --exclude='_admin-ui/' --exclude='worker/' ./ "$RUNNER_TEMP/nekojiro-pages/"
+          printf '{"sha":"%s"}\n' "$(git rev-parse HEAD)" > "$RUNNER_TEMP/nekojiro-pages/pages-build.json"
       - uses: actions/upload-pages-artifact@v5
+        if: steps.release.outputs.deploy == 'true'
         id: artifact
         with:
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/nekojiro-pages
       - name: Wait for the Pages artifact to be listed
+        if: steps.release.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ steps.artifact.outputs.artifact_id }}
@@ -62,6 +91,8 @@ jobs:
           echo "The Pages artifact did not become visible." >&2
           exit 1
       - uses: actions/deploy-pages@v5.0.1
+        if: steps.release.outputs.deploy == 'true'
         id: deploy
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+          timeout: 900000

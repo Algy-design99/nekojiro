@@ -8,7 +8,7 @@
 <form id="editor-form">
 <div class="editing-actions" id="editing-actions" role="group" aria-label="記事の操作">
 <div class="actions"><button type="button" id="preview">プレビュー</button><button type="button" id="save" disabled>下書きを保存</button><button type="button" id="publish" class="primary" disabled>公開する</button><button type="button" id="delete" class="danger" disabled>下書きを削除</button></div>
-<div class="secondary-actions"><button type="button" id="export">下書きをファイル保存</button><button type="button" id="copy-public-link" hidden>記事URLをコピー</button><a id="public-link" href="#" target="_blank" rel="noopener" hidden>公開ページを開く ↗</a><button type="button" id="unpublish" disabled>非公開にする</button><button type="button" id="delete-article" class="danger" hidden>公開記事を削除</button></div>
+<div class="secondary-actions"><button type="button" id="export">下書きをファイル保存</button><button type="button" id="copy-public-link" hidden>記事URLをコピー</button><a id="public-link" href="#" target="_blank" rel="noopener" hidden>公開ページを開く ↗</a><button type="button" id="check-public-link" hidden>公開状況を再確認</button><a id="pages-workflow-link" href="https://github.com/Algy-design99/nekojiro/actions/workflows/content-publish.yml" target="_blank" rel="noopener" hidden>GitHubの配備状況 ↗</a><button type="button" id="unpublish" disabled>非公開にする</button><button type="button" id="delete-article" class="danger" hidden>公開記事を削除</button></div>
 <p id="message" role="status" aria-live="polite"></p>
 </div>
 <label for="title">タイトル</label><input id="title" maxlength="180" required placeholder="記事・スレッドのタイトル"><label for="category" id="category-label">カテゴリ</label><select id="category" required></select>
@@ -105,4 +105,4 @@
   </section>
 </div>
 </section>
-</main><footer>TSUKASA · 記事作成・投稿管理</footer><script src="research-editor.js?v=outline-cards-2"></script><script type="module" src="admin.js?v=untitled-drafts-1"></script></body></html>
+</main><footer>TSUKASA · 記事作成・投稿管理</footer><script src="research-editor.js?v=outline-cards-2"></script><script type="module" src="admin.js?v=pages-publish-1"></script></body></html>

@@ -2,7 +2,7 @@
 import {normalizeYoutube,youtubeEmbed,youtubeFrameAttributes} from './youtube.mjs';
 (()=>{
 const $=id=>document.getElementById(id),ORIGIN='https://algy-design99.github.io/nekojiro/';let api=location.origin+'/console',token='console-session',current=null,articles=[],boards=[],busy=false,dirty=false;const blobURLs=[];
-let researchEnabled=false, draftTimer, changeVersion=0;
+let researchEnabled=false, draftTimer, changeVersion=0, pagesCheck;
 const labels={draft:'下書き',published:'公開中',publishing:'反映待ち',local:'この端末の下書き',unpublished:'非公開'};
 const themes={research:['企業特集','企業の歴史・ブランド','社会・制度','暮らし','技術の仕組み','AI・IT・セキュリティ','自作PC','投資・お金','メディア・ネット文化','漫画・ゲーム・映像','猫じろうの制作・運営','歴史・人物','神話・民俗','技術の実践研究'],work:['ほどく','整える','試す'],living:['空間','動線','居場所'],food:['一杯','ひと皿','ひと息'],travel:['街歩き','食と店','風景'],craft:['使う','比べる','作る']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -108,7 +108,9 @@ function updateButtons(){
 $('copy-public-link').onclick=()=>action(async()=>{
  await navigator.clipboard.writeText(publicURL());message('記事URLをコピーしました。');
 });
+$('check-public-link').onclick=()=>showPublicLink(['published','publishing'].includes(current?.status));
 function showPublicLink(visible){
+ pagesCheck?.abort();
  const doc=current;
  const url=visible?publicURL():null;
  const show=()=>{
@@ -118,28 +120,52 @@ function showPublicLink(visible){
  };
  $('public-link').hidden=true;
  $('copy-public-link').hidden=true;
+ $('check-public-link').hidden=true;
+ $('pages-workflow-link').hidden=true;
  if(!url)return;
  if(doc.site==='board'){show();return;}
- checkPagesLink(doc,url,show);
+ pagesCheck=new AbortController();
+ checkPagesLink(doc,url,show,pagesCheck.signal);
 }
 
-async function checkPagesLink(doc,url,show){
- for(let attempt=0;attempt<15&&current===doc;attempt++){
+async function checkPagesLink(doc,url,show,signal){
+ const checkedUrl=new URL(url);
+ checkedUrl.searchParams.set('neko_measure','off');
+ const indexUrl=new URL('content/'+doc.site+'/index.json',ORIGIN);
+ indexUrl.searchParams.set('neko_measure','off');
+ const started=Date.now();
+ const watching=()=>!signal.aborted&&current===doc&&['published','publishing'].includes(doc.status);
+ while(watching()){
+  let state='公開ページの反映を確認中';
   try{
-   const response=await fetch(url,{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(5000)});
-   if(current!==doc||!['published','publishing'].includes(doc.status))return;
-   if(response.ok){
+   const options={cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])};
+   const [page,index]=await Promise.all([fetch(checkedUrl,{...options,method:'HEAD'}),fetch(indexUrl,options)]);
+   const entries=index.ok?await index.json():[];
+   const published=entries.find(entry=>String(entry.id)===doc.id&&entry.status==='published');
+   if(!watching())return;
+   if(page.ok&&published&&published.revision>=doc.revision){
+    doc.status='published';
+    $('article-state').textContent='公開中';
+    $('check-public-link').hidden=true;
+    $('pages-workflow-link').hidden=true;
     show();
-    if(doc.status==='publishing')$('article-state').textContent='公開ページに接続済み';
+    const item=articles.find(entry=>entry.site===doc.site&&String(entry.id)===doc.id&&entry.revision===doc.revision);
+    if(item?.status==='publishing'){item.status='published';displayList();}
     return;
    }
-  }catch{}
-  if(current!==doc||!['published','publishing'].includes(doc.status))return;
-  $('article-state').textContent='公開ページの反映を確認中';
-  await new Promise(resolve=>setTimeout(resolve,8000));
- }
- if(current===doc&&['published','publishing'].includes(doc.status)){
-  $('article-state').textContent='公開ページを確認できません。時間をおいて記事を開き直してください';
+   if(page.ok&&index.ok)state='公開ページに最新版が未反映';
+   else if(page.status!==404||!index.ok)state='公開ページの応答を確認できません';
+  }catch{state='公開ページの応答を確認できません';}
+  if(!watching())return;
+  const elapsed=Date.now()-started;
+  $('article-state').textContent=state;
+  if(elapsed>=60000)$('pages-workflow-link').hidden=false;
+  if(elapsed>=20*60000){
+   $('article-state').textContent='公開を確認できません。配備状況を確認してください';
+   $('check-public-link').hidden=false;
+   return;
+  }
+  await new Promise(resolve=>setTimeout(resolve,elapsed>=60000?20000:5000));
  }
 }
 function publicURL(){if(current.site==='research')return new URL('research/archives/managed-'+current.id+'.html',ORIGIN).href;return ORIGIN+current.site+'/'+(current.site==='board'?'?thread='+current.id:current.id+'.html');}
