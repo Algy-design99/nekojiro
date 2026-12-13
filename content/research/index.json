@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16222640-r2",
+    "title": "【袋を閉じる道具なのに、なぜ開け方まで考える？】ニチバンのバッグシーラーと青果包装の工夫",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-13T17:52:27.686Z",
+    "updatedAt": "2026-12-13T17:52:40.955Z",
+    "revision": 3,
+    "publishedAt": "2026-12-13T17:52:41.014Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16221755",
     "title": "【電気機器は熱に弱いのに、なぜ温める？】篠原電機のスペースヒーターと制御盤の結露対策",
     "category": "企業特集",
