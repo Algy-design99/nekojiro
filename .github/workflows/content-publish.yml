@@ -27,10 +27,10 @@ jobs:
   publish:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 35
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.retry_deploy.outputs.page_url || steps.first_deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,7 +45,11 @@ jobs:
             git switch --force-create main FETCH_HEAD
             python scripts/content-build.py
             git add content board/catalog.json board/feed.xml board/sitemap.xml board/index.html work living food travel craft research
-            if git diff --cached --quiet; then exit 0; fi
+            # A generator timestamp alone must not cause a new commit and Pages deployment.
+            if git diff --cached --quiet -- . ':(exclude)content/version.json'; then
+              git restore --staged --worktree -- content/version.json
+              exit 0
+            fi
             git commit -m 'Build managed article pages and indexes'
             if git push origin HEAD:main; then exit 0; fi
             if [ "$attempt" -lt 5 ]; then sleep 3; fi
@@ -92,7 +96,17 @@ jobs:
           exit 1
       - uses: actions/deploy-pages@v5.0.1
         if: steps.release.outputs.deploy == 'true'
-        id: deploy
+        id: first_deploy
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+          timeout: 900000
+      - name: Wait before retrying a failed deployment
+        if: steps.first_deploy.outcome == 'failure'
+        run: sleep 20
+      - uses: actions/deploy-pages@v5.0.1
+        if: steps.first_deploy.outcome == 'failure'
+        id: retry_deploy
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
           timeout: 900000
