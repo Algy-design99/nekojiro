@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16221007",
+    "title": "【ロボットの掃除は、誰がする？】ダイヘンの溶接ロボットを支えるノズル自動清掃装置",
+    "category": "その他",
+    "category_name": "その他",
+    "status": "published",
+    "createdAt": "2026-12-13T14:20:28.137Z",
+    "updatedAt": "2026-12-13T14:20:34.806Z",
+    "revision": 2,
+    "publishedAt": "2026-12-13T14:20:34.887Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16182816-r2",
     "title": "【朝にはもう道が通れる】北海道の雪を飛ばすロータリ除雪車と、NICHIJOがつくる機械",
     "category": "企業特集",
