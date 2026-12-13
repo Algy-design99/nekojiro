@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16223181",
+    "title": "【自動ドアの前を横切っただけで、なぜ開く？】オプテックスが見分ける、入る人と通り過ぎる人",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-13T18:47:13.445Z",
+    "updatedAt": "2026-12-13T18:47:37.423Z",
+    "revision": 3,
+    "publishedAt": "2026-12-13T18:47:37.478Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16222954",
     "title": "【入口のマット、なぜあんなに長い？】テラモトが靴底の汚れを落とすために考えた歩数と配置",
     "category": "企業特集",
