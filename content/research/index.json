@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16221555",
+    "title": "【ごみを押しつぶしたら、水はどこへ行く？】新明和工業のごみ収集車に隠された汚水タンクの仕組み",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-13T15:46:24.735Z",
+    "updatedAt": "2026-12-13T15:46:39.272Z",
+    "revision": 3,
+    "publishedAt": "2026-12-13T15:46:39.340Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16221007",
     "title": "【ロボットの掃除は、誰がする？】ダイヘンの溶接ロボットを支えるノズル自動清掃装置",
     "category": "企業特集",
