@@ -126,3 +126,29 @@ test('console can renew active work and reauthenticate without redirecting', asy
  const atLimit=await session(env.CMS_ADMIN_PASSWORD,now,limit);
  assert.equal((await request('session',{token:atLimit})).status,401);
 });
+
+test('a rejected GitHub token does not stop a private draft from saving', async()=>{
+ const values=new Map();
+ const storage={get:async key=>values.get(key),put:async(key,value)=>values.set(key,value),transaction:async operation=>operation(storage)};
+ const admin=new ContentAdmin({storage},env);
+ const requested=[];
+ admin.github.fetcher=async(url,options)=>{
+  requested.push({url,method:options.method||'GET',authenticated:!!options.headers.Authorization});
+  if(options.headers.Authorization)return Response.json({message:'Bad credentials'},{status:401});
+  return Response.json({message:'Not Found'},{status:404});
+ };
+ const token=await session(env.CMS_ADMIN_PASSWORD);
+ const draft={site:'research',id:'test-private-draft',category:'企業特集',title:'調査室',body:'<p>本文</p>',baseRevision:0};
+ const saved=await admin.fetch(new Request('https://example.com/api/admin/draft',{
+  method:'PUT',headers:{Origin:ORIGIN,Authorization:'Bearer '+token},body:JSON.stringify(draft),
+ }));
+ assert.equal(saved.status,200);
+ assert.equal((await saved.json()).status,'draft');
+ assert.equal(values.get('draft-body:research:test-private-draft:0'),draft.body);
+ assert.deepEqual(requested.map(({method,authenticated})=>({method,authenticated})),[
+  {method:'GET',authenticated:true},{method:'GET',authenticated:false},
+ ]);
+ await assert.rejects(admin.github.call('git/blobs','POST',{content:'test'}),{githubStatus:401});
+ assert.equal(requested.length,3);
+ assert.equal(requested[2].authenticated,true);
+});

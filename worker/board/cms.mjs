@@ -96,8 +96,24 @@ async function sanitize(body,site){return new HTMLRewriter().on('*',{element:el=
 async function inputJSON(request,limit=600000){if(Number(request.headers.get('Content-Length'))>limit)throw Error('データが大きすぎます。');const raw=await request.text();if(encoder.encode(raw).length>limit)throw Error('データが大きすぎます。');return JSON.parse(raw);}
 export class GitHub {
  constructor(token,fetcher=(...args)=>fetch(...args)){this.token=token;this.fetcher=fetcher;}
- async call(path,method='GET',body){const r=await this.fetcher('https://api.github.com/repos/'+REPO+'/'+path,{method,headers:{'Authorization':'Bearer '+this.token,'Accept':'application/vnd.github+json','User-Agent':'TSUKASA-Content-Admin','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error('GitHubの処理に失敗しました（'+r.status+'）。');e.githubStatus=r.status;e.status=r.status;throw e;}return r.status===204?{}:r.json();}
- async read(path){const d=await this.call('contents/'+path+'?ref=main');if(!d)return null;if(d.encoding!=='base64'||!d.content)throw Error('記事データを読み込めませんでした。');return JSON.parse(decoder.decode(un64(d.content.replace(/\s/g,''))));}
+ async call(path,method='GET',body,{publicRead=false}={}){
+  const url='https://api.github.com/repos/'+REPO+'/'+path;
+  const headers={'Accept':'application/vnd.github+json','User-Agent':'TSUKASA-Content-Admin','Content-Type':'application/json'};
+  let r=await this.fetcher(url,{method,headers:{...headers,Authorization:'Bearer '+this.token},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&publicRead){
+   console.warn('cms_github_auth_failed',{action:'read_public_content'});
+   r=await this.fetcher(url,{headers,cache:'no-store'});
+  }
+  if(r.status===404)return null;
+  if(!r.ok){
+   const error=Error('GitHubの処理に失敗しました（'+r.status+'）。');
+   error.githubStatus=r.status;
+   error.status=r.status;
+   throw error;
+  }
+  return r.status===204?{}:r.json();
+ }
+ async read(path){const d=await this.call('contents/'+path+'?ref=main','GET',undefined,{publicRead:true});if(!d)return null;if(d.encoding!=='base64'||!d.content)throw Error('記事データを読み込めませんでした。');return JSON.parse(decoder.decode(un64(d.content.replace(/\s/g,''))));}
  async publish(path,document,assets=[]){
   for(let attempt=0;attempt<3;attempt++){
    const ref=await this.call('git/ref/heads/main');const parent=ref.object.sha;const commit=await this.call('git/commits/'+parent);
