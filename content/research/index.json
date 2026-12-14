@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16236270",
+    "title": "【寒い朝でも、なぜ印刷の一枚目をすぐ出せる？】キヤノンが紙にトナーを焼き付ける場所だけ温める仕組み",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-14T17:38:28.372Z",
+    "updatedAt": "2026-12-14T17:38:36.719Z",
+    "revision": 3,
+    "publishedAt": "2026-12-14T17:38:36.782Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16236157",
     "title": "【同じRTX 5070なのに、なぜ10cmも長さが違う？】MSIが作り分けた、2連ファンと3連ファンのグラボ",
     "category": "企業特集",
