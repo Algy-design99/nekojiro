@@ -100,6 +100,10 @@ test('console can renew active work and reauthenticate without redirecting', asy
   body,
  }),consoleEnv);
  const recent=await session(env.CMS_ADMIN_PASSWORD,now);
+ const ahead=await session(env.CMS_ADMIN_PASSWORD,now+2000);
+ assert.equal((await request('session',{token:ahead})).status,204);
+ const tooFarAhead=await session(env.CMS_ADMIN_PASSWORD,now+60000);
+ assert.equal((await request('session',{token:tooFarAhead})).status,401);
  assert.equal((await request('session',{token:recent})).headers.get('Set-Cookie'),null);
  const active=await session(env.CMS_ADMIN_PASSWORD,now-60*60*1000);
  const renewed=await request('session',{token:active});

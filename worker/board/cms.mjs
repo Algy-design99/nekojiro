@@ -12,6 +12,8 @@ const fromURL64=s=>un64(s.replaceAll('-','+').replaceAll('_','/').padEnd(Math.ce
 async function key(secret){return crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
 export const SESSION_IDLE_MS=2*60*60*1000;
 const SESSION_MAX_MS=12*60*60*1000;
+// The console and the Durable Object can validate on different server clocks.
+const ISSUED_CLOCK_SKEW_MS=30*1000;
 
 export async function session(secret,now=Date.now(),startedAt=now){
  const exp=Math.min(now+SESSION_IDLE_MS,startedAt+SESSION_MAX_MS);
@@ -25,7 +27,7 @@ export async function sessionClaims(request,secret,now=Date.now()){
   if(parts.length!==2||!await crypto.subtle.verify('HMAC',await key(secret),fromURL64(parts[1]),encoder.encode(parts[0])))return null;
   const {exp,startedAt=exp-SESSION_IDLE_MS,scope}=JSON.parse(decoder.decode(fromURL64(parts[0])));
   if(scope!=='content-admin'||!Number.isFinite(exp)||!Number.isFinite(startedAt)||
-     startedAt>now||exp<=now||exp>now+SESSION_IDLE_MS||exp>startedAt+SESSION_MAX_MS)return null;
+     startedAt>now+ISSUED_CLOCK_SKEW_MS||exp<=now||exp>now+SESSION_IDLE_MS+ISSUED_CLOCK_SKEW_MS||exp>startedAt+SESSION_MAX_MS)return null;
   return {exp,startedAt,maxAge:Math.floor((startedAt+SESSION_MAX_MS-now)/1000)};
  }catch{return null;}
 }
