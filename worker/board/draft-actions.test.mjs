@@ -133,8 +133,8 @@ test('a rejected GitHub token does not stop a private draft from saving', async(
  const admin=new ContentAdmin({storage},env);
  const requested=[];
  admin.github.fetcher=async(url,options)=>{
-  requested.push({url,method:options.method||'GET',authenticated:!!options.headers.Authorization});
-  if(options.headers.Authorization)return Response.json({message:'Bad credentials'},{status:401});
+  requested.push({url,method:options.method||'GET',authenticated:!!options.headers?.Authorization});
+  if(options.headers?.Authorization)return Response.json({message:'Bad credentials'},{status:401});
   return Response.json({message:'Not Found'},{status:404});
  };
  const token=await session(env.CMS_ADMIN_PASSWORD);
@@ -150,5 +150,6 @@ test('a rejected GitHub token does not stop a private draft from saving', async(
  ]);
  await assert.rejects(admin.github.call('git/blobs','POST',{content:'test'}),{githubStatus:401});
  assert.equal(requested.length,3);
+ assert.match(requested[1].url,/^https:\/\/raw\.githubusercontent\.com\/Algy-design99\/nekojiro\/main\//);
  assert.equal(requested[2].authenticated,true);
 });
