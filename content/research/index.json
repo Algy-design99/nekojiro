@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16229231",
+    "title": "【手袋をしたまま、なぜ画面が反応する？】ミドリ安全が作業手袋の指先に入れた導電糸",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-14T05:17:47.499Z",
+    "updatedAt": "2026-12-14T05:18:08.886Z",
+    "revision": 3,
+    "publishedAt": "2026-12-14T05:18:08.947Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16228759",
     "title": "【手書きの年賀状、機械が読めなかったら誰が読む？】東芝の郵便区分機と、読み取りを引き継ぐ人の仕事",
     "category": "企業特集",
