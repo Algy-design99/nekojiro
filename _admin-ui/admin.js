@@ -2,7 +2,52 @@
 import {normalizeYoutube,youtubeEmbed,youtubeFrameAttributes} from './youtube.mjs';
 (()=>{
 const $=id=>document.getElementById(id),ORIGIN='https://algy-design99.github.io/nekojiro/';let api=location.origin+'/console',token='console-session',current=null,articles=[],boards=[],busy=false,dirty=false;const blobURLs=[];
-let researchEnabled=false, draftTimer, changeVersion=0, pagesCheck;
+let researchEnabled=false, draftTimer, changeVersion=0, pagesCheck, renewAfter=Date.now()+5*60*1000;
+const reauthDialog=$('reauth-dialog'),reauthForm=$('reauth-form');
+function renewOnEdit(){
+ const now=Date.now();
+ if(document.hidden||now<renewAfter||reauthDialog.open)return;
+ renewAfter=now+5*60*1000;
+ void fetch(api+'/session',{method:'POST'}).catch(()=>{});
+}
+function reauthenticate(){
+ return new Promise(resolve=>{
+  const password=$('reauth-password'),status=$('reauth-status'),submit=$('reauth-submit'),cancel=$('reauth-cancel');
+  status.textContent='';
+  reauthForm.reset();
+  reauthDialog.addEventListener('close',()=>{
+   const ok=reauthDialog.returnValue==='authenticated';
+   reauthForm.reset();
+   resolve(ok);
+  },{once:true});
+  cancel.onclick=()=>reauthDialog.close();
+  reauthForm.onsubmit=async event=>{
+   event.preventDefault();
+   if(submit.disabled)return;
+   submit.disabled=cancel.disabled=true;
+   try{
+    const body=new URLSearchParams({password:password.value});
+    password.value='';
+    const result=await fetch(api+'/relogin',{method:'POST',body});
+    if(result.status===204){
+     renewAfter=Date.now()+5*60*1000;
+     reauthDialog.close('authenticated');
+     return;
+    }
+    status.textContent=result.status===429?'少し待ってから、もう一度ログインしてください。':'ログインできませんでした。パスワードを確認してください。';
+    password.focus();
+   }catch{
+    status.textContent='管理画面につながりませんでした。もう一度お試しください。';
+   }finally{
+    submit.disabled=cancel.disabled=false;
+   }
+  };
+  reauthDialog.oncancel=event=>{if(submit.disabled)event.preventDefault();};
+  reauthDialog.returnValue='';
+  reauthDialog.showModal();
+  password.focus();
+ });
+}
 const labels={draft:'下書き',published:'公開中',publishing:'反映待ち',local:'この端末の下書き',unpublished:'非公開'};
 const themes={research:['企業特集','企業の歴史・ブランド','社会・制度','暮らし','技術の仕組み','AI・IT・セキュリティ','自作PC','投資・お金','メディア・ネット文化','漫画・ゲーム・映像','猫じろうの制作・運営','歴史・人物','神話・民俗','技術の実践研究'],work:['ほどく','整える','試す'],living:['空間','動線','居場所'],food:['一杯','ひと皿','ひと息'],travel:['街歩き','食と店','風景'],craft:['使う','比べる','作る']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -225,7 +270,9 @@ async function request(path,{method='GET',data}={}){
  }
  if(response.status===401){
   localSave();
-  throw Error('管理画面のログインが切れました。このタブは閉じず、別のタブで管理画面にログインしてから操作をやり直してください。');
+  const error=Error('ログインが必要です。原稿はこの画面に残っています。');
+  error.code='CONSOLE_SESSION_EXPIRED';
+  throw error;
  }
  let output;
  try{output=await response.json();}catch{
@@ -233,7 +280,10 @@ async function request(path,{method='GET',data}={}){
   if(response.status===403)throw Error('管理画面からの操作を確認できませんでした。この管理画面を直接開き直してください。');
   throw Error('管理サーバーから読み取れない応答が返りました（HTTP '+response.status+'）。少し待ってからもう一度お試しください。');
  }
- if(!response.ok)throw Error(output?.error||'処理に失敗しました（HTTP '+response.status+'）。');
+ if(!response.ok){
+  if(output?.code==='GITHUB_AUTH_FAILED')localSave();
+  throw Error(output?.error||'処理に失敗しました（HTTP '+response.status+'）。');
+ }
  return output;
 }
 
@@ -313,6 +363,7 @@ async function preview(){for(const u of blobURLs)URL.revokeObjectURL(u);blobURLs
  $('preview-frame').srcdoc=research?await researchPreview(parsed.body.innerHTML):'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data: blob:; style-src \'unsafe-inline\'"><style>body{font:16px/1.85 system-ui,sans-serif;color:#26343c;margin:24px;overflow-wrap:anywhere}img{max-width:100%;height:auto}h1{font-size:25px}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #ccc;padding:7px}blockquote{border-left:3px solid #adbfc6;padding-left:15px;color:#60717b}.res{margin-bottom:18px}.meta{font-size:13px;color:#466754}</style><h1>'+esc($('title').value)+'</h1>'+parsed.body.innerHTML;$('preview-area').hidden=false;$('preview-area').scrollIntoView({behavior:'smooth',block:'start'});}
 function editorChanged(){
  dirty=true;changeVersion++;localSave();
+ renewOnEdit();
  if(current&&current.status!=='draft')updateButtons();
  if(!researchSelected()||!researchEnabled||!token)return;
  clearTimeout(draftTimer);
@@ -338,7 +389,14 @@ async function save(){
  if(!hasContent(payload))throw Error('タイトルと本文を入力してください。');
  localSave();
  if(researchSelected())researchEditor.status('サーバーに保存中…');
- const d=await request('/draft',{method:'PUT',data:payload});
+ const writeDraft=()=>request('/draft',{method:'PUT',data:payload});
+ let d;
+ try{d=await writeDraft();}
+ catch(error){
+  if(error.code!=='CONSOLE_SESSION_EXPIRED')throw error;
+  if(!await reauthenticate())throw Error('原稿はこの画面に残っています。下書き保存からログインできます。');
+  d=await writeDraft();
+ }
  if(current?.id!==payload.id||current.site!==payload.site)return d;
  current={...current,...d,baseStatus:undefined};
  $('article-state').textContent=labels.draft;
@@ -404,7 +462,10 @@ $('unpublish').onclick=()=>action(async()=>{
 });
 $('logout').onclick=async()=>{const response=await fetch('/console/logout',{method:'POST'});if(response.ok||response.status===401)location.reload();else message('ログアウトできませんでした。');};
 $('export').onclick=()=>{localSave();const data={...documentValue(),rawBody:documentRaw(),format:researchSelected()?'html':$('format').value,status:'draft',revision:current?.revision||0};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download=($('title').value.trim()||'下書き').replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('下書きファイルを保存しました。');};
-$('import').onchange=()=>action(async()=>{const file=$('import').files[0];if(!file)return;if(file.size>600000)throw Error('原稿ファイルは600KB以内にしてください。');const raw=await file.text();if(file.name.endsWith('.json')){const d=JSON.parse(raw);if(!['board',...Object.keys(themes)].includes(d.site)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(String(d.id)))throw Error('この下書き形式には対応していません。');$('site').value=d.site;show(d);await list();}else{const doc=new DOMParser().parseFromString(raw,'text/html');if(!$('title').value)$('title').value=doc.title||doc.querySelector('h1')?.textContent||'';const boardMarker=doc.body.querySelector(':scope > .neko-thread[data-board-id]');if($('site').value==='board'&&boardMarker){const board=boards.find(item=>String(item.id)===boardMarker.dataset.boardId);if(!board)throw Error('原稿の板IDが見つかりません。');$('category').value=String(board.id);}$('body').value=/\.html?$/i.test(file.name)?doc.body.innerHTML:raw;$('format').value=/\.html?$/i.test(file.name)?'html':'plain';if(researchSelected())researchEditor.load(true,rawBodyHTML(),current.id);}editorChanged();message('原稿を読み込みました。プレビューで確認してください。');$('import').value='';});
+$('import').onchange=()=>action(async()=>{const file=$('import').files[0];if(!file)return;if(file.size>600000)throw Error('原稿ファイルは600KB以内にしてください。');const raw=await file.text();if(file.name.endsWith('.json')){const d=JSON.parse(raw);if(!['board',...Object.keys(themes)].includes(d.site)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(String(d.id)))throw Error('この下書き形式には対応していません。');$('site').value=d.site;show(d);}else{const doc=new DOMParser().parseFromString(raw,'text/html');if(!$('title').value)$('title').value=doc.title||doc.querySelector('h1')?.textContent||'';const boardMarker=doc.body.querySelector(':scope > .neko-thread[data-board-id]');if($('site').value==='board'&&boardMarker){const board=boards.find(item=>String(item.id)===boardMarker.dataset.boardId);if(!board)throw Error('原稿の板IDが見つかりません。');$('category').value=String(board.id);}$('body').value=/\.html?$/i.test(file.name)?doc.body.innerHTML:raw;$('format').value=/\.html?$/i.test(file.name)?'html':'plain';if(researchSelected())researchEditor.load(true,rawBodyHTML(),current.id);}editorChanged();$('import').value='';
+ if(file.name.endsWith('.json'))await list();
+ message('原稿を読み込みました。プレビューで確認してください。');
+});
 async function uploadImage(file){if(file.size>2097152)throw Error('画像は2MB以内にしてください。');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});const r=await request('/image',{method:'POST',data:{type:file.type,base64}});return r.url;}
 $('image').onchange=()=>action(async()=>{const file=$('image').files[0];if(!file)return;const src=await uploadImage(file);if($('format').value==='plain'){$('body').value=bodyHTML();$('format').value='html';}$('body').value+='\n<figure><img src="'+esc(src)+'" alt="'+esc(file.name)+'"></figure>';dirty=true;localSave();message('非公開の下書き画像を本文末尾に追加しました。');$('image').value='';});
 const editParams=new URLSearchParams(location.search),editSite=editParams.get('site'),editId=editParams.get('id');

@@ -1,5 +1,15 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TSUKASA 記事管理</title><link rel="stylesheet" href="style.css?v=desk-nav-1"></head><body>
 <header><div><p class="eyebrow">TSUKASA / CONTENT DESK</p><h1>記事をつくる、整える、公開する。</h1></div><a href="https://algy-design99.github.io/nekojiro/sites/" target="_blank" rel="noopener">公開サイト一覧 ↗</a></header>
+<dialog id="reauth-dialog" aria-labelledby="reauth-title">
+<form id="reauth-form">
+<h2 id="reauth-title">ログインして保存を再開</h2>
+<p>原稿はこの画面に残っています。</p>
+<label for="reauth-password">管理者パスワード</label>
+<input id="reauth-password" type="password" autocomplete="current-password" required maxlength="256">
+<p id="reauth-status" role="status" aria-live="polite"></p>
+<div class="row"><button id="reauth-submit" type="submit">ログインして続ける</button><button id="reauth-cancel" type="button">あとで</button></div>
+</form>
+</dialog>
 <main><nav class="desk-nav" aria-label="管理の作業順">
 <a href="#desk-editor">原稿を書く・開く</a><a href="#editing-actions">プレビュー・下書き保存</a>
 <a href="#desk-review">公開後の確認・計測</a></nav><section class="connection"><div><strong id="connection-label">接続を確認しています</strong><p id="connection-note">未接続でも、この端末での下書き作成・プレビュー・ファイル保存ができます。</p></div><form id="login-form" hidden><label for="password">管理者パスワード</label><div class="row"><input id="password" type="password" autocomplete="current-password" maxlength="256"><button id="login-button" disabled>ログイン</button><button type="button" id="logout" hidden>ログアウト</button></div></form></section>
@@ -105,4 +115,4 @@
   </section>
 </div>
 </section>
-</main><footer>TSUKASA · 記事作成・投稿管理</footer><script src="research-editor.js?v=outline-cards-2"></script><script type="module" src="admin.js?v=pages-publish-1"></script></body></html>
+</main><footer>TSUKASA · 記事作成・投稿管理</footer><script src="research-editor.js?v=outline-cards-2"></script><script type="module" src="admin.js?v=console-session-resume-1"></script></body></html>

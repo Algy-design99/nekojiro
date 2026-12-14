@@ -1,8 +1,10 @@
-import {authorized} from './cms.mjs';
+import {session,sessionClaims,SESSION_IDLE_MS} from './cms.mjs';
 
 const PUBLIC_ORIGIN = 'https://algy-design99.github.io';
 const COOKIE = '__Secure-neko-console';
 const SESSION = '; Path=/console/; Secure; HttpOnly; SameSite=Strict';
+const RENEW_AFTER_MS=15*60*1000;
+const sessionCookie=(token,maxAge=SESSION_IDLE_MS/1000)=>({'Set-Cookie':COOKIE+'='+token+SESSION+'; Max-Age='+maxAge});
 const types = new Map([
   ['/console/', 'index.html'],
   ['/console/style.css', 'style.css'],
@@ -44,7 +46,9 @@ export async function consoleResponse(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const isHome = path === '/console/';
-  const isAPI = /^\/console\/api\/(admin|content)\//.test(path);
+  const isRenew = path === '/console/session';
+  const isReauth = path === '/console/relogin';
+  const isAPI = isRenew || isReauth || /^\/console\/api\/(admin|content)\//.test(path);
   const apiError = (status, error) => response(JSON.stringify({error}),status,{'Content-Type':'application/json; charset=utf-8'});
   if (path === '/console') return response(null, 308, {Location: '/console/'+url.search});
   if ((env.CMS_ADMIN_PASSWORD || '').length < 16 || !env.CMS_GITHUB_TOKEN) {
@@ -55,7 +59,7 @@ export async function consoleResponse(request, env) {
     return isHome ? login(403, 'このページを開き直してからログインしてください。') : isAPI ? apiError(403,'この管理画面を直接開いて操作してください。') : response('Forbidden', 403);
   }
 
-  if (isHome && request.method === 'POST') {
+  if ((isHome || isReauth) && request.method === 'POST') {
     if (Number(request.headers.get('Content-Length')) > 4096) return response('Payload too large', 413);
     if (!(request.headers.get('Content-Type') || '').startsWith('application/x-www-form-urlencoded')) return response('Unsupported media type',415);
     const body = await request.text();
@@ -66,13 +70,25 @@ export async function consoleResponse(request, env) {
       headers:{Origin:PUBLIC_ORIGIN,'Content-Type':'application/json','CF-Connecting-IP':request.headers.get('CF-Connecting-IP') || 'unknown'},
       body:JSON.stringify({password}),
     }));
-    if (!result.ok) return login(result.status, result.status === 429 ? 'しばらく待ってからもう一度お試しください。' : 'ログインできませんでした。');
-    const {token} = await result.json();
-    return response(null,303,{Location:'/console/'+url.search,'Set-Cookie':COOKIE+'='+token+SESSION+'; Max-Age=7200'});
+    if (!result.ok) {
+      const error=result.status===429?'しばらく待ってからもう一度お試しください。':'ログインできませんでした。';
+      return isReauth?apiError(result.status,error):login(result.status,error);
+    }
+    const {token,expiresIn} = await result.json();
+    const cookie=sessionCookie(token,expiresIn);
+    return isReauth?response(null,204,cookie):response(null,303,{Location:'/console/'+url.search,...cookie});
   }
   const token = cookieToken(request);
   const auth = new Request(url, {headers:{Authorization:'Bearer '+token}});
-  if (!token || !await authorized(auth,env.CMS_ADMIN_PASSWORD)) return isHome && isRead ? login() : isAPI ? apiError(401,'ログインし直してください。') : response('Unauthorized',401);
+  const now=Date.now();
+  const claims=token?await sessionClaims(auth,env.CMS_ADMIN_PASSWORD,now):null;
+  if (!claims) return isHome && isRead ? login() : isAPI ? apiError(401,'ログインし直してください。') : response('Unauthorized',401);
+  if (isRenew && request.method==='POST') {
+    if(claims.exp-now>SESSION_IDLE_MS-RENEW_AFTER_MS||
+       claims.maxAge<=Math.ceil((claims.exp-now)/1000))return response(null,204);
+    const renewed=await session(env.CMS_ADMIN_PASSWORD,now,claims.startedAt);
+    return response(null,204,sessionCookie(renewed,Math.min(claims.maxAge,SESSION_IDLE_MS/1000)));
+  }
   if (path === '/console/logout' && request.method === 'POST') {
     return response(null,204,{'Set-Cookie':COOKIE+'='+SESSION+'; Max-Age=0'});
   }

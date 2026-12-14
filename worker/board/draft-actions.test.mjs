@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {ContentAdmin, sanitizeElement, session} from './cms.mjs';
+import {ContentAdmin, sanitizeElement, session, SESSION_IDLE_MS, sessionClaims} from './cms.mjs';
+import {consoleResponse} from './console.mjs';
 import {youtubeEmbed} from '../../_admin-ui/youtube.mjs';
 
 const ORIGIN='https://algy-design99.github.io';
@@ -71,4 +72,53 @@ test('YouTube URLs normalize and only the approved iframe attributes survive',()
  const forum=iframe(expected);
  sanitizeElement(invalid,true);sanitizeElement(forum,false);
  assert.ok(invalid.removed&&forum.removed);
+});
+
+test('GitHub authentication errors do not masquerade as expired console sessions', async()=>{
+ const admin=new ContentAdmin({},env);
+ admin.github.fetcher=async()=>Response.json({message:'Bad credentials'},{status:401});
+ const token=await session(env.CMS_ADMIN_PASSWORD);
+ const url='https://example.com/api/admin/options';
+ const options=(credential)=>admin.fetch(new Request(url,{
+  headers:{Origin:ORIGIN,Authorization:'Bearer '+credential},
+ }));
+ const rejected=await options('expired');
+ assert.equal(rejected.status,401);
+ const githubRejected=await options(token);
+ assert.equal(githubRejected.status,502);
+ assert.equal((await githubRejected.json()).code,'GITHUB_AUTH_FAILED');
+});
+
+test('console can renew active work and reauthenticate without redirecting', async()=>{
+ const now=Date.now();
+ const storage={get:async()=>null,delete:async()=>{}};
+ const admin=new ContentAdmin({storage},env);
+ const consoleEnv={...env,ADMIN:{idFromName:key=>key,get:()=>admin}};
+ const origin='https://example.com';
+ const request=(path,{token='',body,from=origin}={})=>consoleResponse(new Request(origin+'/console/'+path,{
+  method:'POST',headers:{Origin:from,Cookie:'__Secure-neko-console='+token},
+  body,
+ }),consoleEnv);
+ const recent=await session(env.CMS_ADMIN_PASSWORD,now);
+ assert.equal((await request('session',{token:recent})).headers.get('Set-Cookie'),null);
+ const active=await session(env.CMS_ADMIN_PASSWORD,now-60*60*1000);
+ const renewed=await request('session',{token:active});
+ assert.equal(renewed.status,204);
+ const replacement=renewed.headers.get('Set-Cookie');
+ assert.match(replacement,/HttpOnly; SameSite=Strict; Max-Age=7200/);
+ const renewedToken=replacement.split('=')[1].split(';')[0];
+ const claims=await sessionClaims(new Request(origin,{headers:{Authorization:'Bearer '+renewedToken}}),env.CMS_ADMIN_PASSWORD);
+ assert.equal(claims.startedAt,now-60*60*1000);
+ assert.ok(claims.exp>=now+SESSION_IDLE_MS);
+ const expired=await session(env.CMS_ADMIN_PASSWORD,now-SESSION_IDLE_MS-1000);
+ assert.equal((await request('session',{token:expired})).status,401);
+ const form=new URLSearchParams({password:env.CMS_ADMIN_PASSWORD});
+ assert.equal((await request('relogin',{body:form,from:'https://other.example'})).status,403);
+ const loggedIn=await request('relogin',{body:form});
+ assert.equal(loggedIn.status,204);
+ assert.equal(loggedIn.headers.get('Location'),null);
+ assert.match(loggedIn.headers.get('Set-Cookie'),/Secure; HttpOnly; SameSite=Strict/);
+ const limit=now-12*60*60*1000;
+ const atLimit=await session(env.CMS_ADMIN_PASSWORD,now,limit);
+ assert.equal((await request('session',{token:atLimit})).status,401);
 });

@@ -10,8 +10,28 @@ const un64=data=>Uint8Array.from(atob(data),x=>x.charCodeAt(0));
 const url64=data=>b64(data).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const fromURL64=s=>un64(s.replaceAll('-','+').replaceAll('_','/').padEnd(Math.ceil(s.length/4)*4,'='));
 async function key(secret){return crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
-export async function session(secret,now=Date.now()){const payload=url64(encoder.encode(JSON.stringify({exp:now+7200000,nonce:crypto.randomUUID(),scope:'content-admin'})));return payload+'.'+url64(new Uint8Array(await crypto.subtle.sign('HMAC',await key(secret),encoder.encode(payload))));}
-export async function authorized(request,secret,now=Date.now()){try{const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');const parts=token.split('.');if(parts.length!==2)return false;const valid=await crypto.subtle.verify('HMAC',await key(secret),fromURL64(parts[1]),encoder.encode(parts[0]));const data=JSON.parse(decoder.decode(fromURL64(parts[0])));return valid&&data.scope==='content-admin'&&Number.isFinite(data.exp)&&data.exp>now&&data.exp<=now+7200000;}catch{return false;}}
+export const SESSION_IDLE_MS=2*60*60*1000;
+const SESSION_MAX_MS=12*60*60*1000;
+
+export async function session(secret,now=Date.now(),startedAt=now){
+ const exp=Math.min(now+SESSION_IDLE_MS,startedAt+SESSION_MAX_MS);
+ const payload=url64(encoder.encode(JSON.stringify({exp,startedAt,nonce:crypto.randomUUID(),scope:'content-admin'})));
+ return payload+'.'+url64(new Uint8Array(await crypto.subtle.sign('HMAC',await key(secret),encoder.encode(payload))));
+}
+export async function sessionClaims(request,secret,now=Date.now()){
+ try{
+  const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');
+  const parts=token.split('.');
+  if(parts.length!==2||!await crypto.subtle.verify('HMAC',await key(secret),fromURL64(parts[1]),encoder.encode(parts[0])))return null;
+  const {exp,startedAt=exp-SESSION_IDLE_MS,scope}=JSON.parse(decoder.decode(fromURL64(parts[0])));
+  if(scope!=='content-admin'||!Number.isFinite(exp)||!Number.isFinite(startedAt)||
+     startedAt>now||exp<=now||exp>now+SESSION_IDLE_MS||exp>startedAt+SESSION_MAX_MS)return null;
+  return {exp,startedAt,maxAge:Math.floor((startedAt+SESSION_MAX_MS-now)/1000)};
+ }catch{return null;}
+}
+export async function authorized(request,secret,now=Date.now()){
+ return !!await sessionClaims(request,secret,now);
+}
 async function sameSecret(a,b){const aa=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(a))),bb=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(b)));let mismatch=0;for(let i=0;i<aa.length;i++)mismatch|=aa[i]^bb[i];return mismatch===0;}
 export function validKey(site,id){return SITES.includes(site)&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(String(id));}
 export function publishedResearchCategory(saved, live){
@@ -74,7 +94,7 @@ async function sanitize(body,site){return new HTMLRewriter().on('*',{element:el=
 async function inputJSON(request,limit=600000){if(Number(request.headers.get('Content-Length'))>limit)throw Error('データが大きすぎます。');const raw=await request.text();if(encoder.encode(raw).length>limit)throw Error('データが大きすぎます。');return JSON.parse(raw);}
 export class GitHub {
  constructor(token,fetcher=(...args)=>fetch(...args)){this.token=token;this.fetcher=fetcher;}
- async call(path,method='GET',body){const r=await this.fetcher('https://api.github.com/repos/'+REPO+'/'+path,{method,headers:{'Authorization':'Bearer '+this.token,'Accept':'application/vnd.github+json','User-Agent':'TSUKASA-Content-Admin','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error('GitHubの処理に失敗しました（'+r.status+'）。');e.status=r.status;throw e;}return r.status===204?{}:r.json();}
+ async call(path,method='GET',body){const r=await this.fetcher('https://api.github.com/repos/'+REPO+'/'+path,{method,headers:{'Authorization':'Bearer '+this.token,'Accept':'application/vnd.github+json','User-Agent':'TSUKASA-Content-Admin','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error('GitHubの処理に失敗しました（'+r.status+'）。');e.githubStatus=r.status;e.status=r.status;throw e;}return r.status===204?{}:r.json();}
  async read(path){const d=await this.call('contents/'+path+'?ref=main');if(!d)return null;if(d.encoding!=='base64'||!d.content)throw Error('記事データを読み込めませんでした。');return JSON.parse(decoder.decode(un64(d.content.replace(/\s/g,''))));}
  async publish(path,document,assets=[]){
   for(let attempt=0;attempt<3;attempt++){
@@ -139,7 +159,7 @@ export class ContentAdmin {
     const ip=request.headers.get('CF-Connecting-IP')||'unknown';const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(ip)));const rateKey='login:'+url64(digest);const state=await this.ctx.storage.get(rateKey)||{count:0,until:0};
     if(state.until>Date.now()&&state.count>=5)return json({error:'ログイン試行が多いため、15分ほど待ってください。'},429);
     const data=await inputJSON(request,2000);if(!await sameSecret(String(data.password||''),this.env.CMS_ADMIN_PASSWORD)){await this.ctx.storage.put(rateKey,{count:state.until>Date.now()?state.count+1:1,until:Date.now()+900000});return json({error:'パスワードが違います。'},401);}
-    await this.ctx.storage.delete(rateKey);return json({token:await session(this.env.CMS_ADMIN_PASSWORD),expiresIn:7200});
+    await this.ctx.storage.delete(rateKey);return json({token:await session(this.env.CMS_ADMIN_PASSWORD),expiresIn:SESSION_IDLE_MS/1000});
    }
    if(!await authorized(request,this.env.CMS_ADMIN_PASSWORD))return json({error:'ログインしてください。'},401);
    if(path==='/options'&&request.method==='GET'){const catalog=await this.github.read('board/catalog.json');return json({sites:SITES,boards:catalog.categories});}
@@ -225,6 +245,12 @@ export class ContentAdmin {
     const imageId=crypto.randomUUID(),chunks=[];for(let i=0;i<data.base64.length;i+=60000)chunks.push(data.base64.slice(i,i+60000));for(let i=0;i<chunks.length;i++)await this.ctx.storage.put('image-body:'+imageId+':'+i,chunks[i]);await this.ctx.storage.put('image-meta:'+imageId,{type:data.type,ext,chunks:chunks.length,createdAt:new Date().toISOString()});return json({id:imageId,url:'cms-image://'+imageId});
    }
    return json({error:'Not found'},404);
-  }catch(error){return json({error:error.status?'外部サービスへの保存に失敗しました。時間をおいて再試行してください。':error.message||'処理に失敗しました。'},error.status||400);}
+  }catch(error){
+   if(error.githubStatus===401){
+    console.warn('cms_github_auth_failed',{action:path});
+    return json({error:'GitHubとの接続を確認できません。原稿はこの画面に残っています。',code:'GITHUB_AUTH_FAILED'},502);
+   }
+   return json({error:error.status?'外部サービスへの保存に失敗しました。時間をおいて再試行してください。':error.message||'処理に失敗しました。'},error.status||400);
+  }
  }
 }

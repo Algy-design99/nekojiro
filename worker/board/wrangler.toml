@@ -3,6 +3,9 @@ main = "index.mjs"
 compatibility_date = "2026-11-14"
 workers_dev = true
 
+[observability.logs]
+enabled = true
+
 [triggers]
 crons = ["2-57/5 * * * *"]
 

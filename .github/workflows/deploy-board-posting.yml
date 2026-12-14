@@ -81,6 +81,21 @@ jobs:
               assert result.status==200 and b'site-access-grid' in result.read()
             with opener.open(get('/console/api/admin/options'),timeout=20) as result:
               assert 'research' in json.load(result)['sites']
+            def console_post(path, data):
+              return urllib.request.Request(api+path,data=data,headers={'Origin':api,'User-Agent':'Mozilla/5.0'})
+            with opener.open(console_post('/console/session',b''),timeout=15) as result:
+              assert result.status==204
+            jar.clear()
+            try:
+              opener.open(console_post('/console/session',b''),timeout=15)
+            except urllib.error.HTTPError as error:
+              assert error.code==401
+            else:
+              raise RuntimeError('Console session was renewed without a valid cookie')
+            with opener.open(console_post('/console/relogin',form),timeout=20) as result:
+              assert result.status==204
+            with opener.open(get('/console/api/admin/options'),timeout=20) as result:
+              assert 'research' in json.load(result)['sites']
             pathlib.Path('admin/config.json').write_text(json.dumps({'api':api}),encoding='utf-8')
           PY
       - name: Save frontend connection
