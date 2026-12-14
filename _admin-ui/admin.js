@@ -469,6 +469,11 @@ $('import').onchange=()=>action(async()=>{const file=$('import').files[0];if(!fi
 async function uploadImage(file){if(file.size>2097152)throw Error('画像は2MB以内にしてください。');const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});const r=await request('/image',{method:'POST',data:{type:file.type,base64}});return r.url;}
 $('image').onchange=()=>action(async()=>{const file=$('image').files[0];if(!file)return;const src=await uploadImage(file);if($('format').value==='plain'){$('body').value=bodyHTML();$('format').value='html';}$('body').value+='\n<figure><img src="'+esc(src)+'" alt="'+esc(file.name)+'"></figure>';dirty=true;localSave();message('非公開の下書き画像を本文末尾に追加しました。');$('image').value='';});
 const editParams=new URLSearchParams(location.search),editSite=editParams.get('site'),editId=editParams.get('id');
+if(editParams.has('session_check')){
+ editParams.delete('session_check');
+ const query=editParams.toString();
+ history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash);
+}
 async function openRequestedArticle(){if(!['board',...Object.keys(themes)].includes(editSite)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(editId||''))return;$('site').value=editSite;await openArticle(articles.find(doc=>String(doc.id)===editId)||{site:editSite,id:editId});}
 async function init(){
  try {

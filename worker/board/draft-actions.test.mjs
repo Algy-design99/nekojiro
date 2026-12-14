@@ -109,6 +109,11 @@ test('console can renew active work and reauthenticate without redirecting', asy
  const renewed=await request('session',{token:active});
  assert.equal(renewed.status,204);
  const replacement=renewed.headers.get('Set-Cookie');
+ const apiRequest=method=>consoleResponse(new Request(origin+'/console/api/admin/list?site=research',{
+  method,headers:{Origin:method==='GET'?origin:'https://other.example',Cookie:'__Secure-neko-console='+active},
+ }),{...consoleEnv,ADMIN:{idFromName:key=>key,get:()=>({fetch:async()=>Response.json({articles:[]})})}});
+ assert.match((await apiRequest('GET')).headers.get('Set-Cookie'),/SameSite=Strict/);
+ assert.equal((await apiRequest('POST')).status,403);
  assert.match(replacement,/HttpOnly; SameSite=Strict; Max-Age=7200/);
  const renewedToken=replacement.split('=')[1].split(';')[0];
  const claims=await sessionClaims(new Request(origin,{headers:{Authorization:'Bearer '+renewedToken}}),env.CMS_ADMIN_PASSWORD);
@@ -152,4 +157,18 @@ test('a rejected GitHub token does not stop a private draft from saving', async(
  assert.equal(requested.length,3);
  assert.match(requested[1].url,/^https:\/\/raw\.githubusercontent\.com\/Algy-design99\/nekojiro\/main\//);
  assert.equal(requested[2].authenticated,true);
+});
+
+test('opening from another site checks the existing login once without changing cookie policy', async()=>{
+ const origin='https://example.com';
+ const navigation={'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'};
+ const url=origin+'/console/?site=research&id=existing-article';
+ const opening=await consoleResponse(new Request(url,{headers:navigation}),env);
+ assert.equal(opening.status,200);
+ assert.equal(opening.headers.get('Set-Cookie'),null);
+ assert.match(await opening.text(),/site=research&amp;id=existing-article&amp;session_check=1/);
+ const second=await consoleResponse(new Request(url+'&session_check=1',{headers:navigation}),env);
+ assert.equal(second.status,401);
+ const iframe=await consoleResponse(new Request(url,{headers:{...navigation,'Sec-Fetch-Dest':'iframe'}}),env);
+ assert.equal(iframe.status,401);
 });

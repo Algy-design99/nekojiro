@@ -34,6 +34,16 @@ function login(status = 401, error = '') {
   });
 }
 
+function checkExistingLogin(url) {
+  url.searchParams.set('session_check','1');
+  const destination=('/console/'+url.search).replaceAll('&','&amp;');
+  return response(`<!doctype html><html lang="ja"><meta charset="utf-8"><title>ログイン状態を確認中</title>
+<meta http-equiv="refresh" content="0;url=${destination}"><p><a href="${destination}">管理画面を開く</a></p></html>`,200,{
+    'Content-Type':'text/html; charset=utf-8',
+    'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  });
+}
+
 function cookieToken(request) {
   return request.headers.get('Cookie')?.split(/;\s*/).find(x => x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1) || '';
 }
@@ -82,13 +92,21 @@ export async function consoleResponse(request, env) {
   const auth = new Request(url, {headers:{Authorization:'Bearer '+token}});
   const now=Date.now();
   const claims=token?await sessionClaims(auth,env.CMS_ADMIN_PASSWORD,now):null;
-  if (!claims) return isHome && isRead ? login() : isAPI ? apiError(401,'ログインし直してください。') : response('Unauthorized',401);
-  if (isRenew && request.method==='POST') {
-    if(claims.exp-now>SESSION_IDLE_MS-RENEW_AFTER_MS||
-       claims.maxAge<=Math.ceil((claims.exp-now)/1000))return response(null,204);
-    const renewed=await session(env.CMS_ADMIN_PASSWORD,now,claims.startedAt);
-    return response(null,204,sessionCookie(renewed,Math.min(claims.maxAge,SESSION_IDLE_MS/1000)));
+  if (!claims) {
+    const externalOpening=['cross-site','none'].includes(request.headers.get('Sec-Fetch-Site'));
+    if(isHome&&request.method==='GET'&&!token&&externalOpening&&
+       request.headers.get('Sec-Fetch-Mode')==='navigate'&&request.headers.get('Sec-Fetch-Dest')==='document'&&
+       !url.searchParams.has('session_check'))return checkExistingLogin(url);
+    if(isAPI)console.warn('cms_console_session_required',{route:path,cookiePresent:!!token});
+    return isHome && isRead ? login() : isAPI ? apiError(401,'ログインし直してください。') : response('Unauthorized',401);
   }
+  async function renewalCookie(){
+    if(claims.exp-now>SESSION_IDLE_MS-RENEW_AFTER_MS||
+       claims.maxAge<=Math.ceil((claims.exp-now)/1000))return {};
+    const renewed=await session(env.CMS_ADMIN_PASSWORD,now,claims.startedAt);
+    return sessionCookie(renewed,Math.min(claims.maxAge,SESSION_IDLE_MS/1000));
+  }
+  if (isRenew && request.method==='POST') return response(null,204,await renewalCookie());
   if (path === '/console/logout' && request.method === 'POST') {
     return response(null,204,{'Set-Cookie':COOKIE+'='+SESSION+'; Max-Age=0'});
   }
@@ -99,7 +117,8 @@ export async function consoleResponse(request, env) {
     const contentType = request.headers.get('Content-Type');
     if (contentType) headers.set('Content-Type',contentType);
     const result = await adminService(env).fetch(new Request(target,{method:request.method,headers,body:isRead ? null : request.body,duplex:'half'}));
-    return response(result.body,result.status,{'Content-Type':result.headers.get('Content-Type') || 'application/json'});
+    const renewed=result.ok&&path.startsWith('/console/api/admin/')?await renewalCookie():{};
+    return response(result.body,result.status,{'Content-Type':result.headers.get('Content-Type') || 'application/json',...renewed});
   }
   if (!isRead || !types.has(path)) return response('Not found',404);
   const asset = await env.CONSOLE_ASSETS.fetch(new Request(new URL('/secured/'+types.get(path),url),{method:request.method}));
