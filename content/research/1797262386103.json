@@ -1,13 +1,7 @@
 {
   "site": "research",
   "id": "1797262386103",
-  "title": "【動作確認】GitHub調査室の公開テスト 2026-12-15",
-  "category": "企業特集",
-  "category_name": "企業特集",
-  "status": "published",
-  "createdAt": "2026-12-14T15:33:15.841Z",
-  "updatedAt": "2026-12-14T15:34:37.222Z",
-  "revision": 2,
-  "body": "管理画面から公開ページまでの反映を確認するための検証用記事です。<p></p>",
-  "publishedAt": "2026-12-14T15:34:37.332Z"
+  "status": "unpublished",
+  "updatedAt": "2026-12-14T15:35:22.772Z",
+  "revision": 2
 }
