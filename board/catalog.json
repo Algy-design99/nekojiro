@@ -1358,6 +1358,15 @@
   ],
   "threads": [
     {
+      "id": 1797182578957,
+      "title": "【地震】岩手県釜石市で震度3、津波の心配なし",
+      "category": 18,
+      "category_name": "ニュース速報",
+      "date": "12/14",
+      "contentPath": "content/board/1797182578957.json",
+      "responses": 101
+    },
+    {
       "id": 1797182780006,
       "title": "【訃報】米俳優リー・メジャーズさん死去、87歳 「600万ドルの男」などに主演",
       "category": 18,
@@ -1365,15 +1374,6 @@
       "date": "12/13",
       "contentPath": "content/board/1797182780006.json",
       "responses": 94
-    },
-    {
-      "id": 1797182578957,
-      "title": "【地震】岩手県釜石市で震度3、津波の心配なし",
-      "category": 18,
-      "category_name": "ニュース速報",
-      "date": "12/13",
-      "contentPath": "content/board/1797182578957.json",
-      "responses": 101
     },
     {
       "id": 1797178696313,

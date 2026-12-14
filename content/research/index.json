@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "1797262386103",
+    "title": "【動作確認】GitHub調査室の公開テスト 2026-12-15",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-14T15:33:15.841Z",
+    "updatedAt": "2026-12-14T15:34:37.222Z",
+    "revision": 2,
+    "publishedAt": "2026-12-14T15:34:37.332Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16229231",
     "title": "【手袋をしたまま、なぜ画面が反応する？】ミドリ安全が作業手袋の指先に入れた導電糸",
     "category": "企業特集",
