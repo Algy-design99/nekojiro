@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16236157",
+    "title": "【同じRTX 5070なのに、なぜ10cmも長さが違う？】MSIが作り分けた、2連ファンと3連ファンのグラボ",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-14T17:26:20.746Z",
+    "updatedAt": "2026-12-14T17:26:46.841Z",
+    "revision": 3,
+    "publishedAt": "2026-12-14T17:26:46.905Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16236084",
     "title": "【換気扇の奥まで、なぜ油が届きにくい？】富士工業がファンの手前で油を捕まえる仕組み",
     "category": "企業特集",
