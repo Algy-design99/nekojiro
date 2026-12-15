@@ -12,7 +12,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#172c23;font:16px/1.75 system-ui,sans-serif}a{color:#194c38}a:focus-visible{outline:3px solid #966628;outline-offset:4px}.shell{max-width:990px;margin:auto;padding:16px 20px}header{border-bottom:1px solid #dedbd1}header .shell{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}header a{font-weight:700}.cover{margin:0 0 22px;border-radius:12px;overflow:hidden;background:#23352c}main{padding-bottom:32px}h1{font-size:clamp(27px,5vw,46px);line-height:1.24;margin:8px 0 16px}p{max-width:44em;margin:0 0 14px}.feature-nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}.feature-nav a{padding:7px 12px;border:1px solid #829586;background:#fff;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}section{scroll-margin-top:16px;margin:24px 0 32px}h2{font-size:clamp(21px,3vw,28px);margin:0 0 12px}.article-grid{padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none}.article-grid a{height:100%;display:block;background:#fff;border:1px solid #d8ded4;border-radius:8px;padding:13px 15px;color:inherit;font-weight:650;text-decoration:none;overflow-wrap:anywhere}.article-grid a:hover{text-decoration:underline;border-color:#6d897c}.topic{display:block;color:#4a6357;font-size:13px;margin-bottom:4px}footer{border-top:1px solid #dedbd1}@media(max-width:640px){.article-grid{grid-template-columns:minmax(0,1fr)}.shell{padding-inline:14px}}
 </style>
-</head>
+<style>
+.read-series{margin-block:1.6rem;padding:clamp(14px,2vw,24px);background:#faf7ef;border:1px solid #d8ded4;border-top:3px solid #994d33;border-radius:6px;color:#182f29}
+.read-series h2,.read-series h3{margin:0 0 14px;font-size:clamp(19px,2vw,25px);line-height:1.55;text-wrap:balance}
+.read-series .read-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.read-series a{display:block;background:white;padding:13px 16px;border:1px solid #d8ded4;border-radius:6px;line-height:1.65;font-weight:650;text-decoration:none;color:#18392f}
+.read-series a:hover,.read-series a:focus-visible{border-color:#39705b;text-decoration:underline}
+.read-series small{display:block;font-weight:700;color:#86442d;font-size:13px;margin-bottom:4px}
+@media(max-width:680px){.read-series .read-list{grid-template-columns:1fr}.read-series a{padding:11px}}
+</style></head>
 <body>
 <header><div class="shell"><a href="./">猫じろう調査室</a><a href="./#latest">すべての調査記事</a></div></header>
 <main class="shell">
@@ -21,19 +29,19 @@
 <p>会社の名前は知っていても、そこでどんな人が、何を考えながら働いているかまでは、なかなか見えてきません。</p>
 <p>食品工場で検査機を調整する人、雪の降り方に合わせて除雪車をつくる人、雨の夜にも道路の白線が見えるように材料を開発する人。日本の企業を一社ずつ取り上げ、製品やサービスが形になるまでの工夫と、その仕事を支える人たちを紹介します。</p>
 <nav aria-label="特集の目次" class="feature-nav"><a href="#feature-1">食をつくる・届ける仕事</a> <a href="#feature-2">街と設備を守る仕事</a> <a href="#feature-3">材料と日用品をつくる仕事</a></nav>
-<section id="feature-1" aria-labelledby="feature-title-1"><h2 id="feature-title-1">食をつくる・届ける仕事</h2>
+<section id="feature-1" aria-labelledby="feature-title-1"><h2 id="feature-title-1">食をつくる・届ける仕事</h2><section class="read-series" id="new-year" aria-labelledby="new-year-title"><h3 id="new-year-title">年越しそばから雑煮まで、年末年始の食卓を支える仕事</h3><div class="read-list"><a href="archives/managed-ld-16248642.html" data-journey-action="read_company_newyear_soba"><small>年越しそば｜日穀製粉</small>同じそばの実から、白い粉と黒っぽい粉ができるのはなぜ？</a><a href="archives/managed-ld-16248550.html" data-journey-action="read_company_newyear_osechi"><small>冷凍おせち｜千賀屋・タカハシガリレイ</small>重箱に詰めた料理をどうやって一度に凍らせる？</a><a href="archives/managed-ld-16225969.html" data-journey-action="read_company_newyear_kamaboko"><small>かまぼこ｜紀文食品</small>かまぼこは、なぜ板に乗せたまま売る？</a><a href="archives/managed-ld-16225690.html" data-journey-action="read_company_newyear_mochi"><small>切り餅｜サトウ食品</small>切り餅はなぜ一個ずつ包むようになった？</a></div></section><section class="read-series" id="checkout" aria-labelledby="checkout-title"><h3 id="checkout-title">牛乳と惣菜、レジはどうやって値段を知る？</h3><div class="read-list"><a href="archives/managed-ld-16184869.html" data-journey-action="read_company_price_jan"><small>牛乳のバーコード</small>値段の入っていないJANコードで、なぜ価格が分かる？</a><a href="archives/managed-ld-16183459.html" data-journey-action="read_company_price_label"><small>惣菜の値札｜寺岡精工</small>重さの違う惣菜に、誰が一つずつ値札をつける？</a></div></section>
 <ul class="article-grid">
 <li><a href="archives/managed-ld-16207958.html"><span class="topic">イシダのX線検査装置</span><span>【食品を調べる前に、調べ方を調べる？】約300種類の検査プログラムから選ぶイシダのX線検査装置</span></a></li>
 <li><a href="archives/managed-ld-16204144.html"><span class="topic">小さなパン屋の仕込み・発酵・焼成</span><span>【一人なのに、なぜ何十種類も作れる？】小さなパン屋が同時に進める仕込み・発酵・焼成の仕事</span></a></li>
 <li><a href="archives/managed-ld-16183225.html"><span class="topic">鈴茂器工の寿司ロボット</span><span>【つまむと崩れず、口ではほぐれる】鈴茂器工の寿司ロボットはシャリをどう握るのか</span></a></li>
-<li><a href="archives/managed-ld-16183459.html"><span class="topic">寺岡精工の計量値付機</span><span>【惣菜パックの値札は誰がつける？】寺岡精工の計量値付機と、スーパーの売り場の裏側</span></a></li>
+
 <li><a href="archives/managed-ld-16193814.html"><span class="topic">持ち帰り容器の設計</span><span>【弁当のフタ、なぜ汁が漏れにくい？】容器メーカーが考えている、持ち帰りの数十分</span></a></li>
 <li><a href="archives/managed-ld-16196731.html"><span class="topic">月星食品の調味料OEM</span><span>【お店の味を、なぜ別の会社が作っている？】明治のそば屋から始まった月星食品と調味料OEMの仕事</span></a></li>
 </ul></section>
-<section id="feature-2" aria-labelledby="feature-title-2"><h2 id="feature-title-2">街と設備を守る仕事</h2>
+<section id="feature-2" aria-labelledby="feature-title-2"><h2 id="feature-title-2">街と設備を守る仕事</h2><section class="read-series" id="white-lines" aria-labelledby="white-lines-title"><h3 id="white-lines-title">夜の白線はなぜ光る？ 誰がつくり、誰が引き直す？</h3><div class="read-list"><a href="archives/managed-ld-16204299.html" data-journey-action="read_company_road_light"><small>01　光る仕組み</small>電気の通っていない白線が、夜に光って見えるのはなぜ？</a><a href="archives/managed-ld-16204454.html" data-journey-action="read_company_road_beads"><small>02　材料をつくる人</small>雨の夜にも白線が見えるように、ガラスの粒をどう変える？</a><a href="archives/managed-ld-16207136.html" data-journey-action="read_company_road_paint"><small>03　道路を守る人</small>消えかけた白線は誰が見つける？ 職人の仕事とAIによる摩耗調査</a></div></section>
 <ul class="article-grid">
-<li><a href="archives/managed-ld-16207136.html"><span class="topic">道路標示の施工と摩耗調査</span><span>【消えかけた白線は、誰が見つける？】道路に線を引く職人と、AIで摩耗を調べる人たちの仕事</span></a></li>
-<li><a href="archives/managed-ld-16204454.html"><span class="topic">ガラスビーズと雨天時の反射材料</span><span>【道路の白線に使う粒は、誰が作っている？】ガラスビーズメーカーと雨の夜にも見える反射材料の開発</span></a></li>
+
+
 <li><a href="archives/managed-ld-16182816-r2.html"><span class="topic">NICHIJOのロータリ除雪車</span><span>【朝にはもう道が通れる】北海道の雪を飛ばすロータリ除雪車と、NICHIJOがつくる機械</span></a></li>
 <li><a href="archives/managed-ld-16183117.html"><span class="topic">前川製作所の製氷設備</span><span>【夏でも氷があるのはなぜ？】札幌のカーリング場を支える前川製作所の製氷設備</span></a></li>
 <li><a href="archives/managed-ld-16183571.html"><span class="topic">日本信号のホームドア</span><span>【毎日開くホームドア、誰が点検してる？】日本信号の機器を支える駅の保守の仕事</span></a></li>
