@@ -169,7 +169,32 @@
     target.append(actions);
   }
 
+
+  function articleNavigation() {
+    const live = host === 'animer0n.blog.jp';
+    if (!(live || (root && route.startsWith('research/archives/'))) ||
+        !document.querySelector('.site-head .brand') || document.querySelector('.nj-bar')) return;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = 'https://algy-design99.github.io/nekojiro/edition.css?v=1';
+    document.head.append(style);
+    document.body.classList.add('nj-reading');
+    const header = document.querySelector('.site-head');
+    header.insertAdjacentHTML('beforebegin', '<div class="nj-bar"><div class="nj-inner"><a class="nj-logo" href="https://algy-design99.github.io/nekojiro/"><img width="36" height="36" alt="" src="https://algy-design99.github.io/nekojiro/neko-mark.svg">猫じろう</a><nav aria-label="猫じろうの各サイト"><a href="https://algy-design99.github.io/nekojiro/research/">調査室</a><a href="https://algy-design99.github.io/nekojiro/board/">掲示板</a><a href="https://algy-design99.github.io/nekojiro/sites/">サイト一覧</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">制作実績</a></nav></div></div>');
+    const link = document.querySelector('.nj-bar nav a');
+    if (live) link.href = 'https://animer0n.blog.jp/';
+    link.setAttribute('aria-current', 'page');
+    const body = document.querySelector('.reading-body');
+    if (body) {
+      const next = document.createElement('div');
+      next.className = 'nj-next';
+      next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
+      body.append(next);
+    }
+  }
+
   function render() {
+    articleNavigation();
     // This shared script also runs in the existing Livedoor theme.
     if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
         && !document.querySelector('script[src*="site-income.js"]')) {

@@ -176,6 +176,8 @@ def render_research():
   date=timestamp[:10].replace('-','/')
   filename='managed-'+d['id']+'.html'
   body=d['body']
+  # Hide orphaned image instructions and their captions on public pages.
+  body=re.sub(r'<p>(?:<span>)?【時代再現イメージ[①-⑨0-9]+\s*挿入】(?:</span>)?</p>(?:\s*<p><span>[^<]*再現イメージ[^<]*</span></p>)?', '', body)
   body_parts=Parts(body)
   body=render_research_products(prepare_research_disclosures(body_parts))
   title_image=next((node for node in body_parts.nodes if node['tag']=='figure' and 'research-title-image' in node['attrs'].get('class','').split()),None)

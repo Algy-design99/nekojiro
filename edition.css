@@ -1,0 +1,111 @@
+/* 猫じろうの共通目次と各ページの組版 */
+:root{--nj-paper:#f8f6ee;--nj-ink:#153e33;--nj-rust:#8d4228;--nj-line:#c8d0c2;--nj-font:"Hiragino Sans","Yu Gothic Medium",Meiryo,sans-serif;--nj-serif:"Yu Mincho","Hiragino Mincho ProN",serif}
+body:has(.nj-bar):not(:has(#bbs)){background:var(--nj-paper);font-family:var(--nj-font)}
+.nj-bar,.nj-bar *{box-sizing:border-box}
+body .nj-bar{background:#fffef8;border-bottom:1px solid var(--nj-line);color:var(--nj-ink);font:700 15px/1.4 var(--nj-font);text-align:left}
+.nj-inner,.nj-bar nav,.nj-bar a,.nj-sub{display:flex;align-items:center}
+.nj-bar .nj-inner{width:min(1168px,94%);margin:auto;justify-content:space-between;min-height:72px}
+body .nj-bar nav{gap:clamp(16px,3vw,44px);margin:0;padding:0}
+body .nj-bar a,.nj-sub a{min-height:44px;text-decoration:none;color:var(--nj-ink);white-space:nowrap;padding:0;border:0;background:none}
+body .nj-bar .nj-logo{gap:9px;font-size:22px;letter-spacing:.06em;font-weight:900}
+.nj-logo img{width:36px;height:36px;margin:0}
+.nj-bar nav a[aria-current],.nj-bar nav a:hover,.nj-sub a:hover{box-shadow:inset 0 -3px var(--nj-rust);color:var(--nj-rust)}
+.nj-bar a:focus-visible,.nj-lead a:focus-visible,.nj-sub a:focus-visible{outline:3px solid #c68e35;outline-offset:2px}
+.nj-lead{display:grid;grid-template-columns:1.5fr 1fr;margin:32px 0 0;gap:clamp(24px,3vw,48px);align-items:stretch}
+.nj-cover{display:flex;align-items:end;isolation:isolate;position:relative;overflow:hidden;border-radius:12px;background:#153e33;color:#fff9ea;padding:clamp(21px,3vw,42px);min-height:425px}
+.nj-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a261ff7 0%,#0a261fcc 33%,transparent 78%),linear-gradient(90deg,#102d2499,transparent 69%),url(research/archive-hero.jpg) 87% 50%/cover}
+.nj-k,.nj-list small{font-size:13px;letter-spacing:.12em;font-weight:700;color:#ffdfa1}
+main .nj-cover h1{color:#fffdf2;margin:8px 0 22px;font:800 clamp(28px,3.65vw,53px)/1.39 var(--nj-serif);letter-spacing:0;text-shadow:0 2px 10px #09211c}
+main .nj-cover a{display:inline-flex;align-items:center;background:#f7dfa8;color:#153e33;min-height:45px;padding:0 20px;font-weight:bold;text-decoration:none;border-radius:5px}
+.nj-list{display:grid;grid-template-rows:auto repeat(3,1fr);border-top:4px double var(--nj-ink)}
+main .nj-list h2{font:800 19px/1.6 var(--nj-font);margin:14px 0 8px}
+main .nj-list a{padding:12px 0;display:grid;gap:4px;align-content:center;color:var(--nj-ink);text-decoration:none;border-top:1px solid var(--nj-line)}
+.nj-list strong{font:800 clamp(18px,1.65vw,25px)/1.45 var(--nj-serif);text-wrap:balance}
+.nj-list a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.nj-list small{color:var(--nj-rust)}.nj-list span{color:#435d51;font-size:15px}
+.nj-sign{margin:24px 0 36px;border-block:1px solid var(--nj-line);display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:17px 0;font-size:15px}
+.nj-sign span{font-weight:bold}.nj-sign a,.nj-guide a{color:var(--nj-ink);text-underline-offset:4px}
+.nj-sub{justify-content:end;gap:24px;font:700 14px/1.5 var(--nj-font)}
+.nj-sub a{display:flex;align-items:center}
+body .front-spread{padding-top:8px}
+.front-spread .front-masthead h1{font-size:clamp(35px,5.3vw,76px);letter-spacing:-.04em}
+.front-masthead .front-search{border-radius:5px}
+.front-story h2 a{text-decoration:none}.front-story h2 a:hover{text-decoration:underline}
+.front-register .theme strong{font-size:15px}
+#latest .report-info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.75}
+#latest .report-info h3 a{text-decoration:none}
+#latest .report-info h3 a:hover{text-decoration:underline}
+@media(min-width:1000px){
+.front-spread .front-layout{grid-template-columns:minmax(0,1fr) 255px;gap:24px}
+.front-layout .front-feature{grid-template-columns:1.32fr 1fr;align-items:center;gap:24px}
+.front-layout .front-story h2{font-size:clamp(25px,2.25vw,35px);text-wrap:balance}
+.front-register .theme span{font-size:13px}
+}
+body#top .header{position:static;min-height:0;justify-content:flex-end;padding:0;margin-block:0;background:transparent}
+body#top .header nav{display:flex;align-items:center;gap:18px;margin:0;flex-wrap:wrap}
+body#top .header nav a{display:flex;align-items:center;min-height:44px;font-size:14px}
+body#top .journey-banner{margin-top:14px;border-radius:12px}
+body#top .journey-banner h1{font-family:var(--nj-serif);color:#fff9eb;font-weight:800;letter-spacing:-.03em}
+body#top .hero-article-links a{font-size:16px;line-height:1.6}
+body#top .journey-feature span{font-size:15px}
+body#top .journey-panel,body .site-card{border-radius:10px}
+body#top .journey-panel p,body#top .journey-panel dd{line-height:1.85;text-wrap:pretty}
+.nj-more summary{cursor:pointer;font-weight:bold;padding:16px 0;color:var(--nj-ink)}
+.nj-contact{padding-top:16px}.nj-contact h1{margin:0;font-size:26px}
+.nj-brief p{margin:.3rem 0;line-height:1.8}.nj-brief+ .from{font-size:13px}
+#contact-form{margin-top:8px}
+body:has(#bbs) .nj-bar .nj-inner{min-height:54px}
+@media(max-width:719px){
+.nj-bar .nj-inner{min-height:54px;width:calc(100% - 24px)}
+body .nj-bar .nj-logo{gap:4px;letter-spacing:0;font-size:16px}
+body .nj-bar .nj-logo img{width:26px;height:26px}
+body .nj-bar nav{gap:clamp(8px,2.7vw,18px);font-size:13px}
+body .nj-sub,body#top .header nav{justify-content:space-between;gap:4px;width:100%}
+body .nj-sub{width:calc(100% - 28px)}
+body .nj-sub a,body#top .header nav a{font-size:13px}
+.nj-lead{grid-template-columns:1fr;gap:20px;margin-top:14px}
+.nj-cover{min-height:320px}.nj-cover:before{background-position:0 0,0 0,84% 50%}
+.nj-list a span{font-size:14px}
+.nj-list strong{font-size:20px}
+.nj-sign{font-size:14px;margin-top:10px}
+.front-spread .front-masthead{gap:8px;padding-bottom:12px}
+.front-masthead .front-search{display:none}
+.front-masthead p{font-size:14px}
+#latest .report-info p{display:none}
+#latest .report-card{display:flex;align-items:center;gap:12px;padding:14px 0;background:transparent;border:0;border-top:1px solid var(--nj-line);border-radius:0;box-shadow:none}
+#latest .report-card[hidden]{display:none!important}
+#latest .report-card .report-image{width:30%;flex:none;align-self:center;height:auto;aspect-ratio:1.5;border-radius:4px;overflow:hidden}
+#latest .report-card .report-info{padding:0;min-width:0}
+#latest .report-info h3{margin:4px 0 0;font:700 16px/1.6 var(--nj-font)}
+#latest .report-info time{font-size:13px}
+body#top .journey-banner{padding:18px;margin-top:10px}
+body#top .journey-banner h1{font-size:clamp(24px,7vw,31px)}
+body#top .journey-banner .journey-feature{display:flex;align-items:center;gap:12px}
+body#top .journey-banner .journey-feature img{width:34%;height:auto}
+body#top .journey-banner .journey-feature span{margin:0;line-height:1.65}
+body#top .hero-article-links a{font-size:15px}
+body#top .journey-buttons{gap:8px}
+body#top .portfolio-hero-articles .journey-button{font-size:14px;padding-inline:9px}
+body#top .journey-panel p,body#top .journey-panel dd{font-size:16px}
+.nj-brief p{font-size:15px}
+}
+@media(max-width:365px){body .nj-bar .nj-logo img{display:none}body .nj-bar nav{gap:7px}body .nj-bar nav a,body .nj-sub a,body#top .header nav a{font-size:12px}}
+
+
+.nj-reading .site-head .brand,.nj-reading:has(.reading-page) .hero{display:none}
+.nj-reading .site-head .wrap{justify-content:center;min-height:0;padding:9px 0}
+.nj-reading .site-head nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px}
+.nj-reading .site-head nav a{font-size:14px}
+.nj-reading .reading-sheet h1{font-family:var(--nj-serif);line-height:1.55;text-wrap:pretty}
+.nj-reading .nj-next{border-top:1px solid var(--nj-line);margin-top:32px;padding-top:16px;display:flex;flex-wrap:wrap;gap:12px 30px}
+.nj-reading .nj-next a{font:700 15px/1.8 var(--nj-font);color:var(--nj-ink)}
+
+.nj-cover:before{background-position:0 0,0 0,100% 50%}
+.nj-reading .site-head nav a:first-child{display:none}
+@media(max-width:680px){
+.nj-reading .site-head .wrap{padding:0}
+.nj-reading .site-head nav{width:100%;gap:4px;justify-content:space-evenly}
+.nj-reading .site-head nav a{font-size:13px;padding:0;display:flex;align-items:center;min-height:42px}
+.nj-cover{min-height:360px}
+.nj-cover:before{background-position:0 0,0 0,80% 50%}
+}
