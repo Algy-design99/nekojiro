@@ -13,7 +13,7 @@ body .nj-bar .nj-logo{gap:9px;font-size:22px;letter-spacing:.06em;font-weight:90
 .nj-bar a:focus-visible,.nj-lead a:focus-visible,.nj-sub a:focus-visible{outline:3px solid #c68e35;outline-offset:2px}
 .nj-lead{display:grid;grid-template-columns:1.5fr 1fr;margin:32px 0 0;gap:clamp(24px,3vw,48px);align-items:stretch}
 .nj-cover{display:flex;align-items:end;isolation:isolate;position:relative;overflow:hidden;border-radius:12px;background:#153e33;color:#fff9ea;padding:clamp(21px,3vw,42px);min-height:425px}
-.nj-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a261ff7 0%,#0a261fcc 33%,transparent 78%),linear-gradient(90deg,#102d2499,transparent 69%),url(research/archive-hero.jpg) 87% 50%/cover}
+.nj-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a261ff7 0%,#0a261fcc 33%,transparent 78%),linear-gradient(90deg,#102d24ee,transparent 79%),url(research/archive-hero.jpg) 87% 50%/cover}
 .nj-k,.nj-list small{font-size:13px;letter-spacing:.12em;font-weight:700;color:#ffdfa1}
 main .nj-cover h1{color:#fffdf2;margin:8px 0 22px;font:800 clamp(28px,3.65vw,53px)/1.39 var(--nj-serif);letter-spacing:0;text-shadow:0 2px 10px #09211c}
 main .nj-cover a{display:inline-flex;align-items:center;background:#f7dfa8;color:#153e33;min-height:45px;padding:0 20px;font-weight:bold;text-decoration:none;border-radius:5px}
@@ -100,12 +100,14 @@ body#top .journey-panel p,body#top .journey-panel dd{font-size:16px}
 .nj-reading .nj-next{border-top:1px solid var(--nj-line);margin-top:32px;padding-top:16px;display:flex;flex-wrap:wrap;gap:12px 30px}
 .nj-reading .nj-next a{font:700 15px/1.8 var(--nj-font);color:var(--nj-ink)}
 
-.nj-cover:before{background-position:0 0,0 0,100% 50%}
+.nj-cover:before{background-position:0 0,0 0,54% 50%}
 .nj-reading .site-head nav a:first-child{display:none}
 @media(max-width:680px){
 .nj-reading .site-head .wrap{padding:0}
 .nj-reading .site-head nav{width:100%;gap:4px;justify-content:space-evenly}
 .nj-reading .site-head nav a{font-size:13px;padding:0;display:flex;align-items:center;min-height:42px}
-.nj-cover{min-height:360px}
-.nj-cover:before{background-position:0 0,0 0,80% 50%}
+.nj-cover{min-height:390px}
+.nj-cover:before{background:linear-gradient(0deg,#0a261f 38%,transparent 69%),url(research/archive-hero.jpg) 78% top/auto 255px no-repeat}
 }
+
+@media(max-width:365px){main .nj-cover h1{font-size:24px}.nj-list strong{font-size:16px}}
