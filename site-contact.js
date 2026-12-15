@@ -176,7 +176,7 @@
         !document.querySelector('.site-head .brand') || document.querySelector('.nj-bar')) return;
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = 'https://algy-design99.github.io/nekojiro/edition.css?v=1';
+    style.href = 'https://algy-design99.github.io/nekojiro/edition.css?v=3';
     document.head.append(style);
     document.body.classList.add('nj-reading');
     const header = document.querySelector('.site-head');
@@ -190,6 +190,38 @@
       next.className = 'nj-next';
       next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
       body.append(next);
+      if (root) {
+        const page = route.split('/').pop();
+        const load = async () => {
+          try {
+            const response = await fetch('../connections.json?v=1', {cache:'no-cache'});
+            if (!response.ok) return;
+            const rows = (await response.json())[page];
+            if (!Array.isArray(rows) || !rows.length) return;
+            const related = document.createElement('section');
+            related.className = 'nj-related';
+            related.setAttribute('aria-label','関連記事');
+            const heading = document.createElement('strong');
+            heading.textContent = 'この話の続きに';
+            related.append(heading);
+            for (const [file,title,topic] of rows) {
+              const a = document.createElement('a');
+              const tag = document.createElement('small');
+              tag.textContent = topic;
+              a.href = './'+encodeURIComponent(file);
+              a.append(tag,document.createTextNode(title));
+              related.append(a);
+            }
+            next.before(related);
+          } catch { /* Keep the existing feature and portfolio links. */ }
+        };
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(entries => {
+            if (entries.some(e=>e.isIntersecting)) {observer.disconnect();load();}
+          },{rootMargin:'1200px'});
+          observer.observe(next);
+        } else load();
+      }
     }
   }
 

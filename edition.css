@@ -111,3 +111,9 @@ body#top .journey-panel p,body#top .journey-panel dd{font-size:16px}
 }
 
 @media(max-width:365px){main .nj-cover h1{font-size:24px}.nj-list strong{font-size:16px}}
+
+.nj-reading .nj-related{margin-top:36px;border-top:3px double var(--nj-ink);padding-top:18px}
+.nj-reading .nj-related strong{font:700 21px/1.6 var(--nj-serif)}
+.nj-reading .nj-related a{display:block;padding:14px 0;border-bottom:1px solid var(--nj-line);font:700 16px/1.7 var(--nj-font);color:var(--nj-ink);text-decoration:none}
+.nj-reading .nj-related a:hover{text-decoration:underline}
+.nj-reading .nj-related small{display:block;color:var(--nj-rust);font-size:13px}

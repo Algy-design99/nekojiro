@@ -211,6 +211,14 @@ def render_research():
  assert marker in index
  index=index.replace(marker,marker+'<!-- managed research:start -->'+''.join(cards)+'<!-- managed research:end -->',1)
  path.write_text(index,encoding='utf-8')
+ # A search-index failure must never prevent a new article from going live.
+ import subprocess,sys
+ try:
+  subprocess.run([sys.executable,'scripts/research-index.py'],check=True,timeout=100)
+ except (OSError,subprocess.SubprocessError) as error:
+  print('::warning::Research search unavailable:',error)
+  for datafile in ['connections.json','knowledge.json']:
+   (research/datafile).unlink(missing_ok=True)
  archive_pages=sorted(p.name for p in archives.glob('*.html') if p.stem.isdecimal() or p.name in live)
  research_url='https://algy-design99.github.io/nekojiro/research/'
  urls=[research_url]+[research_url+'archives/'+name for name in archive_pages]
