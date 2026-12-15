@@ -114,12 +114,58 @@ def render_research_products(body):
   body=body[:card['start']]+product+body[card['end']:]
  return body
 
+# The tea page doubles as a template. Never copy its reading suggestions to other pages.
+RESEARCH_SERIES = [
+ ('newyear', '年越しそばから雑煮まで、年末年始の食卓を支える仕事', [
+  ["managed-ld-16248642.html","soba","年越しそば｜日穀製粉","同じそばの実から、白い粉と黒っぽい粉ができるのはなぜ？"],
+  ["managed-ld-16248550.html","osechi","冷凍おせち｜千賀屋・タカハシガリレイ","重箱に詰めた料理をどうやって一度に凍らせる？"],
+  ["managed-ld-16225969.html","kamaboko","かまぼこ｜紀文食品","かまぼこは、なぜ板に乗せたまま売る？"],
+  ["managed-ld-16225690.html","mochi","切り餅｜サトウ食品","切り餅はなぜ一個ずつ包むようになった？"],
+ ]),
+ ('price', '牛乳と惣菜、レジはどうやって値段を知る？', [
+  ["managed-ld-16184869.html","jan","牛乳のバーコード","値段の入っていないJANコードで、なぜ価格が分かる？"],
+  ["managed-ld-16183459.html","label","惣菜の値札｜寺岡精工","重さの違う惣菜に、誰が一つずつ値札をつける？"],
+ ]),
+ ('road', '夜の白線はなぜ光る？ 誰がつくり、誰が引き直す？', [
+  ["managed-ld-16204299.html","light","01　光る仕組み","電気の通っていない白線が、夜に光って見えるのはなぜ？"],
+  ["managed-ld-16204454.html","beads","02　材料をつくる人","雨の夜にも白線が見えるように、ガラスの粒をどう変える？"],
+  ["managed-ld-16207136.html","paint","03　道路を守る人","消えかけた白線は誰が見つける？ 職人の仕事とAIによる摩耗調査"],
+ ]),
+ ('drink', 'お茶とコーヒー、なぜ苦いのに毎日飲む？', [
+  ["15930697.html","tea","お茶の歴史","苦くて渋いお茶を、誰が最初に飲もうと思った？"],
+  ["managed-1795726185974.html","coffee","コーヒーの歴史","人はなぜ苦いコーヒーを飲み始めた？"],
+ ]),
+]
+
+def research_sidebar(filename, recent, live):
+ heading='新着調査ファイル'
+ links=[]
+ for key, title, stories in RESEARCH_SERIES:
+  source=next((slug for path,slug,_,_ in stories if path==filename),None)
+  if not source:continue
+  heading=html.escape(title)
+  for path,slug,label,question in stories:
+   if path==filename or path not in live:continue
+   action=f'read_{key}_{source}_{slug}'
+   links.append(f'<li style="border-top:1px solid #d8ded4;padding-top:10px"><a href="{path}" data-journey-action="{action}"><small style="display:block">{html.escape(label)}</small>{html.escape(question)}</a></li>')
+  break
+ if not links:
+  heading='新着調査ファイル'
+  links=[f'<li><a href="{path}">{html.escape(title)}</a></li>' for path,title in recent if path!=filename][:4]
+ return ('<aside class="side"><section class="side-card">'
+         f'<h2>{heading}</h2><ul style="list-style:none;padding:0">'+''.join(links)+
+         '</ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside>')
+
 def render_research():
  research=ROOT/'research'
  archives=research/'archives'
  articles=docs('research')
  save(ROOT/'content/research/index.json',[summary(d) for d in articles])
  template=(archives/'15930697.html').read_text(encoding='utf-8')
+ recent=[('managed-'+d['id']+'.html',d['title']) for d in articles[:5]]
+ available={'managed-'+d['id']+'.html' for d in articles} | {p.name for p in archives.glob('*.html') if p.stem.isdecimal()}
+ template,n=re.subn(r'<aside class="side">.*?</aside>','<!-- research-sidebar -->',template,count=1,flags=re.S)
+ assert n==1, 'research sidebar missing'
  stylesheet_hash=hashlib.sha256((research/'reading.css').read_bytes()).hexdigest()[:12]
  parts=Parts(template)
  sheet=parts.find('class','reading-sheet')
@@ -142,7 +188,7 @@ def render_research():
   image_class='report-image report-image--title' if title_image else 'report-image'
   cards.append(f'<article class="report-card" data-managed="research" data-topic="{category}"><div class="{image_class}">{picture}</div><div class="report-info"><time datetime="{timestamp}">{date}</time><h3><a href="archives/{filename}">{title}</a></h3><p>{excerpt}</p></div></article>')
   content=f'<div class="reading-label">{category}</div><header class="reading-header"><time datetime="{timestamp}">{date}</time><h1 itemprop="headline">{title}</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody">{body}</div>'
-  page=parts.replace(sheet,content)
+  page=parts.replace(sheet,content).replace('<!-- research-sidebar -->',research_sidebar(filename,recent,available),1)
   page=page.replace('href="../reading.css"', f'href="../reading.css?v={stylesheet_hash}"', 1)
   page=re.sub(r'<title>[^<]*</title>',lambda _:f'<title>{title}｜猫じろう調査室</title>',page,count=1)
   if title_image and image:
