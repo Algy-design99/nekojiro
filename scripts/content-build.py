@@ -164,7 +164,7 @@ def render_research():
  template=(archives/'15930697.html').read_text(encoding='utf-8')
  recent=[('managed-'+d['id']+'.html',d['title']) for d in articles[:5]]
  available={'managed-'+d['id']+'.html' for d in articles} | {p.name for p in archives.glob('*.html') if p.stem.isdecimal()}
- template,n=re.subn(r'<aside class="side">.*?</aside>','<!-- research-sidebar -->',template,count=1,flags=re.S)
+ template,n=re.subn(r'<aside class="side"[^>]*>.*?</aside>','<!-- research-sidebar -->',template,count=1,flags=re.S)
  assert n==1, 'research sidebar missing'
  stylesheet_hash=hashlib.sha256((research/'reading.css').read_bytes()).hexdigest()[:12]
  parts=Parts(template)
