@@ -1,4 +1,5 @@
 import suggestions from './suggestions.mjs';
+import {decide,historyFor,prepare,authorized} from './adaptive.mjs';
 import matrixBytes from './matrix.bin';
 import docs from './docs.mjs';
 import {find} from './lexical.mjs';
@@ -27,18 +28,40 @@ function eventRows(payload,origin){
   if(event==='next'?pos!==0:pos<1||pos>3||(!valid.has(to)&&!docs[source].related?.some(t=>docs[to].related?.includes(t))))return;
   seen.add(to);slots.add(pos);
   rows.push([site,source,to,pos,event]);
+  if(event!=='next'&&site!=='menu'&&['control','adjusted'].includes(payload.arm))
+   rows.push([site+'-'+payload.arm,source,to,pos,event]);
  }
  return rows;
 }
 export default {
  async fetch(req,env){
   const url=new URL(req.url);
-  // Read-only lookup, independent of the inference quota and Durable Object.
+  const store=()=>env.SEARCH.get(env.SEARCH.idFromName('reading-v1'));
+  if(req.method==='GET'&&url.pathname==='/reading-report'){
+   if(!await authorized(req))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+   return store().fetch('https://internal/report');
+  }
   if(req.method==='GET'&&url.pathname==='/related'){
    const id=url.searchParams.get('id');
    if(!id||!/^([0-9]{8}|[\w-]+\.html)$/.test(id))return new Response(null,{status:400});
    const rows=Object.hasOwn(suggestions,id)?suggestions[id]:[];
-   return Response.json(rows,{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=300'}});
+   const site=url.searchParams.get('site')||(/^\d+$/.test(id)?'livedoor':'github');
+   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'X-Reading-Arm','Cache-Control':'private, max-age=300'};
+   if(rows.length>1&&env.SEARCH&&['github','livedoor','menu'].includes(site)){
+    try{
+     const name=site==='menu'?'livedoor':site;
+     const res=await store().fetch('https://internal/order?site='+name+'&id='+encodeURIComponent(articleKeys.get(id)));
+     const {order,swap}=await res.json();
+     const ranked=order.map(k=>rows.find(r=>r[0]===k));
+     if(swap>0&&ranked.length===rows.length&&!ranked.includes(undefined)&&new Set(ranked).size===rows.length){
+      const hold=site!=='menu'&&Math.random()<.2;
+      headers['X-Reading-Arm']=site==='menu'?'menu':hold?'control':'adjusted';
+      headers['Cache-Control']='no-store';
+      return Response.json(hold?rows:ranked,{headers});
+     }
+    }catch{}
+   }
+   return Response.json(rows,{headers});
   }
   const origin=req.headers.get('Origin');
   if(url.pathname==='/reading'&&origins.includes(origin)){
@@ -74,13 +97,36 @@ export class ResearchSearch {
   this.cooldown=0;
  }
  async fetch(req){
-  if(new URL(req.url).pathname==='/reading'){
-   const rows=await req.json(),day=Math.floor((Date.now()+9*3600000)/86400000);
+  const url=new URL(req.url);
+  if(['/order','/report','/reading'].includes(url.pathname)){
+   const day=Math.floor((Date.now()+9*3600000)/86400000);
    if(this.readingDay!==day){
-    this.sql.exec('CREATE TABLE IF NOT EXISTS reading(day TEXT,site TEXT,source TEXT,target TEXT,position INTEGER,event TEXT,total INTEGER,PRIMARY KEY(day,site,source,target,position,event)) WITHOUT ROWID');
+    prepare(this.sql);
     this.sql.exec("DELETE FROM reading WHERE day < date(?, 'unixepoch')",(day-89)*86400);
+    this.orders=new Map();
     this.readingDay=day;
    }
+   const decision=(site,id)=>{
+    const key=site+':'+id;
+    if(!this.orders.has(key))this.orders.set(key,decide(suggestions[id]||[],historyFor(this.sql,day,site,id)));
+    return this.orders.get(key);
+   };
+   if(url.pathname==='/order'){
+    const {order,swap}=decision(url.searchParams.get('site'),url.searchParams.get('id'));
+    return Response.json({order,swap});
+   }
+   if(url.pathname==='/report'){
+    const start=(day-28)*86400,end=day*86400;
+    const totals=this.sql.exec("SELECT site,event,sum(total) AS n FROM reading WHERE day>=date(?,'unixepoch') AND day<date(?,'unixepoch') GROUP BY site,event",start,end).toArray();
+    const active=this.sql.exec("SELECT DISTINCT site,source FROM reading WHERE site IN ('github','livedoor','menu') AND day>=date(?,'unixepoch') AND day<date(?,'unixepoch') AND event='view'",start,end).toArray();
+    const articles=active.filter(r=>suggestions[r.source]).map(({site,source})=>{
+     const r=decision(site,source);
+     return {site,source,title:docs[source].t,checks:r.checks,swap:site==='menu'?decision('livedoor',source).swap:r.swap,
+       targets:r.totals.map(t=>({...t,title:docs[t.id].t}))};
+    });
+    return Response.json({start,end,totals,articles},{headers:{'Cache-Control':'no-store'}});
+   }
+   const rows=await req.json();
    for(const row of rows)this.sql.exec("INSERT INTO reading VALUES(date(?, 'unixepoch'),?,?,?,?,?,1) ON CONFLICT DO UPDATE SET total=total+1",day*86400,...row);
    return new Response(null,{status:204});
   }

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import * as adaptive from './adaptive.mjs';
 import './reading.test.mjs';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -13,6 +14,7 @@ const sql={exec(s,...args){const stmt=db.prepare(s);const rows=stmt.all(...args)
 let count=0,clock=Date.now();
 class Clock extends Date{constructor(){super(clock)}static now(){return clock}}
 const ctx={matrixBytes:new Int8Array(ids.length*1024).fill(1),docs,pack,rank,find,Date:Clock,Response,Request,URL};
+Object.assign(ctx,adaptive);
 const code=read('app.mjs').replace(/^import .*$/gm,'').replace('export default','this.app=').replace('export class ResearchSearch','this.DO=class ResearchSearch');
 vm.runInNewContext(code,ctx);
 const obj=new ctx.DO({storage:{sql}},{AI:{run:async()=>{count++;return {data:[new Array(1024).fill(1)]}}}});
@@ -72,7 +74,7 @@ assert.deepEqual(await (await getRows('00000000')).json(),[]);
 assert.equal(count,before);
 console.log('Related lookup passed',Object.keys(ctx.suggestions).length);
 const db2=new DatabaseSync(':memory:');
-const storage={sql:{exec(s,...args){return db2.prepare(s).all(...args)}}};
+const storage={sql:{exec(s,...args){const rows=db2.prepare(s).all(...args);return {toArray:()=>rows}}}};
 const readStore=new ctx.DO({storage},{});
 const api={SEARCH:{idFromName:name=>{assert.equal(name,'reading-v1');return name},get:()=>({fetch:(url,params)=>readStore.fetch(new Request(url,params))})}};
 const sample=ids.find(k=>docs[k].ld&&ctx.suggestions[k]?.length===3);
@@ -102,6 +104,50 @@ assert.equal(await track('github','view'),204);
 assert.equal(totals(),3);
 assert.equal(count,before);
 console.log('Reading events, exclusions, retention and budget isolation passed');
+const slate=ctx.suggestions[sample];
+const day=Math.floor((clock+9*3600000)/86400000);
+const originRows=async(site,env=api)=>{
+ const id=site==='livedoor'?docs[sample].ld:sample;
+ const res=await ctx.app.fetch(new Request('https://internal/related?id='+id+'&site='+site),env);
+ return [await res.json(),res.headers.get('X-Reading-Arm')];
+};
+const base=slate.map(x=>x[0]);
+const simulate=(days,n,read,click=8)=>Array.from({length:days},(_,i)=>slate.flatMap(([target],j)=>
+ Object.entries({view:n,click,arrival:click,read:j===1?read:0}).map(([event,total])=>({day:i,target,position:j+1,event,total}))))
+ .flat();
+for(const h of [[],simulate(1,5000,3000,4000),simulate(6,20,8),simulate(9,10,7),simulate(9,20,0),simulate(9,20,10,2),simulate(10,20,0,18)]){
+ assert.deepEqual(adaptive.decide(slate,h).order,base);
+}
+assert.equal(adaptive.decide(slate,simulate(10,10,6)).swap,1);
+assert.equal(adaptive.decide(slate,simulate(10,20,6).map(r=>({...r,target:r.target===base[1]?base[2]:r.target===base[2]?base[1]:r.target}))).swap,2);
+assert.deepEqual((await originRows('github'))[0],slate);
+assert.deepEqual((await originRows('github',{SEARCH:{}}))[0],slate);
+const seed=site=>{
+ for(const r of simulate(10,16,6)){
+ db2.prepare("INSERT INTO reading VALUES(date(?, 'unixepoch'),?,?,?,?,?,?)").run((day-r.day-1)*86400,site,sample,r.target,r.position,r.event,r.total);
+ }
+};
+ctx.Math=Object.create(Math);
+ctx.Math.random=()=>.8;
+seed('github');
+readStore.readingDay=null;
+const promoted=[slate[1],slate[0],slate[2]];
+assert.deepEqual(await originRows('github'),[promoted,'adjusted']);
+assert.deepEqual(await originRows('livedoor'),[slate,null]);
+seed('livedoor');
+readStore.readingDay=null;
+assert.deepEqual(await originRows('livedoor'),[promoted,'adjusted']);
+ctx.Math.random=()=>.1;
+assert.deepEqual(await originRows('github'),[slate,'control']);
+assert.deepEqual(await originRows('livedoor'),[slate,'control']);
+assert.deepEqual(await originRows('menu'),[promoted,'menu']);
+assert.equal((await ctx.app.fetch(new Request('https://internal/reading-report'),api)).status,403);
+const stats=await (await readStore.fetch(new Request('https://internal/report'))).json();
+assert.equal(stats.articles.filter(a=>a.swap===1).length,2);
+clock+=29*86400000;
+assert.deepEqual(await originRows('github'),[slate,null]);
+assert.equal(count,before);
+console.log('Adaptive rankings, holdout, menu, expiry and report passed');
 // Two future articles, with no manually registered IDs. A headline alone
 // must not generate a path, and republishing must remove stale matches.
 const fresh={

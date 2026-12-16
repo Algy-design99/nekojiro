@@ -204,12 +204,12 @@
     const raw=sessionStorage.getItem(pending);
     sessionStorage.removeItem(pending);
     if(muted())return;
-    function send(event,from,items){
+    function send(event,from,items,arm){
       if(muted()||!items.length)return;
       try{
         fetch('https://nekojiro-research-search.conf-uyy.workers.dev/reading',{
           method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
-          body:JSON.stringify({site,event,from,items})
+          body:JSON.stringify({site,event,from,items,arm})
         }).catch(()=>{});
       }catch{}
     }
@@ -219,7 +219,7 @@
     if(page&&previous&&previous!==page&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
       if(saved?.from===previous&&saved.to===page&&Date.now()-saved.time<600000){
         const items=[[page,saved.pos]];
-        send('arrival',previous,items);
+        send('arrival',previous,items,saved.arm);
         const body=document.querySelector('.reading-body');
         if(body){
           let elapsed=0,start=document.hidden?null:performance.now(),timer;
@@ -232,7 +232,7 @@
             if(elapsed<15000){timer=setTimeout(check,Math.ceil(15000-elapsed));return}
             const rect=body.getBoundingClientRect();
             if(rect.height>0&&rect.top+rect.height/2<=window.innerHeight){
-              send('read',previous,items);
+              send('read',previous,items,saved.arm);
               window.removeEventListener('scroll',check);
               document.removeEventListener('visibilitychange',check);
             }
@@ -244,7 +244,14 @@
       }else send('next',previous,[[page,0]]);
     }
     const seen=new Set(),clicked=new Set();
-    return (links,from)=>{
+    return (links,from,arm)=>{
+      // Limit repeated reloads in one tab, without sending an identifier.
+      if(!menu){
+        try{
+          const key='nj-exposure-v1:'+from;
+          if(Date.now()-Number(sessionStorage.getItem(key))<1800000)return;
+        }catch{return}
+      }
       const records=new Map(links.map(([a,to],i)=>[a,[to,i+1]]));
       const visible=new Set();
       function expose(list){
@@ -254,7 +261,8 @@
           const row=records.get(a),k=from+'|'+row.join('|');
           if(!seen.has(k)){items.push(row);seen.add(k)}
         }
-        send('view',from,items);
+        if(items.length&&!menu)try{sessionStorage.setItem('nj-exposure-v1:'+from,String(Date.now()))}catch{}
+        send('view',from,items,arm);
       }
       if('IntersectionObserver' in window){
         const observer=new IntersectionObserver(entries=>{
@@ -272,9 +280,9 @@
         const a=e.currentTarget,row=records.get(a),k=from+'|'+row.join('|');
         expose([a]);
         if(clicked.has(k))return;
-        send('click',from,[row]);clicked.add(k);
+        send('click',from,[row],arm);clicked.add(k);
         if(!menu&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0&&a.origin===location.origin){
-          try{sessionStorage.setItem(pending,JSON.stringify({from,to:article(a.pathname),pos:row[1],time:Date.now()}))}catch{}
+          try{sessionStorage.setItem(pending,JSON.stringify({from,to:article(a.pathname),pos:row[1],time:Date.now(),arm}))}catch{}
         }
       }
       for(const a of records.keys()){
@@ -298,12 +306,17 @@
     const timer=new AbortController();
     const timeout=setTimeout(()=>timer.abort(),1800);
     try {
-      const response=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/related?id='+encodeURIComponent(page),{
+      const site=route==='research/related.html'?'menu':host==='animer0n.blog.jp'?'livedoor':'github';
+      const response=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/related?id='+encodeURIComponent(page)+'&site='+site,{
         signal:timer.signal,credentials:'omit',referrerPolicy:'no-referrer'
       });
       if(response.ok){
         const rows=await response.json();
-        if(Array.isArray(rows)&&rows.length&&rows.length<=3&&rows.every(r=>Array.isArray(r)&&r.length===4))return rows;
+        if(Array.isArray(rows)&&rows.length&&rows.length<=3&&rows.every(r=>Array.isArray(r)&&r.length===4)){
+          const arm=response.headers.get('X-Reading-Arm');
+          if(['adjusted','control'].includes(arm))rows.arm=arm;
+          return rows;
+        }
       }
     } catch {} finally {clearTimeout(timeout)}
     try {
@@ -329,7 +342,7 @@
       box.append(a);
       links.push([a,file]);
     }
-    try{observeReading?.(links,from)}catch{}
+    try{observeReading?.(links,from,rows.arm)}catch{}
   }
   async function renderDirectory(){
     const field=document.getElementById('related-filter');
