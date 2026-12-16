@@ -70,3 +70,24 @@ assert.equal((await getRows('../test')).status,400);
 assert.deepEqual(await (await getRows('00000000')).json(),[]);
 assert.equal(count,before);
 console.log('Related lookup passed',Object.keys(ctx.suggestions).length);
+// Two future articles, with no manually registered IDs. A headline alone
+// must not generate a path, and republishing must remove stale matches.
+const fresh={
+ 'managed-ld-99001001.html':{t:'東洋製罐の耐熱容器',v:{}},
+ 'managed-ld-99001002.html':{t:'東洋製罐の新しい缶',v:{}}
+};
+const [a,b]=Object.keys(fresh);
+const corpus={[a]:['飲料の加熱殺菌と密封を調べた。'],[b]:['新しい缶の形を調べた。']};
+related.classify(fresh,corpus);
+assert.deepEqual(related.build(fresh),{});
+corpus[b].push('密封後の加熱殺菌にも耐えられる。');
+related.classify(fresh,corpus);
+for(const matrix of [undefined, new Int8Array(2048).fill(1)]){
+ const links=related.packet(related.build(fresh,matrix),fresh);
+ assert.equal(links[a][0][0],b);
+ assert.equal(links['99001002'][0][3],'99001001');
+}
+corpus[b].pop();
+related.classify(fresh,corpus);
+assert.deepEqual(related.build(fresh),{});
+console.log('New, changed and withdrawn article evidence passed');

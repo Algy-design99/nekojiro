@@ -30,7 +30,8 @@ for(const [id,d] of Object.entries(docs)){
  d.s=lines.sort((a,b)=>b.score-a.score).slice(0,8).sort((a,b)=>a.i-b.i).map(l=>l.s);
 }
 // The static fallback uses the same approved themes as the semantic ranking.
-const {build,catalog,liveId}=require('../worker/search/related.cjs');
+const {build,catalog,liveId,classify}=require('../worker/search/related.cjs');
+classify(docs,corpus);
 const topics=catalog(docs);
 for(const [id,d] of Object.entries(docs)){
  d.related=topics[id]||[];

@@ -194,7 +194,13 @@
     } catch {} finally {clearTimeout(timeout)}
     try {
       const index=await directory();
-      const id=index.alias[page]||page;
+      let id=index.alias[page]||page;
+      if(/^\d{8}$/.test(page)&&!index.alias[page]){
+        const clean=s=>s.normalize('NFKC').replace(/\s+/g,'');
+        const title=clean(document.querySelector('h1[itemprop="headline"]')?.textContent||'');
+        const matches=Object.keys(index.titles).filter(k=>!index.live[k]&&clean(index.titles[k])===title);
+        if(title&&matches.length===1)id=matches[0];
+      }
       return (index.links[id]||[]).map(([k,tag])=>[k,index.titles[k],tag,index.live[k]]);
     } catch {return []}
   }

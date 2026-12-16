@@ -20,6 +20,24 @@ const topicRules=[
  ['食品工場の機械',/食品工場|食品製造/,/機械|装置|検査|ロボット/]
 ];
 function liveId(k){return alias[k]||/^(?:managed-ld-)?(\d{8})(?:-r\d+)?\.html$/.exec(k)?.[1]}
+// Re-evaluate the reviewed reading paths at build time, from title AND body.
+const paths=[
+ ['食品の鮮度を守る包材',/食品トレー|吸水シート|醤油.*ボトル|鮮度保持容器/,/鮮度保持/,/酸化|酸素/],
+ ['グラボ選びと消費電力',/中古グラボ|グラボ.*推奨|グラボ.*電源容量/,/消費電力/,/電源ユニット|保証/],
+ ['パソコン代に含まれるWindowsの使用権',/自作PC.*BTO|Windows.*ライセンス/i,/Windows/i,/ライセンス/],
+ ['東洋製罐の容器と加熱殺菌',/東洋製罐/,/加熱殺菌/,/密封/],
+ ['ゲーム録画に必要なメモリと保存容量',/ゲーム録画.*(?:メモリ|SSD)|(?:メモリ|SSD).*ゲーム録画/i,/録画/,/保存/,/SSD/i,/動画編集|保存容量/],
+ ['AIが記事を利用したときの書き手の収入',/AI検索|AI.*書き手|AI学習.*還元/,/AI/,/還元|ライセンス/,/対価|流入/],
+ ['AIはどの指示に従うのか',/AIエージェント|Claude.*憲法|プロンプトインジェクション/i,/安全/,/指示/]
+];
+function classify(docs,corpus){
+ for(const [k,d] of Object.entries(docs)){
+  const body=corpus[k].filter(s=>!/^\p{Extended_Pictographic}/u.test(s)).join('\n').normalize('NFKC');
+  delete d.paths;
+  const matched=paths.filter(([,title,...tests])=>title.test(d.t.normalize('NFKC'))&&tests.every(re=>re.test(body)));
+  if(matched.length)d.paths=matched.map(([name])=>name);
+ }
+}
 function catalog(docs){
  const map={};
  for(const [key,list] of Object.entries(groups))for(const k of list)if(docs[k])(map[k]??=[]).push(key);
@@ -27,6 +45,7 @@ function catalog(docs){
   for(const [tag,...patterns] of topicRules){
    if(!map[k]&&patterns.every(re=>re.test(d.t)))map[k]=[tag];
   }
+  for(const tag of d.paths||[])(map[k]??=[]).push(tag);
  }
  return map;
 }
@@ -51,11 +70,22 @@ function build(docs,matrix){
    const similarity=matrix?dot/(lengths[i]*lengths[j]):0;
    for(const w of Object.keys(a.v))if(b.v[w]&&w.length>1)shared+=Math.min(a.v[w],b.v[w]);
    const score=similarity+.16*Math.min(shared/20,1)+.12/byTopic[t].length;
+   const reviewed=a.paths?.includes(t);
+   if(reviewed){candidates.set(other,{other,t,score,reviewed});continue}
+   if(candidates.get(other)?.reviewed)continue;
    if(!candidates.has(other)||candidates.get(other).score<score)candidates.set(other,{other,t,score});
   }
   const rows=[],used=new Set();
   seenTitles.clear();
-  for(const {other,t,score} of [...candidates.values()].sort((x,y)=>y.score-x.score||x.other.localeCompare(y.other))){
+  const ranked=[...candidates.values()].sort((x,y)=>y.score-x.score||x.other.localeCompare(y.other));
+  // Keep the two strongest suggestions, reserve one slot for a verified bridge.
+  const bridge=ranked.findIndex(c=>c.reviewed);
+  if(bridge>2)ranked.splice(2,0,...ranked.splice(bridge,1));
+  const recordingMemory=k=>/ゲーム録画/.test(docs[k].t)&&/16GB/i.test(docs[k].t)&&/32GB/i.test(docs[k].t);
+  if(ranked.some(c=>c.reviewed&&recordingMemory(c.other))){
+   for(let j=ranked.length-1;j>=0;j--)if(!ranked[j].reviewed&&recordingMemory(ranked[j].other))ranked.splice(j,1);
+  }
+  for(const {other,t,score} of ranked){
    assert(Number.isFinite(score));
    if(used.has(key(other))||seenTitles.has(norm(docs[other].t)))continue;
    used.add(key(other));seenTitles.add(norm(docs[other].t));
@@ -76,7 +106,7 @@ function packet(graph,docs){
  }
  return result;
 }
-module.exports={build,packet,catalog,liveId};
+module.exports={build,packet,catalog,liveId,classify};
 function verify(graph,docs){
  const topics=catalog(docs);
  let count=0;

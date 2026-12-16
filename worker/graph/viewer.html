@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>記事の接点｜猫じろう調査室</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:4vw;background:#f7f6ee;color:#173a32;font:16px/1.75 system-ui,sans-serif}h1,h2{font-family:serif;line-height:1.45;margin:8px 0 18px}h2{font-size:22px}header{border-top:4px solid;padding-top:12px}small,b{color:#91491b}small{letter-spacing:.08em}input,select,button{font:inherit;color:inherit;border:1px solid #bccbc2;border-radius:6px;padding:8px 12px;background:white}button{cursor:pointer;text-align:left}button:hover,button.active{background:#17483e;color:white}button:hover small,.active small{color:#ffe6bc}section{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}input{min-width:0;flex:1}main{display:grid;grid-template-columns:32% 1fr;gap:22px}nav{max-height:70vh;overflow:auto}nav button,article button{display:block;width:100%;margin-bottom:6px}article{background:white;padding:20px;border-radius:10px;min-width:0;overflow-wrap:anywhere}blockquote{margin:4px 0 16px;padding-left:12px;border-left:2px solid #bdcfc5;font-size:14px}summary{cursor:pointer}details{padding:8px 0;border-top:1px solid #eee}p{margin:6px 0 14px}a{color:#065547} @media(max-width:680px){main{display:block}nav{max-height:24vh;margin-bottom:10px}article{padding:12px}}
+</style>
+<header><small>猫じろう調査室　／　編集用</small><h1>記事の接点をたどる</h1>
+<p>記事や企業を選ぶと、つながりの根拠を確認できます。<br>企業名は記事内の言及を示します。取引や協力の有無は判定しません。</p></header>
+<section id="examples"></section><section><input id="q" aria-label="検索" placeholder="企業名・技術・記事名で検索"><select id="kind" aria-label="種類"><option value="">すべて</option></select></section>
+<small id="count"></small><main><nav id="items"></nav><article id="panel"></article></main>
+<script>
+const graph=/*GRAPH*/null;
+const $=id=>document.getElementById(id),nodes=new Map(graph.nodes.map(n=>[n.id,n]));
+const el=(p,t,v)=>{const e=document.createElement(t);e.textContent=v;p.append(e);return e};
+let selected;
+function button(p,id,text){const b=el(p,'button',text);b.onclick=()=>show(id);return b}
+function show(id){
+ selected=id;const n=nodes.get(id),p=$('panel');p.replaceChildren();
+ el(p,'small',n.kind);el(p,'h2',n.label);
+ const article=n.kind==='記事';
+ if(article){
+ const links=el(p,'section','');
+ el(links,'a','調査室で読む').href='https://algy-design99.github.io/nekojiro/research/archives/'+id;
+ if(n.ld)el(links,'a','ライブドアで読む').href='https://animer0n.blog.jp/archives/'+n.ld+'.html';
+ }
+ const edges=graph.edges.filter(e=>article?e.from===id:e.to===id);
+ if(!edges.length)el(p,'p','現時点で確認できた接点はありません。');
+ for(const e of edges){
+ const dest=article?e.to:e.from,m=nodes.get(dest);
+ if(article){
+ const box=el(p,'details',''),others=graph.paths.filter(([a,t,b])=>t===dest&&(a===id||b===id)).map(([a,t,b])=>a===id?b:a);
+ el(box,'summary',m.kind+'　'+m.label+'　／　'+others.length+'本');
+ el(box,'blockquote',e.source+'　'+e.quote);
+ for(const k of others)button(box,k,nodes.get(k).label);
+ button(box,dest,'この接点の全記事と根拠を見る');
+ }else{
+ button(p,dest,m.label);el(p,'blockquote',e.source+'　'+e.quote);
+ }
+ }
+ for(const b of $('items').children)b.classList.toggle('active',b.dataset.key===selected);
+}
+function draw(){
+ const nav=$('items');nav.replaceChildren();
+ const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+ for(const n of graph.nodes){
+ if($('kind').value&&n.kind!==$('kind').value||!norm(n.label).includes(norm($('q').value)))continue;
+ const b=button(nav,n.id,'');b.dataset.key=n.id;b.classList.toggle('active',n.id===selected);
+ el(b,'small',n.kind+'　');b.append(n.label);
+ }
+ $('count').textContent=nav.children.length+'件';
+}
+const pairs=new Map();
+for(const [a,t,b] of graph.extra){
+ const key=a+'/'+b;
+ if(!pairs.has(key))pairs.set(key,{a,b,terms:[]});
+ pairs.get(key).terms.push(t);
+}
+function additions(){
+ const p=$('panel');p.replaceChildren();
+ el(p,'small','既存の関連記事にない組み合わせ');
+ el(p,'h2','新しい候補　'+pairs.size+'組');
+ el(p,'p','見出しを開くと、両記事で接点がどのように使われているかを比較できます。');
+ for(const {a,b,terms} of pairs.values()){
+ const box=el(p,'details','');
+ el(box,'summary',terms.map(t=>nodes.get(t).label).join(' ／ ')+'　'+nodes.get(a).label.slice(0,15)+'…');
+ for(const id of [a,b]){
+ button(box,id,nodes.get(id).label);
+ for(const t of terms){
+ const e=graph.edges.find(x=>x.to===t&&x.from===id);
+ el(box,'blockquote',nodes.get(t).label+'　'+e.source+'　'+e.quote);
+ }
+ }
+ }
+}
+el($('examples'),'button','新しい候補 '+pairs.size+'組').onclick=additions;
+for(const k of new Set(graph.nodes.map(n=>n.kind)))el($('kind'),'option',k);
+for(const text of ['ガラスビーズ','東洋製罐','日本フイルコン','NICHIJO','MSI']){const n=graph.nodes.find(n=>n.label===text);if(n)button($('examples'),n.id,text)}
+$('q').oninput=draw;$('kind').onchange=draw;draw();additions();
+</script></html>
