@@ -434,9 +434,9 @@
   function render() {
     articleNavigation();
     if(root&&route==='research/related.html')renderDirectory();
-    if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q') && !document.getElementById('knowledge')) {
+    if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q,ul.article-list-outer') && !document.getElementById('knowledge')) {
       const script = document.createElement('script');
-      script.src = 'https://algy-design99.github.io/nekojiro/research/knowledge.js?v=2';
+      script.src = 'https://algy-design99.github.io/nekojiro/research/knowledge.js?v=3';
       document.head.append(script);
     }
     // This shared script also runs in the existing Livedoor theme.

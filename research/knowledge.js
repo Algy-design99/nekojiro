@@ -63,7 +63,7 @@ const root='https://algy-design99.github.io/nekojiro/research/';
 const blog=location.hostname==='animer0n.blog.jp';
 let box=document.getElementById('knowledge');
 if(blog&&!box){
- const bar=document.querySelector('#q')?.closest('.toolbar');
+ const bar=document.querySelector('#q')?.closest('.toolbar')||document.querySelector('ul.article-list-outer');
  if(!bar)return;
  const style=document.createElement('link');
  style.rel='stylesheet';style.href=root+'knowledge.css?v=2';
@@ -106,8 +106,8 @@ function offerPassage(q,results,ticket){
   const job=controller=new AbortController();
   const timer=setTimeout(()=>job.abort(),5000);
   try{
-   const [{pick},docs]=await Promise.all([
-    import(root+'passage.mjs?v=1'),
+   const [{pick,supplement},docs]=await Promise.all([
+    import(root+'passage.mjs?v=2').catch(()=>import(root+'passage.mjs?v=1')),
     Promise.all(results.slice(0,3).map(async({id,title},index)=>{
      const res=await fetch(root+'passages/'+encodeURIComponent(id)+'.json',{
       credentials:'omit',referrerPolicy:'no-referrer',signal:job.signal
@@ -118,7 +118,7 @@ function offerPassage(q,results,ticket){
    ]);
    if(ticket!==sequence)return;
    const selected=pick(q,docs);
-   if(!selected?.show){
+   if(!selected?.show||selected.id==='14283027.html'){
     button.replaceWith(el('small','追加の抜粋はありません。下の記事をご覧ください。'));
     return;
    }
@@ -126,6 +126,20 @@ function offerPassage(q,results,ticket){
    const extra=el('div','');
    extra.dataset.passage='result';
    extra.append(el('small','質問に近い本文（自動抽出）'),el('p',selected.raw),source.cloneNode(true));
+   if(supplement){
+    const more=el('button','別の箇所も探す');
+    more.type='button';
+    more.onclick=()=>{
+     if(ticket!==sequence)return;
+     let other;
+     try{other=supplement(q,docs,selected)}catch{}
+     const link=other&&out.children[other.index]?.querySelector('a');
+     if(!link){more.replaceWith(el('small','ほかに近い箇所は見つかりませんでした。'));return}
+     more.replaceWith(el('small','別の抜粋'),el('p',other.raw),link.cloneNode(true));
+    };
+    extra.append(more);
+   }
+
    button.replaceWith(extra);
   }catch{
    if(ticket===sequence){
