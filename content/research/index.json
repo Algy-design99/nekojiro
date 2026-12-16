@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16261143",
+    "title": "【テレビ番組の笑い声は誰が笑っている？】録音された笑い声とテレビの音響演出",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-16T22:20:29.702Z",
+    "updatedAt": "2026-12-16T22:21:24.894Z",
+    "revision": 3,
+    "publishedAt": "2026-12-16T22:21:24.957Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16260313",
     "title": "【写真がない時代、指名手配はどうやって本人を見分けた？】人相書と人物記録の歴史",
     "category": "社会・制度",
