@@ -1,5 +1,5 @@
 import matrixBytes from './matrix.bin';
-import docs from './docs.json';
+import docs from './docs.mjs';
 import {find} from './lexical.mjs';
 import {rank,pack} from './rank.mjs';
 const ids=Object.keys(docs),matrix=new Int8Array(matrixBytes);
@@ -49,3 +49,4 @@ export class ResearchSearch {
   }
  }
 }
+

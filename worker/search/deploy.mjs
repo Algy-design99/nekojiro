@@ -26,7 +26,7 @@ assert(lexical.includes('function find('));
 add('lexical.mjs',lexical+'\nexport {find};');
 add('app.mjs',read('app.mjs'));
 add('rank.mjs',read('rank.mjs'));
-add('docs.json',read('../../research/knowledge.json'),'application/json');
+add('docs.mjs','export default JSON.parse('+JSON.stringify(read('../../research/knowledge.json','utf8'))+');');
 add('matrix.bin',read('matrix.bin'),'application/octet-stream');
 assert(size<2850000,'Worker exceeds conservative free size limit');
 console.log('CHECK: compressed bytes',size);
@@ -48,3 +48,4 @@ for(const q of ['紙はどうやって作る？','夜の白線はなぜ光る？
   await new Promise(resolve=>setTimeout(resolve,3000));
  }
 }
+
