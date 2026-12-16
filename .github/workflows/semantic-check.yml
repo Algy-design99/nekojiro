@@ -32,3 +32,9 @@ jobs:
             worker/search/report.json
             worker/search/matrix.bin
             worker/search/cache/embeddings.json
+      - name: Deploy isolated search
+        working-directory: worker/search
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node deploy.mjs
