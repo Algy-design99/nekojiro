@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16261575",
+    "title": "【動画が終わったことに、なぜ気づかない？】ループ映像と人間が出来事の区切りを認識する仕組み",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-16T23:56:16.030Z",
+    "updatedAt": "2026-12-16T23:56:38.732Z",
+    "revision": 2,
+    "publishedAt": "2026-12-16T23:56:38.798Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16261143",
     "title": "【テレビ番組の笑い声は誰が笑っている？】録音された笑い声とテレビの音響演出",
     "category": "技術の仕組み",
