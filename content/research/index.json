@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16260274",
+    "title": "【名字が同じなら親戚なのか？】日本人の姓と地名の関係",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2026-12-16T19:28:05.562Z",
+    "updatedAt": "2026-12-16T19:28:17.095Z",
+    "revision": 3,
+    "publishedAt": "2026-12-16T19:28:17.149Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16260232",
     "title": "【会社を辞めた人間の仕事は、翌日から誰がやっている？】退職と引き継ぎの見えないコスト",
     "category": "社会・制度",
