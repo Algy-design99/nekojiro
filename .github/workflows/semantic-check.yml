@@ -23,3 +23,8 @@ jobs:
             console.log(path,r.status,j.errors?.map(e=>e.code),path==='subscriptions'?j.result?.map(x=>x.rate_plan?.id):path==='workers/limits'?j.result:path.startsWith('vectorize')?j.result?.length:'');
           }
           JS
+      - name: Probe isolated AI binding
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node worker/search/probe.mjs
