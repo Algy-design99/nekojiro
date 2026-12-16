@@ -95,6 +95,46 @@ async function search(q,signal){
  if(!Array.isArray(rows)||!rows.length||rows.length>4||rows.some(x=>!x||!/^[-a-zA-Z0-9_]+\.html$/.test(x.id)||!x.title||!Array.isArray(x.labels)))throw Error();
  return rows;
 }
+function offerPassage(q,results,ticket){
+ const button=el('button','質問に近い本文を探す');
+ button.type='button';
+ button.dataset.passage='search';
+ status.append(button);
+ button.onclick=async()=>{
+  button.disabled=true;
+  button.textContent='本文を探しています…';
+  const job=controller=new AbortController();
+  const timer=setTimeout(()=>job.abort(),5000);
+  try{
+   const [{pick},docs]=await Promise.all([
+    import(root+'passage.mjs?v=1'),
+    Promise.all(results.slice(0,3).map(async({id,title},index)=>{
+     const res=await fetch(root+'passages/'+encodeURIComponent(id)+'.json',{
+      credentials:'omit',referrerPolicy:'no-referrer',signal:job.signal
+     });
+     if(!res.ok)throw Error();
+     return {index,id,title,lines:await res.json()};
+    }))
+   ]);
+   if(ticket!==sequence)return;
+   const selected=pick(q,docs);
+   if(!selected?.show){
+    button.replaceWith(el('small','追加の抜粋はありません。下の記事をご覧ください。'));
+    return;
+   }
+   const source=out.children[selected.index].querySelector('a');
+   const extra=el('div','');
+   extra.dataset.passage='result';
+   extra.append(el('small','質問に近い本文（自動抽出）'),el('p',selected.raw),source.cloneNode(true));
+   button.replaceWith(extra);
+  }catch{
+   if(ticket===sequence){
+    button.disabled=false;
+    button.textContent='本文の読み込みを再試行';
+   }
+  }finally{clearTimeout(timer)}
+ };
+}
 async function ask(){
  const q=input.value.trim(),ticket=++sequence;
  controller?.abort();
@@ -127,6 +167,7 @@ async function ask(){
    if(best)item.append(el('p','「'+best+'」'));
    out.append(item);
   }
+  offerPassage(q,results,ticket);
  }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask()});
