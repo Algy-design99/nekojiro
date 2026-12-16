@@ -160,6 +160,15 @@ def render_research():
  research=ROOT/'research'
  archives=research/'archives'
  articles=docs('research')
+ # Retain the original URL of the duplicate 24-hour article, including TOC anchors.
+ previous='1795692467035'
+ current='1795694747498'
+ by_id={str(a['id']):a for a in articles}
+ alias=(previous in by_id and current in by_id and
+        by_id[previous]['title']==by_id[current]['title'] and
+        by_id[previous].get('revision')==1)
+ if alias:
+  articles=[a for a in articles if str(a['id'])!=previous]
  save(ROOT/'content/research/index.json',[summary(d) for d in articles])
  template=(archives/'15930697.html').read_text(encoding='utf-8')
  recent=[('managed-'+d['id']+'.html',d['title']) for d in articles[:5]]
@@ -202,6 +211,13 @@ def render_research():
  for p in archives.glob('managed-*.html'):
   if p.name not in live:
    p.unlink()
+ if alias:
+  target='managed-'+current+'.html'
+  redirect=(f'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<title>一日を24時間に分けた理由｜猫じろう調査室</title><link rel="canonical" href="{target}">'
+            f'<a href="{target}">一日を24時間に分けた理由を読む</a>'
+            f'<script>location.replace("{target}"+location.search+location.hash)</script></html>')
+  (archives/('managed-'+previous+'.html')).write_text(redirect,encoding='utf-8')
  path=research/'index.html'
  index=path.read_text(encoding='utf-8')
  index=re.sub(r'<!-- managed research:start -->[\s\S]*?<!-- managed research:end -->','',index,count=1)
