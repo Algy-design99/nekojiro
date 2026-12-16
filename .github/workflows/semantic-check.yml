@@ -1,40 +1,68 @@
-name: Research semantic check
+name: Refresh research search
 on:
-  push:
-    branches: [research-semantic-1216]
-    paths: ['.github/workflows/semantic-check.yml','worker/search/**']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and publish managed articles"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: research-search
+  cancel-in-progress: false
 jobs:
-  check:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - uses: actions/cache@v4
+          node-version: '24'
+      - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: worker/search/cache
-          key: bge-v1-${{ github.sha }}
-          restore-keys: bge-v1-
-      - name: Evaluate BGE
+          key: bge-v2-${{ hashFiles('research/knowledge.json','research/knowledge.js','scripts/research-questions.tsv','worker/search/*.mjs') }}
+          restore-keys: bge-v2-
+      - name: Reuse the original verified embeddings on first run
+        if: steps.cache.outputs.cache-matched-key == ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 49691491836
+          name: search-test
+          path: worker/search
+      - name: Verify fallback and daily budget
+        working-directory: worker/search
+        run: node test.mjs
+      - name: Build and check 100 questions
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         working-directory: worker/search
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: mkdir -p cache && node build.mjs
       - uses: actions/upload-artifact@v4
+        if: hashFiles('worker/search/report.json') != ''
         with:
-          name: search-test
-          path: |
-            worker/search/report.json
-            worker/search/matrix.bin
-            worker/search/cache/embeddings.json
-      - name: Deploy isolated search
+          name: search-report
+          path: worker/search/report.json
+      - name: Deploy search only after passing quality checks
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         working-directory: worker/search
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node deploy.mjs
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: worker/search/cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}

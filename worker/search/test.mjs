@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {pack,rank} from './rank.mjs';
+import {find} from '../../research/knowledge.js';
+const read=p=>fs.readFileSync(p,'utf8');
+const docs=JSON.parse(read('../../research/knowledge.json'));
+const ids=Object.keys(docs);
+const db=new DatabaseSync(':memory:');
+const sql={exec(s,...args){const stmt=db.prepare(s);const rows=stmt.all(...args);return {toArray:()=>rows}}};
+let count=0,clock=Date.now();
+class Clock extends Date{constructor(){super(clock)}static now(){return clock}}
+const ctx={matrixBytes:new Int8Array(ids.length*1024).fill(1),docs,pack,rank,find,Date:Clock,Response,Request,URL};
+const code=read('app.mjs').replace(/^import .*$/gm,'').replace('export default','this.app=').replace('export class ResearchSearch','this.DO=class ResearchSearch');
+vm.runInNewContext(code,ctx);
+const obj=new ctx.DO({storage:{sql}},{AI:{run:async()=>{count++;return {data:[new Array(1024).fill(1)]}}}});
+const send=()=>obj.fetch(new Request('https://internal/',{method:'POST',body:'白線'}));
+await send();
+db.exec('UPDATE usage SET requests=1499');
+assert.equal((await send()).status,200);
+assert.equal((await send()).status,429);
+assert.equal(count,2);
+clock+=86400000;
+assert.equal((await send()).status,200);
+const good=obj.ai.run;
+obj.ai.run=async()=>{throw Error()};
+assert.equal((await send()).status,503);
+obj.ai.run=good;
+assert.equal((await send()).status,503);
+clock+=61000;
+assert.equal((await send()).status,200);
+const src=read('../../research/knowledge.js');
+for(const mode of ['ok','429','503','offline','timeout','invalid']){
+ let downloads=0,onSubmit,tries=0;
+ const el=()=>({style:{},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},addEventListener(k,f){if(k==='submit')onSubmit=f},after(){}});
+ const input={value:'紙はどうやって作る？'},out=el(),form=el(),status=el();
+ form.querySelector=()=>input; const box={...el(),querySelector:k=>({form,input,'[data-results]':out,'[role=status]':status})[k],querySelectorAll:()=>[]};
+ const fetch=async(url,opts)=>{
+  if(url.includes('knowledge.json')){downloads++;return Response.json(docs)}
+  if(++tries===1){
+   if(mode==='offline')throw Error();
+   if(mode==='timeout')return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(Error())));
+   if(mode==='invalid')return Response.json([{id:'../bad'}]);
+   if(mode!=='ok')return new Response('[]',{status:+mode});
+  }
+  return Response.json([{title:'test',id:ids[0],labels:[],best:'ok'}]);
+ };
+ vm.runInNewContext(src,{window:el(),location:{hostname:'algy-design99.github.io'},document:{createElement:el,getElementById:()=>box},fetch,AbortController,clearTimeout,setTimeout:f=>setTimeout(f,20)});
+ const submit=async()=>{onSubmit({preventDefault(){}});await new Promise(r=>setTimeout(r,60));assert(out.children.length>0,status.textContent)};
+ await submit();assert.equal(downloads,mode==='ok'?0:1);
+ await submit();assert.equal(tries,mode==='429'?1:2);
+ console.log(mode,'passed');
+}
+

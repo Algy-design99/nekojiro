@@ -1,4 +1,4 @@
-// Vocabulary for article indexing and reader questions. No reader data leaves the browser.
+// Vocabulary for article indexing and reader questions. Only a submitted question is sent to the search worker.
 (function(){
 "use strict";
 const themes=[
@@ -58,38 +58,81 @@ function find(query,docs){
  return ranked.filter(x=>x.score>=ranked[0].score*.3 && (!core||x.labels.includes(core)||x.score>=25));
 }
 if(typeof module!=='undefined'){module.exports={words,tags,find,norm};return}
-const box=document.getElementById('knowledge');
-if(!box)return;
+
+const root='https://algy-design99.github.io/nekojiro/research/';
+const blog=location.hostname==='animer0n.blog.jp';
+let box=document.getElementById('knowledge');
+if(blog&&!box){
+ const bar=document.querySelector('#q')?.closest('.toolbar');
+ if(!bar)return;
+ const style=document.createElement('link');
+ style.rel='stylesheet';style.href=root+'knowledge.css?v=2';
+ document.head.append(style);
+ const template=document.createElement('template');
+ template.innerHTML="<details hidden class=\"ask-archive\" id=\"knowledge\">\r\n<summary>疑問から探す<span>冬の道路を安全にする仕事って？</span></summary>\r\n<form role=\"search\" aria-label=\"質問から記事を探す\"><input type=\"search\" maxlength=\"120\" required aria-label=\"気になる疑問\" placeholder=\"気になる疑問を入力\"><button type=\"submit\">探す</button></form>\r\n<button type=\"button\">冬の道路を安全にする仕事</button><button type=\"button\">夜の白線はなぜ光る？</button><button type=\"button\">食品工場で異物をどう見つける？</button>\r\n<div role=\"status\">全分野の公開記事から、関連する記事と本文の抜粋を表示します。</div>\r\n<div data-results></div>\r\n</details>";
+ box=template.content.firstElementChild;
+ bar.before(box);
+}
+if(!box||box.dataset.bound)return;
+box.dataset.bound='1';
 const form=box.querySelector('form'),input=form.querySelector('input'),out=box.querySelector('[data-results]'),status=box.querySelector('[role=status]');
-let data,sequence=0;
+const notice=document.createElement('small');
+notice.textContent='質問は検索のためCloudflareのAIに送られます。個人情報は入力しないでください。';
+notice.style.display='block';
+form.after(notice);
+let data,sequence=0,controller,retryAt=0;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+async function search(q,signal){
+ if(Date.now()<retryAt)throw Error();
+ const r=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/ask',{
+  method:'POST',body:q,credentials:'omit',referrerPolicy:'no-referrer',signal
+ });
+ if(!r.ok){
+  if(r.status===429)retryAt=new Date().setUTCHours(24,0,0,0);
+  throw Error();
+ }
+ const rows=await r.json();
+ if(!Array.isArray(rows)||!rows.length||rows.length>4||rows.some(x=>!x||!/^[-a-zA-Z0-9_]+\.html$/.test(x.id)||!x.title||!Array.isArray(x.labels)))throw Error();
+ return rows;
+}
 async function ask(){
  const q=input.value.trim(),ticket=++sequence;
+ controller?.abort();
  out.replaceChildren();
  if(!q){status.textContent='気になる言葉や疑問を入力してください。';return}
  status.textContent='記事を探しています…';
+ const active=controller=new AbortController();
+ const timer=setTimeout(()=>active.abort(),2000);
  try{
-  if(!data){
-   const res=await fetch('knowledge.json?v=1',{cache:'no-cache'});
-   if(!res.ok)throw Error();
-   data=await res.json();
-  }
+  let results;
+  try{results=await search(q,active.signal)}
+  catch{
+   if(ticket!==sequence)return;
+   if(!data){
+    const res=await fetch(root+'knowledge.json?v=1',{cache:'no-cache',credentials:'omit'});
+    if(!res.ok)throw Error();
+    data=await res.json();
+   }
+   results=find(q,data).slice(0,4).map(x=>({...x,title:data[x.id].t}));
+  }finally{clearTimeout(timer)}
   if(ticket!==sequence)return;
-  const results=find(q,data);
   if(!results.length){status.textContent='近い記事が見つかりません。言葉を変えるか、下の記事検索をお試しください。';return}
-  status.textContent='「'+q+'」に近い記事から'+Math.min(4,results.length)+'件を紹介します。';
-  for(const {id,best,labels} of results.slice(0,4)){
-   const item=el('article',''),a=el('a',data[id].t+' →');
-   a.href='archives/'+encodeURIComponent(id);
+  status.textContent='「'+q+'」に近い記事から'+results.length+'件を紹介します。';
+  for(const {id,title,best,labels} of results){
+   const item=el('article',''),a=el('a',title+' →');
+   const ld=blog&&id.match(/^(?:managed-ld-)?(\d{8})(?:-r\d+)?\.html$/);
+   a.href=ld?'https://animer0n.blog.jp/archives/'+ld[1]+'.html':root+'archives/'+encodeURIComponent(id);
    if(labels.length)item.append(el('small',labels.join(' ／ ')));
    item.append(a);
    if(best)item.append(el('p','「'+best+'」'));
    out.append(item);
   }
- }catch{status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
+ }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask()});
 for(const b of box.querySelectorAll('button[type=button]'))b.onclick=()=>{input.value=b.textContent;ask()};
 box.hidden=false;
+function reveal(){if(location.hash==='#knowledge'){box.open=true;box.scrollIntoView()}}
+window.addEventListener('hashchange',reveal);
+reveal();
 })();
-
