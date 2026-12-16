@@ -227,6 +227,11 @@
 
   function render() {
     articleNavigation();
+    if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q') && !document.getElementById('knowledge')) {
+      const script = document.createElement('script');
+      script.src = 'https://algy-design99.github.io/nekojiro/research/knowledge.js?v=2';
+      document.head.append(script);
+    }
     // This shared script also runs in the existing Livedoor theme.
     if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
         && !document.querySelector('script[src*="site-income.js"]')) {
