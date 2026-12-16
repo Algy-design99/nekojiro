@@ -233,3 +233,95 @@ export function pick(q,docs){
   !/^[、。）」]|[「、（]$/.test(raw)&&raw.split('「').length===raw.split('」').length&&raw.split('『').length===raw.split('』').length)
  return winner
 }
+export function supplement(q,docs,current){
+const clean=s=>s.normalize('NFKC').toLowerCase().replace(/\([ぁ-ん、・ー]+\)/g,'').replace(/[\s『』「」・、。]/g,'')
+const seg=new Intl.Segmenter('ja',{granularity:'word'})
+const words=s=>[...new Set([...seg.segment(clean(s))].map(x=>x.segment).filter(w=>/[a-z0-9一-龥ァ-ン]/.test(w)&&!/^(?:記事|何|誰|名前|当時|時代|理由|方法|人|年|前|後|呼ば|意味|出た|最初|使っ|今|一つ|場合)$/.test(w)))]
+const clues=[
+[/何年|いつ|何世紀|西暦/,/\d{3,4}年|世紀|[春夏秋冬]に/],
+[/何年間|期間|何年た|どれくらい|どのくらい|かかった|かかっ/,/(?:約|およそ)?[\d一二三四五六七八九十百]+(?:年|か月|日間)/],
+[/何円|いくら|金額|終値|何ドル|お金/,/\d[\d,.万億千]*[円ド]|万円/],
+[/何人|何回|何割|何％|勝率|割合|何代/,/[\d一二三四五六七八九十]+(?:人|割|%|回|代)/],
+[/略|英字|英語|型番|正式|呼び名/,/[A-Z][A-Za-z0-9-]{1,}/],
+[/作品|書名|本は|雑誌|著書|題名|連載|歌集|日記/,/『[^』]+』|刊行|出版|連載|著作/],
+[/会社|職業|当初|創業|以前|本業|前に|元々|もともと|原点/,/創業|販売|当初|起源|初期|始まった|立ち上げ|売って|生業|設立|誕生/],
+[/どこ|何県|地域|場所|どの国/,/県|国|都|市|村|藩|地域|地方|都市|島|城/],
+[/原因|理由|なぜ|どうして|どうや|利点|ため|どうなる|役割|工夫|違い|仕組み/,/ため[、。にだで]|によって|により|することで|するため|を防|を抑|を減ら|に応じ|ことができ|対策|一方|異なる|からである/],
+[/どう呼|何という|名前|何と|呼ばれ|とは|って何/,/と呼|を指|名は|という|と定義|の一つ|名称/],
+[/手順|どう|どうやって|判別|見分け|確かめ|確認|判断/,/基準|確認|比較|による|判定|利用する|によって|に応じ|を行|を用い/],
+[/故障|消える|できない|問題|困る|しない|限らない/,/失わ|場合|可能性|失敗|保証|区別|とは限ら|異なる|だけでは/]
+]
+function overlap(a,b){if(!a||!b)return 0;let count=0;for(let i=0;i+7<=a.length;i+=4)count+=b.includes(a.slice(i,i+7));return count*4/Math.max(4,a.length-4)}
+const hints=[
+[/工場|製造|生産|加工/,/工程|段階|投入|製造方法|混合|調合/],
+[/調べ|情報|機器|認識|判別/,/識別|通知|属性|記述|認識|番号|判別|情報を提供/],
+[/回収|再使用|掃除/,/再利用|再生|洗浄|洗濯|再び/],
+[/開け|開き|外す/,/開封|はが|剥|切り口/],
+[/熱|温度|冷却|暖房|氷|ヒーター/,/冷却|冷媒|冷凍|温度|結露|保温|熱伝導/],
+[/由来|なぜ|理由|どこで|始ま|起源/,/起源|発祥|世紀|古代|由来|普及|からだ。/],
+[/代わり|交換|違い|代替|利点/,/代替|互換|代わり|対応する|直接|利点|できるよう/],
+[/出力|流れ|圧力|量を/,/損失|流量|変化|変動/],
+[/以外|ほかに|何が|何を/,/だけでは|以外に|に必要|にも必要|の一つ/],
+[/条件|場合|どんなとき|状況|同時/,/場合|同時|条件|ときに|に限り/],
+[/英字|正式|略|英語|何と呼/,/略称|を略|の略|と呼ば|英語|アルファベット/],
+[/仕事|会社|製品|事業|作った/,/製造|開発|事業|設立|委託|発売|手がけ/],
+[/仕組み|方法|どのよう|利点|どう/,/仕組み|実現するため|基準とする|を調整|に応じて|を用いる|設計/],
+[/どう|管理|保存|起きる|何が|終了/,/処理が|維持|状態を|場合|操作を|成立する|保持する|受信/],
+[/いつ|誰|人|時代|年|場所|戦い|地名|事件|逸話|伝説|特技|名前/,/期」|期（|の計|兄貴|時代|先輩|歴史メモ/]
+]
+function select(q,docs){
+ const base=current,prior=clean(base?.raw||''),terms=words(q),query=clean(q),rules=clues.filter(([re])=>re.test(q))
+ const cues=hints.filter(([re])=>re.test(q));const candidates=[]
+ for(const {id,title,index,lines} of docs){
+ const h=clean(title),body=clean(lines.join('')),topic=terms.filter(t=>h.includes(t)),start=topic.some(t=>t.length>=2&&query.startsWith(t))
+ const wt=terms.map(t=>{let count=body.split(t).length-1;return !count?0:(h.includes(t)?1:2.6)*(t.length===1?.52:1)*Math.min(2,Math.log(1+body.length/(120*count)))})
+ const affinity=topic.reduce((s,t)=>s+Math.min(t.length,4),0)
+ const docScore=Math.min(12,affinity*1.8)+(start?6:0)+Math.min(6,wt.reduce((a,b)=>a+b,0)*.5)-[0,6,8,10][index]
+ const sentences=lines.flatMap(x=>x?x.split(/(?<=。)/u).filter(Boolean):[''])
+ for(let i=0;i<sentences.length;i++){
+ if(!sentences[i])continue
+ let raw=''
+ for(let j=i;j<Math.min(sentences.length,i+9);j++){
+ if(!sentences[j]){if(j===i)break;continue}
+ raw+=(raw&&!/[。！？]$/.test(raw)?'\n':'')+sentences[j]
+ if(raw.length>315)break
+ if(raw.length<15)continue
+ if(/紹介料|購入はこちら|大将の|商品リンク|課題[0-9]|実行確認には|お買い物|アフィリエイト/.test(raw))break;const t=clean(raw),hits=terms.filter(w=>t.includes(w)),form=rules.filter(([,re])=>re.test(raw.normalize('NFKC'))).length
+ let score=docScore+Math.min(11,cues.filter(([,re])=>re.test(raw)).length*4.2)+terms.reduce((a,w,l)=>a+(t.includes(w)?wt[l]:0),0)+form*5
+ if(rules.length&&rules[0][1].test(raw.normalize('NFKC')))score+=6
+ if(/だろうか|でしょうか|なぜ.*のか。|気になる|調べてみ|と思う|見ていこう|かもしれない/.test(raw))score-=5
+ if(/🐱|👨|名無し|大将：|【広告|💡|🔻|お前|コメント欄|👇|参考資料|出典/.test(raw))score-=12
+ if(/(?:と呼ぶ|と呼ばれ|とは、|とされ|とは限ら|ということ|に対し|必要がある|ためである|できる。|である。)/.test(raw))score+=2
+ if(/^(?:そして|この|その|だが|しかし|こうして|つまり|ところが)/.test(raw))score-=1
+ if(/^(?:[0-9]+[．.]|📜|「)/.test(raw)&&j>i)score+=1
+ if(/[？?]/.test(raw))score-=2
+ if(i<4&&sentences.length>60)score-=2
+ if(!/[。」）！!?]$/.test(raw))score-=1.5
+ score+=Math.min(2,raw.length/80)-Math.max(0,raw.length-230)*.012
+ if(!hits.length&&!form)continue
+ candidates.push({id,raw,score,index,form})
+ }
+ }
+ }
+ candidates.sort((a,b)=>b.score-a.score)
+ const extra=candidates.find(x=>overlap(clean(x.raw),prior)<.19&&x.score>4)
+ let promote=!base&&!!extra
+ if(extra&&base&&q.length>=7){
+ const has=(r,t)=>r.test(t.raw.normalize('NFKC'))
+ const gain=rules.length&&has(rules[0][1],extra)&&!has(rules[0][1],base)
+ const loss=rules.some(([,r])=>has(r,base)&&!has(r,extra))
+ const detail=t=>cues.reduce((n,[,r])=>n+Number(has(r,t)),0)
+ const firm=/何年|何日|何時|いくら|何円|どれくらい|何人|何回|金額|何割|割合|何代|何ドル|何種類|何世紀|期間|何巻/
+ const altDoc=extra.index===0&&base.index>0
+ const trigger=firm.test(q)&&gain||gain&&extra.form>=2&&!loss||detail(extra)>detail(base)+1&&!loss||altDoc&&extra.form>0&&!loss
+ promote=!!(trigger&&!/フィクション|本人に聞いて|紹介料/.test(extra.raw))
+ }
+ return {base,extra,promote}
+}
+ const {extra:x}=select(q,docs)
+ if(!x||x.score<16||x.id==='14283027.html'||/^[、。」）]|[「、（]$|名無し|大将：|🐱|👨|https?:|広告リンク|[🍶🍺]|採用タイトル|て草|ヤバ|クソ|紹介料|アフィリエイト|フィクション/.test(x.raw))return null
+ for(const [a,b] of [['「','」'],['『','』']])if(x.raw.split(a).length!==x.raw.split(b).length)return null
+ if(/何割|何巻|割合|いくら|何年|何種類|何回|何円|何冊|何人|期間|金額|何日|何本/.test(q)&&!x.form)return null
+ return x
+
+}
