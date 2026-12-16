@@ -1,3 +1,4 @@
+import related from './related.cjs';
 import {api} from './cloud.mjs';
 import {randomUUID} from 'node:crypto';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
@@ -44,6 +45,9 @@ console.log('RESULT',JSON.stringify(scores),'min score',Math.min(...rows.map(x=>
 writeFileSync('report.json',JSON.stringify({scores,rows},null,2));
 writeFileSync(cacheFile,JSON.stringify(Object.fromEntries(texts.map((s,i)=>[hash(s),vectors[i]]))));
 writeFileSync('matrix.bin',matrix);
+const recommendations=related.build(docs,matrix);
+related.verify(recommendations,docs);
+writeFileSync('suggestions.json',JSON.stringify(related.packet(recommendations,docs)));
 
 async function withModel(run){
 const name='nekojiro-search-test-'+randomUUID().slice(0,8);

@@ -170,6 +170,87 @@
   }
 
 
+  const researchBase = 'https://algy-design99.github.io/nekojiro/research/';
+  let fallbackData;
+  async function directory() {
+    if (!fallbackData) {
+      const response=await fetch(researchBase+'related-index.json',{credentials:'omit',cache:'no-cache'});
+      if (!response.ok) throw Error();
+      fallbackData=await response.json();
+    }
+    return fallbackData;
+  }
+  async function recommendations(page) {
+    const timer=new AbortController();
+    const timeout=setTimeout(()=>timer.abort(),1800);
+    try {
+      const response=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/related?id='+encodeURIComponent(page),{
+        signal:timer.signal,credentials:'omit',referrerPolicy:'no-referrer'
+      });
+      if(response.ok){
+        const rows=await response.json();
+        if(Array.isArray(rows)&&rows.length&&rows.length<=3&&rows.every(r=>Array.isArray(r)&&r.length===4))return rows;
+      }
+    } catch {} finally {clearTimeout(timeout)}
+    try {
+      const index=await directory();
+      const id=index.alias[page]||page;
+      return (index.links[id]||[]).map(([k,tag])=>[k,index.titles[k],tag,index.live[k]]);
+    } catch {return []}
+  }
+  function appendRecommendations(box,rows,live) {
+    for(const [file,title,topic,ld] of rows){
+      if(!/^[\w-]+\.html$/.test(file)||!title||!topic)continue;
+      const a=document.createElement('a'),tag=document.createElement('small');
+      tag.textContent=topic;
+      a.href=live&&/^\d{8}$/.test(ld)?'https://animer0n.blog.jp/archives/'+ld+'.html':researchBase+'archives/'+encodeURIComponent(file);
+      a.append(tag,document.createTextNode(title));
+      box.append(a);
+    }
+  }
+  async function renderDirectory(){
+    const field=document.getElementById('related-filter');
+    if(!field)return;
+    const list=document.getElementById('related-list'),status=document.getElementById('related-status');
+    try{
+      const index=await directory();
+      const keys=Object.keys(index.titles).filter(k=>index.links[k]?.length);
+      const normalize=x=>x.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+      function draw(){
+        const term=normalize(field.value);
+        const hits=keys.filter(k=>normalize(index.titles[k]).includes(term));
+        list.replaceChildren();
+        status.textContent=hits.length?hits.length+'本の記事から選べます。':'見つかりませんでした。別の言葉でお試しください。';
+        let offset=0;
+        function more(){
+          for(const id of hits.slice(offset,offset+20)){
+            const item=document.createElement('details'),title=document.createElement('summary');
+            title.textContent=index.titles[id];item.append(title);
+            item.addEventListener('toggle',async()=>{
+              if(!item.open||item.dataset.loaded)return;
+              item.dataset.loaded='yes';
+              const box=document.createElement('div');box.className='nj-related';box.textContent='読み込み中…';item.append(box);
+              const rows=await recommendations(id);
+              box.replaceChildren();appendRecommendations(box,rows,true);
+              if(!box.children.length)box.textContent='関連記事を取得できませんでした。';
+            });
+            list.append(item);
+          }
+          offset+=20;
+          if(offset<hits.length){
+            const button=document.createElement('button');button.textContent='さらに表示';
+            button.onclick=()=>{button.remove();more()};list.append(button);
+          }
+        }
+        more();
+      }
+      field.addEventListener('input',draw);draw();
+      const ref=/^https:\/\/animer0n\.blog\.jp\/archives\/(\d{8})\.html/.exec(document.referrer);
+      const current=index.alias[ref?.[1]];
+      if(current&&keys.includes(current)){field.value=index.titles[current];draw();list.querySelector('details').open=true}
+    }catch{status.textContent='読み込めませんでした。調査室の検索をご利用ください。'}
+  }
+
   function articleNavigation() {
     const live = host === 'animer0n.blog.jp';
     if (!(live || (root && route.startsWith('research/archives/'))) ||
@@ -190,30 +271,19 @@
       next.className = 'nj-next';
       next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
       body.append(next);
-      if (root) {
-        const page = route.split('/').pop();
+      const page = live ? /^\/archives\/(\d{8})\.html$/.exec(path)?.[1] : route.split('/').pop();
+      if (page) {
         const load = async () => {
-          try {
-            const response = await fetch('../connections.json?v=1', {cache:'no-cache'});
-            if (!response.ok) return;
-            const rows = (await response.json())[page];
-            if (!Array.isArray(rows) || !rows.length) return;
-            const related = document.createElement('section');
-            related.className = 'nj-related';
-            related.setAttribute('aria-label','関連記事');
-            const heading = document.createElement('strong');
-            heading.textContent = 'この話の続きに';
-            related.append(heading);
-            for (const [file,title,topic] of rows) {
-              const a = document.createElement('a');
-              const tag = document.createElement('small');
-              tag.textContent = topic;
-              a.href = './'+encodeURIComponent(file);
-              a.append(tag,document.createTextNode(title));
-              related.append(a);
-            }
-            next.before(related);
-          } catch { /* Keep the existing feature and portfolio links. */ }
+          const rows = await recommendations(page);
+          if (!rows.length || body.querySelector('.nj-related')) return;
+          const related = document.createElement('section');
+          related.className = 'nj-related';
+          related.setAttribute('aria-label','関連記事');
+          const heading = document.createElement('strong');
+          heading.textContent = 'この話の続きに';
+          related.append(heading);
+          appendRecommendations(related,rows,live);
+          next.before(related);
         };
         if ('IntersectionObserver' in window) {
           const observer = new IntersectionObserver(entries => {
@@ -227,6 +297,7 @@
 
   function render() {
     articleNavigation();
+    if(root&&route==='research/related.html')renderDirectory();
     if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q') && !document.getElementById('knowledge')) {
       const script = document.createElement('script');
       script.src = 'https://algy-design99.github.io/nekojiro/research/knowledge.js?v=2';

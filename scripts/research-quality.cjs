@@ -29,9 +29,9 @@ function assess(docs,graph,files,find,exists){
    const b=docs[k],key=id+' → '+k;
    if(!own(docs,k)||k===id||used.has(k)||title!==b.t||title===a.t){issues.push('無効・重複・自己参照・題名不一致 '+key);continue}
    used.add(k);
-   if(!label||![a,b].every(x=>x.g.includes(label)||own(x.v,label)))issues.push('共通語の根拠なし '+key);
+   if(!label||![a,b].every(x=>x.related?.includes(label)||x.g.includes(label)||own(x.v,label)))issues.push('共通語の根拠なし '+key);
    const common=Object.keys(a.v).filter(x=>own(b.v,x));
-   if(!a.g.some(x=>b.g.includes(x))&&common.length<2)review.push({key,label,source:a.t,title});
+   if(!(a.related?.includes(label)&&b.related?.includes(label))&&!a.g.some(x=>b.g.includes(x))&&common.length<2)review.push({key,label,source:a.t,title});
   }
  }
  for(const {q,group,targets} of questions){

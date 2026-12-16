@@ -217,7 +217,7 @@ def render_research():
   subprocess.run([sys.executable,'scripts/research-index.py'],check=True,timeout=100)
  except (OSError,subprocess.SubprocessError) as error:
   print('::warning::Research search unavailable:',error)
-  for datafile in ['connections.json','knowledge.json']:
+  for datafile in ['connections.json','knowledge.json','related-index.json']:
    (research/datafile).unlink(missing_ok=True)
  archive_pages=sorted(p.name for p in archives.glob('*.html') if p.stem.isdecimal() or p.name in live)
  research_url='https://algy-design99.github.io/nekojiro/research/'

@@ -25,6 +25,7 @@ const lexical=read('../../research/knowledge.js','utf8').split('(function(){')[1
 assert(lexical.includes('function find('));
 add('lexical.mjs',lexical+'\nexport {find};');
 add('app.mjs',read('app.mjs'));
+add('suggestions.mjs','export default JSON.parse('+JSON.stringify(read('suggestions.json','utf8'))+');');
 add('rank.mjs',read('rank.mjs'));
 add('docs.mjs','export default JSON.parse('+JSON.stringify(read('../../research/knowledge.json','utf8'))+');');
 add('matrix.bin',read('matrix.bin'),'application/octet-stream');

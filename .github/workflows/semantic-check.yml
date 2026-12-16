@@ -28,7 +28,7 @@ jobs:
         id: cache
         with:
           path: worker/search/cache
-          key: bge-v2-${{ hashFiles('research/knowledge.json','research/knowledge.js','scripts/research-questions.tsv','worker/search/*.mjs') }}
+          key: bge-v2-${{ hashFiles('research/knowledge.json','research/knowledge.js','scripts/research-questions.tsv','worker/search/*.mjs','worker/search/related.cjs','worker/search/topics.json') }}
           restore-keys: bge-v2-
       - name: Reuse the original verified embeddings on first run
         if: steps.cache.outputs.cache-matched-key == ''

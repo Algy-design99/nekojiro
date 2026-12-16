@@ -55,3 +55,18 @@ for(const mode of ['ok','429','503','offline','timeout','invalid']){
  console.log(mode,'passed');
 }
 
+import related from './related.cjs';
+const graph=related.build(docs,ctx.matrixBytes);
+related.verify(graph,docs);
+ctx.suggestions=related.packet(graph,docs);
+const before=count;
+const getRows=id=>ctx.app.fetch(new Request('https://internal/related?id='+encodeURIComponent(id)),{});
+for(const [key,rows] of Object.entries(ctx.suggestions)){
+ const res=await getRows(key);
+ assert.equal(res.headers.get('Access-Control-Allow-Origin'),'*');
+ assert.deepEqual(await res.json(),rows);
+}
+assert.equal((await getRows('../test')).status,400);
+assert.deepEqual(await (await getRows('00000000')).json(),[]);
+assert.equal(count,before);
+console.log('Related lookup passed',Object.keys(ctx.suggestions).length);

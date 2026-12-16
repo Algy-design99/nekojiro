@@ -1,3 +1,4 @@
+import suggestions from './suggestions.mjs';
 import matrixBytes from './matrix.bin';
 import docs from './docs.mjs';
 import {find} from './lexical.mjs';
@@ -6,6 +7,14 @@ const ids=Object.keys(docs),matrix=new Int8Array(matrixBytes);
 const origins=['https://algy-design99.github.io','https://animer0n.blog.jp'];
 export default {
  async fetch(req,env){
+  const url=new URL(req.url);
+  // Read-only lookup, independent of the inference quota and Durable Object.
+  if(req.method==='GET'&&url.pathname==='/related'){
+   const id=url.searchParams.get('id');
+   if(!id||!/^([0-9]{8}|[\w-]+\.html)$/.test(id))return new Response(null,{status:400});
+   const rows=Object.hasOwn(suggestions,id)?suggestions[id]:[];
+   return Response.json(rows,{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=300'}});
+  }
   const origin=req.headers.get('Origin');
   if(!origins.includes(origin)||new URL(req.url).pathname!=='/ask')return new Response(null,{status:404});
   const headers={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Cache-Control':'no-store'};
