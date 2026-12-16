@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import './reading.test.mjs';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {pack,rank} from './rank.mjs';
@@ -70,6 +71,37 @@ assert.equal((await getRows('../test')).status,400);
 assert.deepEqual(await (await getRows('00000000')).json(),[]);
 assert.equal(count,before);
 console.log('Related lookup passed',Object.keys(ctx.suggestions).length);
+const db2=new DatabaseSync(':memory:');
+const storage={sql:{exec(s,...args){return db2.prepare(s).all(...args)}}};
+const readStore=new ctx.DO({storage},{});
+const api={SEARCH:{idFromName:name=>{assert.equal(name,'reading-v1');return name},get:()=>({fetch:(url,params)=>readStore.fetch(new Request(url,params))})}};
+const sample=ids.find(k=>docs[k].ld&&ctx.suggestions[k]?.length===3);
+const targets=ctx.suggestions[sample].map(([k],i)=>[k,i+1]);
+async function track(site,event,items=targets,extra={},from=sample){
+ const body=JSON.stringify({site,event,items,from});
+ const headers={Origin:site==='livedoor'?'https://animer0n.blog.jp':'https://algy-design99.github.io','Content-Length':String(Buffer.byteLength(body)),...extra};
+ return (await ctx.app.fetch(new Request('https://internal/reading',{method:'POST',headers,body}),api)).status;
+}
+for(const site of ['github','livedoor','menu']){
+ const from=site==='livedoor'?docs[sample].ld:sample;
+ assert.equal(await track(site,'view',targets,{},from),204);
+ assert.equal(await track(site,'click',[targets[0]],{},from),204);
+}
+for(const event of ['arrival','read'])assert.equal(await track('github',event,[targets[0]]),204);
+assert.equal(await track('github','next',[[targets[1][0],0]]),204);
+assert.equal(await track('github','view',targets,{Origin:'https://animer0n.blog.jp'}),400);
+assert.equal(await track('github','view',targets,{Origin:'https://example.org'}),404);
+assert.equal(await track('github','view',[[sample,1]]),400);
+assert.equal(await track('github','view',[[targets[1][0],9]]),400);
+assert.equal(await track('github','view',targets,{DNT:'1'}),204);
+assert.equal(await track('github','view',targets,{'Sec-GPC':'1'}),204);
+const totals=()=>db2.prepare('SELECT sum(total) AS n FROM reading').get().n;
+assert.equal(totals(),15);
+clock+=90*86400000;
+assert.equal(await track('github','view'),204);
+assert.equal(totals(),3);
+assert.equal(count,before);
+console.log('Reading events, exclusions, retention and budget isolation passed');
 // Two future articles, with no manually registered IDs. A headline alone
 // must not generate a path, and republishing must remove stale matches.
 const fresh={

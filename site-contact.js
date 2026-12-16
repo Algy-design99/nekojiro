@@ -171,6 +171,120 @@
 
 
   const researchBase = 'https://algy-design99.github.io/nekojiro/research/';
+  // Counts only. No ranking input, visitor token, tracking parameters or referrer upload.
+  function readingMetrics(){
+    const live=host==='animer0n.blog.jp',menu=root&&route==='research/related.html';
+    const site=menu?'menu':live?'livedoor':'github';
+    const article=p=>live?/^\/archives\/(\d{8})\.html$/.exec(p)?.[1]:root?/^\/nekojiro\/research\/archives\/([\w-]+\.html)$/.exec(p)?.[1]:null;
+    const page=article(path);
+    if(!page&&!menu&&!(live&&path.startsWith('/preview/')))return;
+    const key='nekojiro-measurement-muted',pending='nj-related-next-v1';
+    const params=new URLSearchParams(location.search);
+    const ref=document.referrer?new URL(document.referrer):null;
+    const own=ref?.origin===location.origin;
+    if(params.get('neko_measure')==='owner'||(params.get('neko_measure')==='off'&&params.get('neko_owner')==='1')){
+      localStorage.setItem(key,'1');
+      if(localStorage.getItem(key)==='1'){
+        document.title='【計測除外済み】'+document.title;
+        return;
+      }
+    }
+    if(!page&&!menu)return;
+    if(params.getAll('neko_measure').some(v=>v==='off'||v==='owner')||
+       (own&&['off','owner'].includes(ref.searchParams.get('neko_measure'))))sessionStorage.setItem(key,'1');
+    function muted(){
+      try{
+        return localStorage.getItem(key)==='1'||sessionStorage.getItem(key)==='1'||
+          window['ga-disable-G-JJ59JV8FLB']||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||
+          navigator.webdriver||window.top!==window||/bot\b|crawler|spider|headless/i.test(navigator.userAgent)||
+          ['livedoor.blogcms.jp','nekojiro-board-posts.conf-uyy.workers.dev'].includes(ref?.hostname)||
+          (own&&ref.pathname.startsWith('/preview/'));
+      }catch{return true}
+    }
+    const raw=sessionStorage.getItem(pending);
+    sessionStorage.removeItem(pending);
+    if(muted())return;
+    function send(event,from,items){
+      if(muted()||!items.length)return;
+      try{
+        fetch('https://nekojiro-research-search.conf-uyy.workers.dev/reading',{
+          method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+          body:JSON.stringify({site,event,from,items})
+        }).catch(()=>{});
+      }catch{}
+    }
+    const previous=own&&article(ref.pathname);
+    let saved;
+    try{saved=JSON.parse(raw)}catch{}
+    if(page&&previous&&previous!==page&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+      if(saved?.from===previous&&saved.to===page&&Date.now()-saved.time<600000){
+        const items=[[page,saved.pos]];
+        send('arrival',previous,items);
+        const body=document.querySelector('.reading-body');
+        if(body){
+          let elapsed=0,start=document.hidden?null:performance.now(),timer;
+          function check(){
+            clearTimeout(timer);
+            const now=performance.now();
+            if(start!==null)elapsed+=now-start;
+            start=document.hidden?null:now;
+            if(document.hidden)return;
+            if(elapsed<15000){timer=setTimeout(check,Math.ceil(15000-elapsed));return}
+            const rect=body.getBoundingClientRect();
+            if(rect.height>0&&rect.top+rect.height/2<=window.innerHeight){
+              send('read',previous,items);
+              window.removeEventListener('scroll',check);
+              document.removeEventListener('visibilitychange',check);
+            }
+          }
+          document.addEventListener('visibilitychange',check);
+          window.addEventListener('scroll',check,{passive:true});
+          check();
+        }
+      }else send('next',previous,[[page,0]]);
+    }
+    const seen=new Set(),clicked=new Set();
+    return (links,from)=>{
+      const records=new Map(links.map(([a,to],i)=>[a,[to,i+1]]));
+      const visible=new Set();
+      function expose(list){
+        if(document.hidden)return;
+        const items=[];
+        for(const a of list){
+          const row=records.get(a),k=from+'|'+row.join('|');
+          if(!seen.has(k)){items.push(row);seen.add(k)}
+        }
+        send('view',from,items);
+      }
+      if('IntersectionObserver' in window){
+        const observer=new IntersectionObserver(entries=>{
+          for(const e of entries){
+            if(e.isIntersecting&&e.intersectionRatio>=.5)visible.add(e.target);
+            else visible.delete(e.target);
+          }
+          expose(visible);
+        },{threshold:.5});
+        for(const a of records.keys())observer.observe(a);
+        document.addEventListener('visibilitychange',()=>expose(visible));
+      }
+      function click(e){
+        if(!e.isTrusted||e.defaultPrevented||muted()||(e.type==='auxclick'&&e.button!==1))return;
+        const a=e.currentTarget,row=records.get(a),k=from+'|'+row.join('|');
+        expose([a]);
+        if(clicked.has(k))return;
+        send('click',from,[row]);clicked.add(k);
+        if(!menu&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0&&a.origin===location.origin){
+          try{sessionStorage.setItem(pending,JSON.stringify({from,to:article(a.pathname),pos:row[1],time:Date.now()}))}catch{}
+        }
+      }
+      for(const a of records.keys()){
+        a.addEventListener('click',click);
+        a.addEventListener('auxclick',click);
+      }
+    };
+  }
+  let observeReading;
+  try{observeReading=readingMetrics()}catch{}
   let fallbackData;
   async function directory() {
     if (!fallbackData) {
@@ -204,7 +318,8 @@
       return (index.links[id]||[]).map(([k,tag])=>[k,index.titles[k],tag,index.live[k]]);
     } catch {return []}
   }
-  function appendRecommendations(box,rows,live) {
+  function appendRecommendations(box,rows,live,from) {
+    const links=[];
     for(const [file,title,topic,ld] of rows){
       if(!/^[\w-]+\.html$/.test(file)||!title||!topic)continue;
       const a=document.createElement('a'),tag=document.createElement('small');
@@ -212,7 +327,9 @@
       a.href=live&&/^\d{8}$/.test(ld)?'https://animer0n.blog.jp/archives/'+ld+'.html':researchBase+'archives/'+encodeURIComponent(file);
       a.append(tag,document.createTextNode(title));
       box.append(a);
+      links.push([a,file]);
     }
+    try{observeReading?.(links,from)}catch{}
   }
   async function renderDirectory(){
     const field=document.getElementById('related-filter');
@@ -237,7 +354,7 @@
               item.dataset.loaded='yes';
               const box=document.createElement('div');box.className='nj-related';box.textContent='読み込み中…';item.append(box);
               const rows=await recommendations(id);
-              box.replaceChildren();appendRecommendations(box,rows,true);
+              box.replaceChildren();appendRecommendations(box,rows,true,id);
               if(!box.children.length)box.textContent='関連記事を取得できませんでした。';
             });
             list.append(item);
@@ -288,7 +405,7 @@
           const heading = document.createElement('strong');
           heading.textContent = 'この話の続きに';
           related.append(heading);
-          appendRecommendations(related,rows,live);
+          appendRecommendations(related,rows,live,page);
           next.before(related);
         };
         if ('IntersectionObserver' in window) {
