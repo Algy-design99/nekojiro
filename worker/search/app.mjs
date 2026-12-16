@@ -32,7 +32,7 @@ export class ResearchSearch {
   const day=new Date().toISOString().slice(0,10);
   const row=this.sql.exec('SELECT day,requests FROM usage WHERE id=1').toArray()[0];
   const used=row?.day===day?row.requests:0;
-  if(used>=1500)return new Response('[]',{status:429});
+  if(used>=10_000)return new Response('[]',{status:429});
   this.sql.exec('INSERT OR REPLACE INTO usage VALUES(1,?,?)',day,used+1);
   try{
    const r=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
