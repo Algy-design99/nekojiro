@@ -635,7 +635,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  reads.append(make('h3','','特集・読み物'),link(next,research+second),link('猫じろう調査室で記事を探す ›',research),link('過去ログ倉庫を開く ›',archive));
  lead.append(info,feature,reads);
  // The public headlines feed sometimes arrives late. Fill the gap with actual threads only.
- const links=$('neko-info-links'),moving=$('neko-info-moving');
+ const links=info.querySelector('#neko-info-links'),moving=info.querySelector('#neko-info-moving');
  function standby(){
   if(!links||links.children.length||!info.querySelector('[data-neko-view="news"].is-active'))return;
   const anchors=Array.from(topics.querySelectorAll('.news-item>a:first-child')).slice(0,5);
