@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {search} from '../music/match.mjs';
+const rows=JSON.parse(readFileSync('music/tracks.json'));
+assert(rows.length>=10);
+for(const key of ['sp','id'])assert.equal(new Set(rows.map(t=>t[key])).size,rows.length);
+for(const t of rows){
+ assert(/^\d+$/.test(t.id)&&/^[A-Za-z0-9]{22}$/.test(t.sp)&&t.title&&t.artist);
+ assert(t.bpm>=30&&t.bpm<=300&&t.f.length===5&&t.f.every(n=>Number.isInteger(n)&&n>=0&&n<=100));
+ assert(search(rows,t.title).items.includes(t));
+ assert(!search(rows,'',t).items.includes(t));
+}
+for(const q of ['夜の高速を一人で走る','雨の日にしっとり','朝から元気に','踊れる曲','切ないけどテンポは速い曲']){
+ const r=search(rows,q);assert(r.items.length);console.log(q,r.items[0].title);
+}
+assert(search(rows,'切ないけどテンポは速い曲').items.every(t=>t.bpm>=120&&t.f[1]<55));
+assert.equal(search(rows,'xyz678nohit').items.length,0);
+assert.equal(search(rows,'   ').type,'empty');
+console.log('tracks',rows.length);

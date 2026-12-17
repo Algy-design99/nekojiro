@@ -1,0 +1,58 @@
+import {readFile,writeFile,rename} from 'node:fs/promises';
+import {setTimeout as wait} from 'node:timers/promises';
+const file='music/tracks.json';
+const old=JSON.parse(await readFile(file,'utf8').catch(e=>{if(e.code==='ENOENT')return '[]';throw e}));
+const rows=new Map(old.map(t=>[t.id,t]));
+const key=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+let last=0,failed=0,checked=0;
+async function api(path,retry=true){
+ await wait(Math.max(0,last+3200-Date.now()));last=Date.now();
+ const r=await fetch('https://api.reccobeats.com/v1/'+path,{signal:AbortSignal.timeout(9000)});
+ if(r.status===400 && path.startsWith('track/'))return [];
+ if(r.status===429){
+ const delay=Number(r.headers.get('Retry-After'))||90;
+ if(!retry||delay>240)throw Error('rate limit');
+ await wait(1000*Math.max(65,delay));return api(path,false);
+ }
+ if(!r.ok)throw Error('api '+r.status);
+ return (await r.json()).content||[];
+}
+const chart=[];
+for(const country of ['jp','us']){
+ const r=await fetch('https://rss.marketingtools.apple.com/api/v2/'+country+'/music/most-played/100/songs.json',{signal:AbortSignal.timeout(15000)});
+ if(r.ok)chart.push(...(await r.json()).feed.results);
+}
+if(!chart.length)throw Error('empty chart');
+const candidates=chart.filter(t=>!rows.has(t.id));
+const seen=new Set(old.map(t=>t.sp));
+const queue=[];
+async function flush(){
+ if(!queue.length)return;
+ const batch=queue.splice(0);
+ const audio=await api('audio-features?ids='+batch.map(x=>x.hit.id).join(','));
+ for(const {song,hit} of batch){
+ const a=audio.find(x=>x.id===hit.id);
+ const sp=hit.href.split('/').pop();
+ if(!a||seen.has(sp))continue;
+ const f=['energy','valence','danceability','acousticness','instrumentalness'].map(k=>a[k]);
+ if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!(a.tempo>30&&a.tempo<300))continue;
+ rows.set(song.id,{id:song.id,title:song.name,artist:song.artistName,sp,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(x*100))});seen.add(sp);
+ }
+ console.log({checked,matched:rows.size,failed});
+ await writeFile(file+'.tmp',JSON.stringify([...rows.values()],null,1)+'\n');await rename(file+'.tmp',file);
+}
+const start=Number(process.argv[3]??(Math.floor(Date.now()/86400000)*24%Math.max(1,candidates.length)));
+for(const song of candidates.slice(start).concat(candidates.slice(0,start)).slice(0,Number(process.argv[2]||24))){
+ if(!/^\d+$/.test(song.id)||!song.name||!song.artistName)continue;
+ try{
+ checked++;
+ const hits=await api('track/search?searchText='+encodeURIComponent(song.name));
+ const hit=hits.find(h=>key(h.trackTitle)===key(song.name)&&h.artists.length&&key(h.artists.map(x=>x.name).join(' '))===key(song.artistName)&&/^https:\/\/open\.spotify\.com\/track\/[a-zA-Z0-9]{22}$/.test(h.href));
+ if(hit)queue.push({song,hit});
+ if(queue.length>=6)await flush();
+ }catch(e){console.warn(e.message);if(e.message==='rate limit'||++failed>=6)throw e}
+}
+await flush();
+if(rows.size<10)throw Error('not enough matches');
+console.log({checked,matched:rows.size,failed});
+

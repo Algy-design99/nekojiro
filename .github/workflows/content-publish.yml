@@ -10,6 +10,7 @@ on:
       - Update Nekojiro news
       - Update Nekojiro Signal news
       - Update Nekojiro Economy news
+      - Refresh music catalogue
       - Restore board assets
       - Deploy anonymous board posting
     branches: [main]

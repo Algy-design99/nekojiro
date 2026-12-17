@@ -1,0 +1,37 @@
+export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+const rules=[
+ [/切な|せつな|悲し|失恋|寂し|さみし|泣け|泣き|哀愁|物悲|胸が痛|暗め|エモい/,'切なさ', {v:19}],
+ [/明る|楽しい|ハッピー|元気|笑顔|前向|爽やか|さわやか|陽気/,'明るさ',{v:88}],
+ [/ドライブ|車で|車内|高速|運転|走る|疾走|駆け抜/,'走るリズム',{d:68,b:127,e:78}],
+ [/夜|夕暮|帰り道|帰りの|雨|黄昏|深夜|夕方|ひとり|一人/,'夜の落ち着き',{v:35,e:46,a:40}],
+ [/朝|目覚|通勤|通学|出勤|起き/,'朝の軽さ',{v:76,d:60,b:110}],
+ [/集中|仕事|作業|勉強|読書|歌なし|歌のない|インスト/,'作業向き',{i:95,e:35,b:84}],
+ [/眠|寝る|静か|穏やか|落ち着|しっとり|チル|癒や?し|リラックス|まったり|のんびり|疲れ/,'穏やかさ',{e:21,a:74,b:75}],
+ [/筋トレ|運動|ランニング|ジョギング|盛り上|気合|激し|テンション|力強|熱い/,'力強さ',{e:96,b:145}],
+ [/踊|ノリ|ダンス|ダンサブル|のれる|パーティ/,'踊りやすさ',{d:86,e:82}],
+ [/アコースティック|生音|弾き語り|ピアノ/,'生音感',{a:92}],
+ [/ゆっくり|スロー|遅い|バラード|遅め/,'遅め',{b:72}],
+ [/速い|速め|早い|早め|アップテンポ|ハイテンポ/,'速め',{b:155}]
+];
+const vector=t=>({b:t.bpm,e:t.f[0],v:t.f[1],d:t.f[2],a:t.f[3],i:t.f[4]});
+export function search(rows,input,seed){
+ const q=norm(input);
+ if(!q&&!seed)return {type:'empty',items:[]};
+ if(!seed){
+ const named=rows.filter(t=>norm(t.title)===q||norm(t.artist)===q);
+ if(named.length)return {type:'name',items:named};
+ }
+ const hits=seed?[]:rules.filter(([pattern])=>pattern.test(q));
+ const target=seed?vector(seed):Object.assign({},...hits.map(h=>h[2]));
+ const bpm=q.match(/(?:bpm(\d{2,3})|(\d{2,3})bpm)/);
+ if(!seed&&bpm)target.b=Number(bpm[1]||bpm[2]);
+ if(!Object.keys(target).length)return {type:'name',items:rows.filter(t=>norm(t.title+t.artist).includes(q)||norm(t.artist+t.title).includes(q))};
+ const explicit=hits.find(h=>h[1]==='切なさ'||h[1]==='明るさ');
+ if(explicit)target.v=explicit[2].v;
+ if(hits.some(h=>h[1]==='走るリズム')&&hits.some(h=>h[1]==='夜の落ち着き')&&!hits.some(h=>h[1]==='穏やかさ')){target.e=70;target.a=15}
+ const dist=t=>Object.entries(target).reduce((sum,[k,v])=>sum+((vector(t)[k]-v)/(k==='b'?90:100))**2,0);
+ const items=rows.filter(t=>t.f&&t.id!==seed?.id)
+   .filter(t=>seed||((target.b!==155||t.bpm>=120)&&(target.b!==72||t.bpm<=100)&&(target.v!==19||t.f[1]<55)&&(target.v!==88||t.f[1]>=55)))
+   .sort((a,b)=>dist(a)-dist(b));
+ return {type:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
+}
