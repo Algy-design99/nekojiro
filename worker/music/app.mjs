@@ -66,7 +66,7 @@ export class MusicLibrary{
  if(Date.now()<this.blocked)throw Error('pause');
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),5500);
  let res;
- try{res=await fetch('https://api.reccobeats.com/v1/'+path,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},redirect:'error',signal:ctl.signal})}
+ try{res=await fetch('https://api.reccobeats.com/v1/'+path,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},redirect:'manual',signal:ctl.signal})}
  finally{clearTimeout(timeout)}
  if(res.status===429){this.blocked=Date.now()+1000*Math.max(90,Number(res.headers.get('retry-after'))||90);this.set('blocked',this.blocked)}
  if(res.status===400)return [];
@@ -100,7 +100,7 @@ export class MusicLibrary{
  const term=encodeURIComponent(q);
  const hits=await this.remote('track/search?searchText='+term);
  incoming=hits.filter(h=>titleOK(h.trackTitle)&&norm(h.trackTitle).includes(norm(q)));
- if(!incoming.length||artist){
+ if(artist||(!incoming.length&&artist!==false)){
  const a=(await this.remote('artist/search?searchText='+term)).find(a=>uuid(a.id)&&norm(a.name)===norm(q));
  if(a)incoming=[...await this.remote('artist/'+a.id+'/track?size=10'),...incoming];
  }
@@ -148,7 +148,7 @@ export class MusicLibrary{
  async fetch(req){
  const x=await req.json();
  if(new URL(req.url).pathname==='/event')return this.event(x);
- const q=(x.q||'').trim(),seed=this.rows.get(x.seed);
+ const q=typeof x.q==='string'?x.q.trim():'',seed=this.rows.get(x.seed);
  if(x.seed&&!seed)return respond({},404);
  const today=day();
  if(this.today!==today){
@@ -176,10 +176,10 @@ export class MusicLibrary{
  else{
  this.next=Date.now()+2600;
  try{
- if(!seed&&!exact&&!prose&&mode==='mood'&&q.length<=24)added=await this.expand(q,null,false);
- if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q)));
+ if(!seed&&!exact&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1)added=await this.expand(q,null,false);
+ if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q))||undefined);
  if(mode==='name'&&exact&&!added&&local.items[0])added=await this.expand(q,local.items[0]);
- }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name}
+ }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
  }
  }
  const result=search(all(),query,seed);
