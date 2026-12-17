@@ -69,3 +69,38 @@ cold.used=1000;cold.today=Math.floor(Date.now()/86400000);
 assert.equal((await ask(cold,'sample3099')).items.length,1);
 console.log('PASS: legacy migration, restart, top 5 parity, safety limits and next day reset');
 
+
+// Retry-After and restart recovery, without putting raw search terms on disk.
+const {retryAt}=await import('./dist/supply.mjs');
+assert.equal(retryAt('300',0,0),300000);
+assert.equal(retryAt(new Date(500000).toUTCString(),0,0),500000);
+assert.equal(retryAt(null,2,0),360000);
+const savedFetch=globalThis.fetch;
+try{
+ const oldTime=Date.now();
+ let alarmTime=0, calls=0;
+ ctx.storage.setAlarm=async t=>{alarmTime=t};
+ globalThis.fetch=async()=>{calls++;return new Response(null,{status:429,headers:{'Retry-After':'300'}})};
+ const retry=new MusicLibrary(ctx,env);
+ const task={...hit,href:'https://open.spotify.com/track/'+'z'.repeat(22),trackTitle:'verified test 2'};
+ await assert.rejects(retry.recover([task]),/provider-429-audio-features/);
+ assert(alarmTime>=oldTime+300000);
+ const restarted=new MusicLibrary(ctx,env);
+ await restarted.alarm();assert.equal(calls,1);
+ restarted.set('blocked',0);
+ restarted.remote=async()=>[{...audio,href:task.href}];
+ await restarted.alarm();assert(restarted.rows.get('z'.repeat(22)));
+ assert.equal(restarted.get('audioQueue'),'[]');
+ const {default:reserve}=await import('./dist/reserve.mjs');
+ const {norm}=await import('./dist/match.mjs');
+ const sample=reserve.find(t=>!restarted.rows.known(norm(t.title)+'/'+norm(t.artist))&&!restarted.rows.get(t.sp));
+ if(sample){
+ restarted.used=0;restarted.today=Math.floor(Date.now()/86400000);
+ restarted.blocked=Date.now()+60000;
+ const a=await ask(restarted,sample.title);
+ assert.equal(a.external,'reserve');assert(a.added>0);
+ const b=await ask(restarted,sample.title);
+ assert.equal(b.total,a.total);assert.equal(b.added,0);
+ }
+}finally{globalThis.fetch=savedFetch}
+console.log('PASS: cooldown, retry after restart, reserve and deduplication');

@@ -24,17 +24,9 @@ const scenes=[
  ['明るく盛り上がる','仲間と大合唱して盛り上がる、落ち込んだ気持ちを吹き飛ばす']
 ];
 const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9]{22}$/.test(x);
-const uuid=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
-const titleOK=x=>typeof x==='string'&&x.trim()&&x.length<=200&&!/[\x00-\x1f]/.test(x);
-export function validate(hit,a){
- const sp=hit?.href?.match(/^https:\/\/open\.spotify\.com\/track\/([a-zA-Z0-9]{22})$/)?.[1];
- if(!sp||!uuid(hit.id)||!a||a.id!==hit.id||a.href!==hit.href||!titleOK(hit.trackTitle)||!Array.isArray(hit.artists)||!hit.artists.length||!hit.artists.every(x=>titleOK(x.name)))return;
- const f=['energy','valence','danceability','acousticness','instrumentalness'].map(k=>a[k]);
- if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!Number.isFinite(a.tempo)||a.tempo<30||a.tempo>300)return;
- const artist=hit.artists.map(x=>x.name).join(', ');
- if(artist.length>250)return;
- return {sp,popularity:Number.isFinite(hit.popularity)?hit.popularity:0,id:'sp-'+sp,title:hit.trackTitle,artist,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(100*x))};
-}
+import {uuid,titleOK} from './validate.mjs';
+export {validate} from './validate.mjs';
+import {retryAt,install,supply,recover,alarm} from './supply.mjs';
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
  if(path==='/catalog'&&req.method==='GET'){
@@ -69,7 +61,7 @@ export class MusicLibrary{
  if(meter.day===this.budgetDay){this.reads+=meter.r;this.writes+=meter.w}
  this.rows=new Library(this,base);
  this.db('CREATE INDEX IF NOT EXISTS counts_lookup ON counts(scene,sp,day)');
- this.tickets=new Map();this.blocked=0;this.aiPause=0;
+ this.nextApple=Number(this.get("appleBlock")||0);this.recent=new Map();this.tickets=new Map();this.blocked=0;this.aiPause=0;
  }
  db(...a){
  const cur=this.sql.exec(...a),rows=cur.toArray();
@@ -78,13 +70,30 @@ export class MusicLibrary{
  room(){return this.writes<50000&&(this.sql.databaseSize??0)<720000000}
  get(k){return this.db('SELECT v FROM state WHERE k=?',k)[0]?.v}
  set(k,v){this.db('INSERT OR REPLACE INTO state VALUES(?,?)',k,String(v))}
+ install(t){return install.call(this,t)}
+ recover(batch){return recover.call(this,batch)}
+ alarm(){return alarm.call(this)}
+ resetMeter(){if(day()!==this.budgetDay){this.budgetDay=day();this.reads=this.writes=0}}
+ saveMeter(){this.set('meter',JSON.stringify({day:this.budgetDay,r:this.reads,w:this.writes+2}))}
  async remote(path){
+ if(Date.now()<this.blocked)throw Error('pause');
+ const slot=Math.max(Date.now(),this.nextCall||0);
+ if(slot>Date.now()+3500)throw Error('pause');
+ this.nextCall=slot+3000;
+ if(slot>Date.now())await new Promise(r=>setTimeout(r,slot-Date.now()));
  if(Date.now()<this.blocked)throw Error('pause');
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),5500);
  let res;
  try{res=await fetch('https://api.reccobeats.com/v1/'+path,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},redirect:'manual',signal:ctl.signal})}
  finally{clearTimeout(timeout)}
- if(res.status===429){this.blocked=Date.now()+1000*Math.max(90,Number(res.headers.get('retry-after'))||90);this.set('blocked',this.blocked)}
+ if(res.status===429){
+ const strikes=Number(this.get('strikes')||0);
+ this.blocked=retryAt(res.headers.get('retry-after'),strikes);
+ this.set('strikes',strikes+1);this.set('blocked',this.blocked);
+ const stage=path.split('?')[0].replace(/artist\/[^/]+\/track/,'artist/tracks');
+ throw Error('provider-429-'+stage);
+ }
+ if(res.ok&&this.blocked){this.set('strikes',0);this.set('blocked',0);this.blocked=0}
  if(res.status===400)return [];
  if(!res.ok)throw Error('provider-'+res.status);
  const j=await res.json();if(!Array.isArray(j.content))throw Error('invalid');
@@ -109,12 +118,15 @@ export class MusicLibrary{
  }
  async apple(term,strict){
  if(!term||!norm(term)||Date.now()<this.nextApple||this.pending.size>=1000)return 0;
- this.nextApple=Date.now()+4000;
+ this.nextApple=Date.now()+5000;
  const u='https://itunes.apple.com/search?media=music&entity=song&country=jp&limit=10&term='+encodeURIComponent(term);
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4000);
  let r;
  try{r=await fetch(u,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer)}
- if(r.status===429)this.nextApple=Date.now()+120000;
+ if(r.status===429){
+ this.nextApple=retryAt(r.headers.get('retry-after'),Number(this.get('appleStrikes')||0));
+ this.set('appleStrikes',Number(this.get('appleStrikes')||0)+1);this.set('appleBlock',this.nextApple);
+ }else if(r.ok&&this.get('appleBlock')){this.set('appleStrikes',0);this.set('appleBlock',0)}
  if(!r.ok)throw Error('apple-'+r.status);
  const data=await r.json();
  const seen=new Set([...this.pending.values()].map(t=>norm(t.title)+'/'+norm(t.artist)));
@@ -156,17 +168,7 @@ export class MusicLibrary{
  }
  const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.getIndexed(h.href.split('/').pop())).slice(0,8);
  if(!fresh.length)return 0;
- const features=await this.remote('audio-features?ids='+fresh.map(h=>h.id).join(','));
- let added=0;
- for(const hit of fresh){
- const t=validate(hit,features.find(a=>a.id===hit.id));
- if(!t||!this.room())continue;
- const ik=norm(t.title)+'/'+norm(t.artist);
- if(!this.rows.add(t))continue;
- for(const [id,old] of this.pending)if(ik===norm(old.title)+'/'+norm(old.artist)){this.db('DELETE FROM pending WHERE id=?',id);this.pending.delete(id)}
- added++;
- }
- return added;
+ return this.recover(fresh);
  }
  event({ticket,event}){
  const t=this.tickets.get(ticket);
@@ -198,10 +200,10 @@ export class MusicLibrary{
  }
  async fetch(req){
  if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
- if(day()!==this.budgetDay){this.budgetDay=day();this.reads=this.writes=0}
+ this.resetMeter();
  if(this.reads>=2000000||this.writes>=60000)return respond({},503);
  try{return await this.process(req)}
- finally{this.set('meter',JSON.stringify({day:this.budgetDay,r:this.reads,w:this.writes+2}))}
+ finally{this.saveMeter()}
  }
  async process(req){
  const x=await req.json();
@@ -229,21 +231,29 @@ export class MusicLibrary{
  const mode=before.type;
  const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
  if(allowed){
- if(this.blocked>Date.now()||Date.now()<this.next)external='busy';
+ const cacheKey=seed?.sp||norm(query);
+ if(this.recent.get(cacheKey)>Date.now())external='cached';
+ else if((added=supply.call(this,query,seed,mode)))external='reserve';
+ else if(this.running||this.blocked>Date.now()||Date.now()<this.next)external='busy';
  else{
- this.next=Date.now()+2600;
+ this.running=true;this.next=Date.now()+3000;
  try{
  if(!seed&&!exact&&!prose&&mode==='mood'&&query===q&&q.length<=24&&before.labels.length===1)added=await this.expand(q,null,false);
  if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q))||undefined);
- if(mode==='name'&&exact&&!added&&local.items[0]?.sp)added=await this.expand(q,local.items[0]);
- }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
+
+ }catch(e){external=e.message==='pause'?'busy':/^provider-\d+[-a-z/]*$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
+ finally{this.running=false}
+ }
+ if(added||external==='ok'&&before.items.length){
+ if(this.recent.size>=128)this.recent.delete(this.recent.keys().next().value);
+ this.recent.set(cacheKey,Date.now()+600000);
  }
  }
  let pending=0,fallback;
- if(allowed&&this.room()&&!added&&this.pending.size<1000){
+ if(allowed&&this.room()&&!added&&external!=='cached'&&!before.items.length&&this.pending.size<1000){
  const couldBeTitle=query===q&&!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
  const name=mode==='name'||couldBeTitle;
- try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
+ if(!(Date.now()<this.nextApple))try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
  const result=added||pending?find(query,seed):before;
  if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));

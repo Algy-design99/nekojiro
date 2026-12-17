@@ -11,7 +11,8 @@ async function api(path,retry=true){
  const r=await fetch('https://api.reccobeats.com/v1/'+path,{signal:AbortSignal.timeout(9000)});
  if(r.status===400 && path.startsWith('track/'))return [];
  if(r.status===429){
- const delay=Number(r.headers.get('Retry-After'))||90;
+ const header=r.headers.get('Retry-After');
+ const delay=Number(header)||Math.ceil((Date.parse(header)-Date.now())/1000)||90;
  if(!retry||delay>240)throw Error('rate limit');
  await wait(1000*Math.max(65,delay));return api(path,false);
  }
@@ -23,7 +24,7 @@ for(const country of ['jp','us']){
  const r=await fetch('https://rss.marketingtools.apple.com/api/v2/'+country+'/music/most-played/100/songs.json',{signal:AbortSignal.timeout(15000)});
  if(r.ok)chart.push(...(await r.json()).feed.results);
 }
-if(!chart.length)throw Error('empty chart');
+if(!chart.length)console.warn('Chart unavailable, continuing with pending and reserve');
 const candidates=chart.filter(t=>!rows.has(t.id));
 const seen=new Set(old.map(t=>t.sp));
 const names=new Set(old.map(t=>norm(t.title)+'/'+norm(t.artist)));
