@@ -1,0 +1,192 @@
+import {pack,rank} from './rank.mjs';
+import {decide} from './adaptive.mjs';
+import {search,norm} from './match.mjs';
+import base from './base.mjs';
+
+const origin='https://algy-design99.github.io';
+const headers={'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
+const respond=(x,status=200)=>Response.json(x,{headers,status});
+const day=()=>Math.floor(Date.now()/86400000);
+const limit=1000;
+const scenes=[
+ ['夜のドライブ','夜の高速道路を一人で走りながら聴く、都会の灯りと疾走感'],
+ ['切ないバラード','別れを思い出して泣きたい、悲しい時にそっと寄り添う音楽'],
+ ['明るい朝','起きたら気持ちを切り替えたい、晴れた朝の通学と出勤'],
+ ['静かでゆっくり','寝る前のリラックス、疲れた心を休めてまどろむ静けさ'],
+ ['仕事に集中','勉強や読書を邪魔しない、作業に没頭できる歌なしのBGM'],
+ ['激しい筋トレ','スポーツで体を追い込む、闘志をかき立てる力強いビート'],
+ ['踊れる','パーティーで仲間と踊りたい、自然に体が動くグルーヴ'],
+ ['雨の日のアコースティック','雨音を聞きながらカフェで過ごす午後、柔らかい生楽器'],
+ ['切なくて速い','胸が締め付けられるのに走り出したい、疾走感のある失恋曲'],
+ ['夕暮れの帰り道','夕焼けの車窓、懐かしい街や昔の友人を思い出す帰り道'],
+ ['楽しいドライブ','快晴の海沿いで窓を開けて走る開放的な休日のドライブ'],
+ ['明るく盛り上がる','仲間と大合唱して盛り上がる、落ち込んだ気持ちを吹き飛ばす']
+];
+const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9]{22}$/.test(x);
+const uuid=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
+const titleOK=x=>typeof x==='string'&&x.trim()&&x.length<=200&&!/[\x00-\x1f]/.test(x);
+export function validate(hit,a){
+ const sp=hit?.href?.match(/^https:\/\/open\.spotify\.com\/track\/([a-zA-Z0-9]{22})$/)?.[1];
+ if(!sp||!uuid(hit.id)||!a||a.id!==hit.id||a.href!==hit.href||!titleOK(hit.trackTitle)||!Array.isArray(hit.artists)||!hit.artists.length||!hit.artists.every(x=>titleOK(x.name)))return;
+ const f=['energy','valence','danceability','acousticness','instrumentalness'].map(k=>a[k]);
+ if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!Number.isFinite(a.tempo)||a.tempo<30||a.tempo>300)return;
+ const artist=hit.artists.map(x=>x.name).join(', ');
+ if(artist.length>250)return;
+ return {sp,id:'sp-'+sp,title:hit.trackTitle,artist,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(100*x))};
+}
+export default {async fetch(req,env){
+ const path=new URL(req.url).pathname;
+ if(req.headers.get('Origin')!==origin)return new Response(null,{status:403});
+ if(req.method==='OPTIONS')return new Response(null,{headers});
+ if(req.method!=='POST'||!['/search','/event'].includes(path)||Number(req.headers.get('content-length'))>1600)return respond({},400);
+ try{
+ const text=await req.text();if(text.length>650)return respond({},400);
+ const x=JSON.parse(text);
+ if(path==='/search'&&!(idOK(x.seed)||typeof x.q==='string'&&x.q.trim()&&x.q.length<=140&&!/[\x00-\x1f]/.test(x.q)))return respond({},400);
+ if(path==='/event'&&(!uuid(x.ticket)||!(x.event==='view'||idOK(x.event))))return respond({},400);
+ const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
+ const response=await stub.fetch('https://music.local'+path,{method:'POST',body:text});
+ return new Response(response.body,{status:response.status,headers:{...headers,'Content-Type':'application/json'}});
+ }catch{return respond({},503)}
+}};
+export class MusicLibrary{
+ constructor(ctx,env){
+ this.ai=env.AI;this.sql=ctx.storage.sql;
+ this.db('CREATE TABLE IF NOT EXISTS tracks(sp TEXT PRIMARY KEY, data TEXT NOT NULL) WITHOUT ROWID');
+ this.db('CREATE TABLE IF NOT EXISTS state(k TEXT PRIMARY KEY,v TEXT) WITHOUT ROWID');
+ this.db('CREATE TABLE IF NOT EXISTS counts(day INTEGER,scene TEXT,sp TEXT,pos INTEGER,shows INTEGER,opens INTEGER,PRIMARY KEY(day,scene,sp,pos)) WITHOUT ROWID');
+ this.rows=new Map(base.map(t=>[t.sp,t]));
+ for(const {data} of this.db('SELECT data FROM tracks')){const t=JSON.parse(data);if(!this.rows.has(t.sp))this.rows.set(t.sp,t)}
+ this.tickets=new Map();this.blocked=0;this.aiPause=0;
+ }
+ db(...a){return this.sql.exec(...a).toArray()}
+ get(k){return this.db('SELECT v FROM state WHERE k=?',k)[0]?.v}
+ set(k,v){this.db('INSERT OR REPLACE INTO state VALUES(?,?)',k,String(v))}
+ async remote(path){
+ if(Date.now()<this.blocked)throw Error('pause');
+ const res=await fetch('https://api.reccobeats.com/v1/'+path,{redirect:'error',signal:AbortSignal.timeout(4000)});
+ if(res.status===429){this.blocked=Date.now()+1000*Math.max(90,Number(res.headers.get('retry-after'))||90);this.set('blocked',this.blocked)}
+ if(res.status===400)return [];
+ if(!res.ok)throw Error('provider');
+ const j=await res.json();if(!Array.isArray(j.content))throw Error('invalid');
+ return j.content;
+ }
+ async scene(q){
+ if(this.aiPause>Date.now())return;
+ try{
+ if(!this.matrix){
+ let data=this.get('scenes1');
+ if(!data){
+ const r=await this.ai.run('@cf/baai/bge-m3',{text:scenes.map(x=>x[1]),truncate_inputs:true});
+ if(r.data.length!==scenes.length)throw Error('size');
+ data=JSON.stringify(r.data.map(v=>[...pack(v)]));this.set('scenes1',data);
+ }
+ this.matrix=Int8Array.from(JSON.parse(data).flat());
+ }
+ const r=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
+ const hit=rank(this.matrix,pack(r.data[0]),scenes.map(x=>x[0]));
+ if(hit.score>=.41)return hit.ids[0];
+ }catch{this.aiPause=Date.now()+60000}
+ }
+ async expand(q,similar,artist){
+ let incoming=[];
+ if(similar){
+ const {sp,bpm,f}=similar;
+ incoming=await this.remote('track/recommendation?size=10&seeds='+sp+'&tempo='+bpm+'&energy='+f[0]/100+'&valence='+f[1]/100);
+ }else{
+ const term=encodeURIComponent(q);
+ const hits=await this.remote('track/search?searchText='+term);
+ incoming=hits.filter(h=>titleOK(h.trackTitle)&&norm(h.trackTitle).includes(norm(q)));
+ if(!incoming.length||artist){
+ const a=(await this.remote('artist/search?searchText='+term)).find(a=>uuid(a.id)&&norm(a.name)===norm(q));
+ if(a)incoming=[...await this.remote('artist/'+a.id+'/track?size=10'),...incoming];
+ }
+ }
+ const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.has(h.href.split('/').pop())).slice(0,8);
+ if(!fresh.length)return 0;
+ const features=await this.remote('audio-features?ids='+fresh.map(h=>h.id).join(','));
+ let added=0;
+ for(const hit of fresh){
+ const t=validate(hit,features.find(a=>a.id===hit.id));
+ if(!t||this.rows.has(t.sp)||this.rows.size>=3000)continue;
+ this.db('INSERT OR IGNORE INTO tracks VALUES(?,?)',t.sp,JSON.stringify(t));
+ this.rows.set(t.sp,t);added++;
+ }
+ return added;
+ }
+ event({ticket,event}){
+ const t=this.tickets.get(ticket);
+ if(!t||Date.now()>t.until)return respond({recorded:false});
+ if(event==='view'&&!t.view){
+ t.view=true;
+ t.ids.forEach((sp,j)=>this.db('INSERT INTO counts VALUES(?,?,?,?,1,0) ON CONFLICT DO UPDATE SET shows=shows+1',t.day,t.group,sp,j+1));
+ }else if(t.view&&t.ids.includes(event)){
+ this.db('UPDATE counts SET opens=opens+1 WHERE day=? AND scene=? AND sp=? AND pos=?',t.day,t.group,event,t.ids.indexOf(event)+1);
+ this.tickets.delete(ticket);
+ }else return respond({recorded:false});
+ return respond({recorded:true});
+ }
+ personalize(group,items,measure){
+ if(!items.length||!measure)return null;
+ const history=[];
+ for(const x of this.db('SELECT * FROM counts WHERE day>=? AND day<? AND scene=? AND sp IN (?,?,?,?,?) LIMIT 700',day()-28,day(),group,...items.map(t=>t.sp).concat(Array(5).fill('')).slice(0,5))){
+ for(const event of ['view','click','arrival','read'])history.push({day:x.day,target:x.sp,position:x.pos,event,total:event==='view'?x.shows:x.opens});
+ }
+ // The research policy uses a completed outcome. Music measures outbound clicks only.
+ if(Math.random()>=.2&&history.length){
+ const {swap}=decide(items.map(t=>[t.sp]),history);
+ if(swap>0)[items[swap],items[swap-1]]=[items[swap-1],items[swap]];
+ }
+ const ticket=crypto.randomUUID();
+ if(this.tickets.size>=300)this.tickets.delete(this.tickets.keys().next().value);
+ this.tickets.set(ticket,{ids:items.map(t=>t.sp),day:day(),group,until:Date.now()+900000});
+ return ticket;
+ }
+ async fetch(req){
+ const x=await req.json();
+ if(new URL(req.url).pathname==='/event')return this.event(x);
+ const q=(x.q||'').trim(),seed=this.rows.get(x.seed);
+ if(x.seed&&!seed)return respond({},404);
+ const today=day();
+ if(this.today!==today){
+ this.used=Number(this.get('day'))===today?Number(this.get('used')||0):0;
+ if(!this.used){this.set('used',0);this.set('day',today)}
+ this.blocked=Number(this.get('blocked')||0);
+ this.db('DELETE FROM counts WHERE day<?',today-28);
+ this.today=today;
+ }
+ const allowed=this.used<limit;
+ if(allowed)this.set('used',++this.used);
+ const all=()=>[...this.rows.values()];
+ const local=search(all(),q,seed);
+ let semantic,external=allowed?'ok':'daily',added=0;
+ const exact=!seed&&local.type==='name'&&local.items.some(t=>[t.title,t.artist].some(v=>norm(v)===norm(q)));
+ const prose=/聴|曲が|音楽|気分|したい|とき|時に|感じ|ながら|向け|たいな|に合う|雰囲気/.test(q);
+ if(allowed&&!seed&&!exact&&(local.type==='mood'||prose))semantic=await this.scene(q);
+ const query=semantic&&local.type==='name'&&!local.items.length?semantic:q;
+ const before=search(all(),query,seed);
+ const mode=before.type;
+ const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
+ if(allowed){
+ if(this.rows.size>=3000)external='full';
+ else if(this.blocked>Date.now()||Date.now()<this.next)external='busy';
+ else{
+ this.next=Date.now()+2600;
+ try{
+ added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q)));
+ if(mode==='name'&&exact&&!added&&local.items[0])added=await this.expand(q,local.items[0]);
+ }catch{external='unavailable'}
+ }
+ }
+ const result=search(all(),query,seed);
+ if(semantic&&result.type==='mood'&&query===q){
+ const other=search(all(),semantic).items;
+ const ranks=new Map(other.slice(0,30).map((t,i)=>[t.sp,i]));
+ result.items=result.items.map((t,i)=>[t,i+.15*(ranks.get(t.sp)??30)]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
+ }
+ const group=seed?'seed:'+seed.sp:result.type==='mood'?result.labels.join('|'):'';
+ const items=result.items.slice(0,5);
+ const ticket=group?this.personalize(group,items,x.measure===true):null;
+ return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
+ }
+}

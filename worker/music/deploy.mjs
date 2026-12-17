@@ -1,0 +1,17 @@
+import files from './build.mjs';
+import {readFileSync as read} from 'node:fs';
+import {api} from '../search/cloud.mjs';
+import assert from 'node:assert/strict';
+const name='nekojiro-music-search',path='/workers/scripts/'+name;
+assert.equal((await api('/workers/subdomain')).subdomain,'conf-uyy');
+const first=!(await api('/workers/scripts')).some(w=>w.id===name);
+const form=new FormData();
+const metadata={main_module:'app.mjs',compatibility_date:'2026-05-01',bindings:[
+ {type:'ai',name:'AI'},{type:'durable_object_namespace',name:'MUSIC',class_name:'MusicLibrary'}
+]};
+if(first)metadata.migrations={new_tag:'v1',new_sqlite_classes:['MusicLibrary']};
+form.set('metadata',JSON.stringify(metadata));
+for(const file of files)form.set(file+'.mjs',new Blob([read('worker/music/dist/'+file+'.mjs')],{type:'application/javascript+module'}),file+'.mjs');
+await api(path,'PUT',form);
+await api(path+'/subdomain','POST','{"enabled":true,"previews_enabled":false}');
+console.log('Music deployment ready');
