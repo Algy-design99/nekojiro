@@ -1,3 +1,4 @@
+import {report} from './quality.mjs';
 import {Library} from './library.mjs';
 import {pack,rank} from './rank.mjs';
 import {decide} from './adaptive.mjs';
@@ -29,9 +30,9 @@ export {validate} from './validate.mjs';
 import {retryAt,install,supply,recover,alarm} from './supply.mjs';
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
- if(path==='/catalog'&&req.method==='GET'){
+ if(['/catalog','/status'].includes(path)&&req.method==='GET'){
  const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
- return stub.fetch('https://music.local/catalog');
+ return stub.fetch('https://music.local'+path);
  }
  if(req.headers.get('Origin')!==origin)return new Response(null,{status:403});
  if(req.method==='OPTIONS')return new Response(null,{headers});
@@ -75,6 +76,15 @@ export class MusicLibrary{
  alarm(){return alarm.call(this)}
  resetMeter(){if(day()!==this.budgetDay){this.budgetDay=day();this.reads=this.writes=0}}
  saveMeter(){this.set('meter',JSON.stringify({day:this.budgetDay,r:this.reads,w:this.writes+2}))}
+ count(provider,status){
+ const date=new Date().toISOString().slice(0,10);
+ const daily=JSON.parse(this.get('operations')||'{}');
+ for(const k of Object.keys(daily))if(k<new Date(Date.now()-6*86400000).toISOString().slice(0,10))delete daily[k];
+ const stats=(daily[date]??={});
+ const item=(stats[provider]??={calls:0,failures:0,limited:0});
+ item.calls++;if(status<200||status>=300)item.failures++;if(status===429)item.limited++;
+ this.set('operations',JSON.stringify(daily));
+ }
  async remote(path){
  if(Date.now()<this.blocked)throw Error('pause');
  const slot=Math.max(Date.now(),this.nextCall||0);
@@ -85,7 +95,7 @@ export class MusicLibrary{
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),5500);
  let res;
  try{res=await fetch('https://api.reccobeats.com/v1/'+path,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},redirect:'manual',signal:ctl.signal})}
- finally{clearTimeout(timeout)}
+ finally{clearTimeout(timeout);this.count('recco',res?.status??0)}
  if(res.status===429){
  const strikes=Number(this.get('strikes')||0);
  this.blocked=retryAt(res.headers.get('retry-after'),strikes);
@@ -122,7 +132,7 @@ export class MusicLibrary{
  const u='https://itunes.apple.com/search?media=music&entity=song&country=jp&limit=10&term='+encodeURIComponent(term);
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4000);
  let r;
- try{r=await fetch(u,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer)}
+ try{r=await fetch(u,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer);this.count('apple',r?.status??0)}
  if(r.status===429){
  this.nextApple=retryAt(r.headers.get('retry-after'),Number(this.get('appleStrikes')||0));
  this.set('appleStrikes',Number(this.get('appleStrikes')||0)+1);this.set('appleBlock',this.nextApple);
@@ -199,6 +209,7 @@ export class MusicLibrary{
  return ticket;
  }
  async fetch(req){
+ if(new URL(req.url).pathname==='/status')return report.call(this);
  if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
  this.resetMeter();
  if(this.reads>=2000000||this.writes>=60000)return respond({},503);
