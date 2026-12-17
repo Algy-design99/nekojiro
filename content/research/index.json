@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16269310",
+    "title": "【猫はなぜ食器の周りを埋めようとする？】家の中に残った野生の行動",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-17T17:29:51.230Z",
+    "updatedAt": "2026-12-17T17:30:03.742Z",
+    "revision": 3,
+    "publishedAt": "2026-12-17T17:30:03.834Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16269240",
     "title": "【渡り鳥は初めての旅なのに、なぜ進む方向が分かる？】生まれつきの方向感覚と地球の磁場",
     "category": "暮らし",
