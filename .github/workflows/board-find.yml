@@ -43,6 +43,7 @@ jobs:
           python3 worker/boardfind/parse.py worker/boardfind/cache worker/boardfind/cache
           node worker/boardfind/build.mjs worker/boardfind/cache --test
           node worker/boardfind/relations.test.mjs worker/boardfind/cache
+          node worker/boardfind/activity.test.mjs
       - name: Check free settings and publish index
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -62,6 +62,8 @@ function add(f,bytes,type='application/javascript+module'){
 }
 add('app.mjs',read('app.mjs').replace('__VERSION__',version));
 add('find.mjs',read('find.mjs'));
+add('activity.mjs',read('activity.mjs'));
+add('auth.mjs',read('../search/adaptive.mjs').replace('reading-report:', 'board-report:'));
 add('links.mjs','export default JSON.parse('+JSON.stringify(JSON.stringify(links))+');');
 add('lookup.mjs',read('lookup.mjs'));
 add('rank.mjs',read('../search/rank.mjs'));

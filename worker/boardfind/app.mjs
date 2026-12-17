@@ -4,11 +4,29 @@ import {prepare,find,cosine} from './find.mjs';
 import {pack} from './rank.mjs';
 import links from './links.mjs';
 import {lookup} from './lookup.mjs';
+import {authorized} from './auth.mjs';
+import {activity,validate,topics} from './activity.mjs';
 const origins=new Map([['https://jig0u.fc2.net','fc'],['https://algy-design99.github.io','gh']]);
 const matrix=new Int8Array(binary);
 export default {async fetch(req,env){
  const origin=req.headers.get('origin'),site=origins.get(origin);
  const url=new URL(req.url);
+ if(url.pathname==='/activity-report'&&req.method==='GET'){
+  if(!await authorized(req))return new Response(null,{status:403});
+  return env.FIND.get(env.FIND.idFromName('board-v1')).fetch('https://internal/report');
+ }
+ if(site&&url.pathname==='/activity'){
+  const headers={'Access-Control-Allow-Origin':origin,Vary:'Origin','Cache-Control':'no-store'};
+  const done=status=>new Response(null,{status,headers});
+  if(req.method!=='POST'||url.search||req.headers.get('DNT')==='1'||req.headers.get('Sec-GPC')==='1'||/bot|crawler|headless|spider/i.test(req.headers.get('User-Agent')||''))return done(403);
+  if(!/^text\/plain\b/i.test(req.headers.get('Content-Type')||'')||!(Number(req.headers.get('Content-Length'))>0&&Number(req.headers.get('Content-Length'))<=1600))return done(400);
+  try{
+   const rows=await req.json();
+   if(!validate(rows,links[site],await topics(rows)))return done(400);
+   const result=await env.FIND.get(env.FIND.idFromName('board-v1')).fetch('https://internal/activity',{method:'POST',body:JSON.stringify({site,rows})});
+   return done(result.status);
+  }catch{return done(400)}
+ }
  if(site&&url.pathname==='/related'&&req.method==='GET'){
   const id=url.searchParams.get('id');
   if(!/^\d{1,17}$/.test(id||''))return new Response(null,{status:400});
@@ -30,10 +48,15 @@ export class BoardIndex{
  constructor(ctx,env){
   this.ai=env.AI;this.docs=prepare(data);
   this.sql=ctx.storage.sql;
+  this.activity=activity(this.sql);
   this.sql.exec('CREATE TABLE IF NOT EXISTS allowance(id INTEGER PRIMARY KEY,day INTEGER,used INTEGER)');
   this.pause=0;
  }
  async fetch(req){
+  if(new URL(req.url).pathname==='/report')return this.activity();
+  if(new URL(req.url).pathname==='/activity'){
+   const {site,rows}=await req.json();return this.activity(site,rows);
+  }
   const {site,q,category}=await req.json();
   const exact=find(this.docs,site,q,category);
   const send=(items,mode)=>Response.json({items,mode,version:'__VERSION__'});
