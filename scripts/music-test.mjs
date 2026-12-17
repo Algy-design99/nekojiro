@@ -18,3 +18,5 @@ assert.equal(search(rows,'xyz678nohit').items.length,0);
 assert.equal(search(rows,'   ').type,'empty');
 console.log('tracks',rows.length);
 assert(!search(rows,'帰りの電車で昔の友人を思い出したときに聴きたい音楽').labels.includes('走るリズム'));
+const artistCheck=search([{title:'光（原曲歌手：宇多田ヒカル）',artist:'karaoke'},{title:'First Love',artist:'Hikaru Utada'}],'宇多田ヒカル');
+assert.deepEqual(artistCheck.items.map(t=>t.artist),['Hikaru Utada']);

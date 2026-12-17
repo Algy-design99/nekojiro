@@ -1,6 +1,6 @@
 import {pack,rank} from './rank.mjs';
 import {decide} from './adaptive.mjs';
-import {search,norm} from './match.mjs';
+import {search,norm,artistTerm,derivative} from './match.mjs';
 import base from './base.mjs';
 
 const origin='https://algy-design99.github.io';
@@ -60,7 +60,7 @@ export class MusicLibrary{
  this.db('CREATE TABLE IF NOT EXISTS state(k TEXT PRIMARY KEY,v TEXT) WITHOUT ROWID');
  this.db('CREATE TABLE IF NOT EXISTS counts(day INTEGER,scene TEXT,sp TEXT,pos INTEGER,shows INTEGER,opens INTEGER,PRIMARY KEY(day,scene,sp,pos)) WITHOUT ROWID');
  this.rows=new Map(base.map(t=>[t.sp,t]));
- for(const {data} of this.db('SELECT data FROM tracks')){const t=JSON.parse(data);if(!this.rows.has(t.sp))this.rows.set(t.sp,t)}
+ for(const {data} of this.db('SELECT data FROM tracks')){const t=JSON.parse(data);if(!derivative(t)&&!this.rows.has(t.sp))this.rows.set(t.sp,t)}
  this.db('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY,data TEXT) WITHOUT ROWID');
  this.pending=new Map(this.db('SELECT id,data FROM pending').map(x=>[x.id,JSON.parse(x.data)]));
  for(const t of base)this.pending.delete(t.id);
@@ -115,7 +115,7 @@ export class MusicLibrary{
  if(!/^\d+$/.test(id)||!titleOK(title)||!titleOK(artist)||this.pending.has(id))continue;
  const key=norm(title)+'/'+norm(artist);
  if(seen.has(key)||!(strict?norm(title)===norm(term):key.includes(norm(term))))continue;
- const t={id,title,artist};
+ const t={id,title,artist};if(derivative(t))continue;
  this.db('INSERT OR REPLACE INTO pending VALUES(?,?)',id,JSON.stringify(t));
  this.pending.set(id,t);seen.add(key);
  if(++n>=4||this.pending.size>=1000)break;
@@ -128,12 +128,13 @@ export class MusicLibrary{
  const {sp,bpm,f}=similar;
  incoming=await this.remote('track/recommendation?size=10&seeds='+sp+'&tempo='+bpm+'&energy='+f[0]/100+'&valence='+f[1]/100);
  }else{
- const term=encodeURIComponent(q);
+ const term=encodeURIComponent(artistTerm(q));
  const hits=await this.remote('track/search?searchText='+term);
  incoming=hits.filter(h=>titleOK(h.trackTitle)&&norm(h.trackTitle).includes(norm(q)));
- if(artist||(!incoming.length&&artist!==false)){
- const a=(await this.remote('artist/search?searchText='+term)).find(a=>uuid(a.id)&&norm(a.name)===norm(q));
- if(a)incoming=[...await this.remote('artist/'+a.id+'/track?size=10'),...incoming];
+ incoming=incoming.filter(h=>!derivative({title:h.trackTitle,artist:h.artists?.map(x=>x.name).join(' ')}));
+ if(artist||artistTerm(q)!==q||(!incoming.some(h=>norm(h.trackTitle)===norm(q))&&artist!==false)){
+ const a=(await this.remote('artist/search?searchText='+term)).find(a=>uuid(a.id)&&norm(a.name)===norm(artistTerm(q)));
+ if(a)incoming=(await this.remote('artist/'+a.id+'/track?size=10')).filter(h=>h.artists?.some(x=>x.id===a.id));
  }
  }
  const skip=new Set([...this.rows.values()].map(t=>norm(t.title)+"/"+norm(t.artist)));
@@ -143,7 +144,7 @@ export class MusicLibrary{
  let added=0;
  for(const hit of fresh){
  const t=validate(hit,features.find(a=>a.id===hit.id));
- if(!t||this.rows.has(t.sp)||this.rows.size>=3000)continue;
+ if(!t||derivative(t)||this.rows.has(t.sp)||this.rows.size>=3000)continue;
  const ik=norm(t.title)+'/'+norm(t.artist);
  if(skip.has(ik))continue;
  skip.add(ik);

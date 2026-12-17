@@ -1,4 +1,6 @@
 export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+export const artistTerm=q=>norm(q)==='宇多田ヒカル'?'Hikaru Utada':q;
+export const derivative=t=>/原曲歌手|原唱[:：]|カラオケ|オルゴール|karaoke|cover(?:ed)? by|originally (?:by|performed)|tribute to|backing track|\(cover\)|（カバー）/i.test(t.title+' '+t.artist);
 const rules=[
  [/切な|せつな|悲し|失恋|寂し|さみし|泣け|泣き|哀愁|物悲|胸が痛|暗め|エモい/,'切なさ', {v:19}],
  [/明る|楽しい|ハッピー|元気|笑顔|前向|爽やか|さわやか|陽気/,'明るさ',{v:88}],
@@ -16,10 +18,11 @@ const rules=[
 ];
 const vector=t=>({b:t.bpm,e:t.f[0],v:t.f[1],d:t.f[2],a:t.f[3],i:t.f[4]});
 export function search(rows,input,seed){
- const q=norm(input);
+ const q=norm(artistTerm(input));
+ rows=rows.filter(t=>!derivative(t));
  if(!q&&!seed)return {type:'empty',items:[]};
  if(!seed){
- const named=rows.filter(t=>norm(t.title)===q||norm(t.artist)===q);
+ const named=rows.filter(t=>norm(t.title)===q||norm(artistTerm(t.artist))===q);
  if(named.length)return {type:'name',items:named};
  }
  const hits=seed?[]:rules.filter(([pattern])=>pattern.test(q));
