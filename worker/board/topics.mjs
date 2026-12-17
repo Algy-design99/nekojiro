@@ -63,7 +63,7 @@ export async function grow(storage,items,now,get=fetch,ai){
  const state=await storage.get('topics-state')||{recent:[],next:0};
  const day=Math.floor(now/86400000);
  const latest=state.recent[0]?.created||0;
- if(now<latest+hour||state.version===2&&now<state.next)return;
+ if(now<latest+hour||state.version===3&&now<state.next)return;
  const checks=[];
  let selected,attempted;
  const skip=new Set(state.skipped||[]);
@@ -101,7 +101,7 @@ export async function grow(storage,items,now,get=fetch,ai){
    await tx.put('topic:'+t.id,t);
    recent=[t,...recent].slice(0,30).map(x=>edition(x,true));
   }
-  const next=checks.includes('daily-stop')?(day+1)*86400000:now+(selected?hour:hour/4);
-  await tx.put('topics-state',{version:2,recent,checked:now,checks,next,skipped:[...skip,...skipped].slice(-12)});
+  const next=checks.includes('daily-stop')?(day+1)*86400000:now+(selected?hour:attempted?5*60000:hour/4);
+  await tx.put('topics-state',{version:3,recent,checked:now,checks,next,skipped:[...skip,...skipped].slice(-12)});
  });
 }

@@ -76,3 +76,6 @@ db.set('editor-budget',{day:Math.floor(start/86400000)+1,used:21,spent:6900});
 await grow(storage,[{...item,published_at:new Date(start+24*h).toISOString()}],start+24*h,ok,measured);
 assert(db.get('topics-state').checks.includes('daily-stop'));
 console.log('PASS 24 hourly runs, old schedule migration, metering, budget cutoff');
+
+assert.equal(decode('番号|話者|発言\n'+response.replaceAll('|',' : '),'').length,18);
+assert.throws(()=>decode(response.replace('5|A3','7|A3'),''),/sequence/);
