@@ -38,3 +38,6 @@ class_name = "StudioNews"
 [[migrations]]
 tag = "v3-studio-news"
 new_sqlite_classes = ["StudioNews"]
+
+[ai]
+binding = "AI"

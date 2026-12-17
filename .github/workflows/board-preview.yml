@@ -1,0 +1,27 @@
+name: News conversation dry run
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/board-preview.yml']
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate live model without posting
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import {api} from './worker/search/cloud.mjs';
+          import {compose,edition} from './worker/board/residents.mjs';
+          const ai={run:(name,data)=>api('/ai/run/'+name,'POST',JSON.stringify(data))};
+          const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
+          const rows=await compose(ai,headline,'PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。');
+          console.log('validated replies',rows.length,'speakers',new Set(rows.map(r=>r[0])).size);
+          JS

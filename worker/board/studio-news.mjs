@@ -1,3 +1,4 @@
+import {edition} from './residents.mjs';
 import {SaxesParser} from 'saxes';
 import {grow} from './topics.mjs';
 
@@ -149,20 +150,20 @@ export async function scheduleStudioNews(event, env) {
 }
 
 export class StudioNews {
-  constructor(ctx) { this.storage = ctx.storage; }
+  constructor(ctx,env) { this.ai=env?.AI; this.storage = ctx.storage; }
 
   async fetch(request) {
     if (request.method === 'GET') {
       const path=new URL(request.url).pathname;
       if(path==='/topics/'){
         const state=await this.storage.get('topics-state');
-        return Response.json(state?.recent||[],{headers:{
+        return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
           'X-Topic-Next':String(state?.next||0)
         }});
       }
       if(path.startsWith('/topics/')){
-        const topic=await this.storage.get('topic:'+path.split('/').pop());
+        const topic=edition(await this.storage.get('topic:'+path.split('/').pop()));
         return Response.json(topic||null,{status:topic?200:404});
       }
       const latest = await this.storage.get(STORAGE_KEY);
@@ -183,7 +184,7 @@ export class StudioNews {
         max_age_hours:36, count:items.length, items,
       });
     });
-    try{await grow(this.storage,items,Date.now())}catch(e){console.error('topic update failed',e.name)}
+    try{await grow(this.storage,items,Date.now(),fetch,this.ai)}catch(e){console.error('topic update failed',e.name)}
     return new Response(null,{status:204});
   }
 }
