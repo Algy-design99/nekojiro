@@ -289,6 +289,25 @@ var nekoBoardActivity=(()=>{
  search.after(box);
  if(!id&&!['page','cat','tag','mode','search'].some(k=>q.has(k))){
   const fc=location.hostname==='jig0u.fc2.net';
+  let info=document.getElementById('neko-info');
+  if(!info&&fc){
+   const template=el('template');
+   template.innerHTML=`<section class="neko-info" id="neko-info" aria-label="猫じろう情報局">
+ <div class="neko-info-top"><div class="neko-info-brand"><span class="neko-info-led" aria-hidden="true"></span> 猫じろう情報局 <small>NEWS / LIVE INFORMATION</small></div><span class="neko-info-clock" id="neko-info-clock">--:--</span></div>
+ <div class="neko-info-tabs" role="group" aria-label="表示する情報">
+  <button type="button" class="is-active" data-neko-view="news" aria-pressed="true">速報・ニュース</button>
+  <button type="button" data-neko-view="quake" aria-pressed="false">地震情報</button>
+  <button type="button" data-neko-view="weather" aria-pressed="false">天気予報</button>
+  <button type="button" data-neko-view="threads" aria-pressed="false">新着スレッド</button>
+ </div>
+ <div class="neko-info-screen" aria-live="polite"><span class="neko-info-tag" id="neko-info-tag">NEWS</span><div class="neko-info-ticker"><div class="neko-info-moving" id="neko-info-moving"></div></div></div>
+ <div class="neko-info-bottom"><span id="neko-info-status"></span><a id="neko-info-source" href="https://news.yahoo.co.jp/" target="_blank" rel="noopener noreferrer">情報提供元を見る ↗</a></div>
+ <div class="neko-info-links" id="neko-info-links" aria-label="情報一覧"></div>
+</section>`;
+   info=template.content.firstElementChild;search.after(info);
+   const script=el('script');script.src='https://algy-design99.github.io/nekojiro/board/news.js?v=20261218';document.head.append(script);
+  }
+  if(info)info.after(box);
   fetch('https://nekojiro-board-find.conf-uyy.workers.dev/rediscover'+off,{
    credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)
   }).then(r=>r.ok?r.json():[]).then(items=>{
@@ -324,18 +343,19 @@ var nekoBoardActivity=(()=>{
  try{
   if(!id){
    const list=await api();if(!list.length)return;
-   box.append(el('strong','ニュース速報'),el('small','　見出しと創作レス'));
+   box.append(el('strong','ニュースのスレッド'));
    const more=el('details');more.append(el('summary','過去の話題を開く'));
    list.forEach((t,i)=>{
-    const row=el('div');row.append(link(title(t)+(t.count?' ('+t.count+')':''),local(t.id)),el('small','　'+t.source+'／'+date(t.created)));
-    (i<3?box:more).append(row);
+    const row=el('div');row.append(link(title(t)+(t.count?' ('+t.count+')':''),local(t.id)),el('small','　'+date(t.created)+'　'));
+    const source=link(t.source+'で元記事を読む ↗',t.url);source.target='_blank';source.rel='noopener noreferrer';
+    row.append(source);(i<3?box:more).append(row);
     nekoBoardActivity('headline',t.id,row.firstChild);
    });
    if(list.length>3)box.append(more);box.hidden=false;return;
   }
   document.head.append(el('style',`
   #neko-topics.news-page{max-width:none;margin:0;padding:0;border:0;background:transparent;font:16px/1.45 "MS PGothic","ＭＳ Ｐゴシック",sans-serif}
-  #neko-topics.news-page ~ :not(script):not(style):not(footer):not(#bbs-footer){display:none!important}
+  #neko-topics.news-page ~ :not(script):not(style):not(footer):not(#bbs-footer):not(#neko-a8){display:none!important}
   #neko-topics.news-page nav{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;line-height:1.7;padding:0 4px 7px}
   #neko-topics #neko-news-thread{white-space:normal;background:transparent;border:0;padding:0;margin:0;text-align:left}
   #neko-topics #neko-news-thread h1.neko-entry-title{color:#d00000;background:none;font:bold 21px/1.4 "MS PGothic","ＭＳ Ｐゴシック",sans-serif;margin:12px 0 16px;padding:0 4px;border:none}
@@ -379,6 +399,7 @@ var nekoBoardActivity=(()=>{
   };
   post(1,'???',t.headline||title(t));
   replies.forEach(([who,text],i)=>post(i+2,who,text));
+  document.dispatchEvent(new Event('neko-news-rendered'));
   if(/^#res\d+$/.test(location.hash))list.querySelector(location.hash)?.scrollIntoView();
   const comments=el('div'),form=el('form'),name=el('input'),body=el('textarea'),send=el('button','書き込む'),status=el('span');
   const add=c=>{const row=el('article');row.append(el('strong',c.name),el('small','　'+date(c.createdAt)),el('div',c.body));comments.append(row)};

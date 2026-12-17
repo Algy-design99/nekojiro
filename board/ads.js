@@ -3,9 +3,16 @@
 'use strict';
 var root=document.getElementById('neko-a8');if(!root)return;
 var rails=[].slice.call(root.querySelectorAll('.neko-a8-rail'));
-var article=document.getElementById('neko-thread');
-var content=document.getElementById('neko-original-posts');
-var isThread=!!(article&&content)&&new URLSearchParams(location.search).has('thread');
+var news=new URLSearchParams(location.search).has('neko_topic')&&document.querySelector('#neko-topics.news-page');
+if(news&&!document.getElementById('neko-news-thread')){
+ await new Promise(function(resolve){
+  var done=function(){clearTimeout(timer);document.removeEventListener('neko-news-rendered',done);resolve();};
+  var timer=setTimeout(done,12500);document.addEventListener('neko-news-rendered',done);
+ });
+}
+var article=news?document.getElementById('neko-news-thread'):document.getElementById('neko-thread');
+var content=news?article?.querySelector('.thread-body'):document.getElementById('neko-original-posts');
+var isThread=!!(article&&content&&(news||new URLSearchParams(location.search).has('thread')));
 var mobileTopic=/楽天モバイル|格安SIM|\beSIM\b|携帯(?:回線|料金)|モバイル回線|通信(?:会社|料金|回線|プラン)|データ無制限|\bMNP\b/i;
 if(isThread&&rails[0]){
  var slot=document.createElement('div');
