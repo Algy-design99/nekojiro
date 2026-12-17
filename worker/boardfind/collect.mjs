@@ -4,7 +4,9 @@ import {setTimeout as wait} from 'node:timers/promises';
 const dir=process.argv[2]||'cache';
 fs.mkdirSync(dir,{recursive:true});
 if(!fs.existsSync(dir+'/list.json')&&fs.existsSync('worker/boardfind/initial.gz')){
- for(const t of JSON.parse(gunzipSync(fs.readFileSync('worker/boardfind/initial.gz'))))fs.writeFileSync(dir+'/'+t.id+'.json',JSON.stringify(t));
+ const seed=JSON.parse(gunzipSync(fs.readFileSync('worker/boardfind/initial.gz')));
+ for(const t of seed)fs.writeFileSync(dir+'/'+t.id+'.json',JSON.stringify(t));
+ fs.writeFileSync(dir+'/list.json',JSON.stringify(seed.map(t=>[t.id,t.title])));
 }
 const base='https://jig0u.fc2.net/';
 async function get(path){
@@ -20,7 +22,12 @@ async function get(path){
  if(!body)throw Error('Missing public body '+path);
  return body;
 }
-const html=await get('?all');
+let html;
+try{html=await get('?all')}catch(e){
+ if(!fs.existsSync(dir+'/list.json'))throw e;
+ console.log('::warning::FC2 unavailable, keeping last verified snapshot: '+e.message);
+ process.exit(0);
+}
 const list=[...html.matchAll(/class="entry_title" href="(?:https:\/\/jig0u.fc2.net)?\/blog-entry-(\d+)\.html">([\s\S]*?)<\/a>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'').trim()]);
 if(list.length<300||new Set(list.map(x=>x[0])).size!==list.length)throw Error('Incomplete FC2 list');
 fs.writeFileSync(dir+'/list.json',JSON.stringify(list));
