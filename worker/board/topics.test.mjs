@@ -73,7 +73,7 @@ for(let i=0;i<24;i++){
 }
 assert.equal(db.get('editor-budget').spent,24*185);
 db.set('editor-budget',{day:Math.floor(start/86400000)+1,used:21,spent:6900});
-await grow(storage,[{...item,published_at:new Date(start+24*h).toISOString()}],start+24*h,ok,measured);
+await grow(storage,[{...item,published_at:new Date(start+25*h).toISOString()}],start+25*h,ok,measured);
 assert(db.get('topics-state').checks.includes('daily-stop'));
 console.log('PASS 24 hourly runs, old schedule migration, metering, budget cutoff');
 
@@ -85,3 +85,40 @@ assert.equal(art.length,21);
 for(const [i,[,body]] of art.entries())for(const m of body.matchAll(/>>(\d+)/g))assert(+m[1]<i+2);
 assert.throws(()=>decode(response.replaceAll('感想','そうだよ、感想'),''),/dialogue/);
 assert.throws(()=>decode(response.replace('感想2','ファンなら是非'),''),/dialogue/);
+const {plan,rank,traffic}=await import('./cadence.mjs');
+const now=start+8*h;
+const view=(s,k,n,a='',hot=0)=>({s,k,n,a,hot});
+const history=Array.from({length:12},(_,i)=>({created:now-(i+1)*h,id:String(i),kind:'game'}));
+const run=(rows=[],list=[],extra={},pool=[])=>plan(now,list,pool,{day:Math.floor(now/86400000),...extra},{since:now-24*h,at:now,rows});
+const test=(name,d,m)=>{assert.equal(d.minutes,m,name);console.log('PASS',name,m,'min',d.reasons.join(','))};
+test('quiet',run(),20);
+test('combined views',run([view('gh','home',5),view('fc','open',6)]),30);
+test('steady across sites',run([view('gh','open',31),view('fc','newsOpen',30,'9')]),60);
+test('active replies',run([view('fc','posted',2,'1',2),view('gh','reply',2,'9',2)]),120);
+test('too new',run([],history.map(t=>({...t,created:now-10000}))),20);
+test('75% unread',run([view('fc','newsOpen',1,'1'),view('gh','newsOpen',1,'1'),view('gh','reply',1,'2')],history.slice(0,8)),60);
+test('unread backlog',run([],history),120);
+test('stale news only',run([],[],{},[{published_at:new Date(now-13*h)}]),60);
+test('rejected output',run([],[],{used:8,published:2,spent:830}),120);
+test('budget pressure',run([],[],{used:40,published:33,spent:6410}),120);
+assert(run([],[],{spent:7000}).stopped);
+test('no metrics',plan(now,[],[],{},null),60);
+assert.equal(await traffic({get(){throw Error()}}),null);
+const popular=run([view('fc','newsEngaged',3,'0')],history);
+const options=['device','game'].map(kind=>({kind,source:'a',published_at:new Date(now)}));
+assert.equal(rank(options,[],popular,now)[0].kind,'game');
+assert.equal(rank(options,history,popular,now)[0].kind,'device');
+for(const [mode,cost,fail] of [['quiet',101,0],['busy',120,0],['mixed',180,3],['overload',290,2]]){
+ db.clear();
+ const localAI={run:async()=>({response:fail&&db.get('editor-budget').used%fail===0?'bad':response,usage:{prompt_tokens:800,completion_tokens:Math.floor((cost-21.34)/.204805)}})};
+ for(let i=0;i<288;i++){
+  const tm=start+i*300000,title='ゲーム作品'+i;
+  const entry={...item,url:item.url+'/'+i,title:'「'+title+'」体験版',published_at:new Date(tm).toISOString()};
+  const page=async()=>new Response('<title>'+title+'体験版</title><article><p>'+(title+'の体験版では第一章まで遊ぶことができます。').repeat(6)+'</p></article>',{headers:{'Content-Type':'text/html'}});
+  const rows=mode==='busy'?[view('fc','reply',4,'1',4)]:mode==='quiet'?[]:(db.get('topics-state')?.recent||[]).map(t=>view('gh','newsOpen',1,t.id));
+  await grow(storage,[entry],tm,page,localAI,{since:start,at:tm,rows});
+ }
+ const b=db.get('editor-budget');
+ assert(b.spent<=7000&&b.published<=72&&b.used<=80);
+ console.log('24h',mode,JSON.stringify({attempts:b.used,published:b.published,neurons:b.spent}));
+}

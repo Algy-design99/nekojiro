@@ -1,3 +1,4 @@
+import {traffic} from './cadence.mjs';
 import {edition,compose} from './residents.mjs';
 import {SaxesParser} from 'saxes';
 import {grow} from './topics.mjs';
@@ -151,7 +152,7 @@ export async function scheduleStudioNews(event, env) {
 }
 
 export class StudioNews {
-  constructor(ctx,env) { this.ai=env?.AI; this.storage = ctx.storage; }
+  constructor(ctx,env) { this.ai=env?.AI; this.metrics=env?.BOARD_METRICS; this.storage = ctx.storage; }
 
   async testEdition(){
     // Validate a new generator once, without publishing or consuming a topic slot.
@@ -178,6 +179,7 @@ export class StudioNews {
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
           'X-Resident-Test':await this.storage.get('residents-check-v2')||'waiting',
+          'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
           'X-Topic-Next':String(state?.next||0)
@@ -206,7 +208,7 @@ export class StudioNews {
         max_age_hours:36, count:items.length, items,
       });
     });
-    try{await grow(this.storage,pool,Date.now(),fetch,this.ai)}catch(e){console.error('topic update failed',e.name)}
+    try{await grow(this.storage,pool,Date.now(),fetch,this.ai,await traffic(this.metrics))}catch(e){console.error('topic update failed',e.name)}
     return new Response(null,{status:204});
   }
 }

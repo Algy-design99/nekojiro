@@ -1,3 +1,4 @@
+import {plan,rank,limits} from './cadence.mjs';
 import {compose,edition,reserve} from './residents.mjs';
 const hosts=new Map(Object.entries({
  'GAME Watch':'game.watch.impress.co.jp','PC Watch':'pc.watch.impress.co.jp',
@@ -59,15 +60,25 @@ export async function checkSource(item,get=fetch,report=()=>{}){
   report('matched');return text;
  }catch(e){report(e.name==='TimeoutError'?'timeout':'network-error');return false}
 }
-export async function grow(storage,items,now,get=fetch,ai){
+export async function grow(storage,items,now,get=fetch,ai,report=null){
  const state=await storage.get('topics-state')||{recent:[],next:0};
  const day=Math.floor(now/86400000);
  const latest=state.recent[0]?.created||0;
- if(now<latest+hour||state.version===3&&now<state.next)return;
+ const history=state.history||state.recent.map(({id,created,kind,source})=>({id,created,kind,source}));
+ const choices=candidates(items,state.recent,now);
+ const decision=plan(now,history,choices,await storage.get('editor-budget'),report);
+ const {minutes,reasons,eligible,unread,stopped}=decision;
+ const cadence={minutes,reasons,eligible,unread,at:now};
+ const reset=(day+1)*86400000;
+ const due=Math.max(latest+minutes*60000,state.retry||0);
+ const retry=stopped?reset:due;
+ if(now<retry){
+  await storage.put('topics-state',{...state,cadence,next:retry});return;
+ }
  const checks=[];
  let selected,attempted;
  const skip=new Set(state.skipped||[]);
- const pool=candidates(items,state.recent,now);
+ const pool=rank(choices,history,decision,now);
  const ordered=pool.filter(x=>!skip.has(x.url)).concat(pool.filter(x=>skip.has(x.url)));
  const skipped=[];
  for(const item of ordered.slice(0,4)){
@@ -78,7 +89,7 @@ export async function grow(storage,items,now,get=fetch,ai){
    const allowed=await storage.transaction(async tx=>{
     const last=await tx.get('editor-budget');
     const b=last?.day===day?last:{day,used:0};
-    if(b.used>=30||(b.published||0)>=24||(b.spent||0)+hold>7000)return false;
+    if(b.used>=limits.attempts||(b.published||0)>=limits.posts||(b.spent||0)+hold>limits.neurons)return false;
     await tx.put('editor-budget',{...b,used:b.used+1,spent:(b.spent||0)+hold});return true;
    });
    if(!allowed){checks.push('daily-stop');break}
@@ -99,9 +110,11 @@ export async function grow(storage,items,now,get=fetch,ai){
   if(selected){
    const t={...selected,id:String(now),created:now};
    await tx.put('topic:'+t.id,t);
+   history.unshift({id:t.id,created:now,kind:t.kind,source:t.source});
    recent=[t,...recent].slice(0,30).map(x=>edition(x,true));
   }
-  const next=checks.includes('daily-stop')?(day+1)*86400000:now+(selected?hour:attempted?5*60000:hour/4);
-  await tx.put('topics-state',{version:3,recent,checked:now,checks,next,skipped:[...skip,...skipped].slice(-12)});
+  const backoff=checks.includes('daily-stop')?reset:selected?0:now+(attempted?5*60000:hour/4);
+  const next=backoff||now+minutes*60000;
+  await tx.put('topics-state',{version:4,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...skip,...skipped].slice(-12)});
  });
 }

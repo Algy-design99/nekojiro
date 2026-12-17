@@ -18,7 +18,7 @@ export default {async fetch(request,env){
   if(request.method!=='GET'&&!(post&&topic[2]&&origin))return reply({},405);
   if(post&&(!(request.headers.get('Content-Type')||'').startsWith('application/json')||Number(request.headers.get('Content-Length'))>20000))return reply({},400);
   let res=await topicResponse(env,topic[1]||'',!topic[1]&&url.searchParams.get('neko_measure')==='off'&&url.searchParams.get('check')==='residents');
-  if(!topic[1])for(const name of ['X-Resident-Test','X-Topic-Budget','X-Topic-Check','X-Topic-Next'])cors[name]=res.headers.get(name)||'';
+  if(!topic[1])for(const name of ['X-Resident-Test','X-Topic-Cadence','X-Topic-Budget','X-Topic-Check','X-Topic-Next'])cors[name]=res.headers.get(name)||'';
   if(res.ok&&!topic[1]){
    const list=await res.json();
    if(list.length)try{
