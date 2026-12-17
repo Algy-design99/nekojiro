@@ -20,16 +20,17 @@ for(const file of files){
 await api(path,'PUT',form);
 await api(path+'/subdomain','POST','{"enabled":true,"previews_enabled":false}');
 // Wake the deployed collection even on days with no visitors.
-for(let i=0;i<20;i++){
- await new Promise(resolve=>setTimeout(resolve,4000));
+// Allow the previous Durable Object to go idle between attempts during rollout.
+for(let i=0;i<6;i++){
+ await new Promise(resolve=>setTimeout(resolve,30000));
  try{
  const u='https://'+name+'.conf-uyy.workers.dev/';
- const res=await fetch(u+'seeds?neko_measure=off');
- if(res.ok&&(await res.json()).length){
- const info=await (await fetch(u+'status?neko_measure=off&v='+release+'&attempt='+i)).json();
+ const res=await fetch(u+'status?neko_measure=off&v='+release+'&attempt='+i,{signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw Error('HTTP '+res.status);
+ const info=await res.json();
  if(info.release!==release)throw Error('Earlier version');
+ if(!info.size||!info.patrol?.checked)throw Error('Empty index or missing audit');
  console.log('Music deployment ready, indexed',info.size);break;
- }
- }catch{}
- if(i===19)throw Error('Catalogue wake-up failed');
+ }catch(e){console.warn('Verification',i+1,e.message)}
+ if(i===5)throw Error('Catalogue wake-up failed');
 }
