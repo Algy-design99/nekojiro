@@ -22,9 +22,12 @@ async function get(path){
  if(!body)throw Error('Missing public body '+path);
  return body;
 }
+const refresh={at:new Date().toISOString(),list:false,planned:0,updated:0,failed:[]};
+const saveRefresh=()=>fs.writeFileSync(dir+'/refresh.json',JSON.stringify(refresh));
 let html;
 try{html=await get('?all')}catch(e){
  if(!fs.existsSync(dir+'/list.json'))throw e;
+ saveRefresh();
  console.log('::warning::FC2 unavailable, keeping last verified snapshot: '+e.message);
  process.exit(0);
 }
@@ -37,6 +40,7 @@ const queue=list.filter(([id,title],i)=>{
  return !fs.existsSync(file)||JSON.parse(fs.readFileSync(file)).title!==title||(process.env.ROTATE&&(i<3||Number(id)%30===Math.floor(Date.now()/86400000)%30));
 });
 console.log('FC2',list.length,'pending',queue.length);
+refresh.list=true;refresh.planned=queue.length;
 let stop=false;
 await Promise.all([0,1,2].map(async i=>{
  await wait(480*i);
@@ -44,13 +48,16 @@ await Promise.all([0,1,2].map(async i=>{
   const [id,title]=queue.shift();
   try{
    const body=await get('blog-entry-'+id+'.html');
+   refresh.updated++;
    fs.writeFileSync(dir+'/'+id+'.json',JSON.stringify({id,title,body}));
    if(++n%40===0)console.log('Saved',n);
   }catch(e){
    console.warn('::warning::FC2 '+id+' '+e.message);
+   refresh.failed.push(id);
    if(!fs.existsSync(dir+'/'+id+'.json'))process.exitCode=1;
    if(/429|403/.test(e.message))stop=true;
   }
   await wait(1400);
  }
 }));
+saveRefresh();

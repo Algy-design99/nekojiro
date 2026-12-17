@@ -41,6 +41,12 @@ jobs:
         run: |
           node worker/boardfind/collect.mjs worker/boardfind/cache
           python3 worker/boardfind/parse.py worker/boardfind/cache worker/boardfind/cache
+      - name: Audit editorial posts and compare both editions
+        run: |
+          node worker/boardfind/quality.test.mjs
+          node worker/boardfind/audit.mjs worker/boardfind/cache
+      - name: Verify search, related links, counts and archive rotation
+        run: |
           node worker/boardfind/build.mjs worker/boardfind/cache --test
           node worker/boardfind/relations.test.mjs worker/boardfind/cache
           node worker/boardfind/activity.test.mjs
