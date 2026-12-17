@@ -25,6 +25,23 @@ var nekoBoardActivity=(()=>{
    if(queue.length===1)timer=setTimeout(flush,1500);
    if(queue.length>=16)flush();
   }
+  if(!id&&!q.has('neko_topic')){
+   if(!document.hidden)count('home');
+   else document.addEventListener('visibilitychange',()=>count('home'),{once:true});
+  }
+  // FC2 redirects after submission. Only credit a newly visible reply, never a click.
+  const fcForm=document.getElementById('neko-post-form');
+  if(id&&fcForm&&location.hostname==='jig0u.fc2.net'){
+   const pending='neko-pending-'+id;
+   const total=()=>document.querySelectorAll('#neko-comment-list .neko-comment,#neko-original-posts .neko-live-res').length;
+   fcForm.addEventListener('submit',()=>sessionStorage.setItem(pending,JSON.stringify([Date.now(),total()])));
+   const saved=sessionStorage.getItem(pending);
+   if(saved){
+    sessionStorage.removeItem(pending);
+    const [at,n]=JSON.parse(saved);
+    if(Date.now()-at<300000&&total()>n)count('posted',id);
+   }
+  }
   window.addEventListener('pagehide',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
   function watch(node,kind,a,b=''){
@@ -61,7 +78,7 @@ var nekoBoardActivity=(()=>{
    if(k==='headline'||k==='actor'||k==='related'||k==='archive')watch(node,k,a,b);
    else if(k==='topic')dwell(node,a,true);
    else if(k==='source'||k==='result')node.addEventListener('click',e=>{if(e.isTrusted){count(k,a);flush()}});
-   else count(k,a);
+   else {count(k,a);if(k==='reply'||k==='posted')flush()}
   }catch{}};
  }catch{return skip}
 })();
