@@ -19,6 +19,15 @@ export default {async fetch(request,env){
   if(post&&(!(request.headers.get('Content-Type')||'').startsWith('application/json')||Number(request.headers.get('Content-Length'))>20000))return reply({},400);
   let res=await topicResponse(env,topic[1]||'',!topic[1]&&url.searchParams.get('neko_measure')==='off'&&url.searchParams.get('check')==='residents');
   if(!topic[1])for(const name of ['X-Resident-Test','X-Topic-Check','X-Topic-Next'])cors[name]=res.headers.get(name)||'';
+  if(res.ok&&!topic[1]){
+   const list=await res.json();
+   if(list.length)try{
+    const room=env.BOARD.get(env.BOARD.idFromName('nekojiro-board-v1'));
+    const counts=await (await room.fetch('https://board.internal/counts/'+list.map(t=>t.id).join(','))).json();
+    for(const t of list)t.count+=counts[t.id]||0;
+   }catch{}
+   return Response.json(list,{headers:cors});
+  }
   if(res.ok&&topic[2]){
    const room=env.BOARD.get(env.BOARD.idFromName('nekojiro-board-v1'));
    res=await room.fetch(request);
@@ -45,8 +54,13 @@ export class BoardRoom {
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.ready=ctx.blockConcurrencyWhile(async()=>{let salt=await ctx.storage.get('salt');if(!salt){salt=crypto.randomUUID();await ctx.storage.put('salt',salt);}this.salt=salt;});}
  async fetch(request){
   await this.ready;const path=new URL(request.url).pathname.split('/');
+  if(path[1]==='counts'){
+   const ids=path[2].split(',').filter(id=>/^\d{13}$/.test(id)).slice(0,30);
+   const counts=await this.ctx.storage.get(ids.map(id=>'count:news-'+id));
+   return reply(Object.fromEntries(ids.map(id=>[id,counts.get('count:news-'+id)||0])));
+  }
   const thread=path[2]==='topics'?'news-'+path[3]:Number(path.pop());
-  if(request.method==='GET'){const rows=await this.ctx.storage.list({prefix:'post:'+thread+':',limit:500});return reply({comments:[...rows.values()].map(({ipHash,...row})=>row)});}
+  if(request.method==='GET'){const rows=await this.ctx.storage.list({prefix:'post:'+thread+':',limit:500});const comments=[...rows.values()].map(({ipHash,...row})=>row);if(path[2]==='topics')comments.sort((a,b)=>(a.readerIndex||0)-(b.readerIndex||0));return reply({comments});}
   let data;try{const text=await request.text();if(text.length>12000)return reply({error:'本文が長すぎます'},413);data=JSON.parse(text);}catch{return reply({error:'入力を確認してください'},400);}
   if(!data||typeof data!=='object'||Array.isArray(data))return reply({error:'入力を確認してください'},400);
   if(data.website)return reply({error:'投稿を受け付けられませんでした'},400);
@@ -55,11 +69,17 @@ export class BoardRoom {
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(this.salt+ip));const ipHash=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
   const now=Date.now(),record={id:crypto.randomUUID(),name,body,createdAt:new Date(now).toISOString(),ipHash};
+  if(path[2]==='topics'){
+   const day=new Date(now+32400000).toISOString().slice(0,10);
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ipHash+thread+day));
+   record.readerId=btoa(String.fromCharCode(...new Uint8Array(digest,0,6)));
+  }
   const result=await this.ctx.storage.transaction(async storage=>{
    const last=await storage.get('rate:'+ipHash);if(last&&now-last<60000)return {error:'連続投稿は1分ほど間をあけてください',status:429};
    const day=new Date(now).toISOString().slice(0,10),counterKey='daily:'+day,count=await storage.get(counterKey)||0;
    if(count>=500)return {error:'本日の投稿受付数に達しました。時間をおいてください',status:429};
    const threadCount=await storage.get('count:'+thread)||0;if(threadCount>=500)return {error:'このスレッドの投稿受付を終了しました',status:409};
+   if(record.readerId)record.readerIndex=threadCount+1;
    await storage.put({['rate:'+ipHash]:now,[counterKey]:count+1,['count:'+thread]:threadCount+1,['post:'+thread+':'+String(now)+':'+record.id]:record});return {ok:true};
   });
   if(result.error)return reply({error:result.error},result.status);const {ipHash:_,...publicRecord}=record;return reply({comment:publicRecord},201);

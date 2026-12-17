@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import worker,{BoardRoom,StudioNews} from './index.mjs';
 import {grow} from './topics.mjs';
 const db=new Map(),storage={
- get:k=>db.get(k),put:(k,v)=>typeof k==='string'?db.set(k,v):Object.entries(k).forEach(([a,b])=>db.set(a,b)),
+ get:k=>Array.isArray(k)?new Map(k.map(x=>[x,db.get(x)])):db.get(k),put:(k,v)=>typeof k==='string'?db.set(k,v):Object.entries(k).forEach(([a,b])=>db.set(a,b)),
  list:({prefix})=>new Map([...db].filter(([k])=>k.startsWith(prefix))),transaction:f=>f(storage)
 };
 const ctx={storage,blockConcurrencyWhile:f=>f()};
@@ -31,6 +31,8 @@ assert.equal((await api(path,fc,'OPTIONS')).headers.get('access-control-allow-or
 assert.equal((await api(path,fc,'POST')).status,201);
 assert.equal((await api(path,gh,'POST')).status,429);
 const c=(await(await api(path,gh)).json()).comments;
+assert.equal(c[0].readerIndex,1);assert.equal(c[0].readerId.length,8);
+assert.equal((await(await api('topics',gh)).json())[0].count,20);
 assert.equal(c[0].body,'test');assert(!('ipHash' in c[0]));
 assert.equal((await(await api('threads/'+id,gh)).json()).comments.length,0);
 console.log('PASS: sources, filters, dedup, intervals, origins, shared comments, throttling, isolation');
