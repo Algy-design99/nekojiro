@@ -61,6 +61,7 @@ export class BoardIndex{
   this.pause=0;
  }
  async fetch(req){
+  if(new URL(req.url).pathname==='/cadence')return this.activity('summary');
   if(new URL(req.url).pathname==='/report')return this.activity();
   if(new URL(req.url).pathname==='/activity'){
    const {site,rows}=await req.json();return this.activity(site,rows);

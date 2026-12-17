@@ -18,3 +18,16 @@ assert.equal(activity(sql)('gh',rows).status,429);
 db.exec('UPDATE board_activity SET d=d-28');
 assert.equal((await activity(sql)().json()).rows.length,0);
 console.log('PASS: valid IDs, no text, split sites, 28 days, budget');
+
+assert(validate([['home','',''],['posted','1','']],graph,new Set()));
+db.exec('DELETE FROM traffic');
+const collect=activity(sql);
+collect('gh',[['newsOpen','123',''],['reply','123','']]);
+collect('fc',[['open','1',''],['posted','1','']]);
+db.exec("UPDATE traffic SET t=t-40 WHERE k='open'");
+db.exec("UPDATE traffic SET t=t-290 WHERE k='posted'");
+const snapshot=await (await collect('summary')).json();
+assert.equal(snapshot.rows.length,3);
+assert.equal(snapshot.rows.find(r=>r.s==='fc').hot,0);
+assert.equal(snapshot.rows.find(r=>r.k==='reply').hot,1);
+console.log('PASS rolling cross-site traffic');
