@@ -36,7 +36,7 @@ export function candidates(items,recent,now){
 }
 export async function checkSource(item,get=fetch,report=()=>{}){
  try{
-  const r=await get(item.url,{redirect:'error',signal:AbortSignal.timeout(5000),headers:{'User-Agent':'NekojiroBoard/1.0 (+https://algy-design99.github.io/nekojiro/board/)'}});
+  const r=await get(item.url,{redirect:'manual',signal:AbortSignal.timeout(5000),headers:{'User-Agent':'NekojiroBoard/1.0 (+https://algy-design99.github.io/nekojiro/board/)'}});
   if(r.status!==200||!r.headers.get('content-type')?.includes('text/html')){
    report('http-'+r.status);return false;
   }
@@ -49,11 +49,11 @@ export async function checkSource(item,get=fetch,report=()=>{}){
   const valid=!!title&&key(title).includes(key(item.subject));
   report(valid?'matched':'title-mismatch');
   return valid;
- }catch(e){report(e.name==='TimeoutError'?'timeout':'network');return false}
+ }catch(e){report(e.name==='TimeoutError'?'timeout':'network-error');return false}
 }
 export async function grow(storage,items,now,get=fetch){
  const state=await storage.get('topics-state')||{recent:[],next:0};
- if(now<state.next&&(state.recent.length||state.checked))return;
+ if(now<state.next&&(state.recent.length||!state.checks?.includes('network')))return;
  const checks=[];
  const seen=new Set();
  let selected;
