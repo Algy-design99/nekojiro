@@ -1,0 +1,52 @@
+name: Board full text and semantic index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 19 * * *'
+  push:
+    branches: [main]
+    paths: ['content/board/**','worker/boardfind/**','.github/workflows/board-find.yml']
+permissions:
+  contents: read
+concurrency:
+  group: board-find
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            worker/boardfind
+            worker/search
+            worker/music
+            board/catalog.json
+            content/board
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: worker/boardfind/cache
+          key: board-find-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: board-find-v1-
+      - name: Refresh public FC2 posts and verify structure
+        env:
+          ROTATE: '1'
+        run: |
+          node worker/boardfind/collect.mjs worker/boardfind/cache
+          python3 worker/boardfind/parse.py worker/boardfind/cache worker/boardfind/cache
+          node worker/boardfind/build.mjs worker/boardfind/cache --test
+      - name: Check free settings and publish index
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node worker/music/plan.mjs
+          cd worker/boardfind
+          node build.mjs
