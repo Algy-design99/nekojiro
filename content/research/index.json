@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16269240",
+    "title": "【渡り鳥は初めての旅なのに、なぜ進む方向が分かる？】生まれつきの方向感覚と地球の磁場",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-17T17:14:48.279Z",
+    "updatedAt": "2026-12-17T17:14:58.849Z",
+    "revision": 3,
+    "publishedAt": "2026-12-17T17:14:58.922Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16269191",
     "title": "【ペンギンの足はなぜ凍らない？】氷の上で熱を逃がさない血液の流れ",
     "category": "暮らし",
