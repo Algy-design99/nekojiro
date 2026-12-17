@@ -114,7 +114,7 @@
     const link=node('a',t.title);
     const url=new URL(fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
     if(off)url.searchParams.set('neko_measure','off');
-    if(t.kind!=='意味が近い')url.hash='res'+t.no;
+    if(t.kind!=='意味が近い')url.hash=(fc?'neko-res-':'res')+t.no;
     link.href=url.href;
     link.append(node('small',t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
    }
