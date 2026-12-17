@@ -277,6 +277,19 @@ var nekoBoardActivity=(()=>{
  const date=n=>new Date(n).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  document.head.append(el('style',`
  #neko-topics{box-sizing:border-box;max-width:820px;margin:10px auto;padding:10px 12px;border:1px solid #b9b9ae;background:#fafaf6;color:#222;text-align:left;font:14px/1.65 Meiryo,sans-serif;overflow-wrap:anywhere}
+ #neko-topics.news-index{max-width:none;padding:0;background:#fff;border:1px solid #b7c6d1;margin:12px 0}
+ #neko-topics .news-label{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#24485d;color:white}
+ #neko-topics .news-label small{color:#fff}
+ #neko-topics .news-item{padding:11px 14px;border-bottom:1px solid #dce3e8}
+ #neko-topics .news-item>a:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;font-weight:bold;font-size:15px;line-height:1.55;color:#103968}
+ #neko-topics .news-item>a:first-child:hover{text-decoration:underline}
+ #neko-topics .news-item b{flex:none;padding:5px 9px;background:#edf3f8;color:#164976;font-size:13px}
+ #neko-topics .news-item small{display:block;margin-top:4px;color:#54616c}
+ #neko-topics details summary{padding:8px 14px}
+ #neko-topics #neko-news-thread .news-reader .meta:after{content:'読者';font:12px Meiryo,sans-serif;color:#315a76;background:#e1edf5;padding:1px 5px;margin-left:6px;white-space:nowrap}
+ #neko-info-links.news-short>a:nth-child(n+5){display:none!important}
+ #neko-info .news-expand{display:block;width:100%;border:0;border-top:1px solid #cbd7df;padding:7px;color:#204668;background:#f4f8fb;cursor:pointer}
+ @media(max-width:580px){#neko-topics .news-item{padding:11px;position:relative}#neko-topics .news-item>a:first-child{display:block;font-size:15px}#neko-topics .news-item b{position:absolute;bottom:10px;right:10px;font-size:12px;padding:6px 9px}#neko-topics .news-item small{margin:7px 100px 0 0}#neko-topics .news-item small a:first-child{display:block;font-size:12px;font-weight:normal;text-decoration:underline;color:#41596d}}
  #neko-topics a{color:#00339a;text-decoration:underline}
  #neko-topics h2{font:bold 17px/1.55 Meiryo,sans-serif;color:#842215;margin:8px 0;padding:0;background:none}
  #neko-topics article,#neko-topics form{border-top:1px dotted #aaa;margin-top:8px;padding:8px 0;white-space:pre-wrap}
@@ -343,15 +356,33 @@ var nekoBoardActivity=(()=>{
  try{
   if(!id){
    const list=await api();if(!list.length)return;
-   box.append(el('strong','ニュースのスレッド'));
+   box.classList.add('news-index');
+   const label=el('div');label.className='news-label';
+   label.append(el('strong','ニュースのスレッド'),el('small','新着順'));box.append(label);
+   const links=document.getElementById('neko-info-links');
+   if(links){
+    const toggle=el('button');toggle.type='button';toggle.className='news-expand';links.after(toggle);
+    const sync=()=>{
+     toggle.hidden=links.children.length<=4;
+     toggle.style.display=toggle.hidden?'none':'block';
+     const short=links.classList.contains('news-short');
+     toggle.textContent=short?'残りの見出しを表示（'+(links.children.length-4)+'件）':'見出しを4件に戻す';
+     toggle.setAttribute('aria-expanded',String(!short));
+    };
+    links.classList.add('news-short');toggle.setAttribute('aria-controls',links.id);
+    toggle.onclick=()=>{links.classList.toggle('news-short');sync()};
+    new MutationObserver(sync).observe(links,{childList:true});sync();
+   }
    const more=el('details');more.append(el('summary','過去の話題を開く'));
    list.forEach((t,i)=>{
-    const row=el('div');row.append(link(title(t)+(t.count?' ('+t.count+')':''),local(t.id)),el('small','　'+date(t.created)+'　'));
-    const source=link(t.source+'で元記事を読む ↗',t.url);source.target='_blank';source.rel='noopener noreferrer';
-    row.append(source);(i<3?box:more).append(row);
+    const row=el('div');row.className='news-item';
+    const open=link('',local(t.id));open.append(el('span',title(t)),el('b','スレを読む ›'));
+    const meta=el('small',(t.count||1)+'レス　'+date(t.created)+'　');
+    const source=link('元記事 ↗ '+t.source,t.url);source.target='_blank';source.rel='noopener noreferrer';
+    meta.append(source);row.append(open,meta);(i<3?box:more).append(row);
     nekoBoardActivity('headline',t.id,row.firstChild);
    });
-   if(list.length>3)box.append(more);box.hidden=false;return;
+   if(list.length>3)box.append(more);box.hidden=false;if(location.hash==='#neko-topics')box.scrollIntoView();return;
   }
   document.head.append(el('style',`
   #neko-topics.news-page{max-width:none;margin:0;padding:0;border:0;background:transparent;font:16px/1.45 "MS PGothic","ＭＳ Ｐゴシック",sans-serif}
@@ -375,7 +406,8 @@ var nekoBoardActivity=(()=>{
   document.title=title(t)+' - 猫じろう掲示板';
   const replies=t.residents||[],nav=el('nav'),thread=el('article'),list=el('div');
   nav.className='thread-toolbar';
-  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス（日時も演出）。以降は読者の投稿です。':'')));
+  nav.append(link('← スレ一覧',local()+'#neko-topics'),link('読者のレスへ','#news-readers'),link('書き込む','#news-write'));
+  nav.append(el('small',replies.length?'2〜'+(replies.length+1)+'番はAI創作（日時含む）':''));
   thread.className='thread';thread.id='neko-news-thread';
   const heading=el('h1',title(t));heading.className='neko-entry-title';
   list.className='thread-body board-thread-content neko-res-list';
@@ -425,7 +457,15 @@ var nekoBoardActivity=(()=>{
   try{await refresh()}catch{status.textContent='読者のレスを取得できませんでした。'}
   if(/^#res\d+$/.test(location.hash))list.querySelector(location.hash)?.scrollIntoView();
   nekoBoardActivity('topic',id,box);nekoBoardActivity('source',id,source);
-  box.append(el('h2','■ レスを書き込む'));
+  const write=el('h2','■ レスを書き込む');write.id='news-write';
+  const readers=nav.querySelector('[href="#news-readers"]');
+  const locateReaders=()=>{
+   const first=list.querySelector('.news-reader');
+   readers.href=first?'#'+first.id:'#news-write';
+   readers.textContent=first?'読者のレスへ（'+list.querySelectorAll('.news-reader').length+'件）':'';
+   readers.hidden=!first;
+  };
+  locateReaders();box.append(write);
   name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;
   body.placeholder='この話題にひとこと';body.setAttribute('aria-label','返信');body.required=true;body.maxLength=3000;
   status.setAttribute('role','status');
@@ -439,7 +479,7 @@ var nekoBoardActivity=(()=>{
     body.value='';
     try{await refresh()}catch{}
     const n=add(c,list.querySelectorAll('.news-reader').length);
-    status.textContent=n+'番に書き込みました。';
+    locateReaders();status.textContent=n+'番に書き込みました。';
     list.querySelector('#res'+n)?.scrollIntoView({block:'center'});
     nekoBoardActivity('reply',id);
    }catch(err){status.textContent=/[ぁ-ん]/.test(err.message)?err.message:'送信を確認できません。再送前に別画面で投稿をご確認ください。'}
