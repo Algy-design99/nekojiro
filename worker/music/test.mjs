@@ -147,3 +147,18 @@ const sampleIds=await (await cold.fetch(new Request('https://music.local/seeds')
 assert.equal(sampleIds.length,8);
 assert(sampleIds.every(sp=>cold.rows.getIndexed(sp)));
 console.log('PASS: artist aliases, chill intent, daily seed rotation');
+const {patrol}=await import('./dist/quality.mjs');
+cold.reads=cold.writes=0;
+const scan=patrol(cold,30000);
+assert.equal(scan.start,1);assert.equal(scan.mismatch,0);
+assert.deepEqual(patrol(cold,30000),scan);
+if(cold.rows.size>512){
+ const next=patrol(cold,30001);
+ assert.equal(next.start,513);assert.equal(next.mismatch,0);
+ const endDay=30000+Math.ceil(cold.rows.size/512);
+ for(let d=30002;d<endDay;d++)assert.equal(patrol(cold,d).start,(d-30000)*512+1);
+ cold.db('UPDATE audio SET features=zeroblob(length(features)) WHERE page=0');
+ const loop=patrol(cold,endDay);
+ assert.equal(loop.start,1);assert.equal(loop.mismatch,512);
+}
+console.log('PASS: rolling audio audit',cold.rows.size,scan.checked);

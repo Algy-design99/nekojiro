@@ -25,16 +25,21 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/music-identities.mjs
-      - run: node scripts/music-grow.mjs
+      - run: node scripts/music-links.mjs
+      - id: growth
+        run: node scripts/music-grow.mjs
       - run: node scripts/music-aliases.mjs
-      - run: node scripts/music-index.mjs
+      - if: steps.growth.outputs.paused != 'true'
+        run: node scripts/music-index.mjs
         continue-on-error: true
-      - run: node scripts/music-reserve.mjs
+      - if: steps.growth.outputs.paused != 'true'
+        run: node scripts/music-reserve.mjs
       - run: node scripts/music-quality.mjs --clean
       - run: node scripts/music-test.mjs && node worker/music/test.mjs
       - name: Save verified additions
         run: |
-          if git diff --quiet -- music/tracks.json music/aliases.mjs worker/music/reserve.json worker/music/identities.json worker/music/branches.json worker/music/names.json; then exit 0; fi
+          git add worker/music/links.json
+          if git diff HEAD --quiet -- music/tracks.json music/aliases.mjs worker/music/reserve.json worker/music/identities.json worker/music/branches.json worker/music/names.json worker/music/links.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- music/tracks.json music/aliases.mjs worker/music/reserve.json worker/music/identities.json worker/music/branches.json worker/music/names.json

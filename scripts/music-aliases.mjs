@@ -11,12 +11,13 @@ for(let i=0;i<Math.min(12,jobs.length);i++){
  if(!entries.some(([,r])=>r.id===j.id))entries.push(['',j]);
 }
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
-for(const known of [true,false]){
+for(const site of ['ids','jawiki','enwiki']){
+ const known=site==='ids';
  const chosen=entries.filter(([qid])=>!!qid===known);
  if(!chosen.length)continue;
  try{
  const url=new URL('https://www.wikidata.org/w/api.php');
- const target=known?{ids:chosen.map(([id])=>id).join('|')}:{sites:'jawiki',titles:chosen.map(([,a])=>a.name).join('|')};
+ const target=known?{ids:chosen.map(([id])=>id).join('|')}:{sites:site,titles:chosen.map(([,a])=>a.name.replace(/\|/g,'')).join('|')};
  url.search=new URLSearchParams({action:'wbgetentities',...target,props:'claims|labels|aliases',languages:'ja|en',format:'json'});
  const res=await fetch(url,{headers:{'User-Agent':'TSUKASAMusic/1.0 (https://algy-design99.github.io/nekojiro/music/)'},signal:AbortSignal.timeout(12000)});
  if(!res.ok)break;
@@ -24,13 +25,15 @@ for(const known of [true,false]){
  const ids=e.claims?.P1902?.filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak.datavalue?.value);
  if(ids?.length!==1)continue;
  const match=chosen.find(([,a])=>a.id===ids[0])?.[1];if(!match)continue;
- const names=[e.labels?.ja?.value,e.labels?.en?.value,...(e.aliases?.ja||[]).map(x=>x.value)];
- cache[ids[0]]={name:match.name,aliases:names.filter(n=>n&&n.length<=48&&norm(n)!==norm(match.name)&&(/^[ァ-ヺー・]{3,}$/.test(n)||/^[a-zA-Z .-]{6,}$/.test(n))).slice(0,6)};
+ // Former official names need an end date on the same verified entity.
+ const former=(e.claims?.P1448||[]).filter(c=>c.rank!=='deprecated'&&c.qualifiers?.P582?.some(q=>q.snaktype==='value')).map(c=>c.mainsnak.datavalue?.value).filter(v=>['ja','en'].includes(v?.language)).map(v=>v.text);
+ const names=[...former,e.labels?.ja?.value,e.labels?.en?.value,...(e.aliases?.ja||[]).map(x=>x.value),...(e.aliases?.en||[]).map(x=>x.value)];
+ cache[ids[0]]={name:match.name,aliases:[...new Set(names.filter(n=>n&&n.length<=48&&norm(n)!==norm(match.name)&&(/^[ァ-ヺー・]{3,}$/.test(n)||/^[a-zA-Z .-]{6,}$/.test(n))))].slice(0,10)};
  }
  await wait(1500);
  }catch(e){console.warn('retained previous aliases',e.message);break}
 }
-const records=Object.values(cache),out=new Map(),blocked=new Set(records.map(a=>norm(a.name)));
+const records=Object.values(cache),out=new Map(),blocked=new Set([...records,...jobs,...read('music/tracks.json').map(t=>({name:t.artist}))].map(a=>norm(a.name)));
 for(const a of records)for(const alias of a.aliases){
  const k=norm(alias);
  if(out.has(k)&&out.get(k)!==a.name)blocked.add(k);

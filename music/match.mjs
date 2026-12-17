@@ -3,7 +3,8 @@ export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'')
 const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
 export function artistTerm(q){
  const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
- return nick.get(key)||q;
+ const bare=key.replace(/(?:ノ曲|ノ歌|ノ楽曲|ノ代表曲|ヲ聴キタイ|ノ曲ヲ聴キタイ)$/u,'');
+ return nick.get(key)||nick.get(bare)||q;
 }
 export const derivative=t=>/が語る[「『]|talks about|audio commentary|カラオケ|原曲歌手|原唱[:：]|オルゴール|karaoke|cover(?:ed)? by|originally (?:by|performed)|tribute to|backing track|\(cover\)|（カバー）/i.test(t.title+' '+t.artist);
 const rules=[
