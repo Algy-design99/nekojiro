@@ -1,3 +1,70 @@
+// Daily counters only. No URL, visitor identifier, query or message text.
+var nekoBoardActivity=(()=>{
+ const skip=()=>{};
+ try{
+  const q=new URLSearchParams(location.search),key='nekojiro-measurement-muted';
+  const ref=document.referrer?new URL(document.referrer):null;
+  if(q.getAll('neko_measure').includes('off')||q.get('neko_owner')==='1'||ref?.searchParams.get('neko_measure')==='off'||/^(?:admin\d*\.blog\.fc2\.com|blog\.fc2\.com|livedoor\.blogcms\.jp|nekojiro-board-posts\.conf-uyy\.workers\.dev)$/.test(ref?.hostname)){
+   sessionStorage.setItem(key,'1');
+   if(q.get('neko_owner')==='1')localStorage.setItem(key,'1');
+   return skip;
+  }
+  const muted=()=>sessionStorage.getItem(key)==='1'||localStorage.getItem(key)==='1'||navigator.webdriver||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||/bot|spider|crawler|headless/i.test(navigator.userAgent);
+  if(muted()||!window.IntersectionObserver||!document.getElementById('bbs-header'))return skip;
+  const id=location.pathname.match(/blog-entry-(\d+)\.html$/)?.[1]||q.get('thread');
+  let queue=[],timer;
+  function flush(){
+   clearTimeout(timer);
+   const rows=queue;queue=[];
+   if(!rows.length||muted())return;
+   fetch('https://nekojiro-board-find.conf-uyy.workers.dev/activity',{method:'POST',body:JSON.stringify(rows),credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(skip);
+  }
+  function count(k,a='',b=''){
+   if(document.hidden||muted())return;
+   queue.push([k,a,b]);
+   if(queue.length===1)timer=setTimeout(flush,1500);
+   if(queue.length>=16)flush();
+  }
+  window.addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+  function watch(node,kind,a,b=''){
+   let seen=false,clicked=false;
+   const show=()=>{if(!seen&&!document.hidden){seen=true;count(kind,a,b);observer.disconnect();document.removeEventListener('visibilitychange',resume)}};
+   const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting&&x.intersectionRatio>=.5))show()},{threshold:.5});
+   const resume=()=>{if(!document.hidden&&!seen){observer.disconnect();observer.observe(node)}};
+   observer.observe(node);
+   document.addEventListener('visibilitychange',resume);
+   const click=e=>{if(clicked||!e.isTrusted||e.button>1)return;show();clicked=true;count(kind==='headline'?'newsClick':kind+'Click',a,b);flush()};
+   node.addEventListener('click',click);node.addEventListener('auxclick',click);
+  }
+  function dwell(node,a,news){
+   let opened=false,elapsed=0,start=0,timeout;
+   const finish=()=>{if(!document.hidden){count(news?'newsEngaged':'engaged',a);stop()}};
+   function stop(){clearTimeout(timeout);io.disconnect();document.removeEventListener('visibilitychange',change)}
+   function pause(){clearTimeout(timeout);if(start)elapsed+=performance.now()-start;start=0}
+   function change(){pause();io.disconnect();if(!document.hidden)io.observe(node)}
+   const io=new IntersectionObserver(entries=>{
+    pause();
+    if(!document.hidden&&entries.at(-1).isIntersecting){
+     if(!opened){opened=true;count(news?'newsOpen':'open',a)}
+     start=performance.now();timeout=setTimeout(finish,Math.max(0,15000-elapsed));
+    }
+   });
+   document.addEventListener('visibilitychange',change);io.observe(node);
+  }
+  const body=document.getElementById('neko-original-posts');
+  if(id&&body){
+   const init=()=>{if(!body.textContent.trim())return;mo.disconnect();dwell(body,id,false)};
+   const mo=new MutationObserver(init);mo.observe(body,{childList:true,subtree:true});init();
+  }
+  return (k,a,node,b)=>{try{
+   if(k==='headline'||k==='actor'||k==='related')watch(node,k,a,b);
+   else if(k==='topic')dwell(node,a,true);
+   else if(k==='source'||k==='result')node.addEventListener('click',e=>{if(e.isTrusted){count(k,a);flush()}});
+   else count(k,a);
+  }catch{}};
+ }catch{return skip}
+})();
 (function () {
   'use strict';
   const medium = /\.fc2\.(?:net|com)$/.test(location.hostname) ? 'fc2-board' : 'github-board';
@@ -78,6 +145,7 @@
       if(t.no)url.hash=(fc?'neko-res-':'res')+t.no;
       const a=el('a');a.href=url.href;
       a.append(el('small',label),document.createTextNode(t.title));where.append(a);
+      nekoBoardActivity(t.no?'actor':'related',id,a,String(t.id));
     }
     const shown=new Set();
     if(topics.length){
@@ -160,6 +228,7 @@
    const r=await fetch('https://nekojiro-board-find.conf-uyy.workers.dev/ask'+(off?'?neko_measure=off':''),{method:'POST',body:JSON.stringify({q,category}),signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});
    if(!r.ok)throw Error();
    const {mode,items}=await r.json();if(current!==ctl)return;
+   nekoBoardActivity(items.length?'found':'empty');
    status.textContent=(mode==='semantic'?'意味が近いスレッド':mode==='limited'?'AI検索を休止中。全文一致':'スレッド検索')+' ／ '+items.length+'件'+(items.length===16?'（上位のみ）':'');
    if(!items.length)status.append('　別の言葉でもお試しください。');
    for(const t of items){
@@ -169,10 +238,12 @@
     if(t.kind!=='意味が近い')url.hash=(fc?'neko-res-':'res')+t.no;
     link.href=url.href;
     link.append(node('small',t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
+    nekoBoardActivity('result',String(t.id),link);
    }
   }catch{
    if(current!==ctl)return;
    status.textContent='全文検索に接続できません。';
+   if(!panel.hidden)nekoBoardActivity('failed');
    const link=node('a','通常の検索で探す');
    const u=new URL('./',location.href);u.searchParams.set('q',q);
    if(category)u.searchParams.set('board',category);if(off)u.searchParams.set('neko_measure','off');
@@ -231,6 +302,7 @@
    list.forEach((t,i)=>{
     const row=el('div');row.append(link(title(t),local(t.id)),el('small','　'+t.source+'／'+date(t.created)));
     (i<3?box:more).append(row);
+    nekoBoardActivity('headline',t.id,row.firstChild);
    });
    if(list.length>3)box.append(more);box.hidden=false;return;
   }
@@ -245,6 +317,7 @@
   const path='/'+id+'/comments';
   box.append(comments);
   const data=await api(path);
+  nekoBoardActivity('topic',id,box);nekoBoardActivity('source',id,source);
   data.comments.forEach(add);
   name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;
   body.placeholder='この話題にひとこと';body.setAttribute('aria-label','返信');body.required=true;body.maxLength=3000;
@@ -256,6 +329,7 @@
    try{
     const result=await api(path,{name:name.value,body:body.value});
     add(result.comment);body.value='';status.textContent='書き込みました。';
+    nekoBoardActivity('reply',id);
    }catch(err){status.textContent=/[ぁ-ん]/.test(err.message)?err.message:'送信を確認できません。再送前に別画面で投稿をご確認ください。'}
    finally{send.disabled=body.readOnly=false}
   };
