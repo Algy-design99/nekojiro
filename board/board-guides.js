@@ -318,30 +318,64 @@ var nekoBoardActivity=(()=>{
   if(!r.ok)throw Error(json.error||'取得できませんでした。');
   return json;
  };
- const title=t=>'【'+t.subject+'】'+t.question;
+ const title=t=>t.threadTitle||t.headline||t.subject;
  try{
   if(!id){
    const list=await api();if(!list.length)return;
-   box.append(el('strong','ニュースからひとこと'),el('small','　自動スレ立て'));
+   box.append(el('strong','ニュース速報'),el('small','　見出しと創作レス'));
    const more=el('details');more.append(el('summary','過去の話題を開く'));
    list.forEach((t,i)=>{
-    const row=el('div');row.append(link(title(t),local(t.id)),el('small','　'+t.source+'／'+date(t.created)));
+    const row=el('div');row.append(link(title(t)+(t.count?' ('+t.count+')':''),local(t.id)),el('small','　'+t.source+'／'+date(t.created)));
     (i<3?box:more).append(row);
     nekoBoardActivity('headline',t.id,row.firstChild);
    });
    if(list.length>3)box.append(more);box.hidden=false;return;
   }
+  document.head.append(el('style',`
+  #neko-topics.news-page{max-width:1000px;margin:0 auto;padding:0 12px;border:0;background:transparent}
+  #neko-topics.news-page ~ :not(script):not(style):not(footer):not(#bbs-footer){display:none!important}
+  #neko-topics.news-page nav{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  #neko-topics #neko-news-thread{white-space:normal;background:transparent;border:0;padding:0;margin:0;text-align:left}
+  #neko-news-thread h1.neko-entry-title{color:#c00;background:none;font:bold 20px/1.45 Meiryo,sans-serif;padding:0;margin:12px 0 18px;border:none}
+  #neko-news-thread .res{display:block;padding:0;border:none;margin:0 0 16px;scroll-margin-top:12px}
+  #neko-news-thread .res:target{background:#fff6cc}
+  #neko-news-thread .meta{color:#222;font:14px/1.5 Meiryo,sans-serif;margin:0;padding:0}
+  #neko-news-thread .meta span{color:green;font-weight:bold}
+  #neko-news-thread .body{white-space:pre-wrap;font:16px/1.5 "MS PGothic",Meiryo,sans-serif;margin:3px 0 0 2em;padding:0;overflow-wrap:anywhere}
+  @media(max-width:600px){#neko-news-thread .body{margin-left:1em}#neko-news-thread h1.neko-entry-title{font-size:18px}}
+  `));
+  box.classList.add('news-page');search.style.display='none';
   box.append(el('span','話題を読み込み中…'));
   const t=await api('/'+id);
-  const source=link('出典を読む（'+t.source+'）',t.url);
+  const source=link(t.url,t.url);
   source.target='_blank';source.rel='noopener noreferrer';
   document.title=title(t)+' - 猫じろう掲示板';
-  box.replaceChildren(link('← 掲示板に戻る',local()),el('small','　ニュースからの自動スレ立て ／ '+date(t.created)),el('h2',title(t)),source,el('small','　配信 '+date(t.published_at)+'（日本時間）'));
+  const replies=t.residents||[],nav=el('nav'),thread=el('article'),list=el('div');
+  nav.className='thread-toolbar';
+  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス':'')));
+  thread.className='thread';thread.id='neko-news-thread';
+  const heading=el('h1',title(t));heading.className='neko-entry-title';
+  list.className='thread-body board-thread-content neko-res-list';
+  thread.append(heading,list);
+  box.replaceChildren(nav,thread);
+  const post=(n,who,text)=>{
+   const row=el('div'),meta=el('div'),name=el('span',n===1?'電脳記者 ★':'名無しさん'),body=el('div');
+   row.className='res board-editorial-reply';row.id='res'+n;
+   name.className='neko-editorial-name';meta.className='meta neko-editorial-meta';
+   meta.append(n+'：',name,' '+(n===1?date(t.created)+' ':'')+'ID:'+who);
+   body.className='body';
+   for(const part of text.split(/(>>\d+)/g))body.append(/^>>\d+$/.test(part)?link(part,'#res'+part.slice(2)):part);
+   if(n===1)body.append(el('br'),source);
+   row.append(meta,body);list.append(row);
+  };
+  post(1,'???',t.headline||title(t));
+  replies.forEach(([who,text],i)=>post(i+2,who,text));
+  if(/^#res\d+$/.test(location.hash))list.querySelector(location.hash)?.scrollIntoView();
   const comments=el('div'),form=el('form'),name=el('input'),body=el('textarea'),send=el('button','書き込む'),status=el('span');
   const add=c=>{const row=el('article');row.append(el('strong',c.name),el('small','　'+date(c.createdAt)),el('div',c.body));comments.append(row)};
   const path='/'+id+'/comments';
-  box.append(comments);
-  const data=await api(path);
+  box.append(el('h2','読者の書き込み'),comments);
+  const data=await api(path).catch(()=>{comments.append(el('p','書き込みを取得できませんでした。'));return {comments:[]}});
   nekoBoardActivity('topic',id,box);nekoBoardActivity('source',id,source);
   data.comments.forEach(add);
   name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;

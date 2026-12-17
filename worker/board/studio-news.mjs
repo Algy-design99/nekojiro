@@ -1,4 +1,4 @@
-import {edition} from './residents.mjs';
+import {edition,compose} from './residents.mjs';
 import {SaxesParser} from 'saxes';
 import {grow} from './topics.mjs';
 
@@ -158,6 +158,7 @@ export class StudioNews {
       if(path==='/topics/'){
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
+          'X-Resident-Test':await this.storage.get('residents-check-v1')||'waiting',
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
           'X-Topic-Next':String(state?.next||0)
         }});
@@ -184,6 +185,18 @@ export class StudioNews {
         max_age_hours:36, count:items.length, items,
       });
     });
+    // Validate a new generator once, without publishing or consuming a topic slot.
+    const probe='residents-check-v1';
+    if(this.ai&&!await this.storage.get(probe)){
+      await this.storage.put(probe,'pending');
+      try{
+        const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
+        const rows=await compose(this.ai,headline,'PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。');
+        await this.storage.put(probe,'validated-'+rows.length);
+      }catch(e){
+        await this.storage.put(probe,['length','sequence','content','anchor','dialogue','empty'].includes(e.message)?e.message:'inference-error');
+      }
+    }
     try{await grow(this.storage,items,Date.now(),fetch,this.ai)}catch(e){console.error('topic update failed',e.name)}
     return new Response(null,{status:204});
   }
