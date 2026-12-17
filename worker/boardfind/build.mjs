@@ -7,6 +7,7 @@ import {withModel} from './embed.mjs';
 import {pack} from '../search/rank.mjs';
 import {prepare,find} from './find.mjs';
 import {build} from './relations.mjs';
+import {deck} from './rediscover.mjs';
 const path=process.argv[2]||'cache',read=f=>fs.readFileSync(f,'utf8');
 const raw=read(path+'/docs.json'),docs=JSON.parse(raw),index=prepare(docs);
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -16,7 +17,7 @@ const input=docs.map(d=>{
  return [d.title,d.tags.join(' '),...samples.map(r=>r[2].slice(0,68))].join(' ').slice(0,420);
 });
 const stats=JSON.parse(read(path+'/structure.json'));
-const links={};
+const links={slots:deck(docs)};
 for(const site of ['gh','fc']){
  links[site]=build(docs,site);
  const groups=Object.values(links[site].graph);
@@ -63,6 +64,7 @@ function add(f,bytes,type='application/javascript+module'){
 add('app.mjs',read('app.mjs').replace('__VERSION__',version));
 add('find.mjs',read('find.mjs'));
 add('activity.mjs',read('activity.mjs'));
+add('rediscover.mjs',read('rediscover.mjs'));
 add('auth.mjs',read('../search/adaptive.mjs').replace('reading-report:', 'board-report:'));
 add('links.mjs','export default JSON.parse('+JSON.stringify(JSON.stringify(links))+');');
 add('lookup.mjs',read('lookup.mjs'));

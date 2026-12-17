@@ -6,7 +6,7 @@ export function validate(rows,graph,news){
   if(!Array.isArray(r)||r.length!==3||r.some(x=>typeof x!=='string'||x.length>18))return false;
   const [kind,a,b]=r;
   if(['found','empty','failed'].includes(kind))return !a&&!b;
-  if(['open','engaged','result'].includes(kind))return known(a)&&!b;
+  if(['open','engaged','result','archive','archiveClick'].includes(kind))return known(a)&&!b;
   if(['headline','newsClick','newsOpen','newsEngaged','source','reply'].includes(kind))return news.has(a)&&!b;
   const g=graph.graph[a];
   if(!known(a)||!known(b)||!g)return false;

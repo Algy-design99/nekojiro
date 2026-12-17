@@ -6,11 +6,19 @@ import links from './links.mjs';
 import {lookup} from './lookup.mjs';
 import {authorized} from './auth.mjs';
 import {activity,validate,topics} from './activity.mjs';
+import {daily,jstDay} from './rediscover.mjs';
 const origins=new Map([['https://jig0u.fc2.net','fc'],['https://algy-design99.github.io','gh']]);
 const matrix=new Int8Array(binary);
 export default {async fetch(req,env){
  const origin=req.headers.get('origin'),site=origins.get(origin);
  const url=new URL(req.url);
+ if(site&&url.pathname==='/rediscover'&&req.method==='GET'){
+  const now=Date.now(),day=jstDay(now);
+  const ttl=Math.min(900,Math.floor(((day+1)*86400000-32400000-now)/1000));
+  return Response.json(daily(links.slots,day,site,links[site].titles),{headers:{
+   'Access-Control-Allow-Origin':origin,Vary:'Origin','Cache-Control':'public,max-age='+ttl
+  }});
+ }
  if(url.pathname==='/activity-report'&&req.method==='GET'){
   if(!await authorized(req))return new Response(null,{status:403});
   return env.FIND.get(env.FIND.idFromName('board-v1')).fetch('https://internal/report');
