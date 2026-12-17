@@ -95,7 +95,7 @@ async function readSource([source, url, language], now, get) {
 
 const newestFirst = (a,b) => b.published_at.localeCompare(a.published_at);
 
-export async function collectStudioNews(now, get = fetch) {
+export async function collectStudioNews(now, get = fetch, pool) {
   const results = await Promise.allSettled(SOURCES.map(entry => readSource(entry,now,get)));
   const items = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
   if (!items.length) throw Error('No recent RSS articles found');
@@ -112,6 +112,7 @@ export async function collectStudioNews(now, get = fetch) {
     titles.add(title);
     return true;
   }).sort(newestFirst);
+  if(pool)pool.push(...unique.filter(item=>!item.language));
   return selectCandidates(unique.filter(item=>!item.language), CANDIDATE_LIMIT)
     .concat(selectCandidates(unique.filter(item=>item.language==='en'), ENGLISH_LIMIT)).sort(newestFirst);
 }
@@ -177,6 +178,7 @@ export class StudioNews {
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
           'X-Resident-Test':await this.storage.get('residents-check-v2')||'waiting',
+          'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
           'X-Topic-Next':String(state?.next||0)
         }});
@@ -194,7 +196,8 @@ export class StudioNews {
     const previous = await this.storage.get(STORAGE_KEY);
     if (Date.parse(previous?.scheduled_at) >= scheduled) return new Response(null,{status:204});
 
-    const items = await collectStudioNews(now);
+    const pool=[];
+    const items = await collectStudioNews(now,fetch,pool);
     await this.storage.transaction(async storage => {
       const latest = await storage.get(STORAGE_KEY);
       if (Date.parse(latest?.scheduled_at) >= scheduled) return;
@@ -203,7 +206,7 @@ export class StudioNews {
         max_age_hours:36, count:items.length, items,
       });
     });
-    try{await grow(this.storage,items,Date.now(),fetch,this.ai)}catch(e){console.error('topic update failed',e.name)}
+    try{await grow(this.storage,pool,Date.now(),fetch,this.ai)}catch(e){console.error('topic update failed',e.name)}
     return new Response(null,{status:204});
   }
 }

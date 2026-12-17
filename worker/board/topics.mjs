@@ -1,4 +1,4 @@
-import {compose,edition} from './residents.mjs';
+import {compose,edition,reserve} from './residents.mjs';
 const hosts=new Map(Object.entries({
  'GAME Watch':'game.watch.impress.co.jp','PC Watch':'pc.watch.impress.co.jp',
  '4Gamer':'www.4gamer.net','ITmedia NEWS':'www.itmedia.co.jp','GIGAZINE':'gigazine.net',
@@ -8,10 +8,10 @@ const rules=[
  [/体験版/],
  [/開発環境|開発ツール/],
  [/アーリーアクセス|アップデート/],
- [/発売決定|発売日|リリース日/],
+ [/発売|リリース|配信開始|配信決定|上映開始|公開日|新作|新モデル|正式発表|新機能|大型更新|サービス開始|移植|リメイク|映像公開|制作決定/],
  [/4WD|ミニバン|新型車/],
  [/ノートPC|ビジネスノート|ノートパソコン/],
- [/外付けSSD/],
+ [/外付けSSD|モニター|キーボード|ゲーミング|グラフィックスカード|マザーボード|ディスプレイ|プロセッサ/],
  [/ドッ[クキ]|ドッキングステーション/],
  [/イヤホン|ヘッドホン/]
 ];
@@ -29,10 +29,11 @@ export function candidates(items,recent,now){
   const subject=title.match(/「([^「」<>\n]{3,38})」/)?.[1]||title.match(/外付けSSD|ビジネスノート|ノートPC|イヤホン|ヘッドホン|Thunderbolt [45]/)?.[0];
   if(!subject||key(subject).length<3||/[！？?。]|^新型$/.test(subject))continue;
   const kind=rule[0].source;
-  if(recent.some(t=>t.url===link.href||key(t.subject)===key(subject)||((t.kind===kind||(!t.kind&&rule[0].test(edition(t).headline)))&&now-t.created<48*hour)))continue;
+  if(recent.some(t=>t.url===link.href||key(t.subject)===key(subject)))continue;
   out.push({subject,headline:title,kind,source,url:link.href,published_at});
  }
- return out.sort((a,b)=>Number(a.source===recent[0]?.source)-Number(b.source===recent[0]?.source));
+ const penalty=x=>recent.slice(0,4).reduce((n,t,i)=>n+(4-i)*((x.source===t.source?1:0)+(x.kind===t.kind?1:0)),0);
+ return out.sort((a,b)=>penalty(a)-penalty(b));
 }
 export async function checkSource(item,get=fetch,report=()=>{}){
  try{
@@ -60,36 +61,47 @@ export async function checkSource(item,get=fetch,report=()=>{}){
 }
 export async function grow(storage,items,now,get=fetch,ai){
  const state=await storage.get('topics-state')||{recent:[],next:0};
- if(now<state.next&&(state.recent.length||!state.checks?.includes('network')))return;
+ const day=Math.floor(now/86400000);
+ const latest=state.recent[0]?.created||0;
+ if(now<latest+hour||state.version===2&&now<state.next)return;
  const checks=[];
- const seen=new Set();
- let selected;
- for(const item of candidates(items,state.recent,now)){
-  if(seen.has(item.source))continue;
-  seen.add(item.source);
+ let selected,attempted;
+ const skip=new Set(state.skipped||[]);
+ const pool=candidates(items,state.recent,now);
+ const ordered=pool.filter(x=>!skip.has(x.url)).concat(pool.filter(x=>skip.has(x.url)));
+ const skipped=[];
+ for(const item of ordered.slice(0,4)){
+  skipped.push(item.url);
   const excerpt=await checkSource(item,get,result=>checks.push(result));
   if(excerpt&&ai){
+   const hold=reserve(item.headline,excerpt);
    const allowed=await storage.transaction(async tx=>{
-    const day=Math.floor(now/86400000),last=await tx.get('editor-budget');
-    const used=last?.day===day?last.used:0;
-    if(used>=4)return false;
-    await tx.put('editor-budget',{day,used:used+1});return true;
+    const last=await tx.get('editor-budget');
+    const b=last?.day===day?last:{day,used:0};
+    if(b.used>=30||(b.published||0)>=24||(b.spent||0)+hold>7000)return false;
+    await tx.put('editor-budget',{...b,used:b.used+1,spent:(b.spent||0)+hold});return true;
    });
    if(!allowed){checks.push('daily-stop');break}
-   try{selected={...item,residents:await compose(ai,item.headline,excerpt)}}
+   attempted={hold};
+   try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}))}}
    catch(e){checks.push(['length','sequence','content','anchor','dialogue','empty'].includes(e.message)?e.message:'generation-failed')}
    break;
   }
-  if(seen.size>=3)break;
+
  }
  await storage.transaction(async tx=>{
   if(((await tx.get('topics-state'))?.next||0)!==state.next)return;
+  if(attempted){
+   const b=await tx.get('editor-budget');
+   if(b?.day===day)await tx.put('editor-budget',{...b,spent:b.spent-attempted.hold+(attempted.cost||attempted.hold),last:attempted,published:(b.published||0)+Number(!!selected)});
+  }
   let recent=state.recent;
   if(selected){
    const t={...selected,id:String(now),created:now};
    await tx.put('topic:'+t.id,t);
    recent=[t,...recent].slice(0,30).map(x=>edition(x,true));
   }
-  await tx.put('topics-state',{recent,checked:now,checks,next:now+(selected?12*hour:hour)});
+  const next=checks.includes('daily-stop')?(day+1)*86400000:now+(selected?hour:hour/4);
+  await tx.put('topics-state',{version:2,recent,checked:now,checks,next,skipped:[...skip,...skipped].slice(-12)});
  });
 }

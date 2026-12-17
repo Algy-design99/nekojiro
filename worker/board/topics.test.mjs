@@ -45,7 +45,7 @@ assert.throws(()=>decode(response.replace('>>2','>>55'),''),/anchor/);
 assert.equal((await(await api('topics/'+id)).json()).residents.length,18);
 db.clear();
 for(let i=0;i<5;i++)await grow(storage,[item],t+2*h+i*h,ok,{run:async()=>({response:'wrong'})});
-assert.equal(db.get('editor-budget').used,4);
+assert.equal(db.get('editor-budget').used,5);
 assert.equal(db.get('topics-state').recent.length,0);
 
 const {checkSource}=await import('./topics.mjs');
@@ -56,3 +56,23 @@ assert.equal(await checkSource(sample,mock(promo)),false);
 const snippet=await checkSource(sample,mock(promo+'↓本文↓'+'サンプルゲームの体験版は本日配信が開始されたようです。'.repeat(6)+'↑本文↑'+promo));
 assert(snippet&&!snippet.includes('広告'));
 console.log('PASS: article scope, resident count, broken anchors, generation budget');
+
+db.clear();
+const start=Date.UTC(2026,11,18);
+db.set('topics-state',{next:start+11*h,recent:[{created:start-h,subject:'旧作',url:'old'}]});
+const measured={run:async()=>({response,usage:{prompt_tokens:1100,completion_tokens:760}})};
+for(let i=0;i<24;i++){
+ const entry={...item,url:item.url+'?n='+i,title:'「ゲーム作品'+i+'」体験版',published_at:new Date(start+i*h).toISOString()};
+ entry.url=item.url+'/'+i;
+ const get=mock('<article><p>'+('ゲーム作品'+i+'の体験版では第一章まで遊ぶことができます。').repeat(6)+'</p></article>');
+ const page=async()=>new Response((await (await get()).text()).replace('サンプルゲーム','ゲーム作品'+i),{headers:{'Content-Type':'text/html'}});
+ await grow(storage,[entry],start+i*h,page,measured);
+ assert.equal(db.get('editor-budget').published,i+1);
+ await grow(storage,[entry],start+i*h+h/2,page,measured);
+ assert.equal(db.get('editor-budget').used,i+1);
+}
+assert.equal(db.get('editor-budget').spent,24*185);
+db.set('editor-budget',{day:Math.floor(start/86400000)+1,used:21,spent:6900});
+await grow(storage,[{...item,published_at:new Date(start+24*h).toISOString()}],start+24*h,ok,measured);
+assert(db.get('topics-state').checks.includes('daily-stop'));
+console.log('PASS 24 hourly runs, old schedule migration, metering, budget cutoff');
