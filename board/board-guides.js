@@ -520,7 +520,19 @@ var nekoBoardActivity=(()=>{
  const editions=[["winter","冬の巻頭｜北海道の除雪","除雪車はどうやって道路の雪を遠くへ飛ばす？","北海道の朝を支えるのは、NICHIJOのロータリ除雪車です。","雪を集める装置と、飛ばす装置の役割を追います。","まだ凍っていない道路に、なぜ塩をまく？","archives/managed-ld-16182816-r2.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/8/3899e039.png","archives/managed-ld-16226556.html"],["spring","春の巻頭｜新学期の教室","チョークにホタテの貝殻を使うのはなぜ？","新学期の黒板に、白い文字が並びます。","日本理化学工業が貝殻をチョークの材料にする工程をたどります。","同じHBなのに、なぜマークシート用の鉛筆がある？","archives/managed-ld-16183189.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/d/7d8891f2.png","archives/managed-ld-16226724.html"],["summer","夏の巻頭｜札幌のカーリング場","真夏の札幌で、どうやってカーリングの氷を保つ？","外は半袖で歩く季節でも、リンクには氷が広がります。","氷の下で働く前川製作所の製氷設備を見てみましょう。","飲み物に浮かぶ透明な氷は、どうやってつくる？","archives/managed-ld-16183117.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/b/fb1c513b.png","archives/managed-ld-16239010.html"],["autumn","秋の巻頭｜読書を支える紙づくり","紙になる前は99％が水？ 繊維が一枚の紙になるまで","読書の秋に、ページをめくる手を少し止めてみませんか。","水を抜きながら繊維をシート状にする、日本フイルコンの製紙用ワイヤーを紹介します。","印刷したばかりの紙は、なぜ温かい？","archives/managed-ld-16184574.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/2/720f9190.png","archives/managed-ld-16236270.html"]];
  const board=id=>fc?'/blog-category-'+id+'.html':home+'?board='+id;
  const archive=home+'?archive=1';
- const style=make('style','',`body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;color:#282321;min-width:0!important}
+ const style=make('style','',`.paper .nj-bar,.paper #bbs>#neko-info{display:none!important}
+#press #lead .feature{display:flex;flex-direction:column;justify-content:center;align-items:stretch;background:#211b17}
+#press #lead .feature img{object-fit:contain;position:static;width:100%;height:auto;aspect-ratio:1.65;min-height:0;flex:1}
+#press #lead .feature b{font:bold 14px/1.55 Meiryo,sans-serif;background:#39291e;padding:5px 9px;text-shadow:none}
+#press #lead .feature small{display:inline;margin-right:6px}
+#press #lead #neko-info .neko-info-tabs{grid-row:2;align-self:start}
+#press #lead #neko-info #neko-info-links{grid-row:3;margin:0;align-self:stretch}
+#press #lead .feature,#press #lead .reads{grid-row:2/4}
+#press #lead{grid-template-rows:auto auto 1fr}
+#press #lead #neko-info-links:empty:before{content:"見出しを取得しています…";display:block;padding:10px}
+@media(min-width:761px) and (max-width:1170px){#press #lead .reads{grid-row:4}}
+@media(max-width:760px){#press #lead .feature{display:grid;grid-template-columns:40% 1fr;min-height:0}#press #lead .feature b{font-size:13px}#press #lead .feature small{display:table}}
+body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;color:#282321;min-width:0!important}
 .paper #bbs-header,.paper #neko-a8,.paper>.neko-site-nav,.paper .neko-reference-banner,.paper .neko-a8,.paper .neko-site-switcher{display:none!important}
 .paper #bbs{margin:0!important;padding:0!important;width:100%!important;min-width:0!important;max-width:none!important;background:transparent!important;box-sizing:border-box!important;float:none!important;border:0!important}
 #gazette,#press{max-width:1680px;margin:auto;text-align:left;color:#28201c;font:15px/1.55 Meiryo,'Yu Gothic',sans-serif}
@@ -622,6 +634,17 @@ var nekoBoardActivity=(()=>{
  const reads=make('div','folio reads');
  reads.append(make('h3','','特集・読み物'),link(next,research+second),link('猫じろう調査室で記事を探す ›',research),link('過去ログ倉庫を開く ›',archive));
  lead.append(info,feature,reads);
+ // The public headlines feed sometimes arrives late. Fill the gap with actual threads only.
+ const links=$('neko-info-links'),moving=$('neko-info-moving');
+ function standby(){
+  if(!links||links.children.length||!info.querySelector('[data-neko-view="news"].is-active'))return;
+  const anchors=Array.from(topics.querySelectorAll('.news-item>a:first-child')).slice(0,5);
+  if(!anchors.length)return;
+  for(const a of anchors)links.append(link('› '+a.querySelector('span').textContent,a.href));
+  if(!moving.textContent.trim())moving.textContent=anchors[0].querySelector('span').textContent;
+ }
+ setTimeout(standby,2000);
+ new MutationObserver(standby).observe(topics,{childList:true});
  const table=make('section');table.id='editions';
  const headline=make('h2','','新着スレッド');headline.append(link('過去ログ ›',archive));
  const line=(items,cls='')=>{const r=make('div','line '+cls);for(const x of items)r.append(typeof x==='string'?make('span','',x):x);return r};
