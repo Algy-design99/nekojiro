@@ -79,3 +79,9 @@ console.log('PASS 24 hourly runs, old schedule migration, metering, budget cutof
 
 assert.equal(decode('番号|話者|発言\n'+response.replaceAll('|',' : '),'').length,18);
 assert.throws(()=>decode(response.replace('5|A3','7|A3'),''),/sequence/);
+
+const art=edition({id:'1797534778575',url:'https://game.watch.impress.co.jp/docs/news/2164358.html'}).residents;
+assert.equal(art.length,21);
+for(const [i,[,body]] of art.entries())for(const m of body.matchAll(/>>(\d+)/g))assert(+m[1]<i+2);
+assert.throws(()=>decode(response.replaceAll('感想','そうだよ、感想'),''),/dialogue/);
+assert.throws(()=>decode(response.replace('感想2','ファンなら是非'),''),/dialogue/);
