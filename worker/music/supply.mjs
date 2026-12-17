@@ -1,3 +1,5 @@
+import {resume,schedule} from './discovery.mjs';
+import {excluded,consistent} from './identity.mjs';
 import reserve from './reserve.mjs';
 import {norm,search,derivative} from './match.mjs';
 import {validate} from './validate.mjs';
@@ -8,7 +10,7 @@ export function retryAt(header,strikes,now=Date.now()){
  return Math.max(requested,now+90000*2**Math.min(5,strikes));
 }
 export function install(t){
- if(!t||!this.room()||!this.rows.add(t))return false;
+ if(!t||excluded.has(t.sp)||!this.room()||!this.rows.add(t))return false;
  const ik=identity(t);
  for(const [id,old] of this.pending)if(ik===identity(old)){
  this.db('DELETE FROM pending WHERE id=?',id);this.pending.delete(id);
@@ -29,7 +31,7 @@ export async function recover(batch,attempt=0){
  try{
  const features=await this.remote('audio-features?ids='+batch.map(h=>h.id).join(','));
  let added=0;
- for(const h of batch)if(this.install(validate(h,features.find(a=>a.id===h.id))))added++;
+ for(const h of batch)if(consistent(h)&&this.install(validate(h,features.find(a=>a.id===h.id))))added++;
  return added;
  }catch(e){
  // Keep only provider records, never user queries. Retry in the same Durable Object.
@@ -37,11 +39,11 @@ export async function recover(batch,attempt=0){
  const queue=JSON.parse(this.get('audioQueue')||'[]');
  const ids=new Set(queue.flatMap(x=>x.batch.map(h=>h.id)));
  const clean=batch.filter(h=>!ids.has(h.id)&&h.trackTitle?.length<=200&&h.artists?.length<=12&&h.artists.every(a=>a.name?.length<=200)&&!derivative({title:h.trackTitle,artist:h.artists.map(a=>a.name).join(', ')}))
- .map(({id,href,trackTitle,popularity,artists})=>({id,href,trackTitle,popularity,artists:artists.map(a=>({name:a.name}))}));
+ .map(({id,href,trackTitle,popularity,artists})=>({id,href,trackTitle,popularity,artists:artists.map(a=>({name:a.name,...(a.href?{href:a.href}:{})}))}));
  if(clean.length&&queue.length<12){
  queue.push({batch:clean,attempt:attempt+1});
  this.set('audioQueue',JSON.stringify(queue));
- await this.storage.setAlarm(Math.max(Date.now()+120000,this.blocked||0));
+ await schedule(this,Math.max(Date.now()+120000,this.blocked||0));
  }
  }
  throw e;
@@ -54,10 +56,10 @@ export async function alarm(){
  this.blocked=Number(this.get('blocked')||0);
  if(this.blocked>Date.now())return later(120000);
  const queue=JSON.parse(this.get('audioQueue')||'[]');
- if(!queue.length)return;
+ if(!queue.length){await resume(this);this.saveMeter();return}
  const job=queue.shift();
  this.set('audioQueue',JSON.stringify(queue));
  try{await this.recover(job.batch,job.attempt)}catch{}
- if(JSON.parse(this.get('audioQueue')||'[]').length)await later(120000);
+ if(JSON.parse(this.get('audioQueue')||'[]').length||this.volatile.size||JSON.parse(this.get('artistJobs')||'[]').length)await later(120000);
  this.saveMeter();
 }

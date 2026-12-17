@@ -1,3 +1,4 @@
+import {excluded} from './identity.mjs';
 import {norm,derivative} from './match.mjs';
 export const variant=t=>/(?:\blive (?:at|from|version|in|on)|[（(－-]\s*live\b|ライブ版|ライヴ版|\btour 20\d\d)/i.test(t.title);
 export function issues(t){
@@ -25,10 +26,12 @@ export function audit(rows){
 }
 export function report(){
  const size=this.rows.size;
- if(!this.snapshot||this.snapshot.size!==size){
+ if(!this.snapshot||this.snapshot.size!==size&&Date.now()-this.snapshotAt>60000){
+ this.snapshotAt=Date.now();
  const sample=this.db('SELECT data FROM tracks LIMIT 512').map(r=>JSON.parse(r.data));
- this.snapshot={size,audit:audit(sample)};
+ const active=this.db('SELECT data FROM directory JOIN tracks USING(sp) LIMIT 512').map(r=>JSON.parse(r.data)).filter(t=>!excluded.has(t.sp));
+ this.snapshot={size,audit:audit(sample),active:audit(active)};
  }
- return Response.json({...this.snapshot,waiting:this.pending.size,featuresQueued:JSON.parse(this.get('audioQueue')||'[]').length,
+ return Response.json({...this.snapshot,size,artistJobs:JSON.parse(this.get("artistJobs")||"[]").length,waiting:this.pending.size,featuresQueued:JSON.parse(this.get('audioQueue')||'[]').length,
  daily:JSON.parse(this.get('operations')||'{}')},{headers:{'Cache-Control':'no-store'}});
 }

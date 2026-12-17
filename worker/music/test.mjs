@@ -104,3 +104,29 @@ try{
  }
 }finally{globalThis.fetch=savedFetch}
 console.log('PASS: cooldown, retry after restart, reserve and deduplication');
+const {defer,diversify}=await import('./dist/discovery.mjs');
+const {authentic}=await import('./dist/identity.mjs');
+assert(!authentic({name:'Ado',href:'https://open.spotify.com/artist/1M4405pUqYMhrrF7FexQYq'}));
+const jobs=new MusicLibrary(ctx,env);
+jobs.set('blocked',0);
+jobs.set('used',1);
+const special='unknown fixture title';
+const hit2={...hit,trackTitle:special,href:'https://open.spotify.com/track/'+'m'.repeat(22)};
+jobs.remote=async path=>path.startsWith('audio')?[{...audio,href:hit2.href}]:[hit2];
+assert(await defer(jobs,special));
+assert(!JSON.stringify(db.prepare('select * from state').all()).includes(special));
+await jobs.alarm();
+assert(jobs.rows.get('m'.repeat(22)));
+assert(await defer(jobs,'ILLIT'));
+assert(!jobs.get('artistJobs').includes('ILLIT'));
+const renewed=new MusicLibrary(ctx,env);
+const group={name:'ILLIT',id:hit.id,href:'https://open.spotify.com/artist/36cgvBn0aadzOijnjjwqMN'};
+const song={...hit,artists:[group],href:'https://open.spotify.com/track/'+'p'.repeat(22)};
+renewed.remote=async p=>p.startsWith('artist?')?[group]:p.startsWith('audio')?[{...audio,href:song.href}]:[song];
+await renewed.alarm();
+assert(renewed.rows.get('p'.repeat(22)));
+const candidates=base.slice(0,12),firstList=diversify(candidates).slice(0,5);
+const secondList=diversify(candidates,null,new Set(firstList.map(t=>t.sp))).slice(0,5);
+assert.equal(firstList[0],secondList[0]);
+assert(secondList.some(t=>!firstList.includes(t)));
+console.log('PASS: missing query retry, no raw DB text, artist ID restart and variety');

@@ -1,3 +1,4 @@
+import {consistent,excluded} from '../worker/music/identity.mjs';
 import {derivative,norm} from '../music/match.mjs';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -37,7 +38,7 @@ async function flush(){
  const a=audio.find(x=>x.id===hit.id);
  const sp=hit.href.split('/').pop();
  const identity=norm(song.name)+'/'+norm(song.artistName);
- if(!a||seen.has(sp)||names.has(identity)||derivative({title:song.name,artist:song.artistName}))continue;
+ if(!a||!consistent(hit)||excluded.has(sp)||seen.has(sp)||names.has(identity)||derivative({title:song.name,artist:song.artistName}))continue;
  const f=['energy','valence','danceability','acousticness','instrumentalness'].map(k=>a[k]);
  if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!(a.tempo>30&&a.tempo<300))continue;
  rows.set(song.id,{id:song.id,title:song.name,artist:song.artistName,sp,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(x*100))});seen.add(sp);names.add(identity);

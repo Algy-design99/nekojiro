@@ -1,3 +1,6 @@
+import {defer,choose,diversify} from './discovery.mjs';
+import {reference,authentic,excluded} from './identity.mjs';
+import {variant} from './quality.mjs';
 import {report} from './quality.mjs';
 import {Library} from './library.mjs';
 import {pack,rank} from './rank.mjs';
@@ -40,10 +43,11 @@ export default {async fetch(req,env){
  try{
  const text=await req.text();if(text.length>650)return respond({},400);
  const x=JSON.parse(text);
+ if(new URL(req.url).searchParams.get('neko_measure')==='off')x.measure=false;
  if(path==='/search'&&!(idOK(x.seed)||typeof x.q==='string'&&x.q.trim()&&x.q.length<=140&&!/[\x00-\x1f]/.test(x.q)))return respond({},400);
  if(path==='/event'&&(!uuid(x.ticket)||!(x.event==='view'||idOK(x.event))))return respond({},400);
  const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
- const response=await stub.fetch('https://music.local'+path,{method:'POST',body:text});
+ const response=await stub.fetch('https://music.local'+path,{method:'POST',body:JSON.stringify(x)});
  return new Response(response.body,{status:response.status,headers:{...headers,'Content-Type':'application/json'}});
  }catch{return respond({},503)}
 }};
@@ -62,7 +66,7 @@ export class MusicLibrary{
  if(meter.day===this.budgetDay){this.reads+=meter.r;this.writes+=meter.w}
  this.rows=new Library(this,base);
  this.db('CREATE INDEX IF NOT EXISTS counts_lookup ON counts(scene,sp,day)');
- this.nextApple=Number(this.get("appleBlock")||0);this.recent=new Map();this.tickets=new Map();this.blocked=0;this.aiPause=0;
+ this.nextApple=Number(this.get("appleBlock")||0);this.volatile=new Map();this.recent=new Map();this.tickets=new Map();this.blocked=0;this.aiPause=0;
  }
  db(...a){
  const cur=this.sql.exec(...a),rows=cur.toArray();
@@ -153,18 +157,22 @@ export class MusicLibrary{
  }
  return n;
  }
- async expand(q,similar,artist){
+ async expand(q,similar,artist,verified){
  let incoming=[];
- if(similar){
+ if(verified){incoming=(await this.remote('artist/'+verified.id+'/track?size=10')).filter(h=>h.artists?.some(x=>x.id===verified.id))}
+ else if(similar){
  const {sp,bpm,f}=similar;
  incoming=await this.remote('track/recommendation?size=10&seeds='+sp+'&tempo='+bpm+'&energy='+f[0]/100+'&valence='+f[1]/100);
  }else{
  const term=encodeURIComponent(artistTerm(q));
- const hits=await this.remote('track/search?searchText='+term);
+ const hits=artist||reference(artistTerm(q))?[]:await this.remote('track/search?searchText='+term);
  incoming=hits.filter(h=>titleOK(h.trackTitle)&&norm(h.trackTitle).includes(norm(q)));
  incoming=incoming.filter(h=>!derivative({title:h.trackTitle,artist:h.artists?.map(x=>x.name).join(' ')}));
  if(artist||artistTerm(q)!==q||(!incoming.some(h=>norm(h.trackTitle)===norm(q))&&artist!==false)){
- const a=(await this.remote('artist/search?searchText='+term)).find(a=>uuid(a.id)&&norm(a.name)===norm(artistTerm(q)));
+ const rid=reference(artistTerm(q));
+ const artists=await this.remote(rid?'artist?ids='+rid:'artist/search?searchText='+term);
+ const matches=artists.filter(a=>uuid(a.id)&&authentic(a)&&norm(a.name)===norm(artistTerm(q)));
+ const a=matches.length===1?matches[0]:null;
  if(a)incoming=(await this.remote('artist/'+a.id+'/track?size=10')).filter(h=>h.artists?.some(x=>x.id===a.id));
  }
  }
@@ -176,7 +184,7 @@ export class MusicLibrary{
  this.db('UPDATE tracks SET data=? WHERE sp=?',JSON.stringify(old),old.sp);
  }
  }
- const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.getIndexed(h.href.split('/').pop())).slice(0,8);
+ const fresh=choose(incoming.filter(h=>titleOK(h.trackTitle))).filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.getIndexed(h.href.split('/').pop())).slice(0,8);
  if(!fresh.length)return 0;
  return this.recover(fresh);
  }
@@ -242,6 +250,7 @@ export class MusicLibrary{
  const mode=before.type;
  const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
  if(allowed){
+ for(const [k,expiry] of this.recent)if(expiry<Date.now())this.recent.delete(k);
  const cacheKey=seed?.sp||norm(query);
  if(this.recent.get(cacheKey)>Date.now())external='cached';
  else if((added=supply.call(this,query,seed,mode)))external='reserve';
@@ -266,8 +275,10 @@ export class MusicLibrary{
  const name=mode==='name'||couldBeTitle;
  if(!(Date.now()<this.nextApple))try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
+ const deferred=allowed&&!added&&!pending&&!seed&&!prose&&mode==='name'&&!before.items.length&&external!=='ok'&&external!=='cached'?await defer(this,q):false;
  const result=added||pending?find(query,seed):before;
- if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));
+ result.items=result.items.filter(t=>!excluded.has(t.sp));
+ if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(variant(a))-Number(variant(b))||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));
  if(result.type==='name'){
  const seen=new Set();
  result.items=result.items.filter(t=>{const id=norm(t.title)+'/'+norm(t.artist);if(seen.has(id))return false;seen.add(id);return true});
@@ -278,8 +289,9 @@ export class MusicLibrary{
  result.items=result.items.map((t,i)=>[t,i+.15*(ranks.get(t.sp)??30)]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
  }
  const group=seed?'seed:'+seed.sp:result.type==='mood'?result.labels.join('|'):'';
- const items=result.items.slice(0,5);
+ const recent=new Set(x.measure===true&&Array.isArray(x.recent)?x.recent.slice(0,5).filter(idOK):[]);
+ const items=(group?diversify(result.items,seed,recent):result.items).slice(0,5);
  const ticket=group?this.personalize(group,items,x.measure===true):null;
- return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,pending,fallback,waiting:this.pending.size,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
+ return respond({deferred,type:result.type,labels:result.labels,items,ticket,semantic,added,pending,fallback,waiting:this.pending.size,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
  }
 }

@@ -14,6 +14,7 @@ function measure(){
  catch{return false}
 }
 const events=(ticket,event)=>ticket&&measure()?fetch(api+'event',{method:'POST',body:JSON.stringify({ticket,event}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{}):null;
+let recent=[];
 let revision=0,controller,observer;
 async function draw(seed){
  controller?.abort();observer?.disconnect();
@@ -34,16 +35,17 @@ async function draw(seed){
  const signal=controller.signal;
  let online;
  try{
- const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(13500)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,measure:measure()})});
+ const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(13500)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,recent:measure()?recent:[],measure:measure()})});
  if(response.ok)online=await response.json();
  }catch{}
  if(rev!==revision||signal.aborted)return;
  const r=online?.items?.length?online:offline;
  if(online&&offline.type==='name'&&offline.items.length&&online.type==='mood')Object.assign(r,{type:'name',items:offline.items,ticket:null});
+ if(r.type==='similar'||r.type==='mood')recent=r.items.slice(0,5).map(t=>t.sp).filter(Boolean);
  const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?(online.external==='reserve'?'事前取得した候補から':'新たに')+online.added+'曲を追加':online.external==='cached'?'照合済みの曲を表示':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):'通信できないため、この端末で探しました。';
  el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
- msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':'一致する候補がありません。別の言葉でも試せます。';
+ msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
  let seen;
  const view=()=>{if(r.ticket&&!seen)seen=events(r.ticket,'view')};

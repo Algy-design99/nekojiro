@@ -1,3 +1,4 @@
+import {reference,authentic,consistent,excluded} from '../worker/music/identity.mjs';
 // Build a bounded, verified supply for search during upstream outages.
 // Only public chart artists and operator-specified artists, never visitor text.
 import {readFile,writeFile} from 'node:fs/promises';
@@ -29,14 +30,16 @@ async function api(path){
 }
 for(const name of artists){
  try{
- const artist=(await api('artist/search?searchText='+encodeURIComponent(name))).find(a=>norm(a.name)===norm(name));
+ const id=reference(name);
+ const candidates=(await api(id?'artist?ids='+id:'artist/search?searchText='+encodeURIComponent(name))).filter(a=>authentic(a)&&norm(a.name)===norm(name));
+ const artist=candidates.length===1?candidates[0]:null;
  if(!artist)continue;
  const hits=(await api('artist/'+artist.id+'/track?size=25')).filter(h=>h.artists?.some(x=>x.id===artist.id)&&!known.has(h.href?.split('/').pop())).sort((a,b)=>b.popularity-a.popularity).slice(0,10);
  if(!hits.length)continue;
  const audio=await api('audio-features?ids='+hits.map(h=>h.id).join(','));
  for(const h of hits){
  const t=validate(h,audio.find(a=>a.id===h.id));
- if(!t||derivative(t))continue;
+ if(!t||!consistent(h)||excluded.has(t.sp)||derivative(t))continue;
  pool.set(t.sp,t);known.add(t.sp);
  }
  console.log(name,pool.size);
