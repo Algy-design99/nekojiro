@@ -1,0 +1,45 @@
+import data from './docs.mjs';
+import binary from './matrix.bin';
+import {prepare,find,cosine} from './find.mjs';
+import {pack} from './rank.mjs';
+const origins=new Map([['https://jig0u.fc2.net','fc'],['https://algy-design99.github.io','gh']]);
+const matrix=new Int8Array(binary);
+export default {async fetch(req,env){
+ const origin=req.headers.get('origin'),site=origins.get(origin);
+ if(!site||new URL(req.url).pathname!=='/ask')return new Response(null,{status:403});
+ const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store',Vary:'Origin'};
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(req.method!=='POST'||Number(req.headers.get('content-length')||0)>2048)return new Response(null,{status:400,headers});
+ try{
+  const body=await req.json();
+  if(typeof body.q!=='string'||!body.q.trim()||body.q.length>100||/[\x00-\x1f]/.test(body.q))return new Response(null,{status:400,headers});
+  const stub=env.FIND.get(env.FIND.idFromName('board-v1'));
+  const response=await stub.fetch('https://internal/',{method:'POST',body:JSON.stringify({site,q:body.q.trim(),category:site==='gh'&&Number.isInteger(body.category)?body.category:0})});
+  return new Response(response.body,{status:response.status,headers:{...headers,'Content-Type':'application/json'}});
+ }catch{return new Response(null,{status:503,headers})}
+}};
+export class BoardIndex{
+ constructor(ctx,env){
+  this.ai=env.AI;this.docs=prepare(data);
+  this.sql=ctx.storage.sql;
+  this.sql.exec('CREATE TABLE IF NOT EXISTS allowance(id INTEGER PRIMARY KEY,day INTEGER,used INTEGER)');
+  this.pause=0;
+ }
+ async fetch(req){
+  const {site,q,category}=await req.json();
+  const exact=find(this.docs,site,q,category);
+  const send=(items,mode)=>Response.json({items,mode,version:'__VERSION__'});
+  if(exact.length||q.length<3)return send(exact,'text');
+  if(Date.now()<this.pause)return send(exact,'limited');
+  const day=Math.floor(Date.now()/86400000);
+  const row=this.sql.exec('SELECT day,used FROM allowance WHERE id=1').toArray()[0];
+  const used=row?.day===day?row.used:0;
+  if(used>=500)return send(exact,'limited');
+  this.sql.exec('INSERT OR REPLACE INTO allowance VALUES(1,?,?)',day,used+1);
+  try{
+   const v=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
+   const scores=cosine(matrix,pack(v.data[0]));
+   return send(find(this.docs,site,q,category,scores),'semantic');
+  }catch{this.pause=Date.now()+90000;return send(exact,'limited')}
+ }
+}
