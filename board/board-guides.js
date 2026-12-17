@@ -71,3 +71,70 @@
     observer.observe(body, {childList:true});
   }
 }());
+
+// Shared by the GitHub Pages and FC2 templates.
+(() => {
+ const header=document.getElementById('bbs-header');
+ if(!header||document.getElementById('neko-find'))return;
+ const fc=location.hostname==='jig0u.fc2.net';
+ const query=new URLSearchParams(location.search);
+ const off=query.get('neko_measure')==='off';
+ const node=(type,txt)=>{const e=document.createElement(type);if(txt)e.textContent=txt;return e};
+ const style=node('style',`
+ #neko-find{max-width:840px;margin:8px auto;padding:0 10px;font:14px/1.6 Meiryo,sans-serif;color:#222;text-align:left;box-sizing:border-box}
+ #neko-find form{display:flex;gap:5px;margin:0}
+ #neko-find input{min-width:0;flex:1;font-size:16px;background:#fff;color:#222;border:1px solid #888;padding:6px}
+ #neko-find button{white-space:nowrap;cursor:pointer;border:1px solid #999;background:#eee;color:#222;font-size:14px;padding:4px 10px}
+ #neko-find section{background:#f7f7f4;border:1px solid #bbb;margin:4px 0;padding:8px;overflow-wrap:anywhere}
+ #neko-find a{display:block;padding:8px 0;border-top:1px dotted #aaa;color:#00339a;text-decoration:underline}
+ #neko-find small{display:block;color:#444;font-size:13px;text-decoration:none}
+ #neko-find section button{float:right}
+ `);
+ document.head.append(style);
+ const box=node('div'),form=node('form'),input=node('input'),submit=node('button','検索'),panel=node('section');
+ box.id='neko-find';form.setAttribute('role','search');input.type='search';input.maxLength=100;input.required=true;
+ input.placeholder='スレタイ・レス・覚えている話から探す';input.setAttribute('aria-label',input.placeholder);
+ panel.hidden=true;panel.setAttribute('aria-live','polite');form.append(input,submit);box.append(form,panel);header.after(box);
+ let current;
+ async function run(q,category=0){
+  q=q.trim();if(!q)return;
+  current?.abort();const ctl=current=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),11000);
+  input.value=q;panel.hidden=false;
+  const close=node('button','閉じる'),status=node('div','スレッドを検索中…');
+  close.onclick=()=>{ctl.abort();panel.hidden=true;input.focus()};
+  panel.replaceChildren(close,status);
+  try{
+   const r=await fetch('https://nekojiro-board-find.conf-uyy.workers.dev/ask'+(off?'?neko_measure=off':''),{method:'POST',body:JSON.stringify({q,category}),signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});
+   if(!r.ok)throw Error();
+   const {mode,items}=await r.json();if(current!==ctl)return;
+   status.textContent=(mode==='semantic'?'意味が近いスレッド':mode==='limited'?'AI検索を休止中。全文一致':'スレッド検索')+' ／ '+items.length+'件'+(items.length===16?'（上位のみ）':'');
+   if(!items.length)status.append('　別の言葉でもお試しください。');
+   for(const t of items){
+    const link=node('a',t.title);
+    const url=new URL(fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
+    if(off)url.searchParams.set('neko_measure','off');
+    if(t.kind!=='意味が近い')url.hash='res'+t.no;
+    link.href=url.href;
+    link.append(node('small',t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
+   }
+  }catch{
+   if(current!==ctl)return;
+   status.textContent='全文検索に接続できません。';
+   const link=node('a','通常の検索で探す');
+   const u=new URL('./',location.href);u.searchParams.set('q',q);
+   if(category)u.searchParams.set('board',category);if(off)u.searchParams.set('neko_measure','off');
+   link.href=u.href;panel.append(link);
+  }finally{clearTimeout(timer)}
+ }
+ form.onsubmit=e=>{e.preventDefault();run(input.value)};
+ const old=document.getElementById('board-search');
+ if(old){
+  document.getElementById('board-query').placeholder='この一覧の本文・レスも検索';
+  old.addEventListener('submit',e=>{
+   const text=document.getElementById('board-query').value.trim();
+   if(!text||text.length>100)return;
+   e.preventDefault();e.stopImmediatePropagation();run(text,Number(query.get('board'))||0);box.scrollIntoView();
+  },true);
+ }
+})();
