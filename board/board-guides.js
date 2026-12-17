@@ -375,7 +375,7 @@ var nekoBoardActivity=(()=>{
   document.title=title(t)+' - 猫じろう掲示板';
   const replies=t.residents||[],nav=el('nav'),thread=el('article'),list=el('div');
   nav.className='thread-toolbar';
-  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス（日時も演出）':'')));
+  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス（日時も演出）。以降は読者の投稿です。':'')));
   thread.className='thread';thread.id='neko-news-thread';
   const heading=el('h1',title(t));heading.className='neko-entry-title';
   list.className='thread-body board-thread-content neko-res-list';
@@ -386,14 +386,15 @@ var nekoBoardActivity=(()=>{
    return iso.slice(0,10).replaceAll('-','/')+'('+'日月火水木金土'[d.getUTCDay()]+') '+iso.slice(11,19);
   };
   let time=Number(t.created);
-  const post=(n,who,text)=>{
-   if(n>1)time+=1000*(11+(n*37)%83);
-   const row=el('div'),meta=el('div'),name=el('span',n===1?'電脳記者 ★':'名無しさん'),body=el('div');
+  const post=(n,who,text,reader)=>{
+   if(n>1&&!reader)time+=1000*(11+(n*37)%83);
+   const row=el('div'),meta=el('div'),name=el('span',reader?reader.name:n===1?'電脳記者 ★':'名無しさん'),body=el('div');
    row.className='res board-editorial-reply';row.id='res'+n;
    name.className='neko-editorial-name';meta.className='meta neko-editorial-meta';
-   meta.append(n+': ',name,' '+stamp(time)+' ID:'+who);
+   if(reader){row.className='res news-reader';row.setAttribute('aria-label','読者のレス '+n)}
+   meta.append(n+': ',name,' '+stamp(reader?Date.parse(reader.createdAt):time)+' ID:'+who);
    body.className='body';
-   const message=japanese(text);
+   const message=reader?text:japanese(text);
    const leading=n>1&&message.match(/^((?:>>\d+[ \t　]*)+)(?:\r?\n)?/);
    if(leading){
     for(const ref of leading[1].match(/>>\d+/g)){
@@ -409,14 +410,22 @@ var nekoBoardActivity=(()=>{
   post(1,'???',t.headline||title(t));
   replies.forEach(([who,text],i)=>post(i+2,who,text));
   document.dispatchEvent(new Event('neko-news-rendered'));
+  const form=el('form'),name=el('input'),body=el('textarea'),send=el('button','書き込む'),status=el('span');
+  const path='/'+id+'/comments',baseNumber=replies.length+1;
+  const add=(c,i)=>{
+   const n=baseNumber+(c.readerIndex||i+1);
+   if(!list.querySelector('#res'+n))post(n,c.readerId||c.id.slice(0,8),c.body,c);
+   return n;
+  };
+  const refresh=async()=>{
+   const data=await api(path);
+   list.querySelectorAll('.news-reader').forEach(row=>row.remove());
+   data.comments.forEach(add);
+  };
+  try{await refresh()}catch{status.textContent='読者のレスを取得できませんでした。'}
   if(/^#res\d+$/.test(location.hash))list.querySelector(location.hash)?.scrollIntoView();
-  const comments=el('div'),form=el('form'),name=el('input'),body=el('textarea'),send=el('button','書き込む'),status=el('span');
-  const add=c=>{const row=el('article');row.append(el('strong',c.name),el('small','　'+date(c.createdAt)),el('div',c.body));comments.append(row)};
-  const path='/'+id+'/comments';
-  box.append(el('h2','読者の書き込み'),comments);
-  const data=await api(path).catch(()=>{comments.append(el('p','書き込みを取得できませんでした。'));return {comments:[]}});
   nekoBoardActivity('topic',id,box);nekoBoardActivity('source',id,source);
-  data.comments.forEach(add);
+  box.append(el('h2','■ レスを書き込む'));
   name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;
   body.placeholder='この話題にひとこと';body.setAttribute('aria-label','返信');body.required=true;body.maxLength=3000;
   status.setAttribute('role','status');
@@ -426,7 +435,12 @@ var nekoBoardActivity=(()=>{
    send.disabled=body.readOnly=true;status.textContent='送信中…';
    try{
     const result=await api(path,{name:name.value,body:body.value});
-    add(result.comment);body.value='';status.textContent='書き込みました。';
+    const c=result.comment;
+    body.value='';
+    try{await refresh()}catch{}
+    const n=add(c,list.querySelectorAll('.news-reader').length);
+    status.textContent=n+'番に書き込みました。';
+    list.querySelector('#res'+n)?.scrollIntoView({block:'center'});
     nekoBoardActivity('reply',id);
    }catch(err){status.textContent=/[ぁ-ん]/.test(err.message)?err.message:'送信を確認できません。再送前に別画面で投稿をご確認ください。'}
    finally{send.disabled=body.readOnly=false}
