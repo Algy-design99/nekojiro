@@ -506,3 +506,158 @@ var nekoBoardActivity=(()=>{
   if(id){box.replaceChildren(el('p','この話題を読み込めませんでした。'),link('掲示板に戻る',local()))}
  }
 })();
+
+// The same shell is served on both board editions. Keep the original thread and forms mounted.
+;(()=>{
+ const $=id=>document.getElementById(id),bbs=$('bbs'),find=$('neko-find');
+ if(!bbs||!find||$('gazette'))return;
+ const fc=location.hostname==='jig0u.fc2.net',base='https://algy-design99.github.io/nekojiro/',home=fc?'/':'/nekojiro/board/';
+ const params=new URLSearchParams(location.search),off=params.get('neko_measure')==='off';
+ const front=[home,home+'index.html'].includes(location.pathname)&&!['archive','board','thread','neko_topic','page','cat','tag','mode','search','q'].some(k=>params.has(k));
+ const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+ const link=(title,href)=>{const a=make('a','',title),url=new URL(href,location.href);if(off)url.searchParams.set('neko_measure','off');a.href=url;return a};
+ const season=Math.floor(((new Date(Date.now()+32400000).getUTCMonth()+1)%12)/3);
+ const editions=[["winter","冬の巻頭｜北海道の除雪","除雪車はどうやって道路の雪を遠くへ飛ばす？","北海道の朝を支えるのは、NICHIJOのロータリ除雪車です。","雪を集める装置と、飛ばす装置の役割を追います。","まだ凍っていない道路に、なぜ塩をまく？","archives/managed-ld-16182816-r2.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/8/3899e039.png","archives/managed-ld-16226556.html"],["spring","春の巻頭｜新学期の教室","チョークにホタテの貝殻を使うのはなぜ？","新学期の黒板に、白い文字が並びます。","日本理化学工業が貝殻をチョークの材料にする工程をたどります。","同じHBなのに、なぜマークシート用の鉛筆がある？","archives/managed-ld-16183189.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/d/7d8891f2.png","archives/managed-ld-16226724.html"],["summer","夏の巻頭｜札幌のカーリング場","真夏の札幌で、どうやってカーリングの氷を保つ？","外は半袖で歩く季節でも、リンクには氷が広がります。","氷の下で働く前川製作所の製氷設備を見てみましょう。","飲み物に浮かぶ透明な氷は、どうやってつくる？","archives/managed-ld-16183117.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/b/fb1c513b.png","archives/managed-ld-16239010.html"],["autumn","秋の巻頭｜読書を支える紙づくり","紙になる前は99％が水？ 繊維が一枚の紙になるまで","読書の秋に、ページをめくる手を少し止めてみませんか。","水を抜きながら繊維をシート状にする、日本フイルコンの製紙用ワイヤーを紹介します。","印刷したばかりの紙は、なぜ温かい？","archives/managed-ld-16184574.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/2/720f9190.png","archives/managed-ld-16236270.html"]];
+ const board=id=>fc?'/blog-category-'+id+'.html':home+'?board='+id;
+ const archive=home+'?archive=1';
+ const style=make('style','',`body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;color:#282321;min-width:0!important}
+.paper #bbs-header,.paper #neko-a8,.paper>.neko-site-nav,.paper .neko-reference-banner,.paper .neko-a8,.paper .neko-site-switcher{display:none!important}
+.paper #bbs{margin:0!important;padding:0!important;width:100%!important;min-width:0!important;max-width:none!important;background:transparent!important;box-sizing:border-box!important;float:none!important;border:0!important}
+#gazette,#press{max-width:1680px;margin:auto;text-align:left;color:#28201c;font:15px/1.55 Meiryo,'Yu Gothic',sans-serif}
+#gazette *,#press .folio *,#lead *,#editions *{box-sizing:border-box}
+#gazette a,.folio a,#lead a,#editions a{color:#123b88;text-decoration:none}
+#gazette a:hover,.folio a:hover,#lead a:hover,#editions a:hover{text-decoration:underline}
+#gazette .mast{display:flex;align-items:center;justify-content:space-between;background:var(--pic) center/100% 100% no-repeat;height:clamp(112px,9.55vw,158px);padding:0 1.4% 0 15%}
+#gazette .logo{display:block;color:#2c1e14;letter-spacing:.015em;font:900 clamp(32px,4.05vw,68px)/1.2 'Yu Mincho','Hiragino Mincho ProN',serif;text-shadow:0 0 9px #fff,1px 1px 2px #fff}
+#gazette .logo small{display:block;font:bold clamp(12px,1vw,17px)/2 Meiryo,sans-serif;letter-spacing:.025em}
+#gazette .tools{width:24%;min-width:265px;background:#fffaf1ed;padding:8px;border-radius:5px;text-align:right;font-size:13px}
+#gazette #neko-find{margin:4px 0 0;padding:0;position:relative;z-index:60}
+#gazette #neko-find input{font-size:15px;padding:6px}
+#gazette #neko-find button{background:#503522;color:white;border:1px solid #483326;border-radius:3px}
+#gazette #neko-find section{position:absolute;right:0;width:min(660px,94vw);max-height:65vh;overflow:auto;background:#fffdfa;box-shadow:0 6px 15px #39240f38}
+#gazette nav{display:flex;justify-content:space-evenly;background:linear-gradient(white,#e8e0d5);border-block:1px solid #b0a393;padding:4px 0}
+#gazette nav a{flex:1;color:#251c17;font-weight:bold;font-size:clamp(14px,1.14vw,19px);text-align:center;padding:4px;border-right:1px solid #c6baa9;white-space:nowrap}
+#gazette nav a:first-child,.folio h2{background:linear-gradient(#734f35,#412919);color:white;border-radius:4px}
+#press{display:grid;grid-template-columns:15% minmax(0,1fr) 15%;gap:12px;padding:12px 10px;align-items:start;box-sizing:border-box}
+#press .folio,#lead .feature,#editions,#press #neko-info{border:1px solid #bcafa3;border-radius:6px;background:#fffdf9;padding:5px;min-width:0;overflow:hidden;box-shadow:0 1px 3px #39270e10}
+.folio h2,.folio h3,#editions h2,#lead h3{margin:0;padding:5px 9px;font:bold 16px/1.45 Meiryo,sans-serif;text-align:left}
+.folio h3,#editions h2,#lead h3{background:linear-gradient(white,#ede6dc);border-bottom:1px solid #ccc1b5;color:#35271d}
+.folio a{display:block;padding:3px 9px;font-size:clamp(14px,1vw,17px)}
+#press .folio.left a{text-decoration:underline}
+#press .promos a{display:block;position:relative;overflow:hidden;margin:7px 0 0;border-radius:4px;padding:0;isolation:isolate;background:#201b18}
+.promos img{display:block;width:100%;height:auto;aspect-ratio:382/334}
+.promos b{position:absolute;inset:auto 0 0;padding:14% 3% 4%;background:linear-gradient(transparent,#0b0808f5);text-align:center;color:#fff;font:bold italic clamp(15px,1.35vw,23px)/1.25 Georgia,Meiryo,serif;text-shadow:1px 1px 3px #000}
+.promos a:hover img{filter:brightness(1.13)}
+#lead{display:grid;grid-template-columns:36% minmax(0,1fr) 23%;grid-template-rows:auto 1fr;gap:8px;margin-bottom:10px;text-align:left}
+#lead .feature{grid-column:1;grid-row:2;position:relative;background:#3a3026;padding:0;min-height:202px;display:flex;align-items:end}
+#lead .feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lead .feature b{position:relative;color:#fff;width:100%;font:bold clamp(17px,1.4vw,23px)/1.4 'Yu Mincho',serif;text-shadow:0 1px 4px #000;padding:40px 12px 12px;background:linear-gradient(transparent,#130e0af2)}
+#lead .feature small{display:table;background:#914628;font: bold 13px/1.7 Meiryo,sans-serif;padding:0 6px}
+#lead .reads{grid-column:3;grid-row:2}
+#lead .reads a{display:block;padding:9px 5px;border-bottom:1px dotted #c8beb3;font-size:14px;line-height:1.6}
+#press #lead #neko-info{display:contents!important}
+#lead #neko-info .neko-info-top,#lead .neko-info-status,#lead .neko-info-bottom,#lead .news-expand{display:none!important}
+#lead #neko-info .neko-info-screen{grid-column:1/-1;grid-row:1;margin:0;background:#161819;border-radius:4px;min-width:0;overflow:hidden;color:#ffdc56}
+#lead #neko-info .neko-info-tabs{grid-column:2;grid-row:2;align-self:start;display:flex;gap:2px;flex-wrap:wrap;margin:0;padding:0;z-index:1}
+#lead #neko-info .neko-info-tabs button{flex:auto;font-size:12px;padding:5px 3px;border:1px solid #c6bbae;border-radius:3px;color:#392819;background:#f3ede4;min-width:0}
+#lead #neko-info .neko-info-tabs button.is-active{background:#533928;color:white}
+#lead #neko-info #neko-info-links{grid-column:2;grid-row:2;display:block!important;min-width:0;margin:35px 0 0;padding:0 6px;background:#fffdf8;border:1px solid #cbbfb2;border-radius:4px}
+#lead #neko-info #neko-info-links a{display:block!important;padding:5px 1px;margin:0;line-height:1.45;font-size:14px;border-bottom:1px dotted #cdc1b6;color:#192d48;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+#lead #neko-info #neko-info-links a:nth-child(n+7){display:none!important}
+#press #editions{padding:0;text-align:left;color:#29211d;font:15px/1.5 Meiryo,sans-serif}
+#editions h2{display:flex;justify-content:space-between;align-items:center;font-size:19px}
+#editions h2 a,#editions small{font:13px/1.5 Meiryo,sans-serif}
+#editions .line{display:grid;grid-template-columns:3em minmax(0,1fr) 8em 7em;align-items:center;border-top:1px solid #ded6cc;padding:5px 0;text-align:center}
+#editions .line>*{min-width:0;overflow-wrap:anywhere}
+#editions .line>:nth-child(2){text-align:left;font-weight:bold}
+#editions a{text-decoration:underline}
+#editions .legend{font-size:13px;background:#f2ece4}
+#editions .line:nth-child(even){background-color:#faf7f1}
+#editions .line:hover{background:#fff4d9}
+#editions .line small{color:#634d39}
+#editions .bottom{padding:9px;text-align:center;font-size:14px}
+.paper #press .thread-toolbar,.paper #press #board-reading,.paper #press #neko-topics.news-page,.paper #press #neko-thread{background:#fffdf8!important;color:#211c19;border-color:#cabdb0}
+.paper #press #neko-topics.news-page,.paper #press #board-reading,.paper #press #neko-thread{padding:10px!important;box-sizing:border-box;width:100%!important;max-width:none!important}
+#press #neko-topics.news-page #neko-news-thread .board-thread-content,#press .board-thread-content{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+#press #neko-topics.news-page #news-write{margin-top:20px}
+.paper #press #bbs #neko-archive-picks{max-width:none}
+.paper #press .thread-body img{max-width:100%;height:auto}
+@media(max-width:1170px){#press{grid-template-columns:170px minmax(0,1fr) 170px;gap:8px}#lead{grid-template-columns:40% minmax(0,1fr)}#lead .reads{grid-row:3;grid-column:1/-1;display:flex;align-items:center}#lead .reads h3{font-size:13px;white-space:nowrap}#lead .reads a{font-size:13px;padding:4px}#lead #neko-info #neko-info-links{margin-top:55px}}
+@media(max-width:990px){#press{grid-template-columns:minmax(0,1fr) 155px}#press .left{grid-column:1/-1;grid-row:2;columns:3}#gazette .mast{background-size:cover;background-position:left center;padding-left:18%}#editions .line{font-size:14px;grid-template-columns:2em minmax(0,1fr) 6em 6em}}
+@media(max-width:760px){#press{display:flex;flex-direction:column;padding:6px}#press>*{width:100%}#press .left{order:1;columns:2}#press .promos{order:2;display:grid;grid-template-columns:1fr 1fr;gap:5px}#press .promos h2{grid-column:1/-1}#press .promos a{margin:0}#gazette .mast{height:auto;min-height:0;display:block;padding:0;background-size:auto 82px;background-position:left top}#gazette .logo{display:block;font-size:clamp(23px,6.6vw,33px);height:82px;padding:15px 0 0 28%;background:linear-gradient(90deg,transparent 23%,#fff8e98c 36%,#fffbefe0 80%)}#gazette .logo small{font-size:11px}#gazette .tools{width:100%;padding:5px 8px}#gazette .tools time{display:none}#gazette #neko-find{margin:0}#gazette nav{display:grid;grid-template-columns:repeat(4,1fr);padding:0}#gazette nav a{font-size:13px}#lead{display:flex;flex-direction:column;gap:5px}#lead .feature{min-height:145px;order:2}#lead .reads{display:none}#lead #neko-info .neko-info-tabs{width:100%}#lead #neko-info #neko-info-links{margin:0;width:100%}#lead #neko-info #neko-info-links a:nth-child(n+5){display:none!important}#lead #neko-info .neko-info-screen{order:-1;width:100%}#editions .line{grid-template-columns:minmax(0,1fr) auto;padding:6px 9px;text-align:left}#editions .legend,#editions .line>:first-child{display:none}#editions .line>:nth-child(2){grid-column:1/-1}#editions .line>:nth-child(3),#editions small{font-size:12px}#editions h2{font-size:16px}#press .thread-body{margin:0!important;padding:4px!important}}`);document.head.append(style);
+ const mast=make('div','mast'),top=make('div'),nav=make('nav'),tools=make('div','tools');
+ top.id='gazette';mast.style.setProperty('--pic','url("'+base+'board/season-'+season+'.webp")');
+ const logo=link('猫じろう掲示板',home);logo.className='logo';
+ logo.append(make('small','','ニュースと雑談、あの頃の掲示板の空気を。'));
+ const clock=make('time');
+ function date(){clock.textContent='札幌　'+new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})}
+ date();setInterval(date,30000);
+ find.querySelector('input').placeholder='スレタイ・レスから探す';
+ tools.append(clock,find);mast.append(logo,tools);
+ for(const [title,url] of [['トップ',home],['ニュース',home+'#neko-info-moving'],['新着スレ',home+'#editions'],['板一覧',home+'#board-menu'],['過去ログ',archive],['調査室',base+'research/'],['サイト一覧',base+'sites/'],['制作実績',base+'portfolio/']])nav.append(link(title,url));
+ top.append(mast,nav);
+ const press=make('div'),left=make('aside','folio left'),right=make('aside','folio promos');
+ press.id='press';left.id='board-menu';
+ left.append(make('h2','','掲示板一覧'));
+ for(const [group,ids] of [['ニュース・社会',[18,5,2,6]],['趣味・文化',[7,14,159,142,169,4]],['技術・学問',[3,1,27,83]],['生活・その他',[12,15,171,36]]]){
+  left.append(make('h3','',group));
+  for(const id of ids)left.append(link({"1":"科学・技術","2":"経済","3":"IT・ネット","4":"スポーツ","5":"政治","6":"社会","7":"ゲーム","12":"雑談","14":"オカルト","15":"生活","18":"ニュース速報","27":"日本史板","36":"オカルト板","83":"大学生活板","142":"漫画板","159":"音楽一般板","169":"テレビドラマ板","171":"ラジオ番組板"}[id],board(id)));
+ }
+ left.append(link('すべての板を見る ›',fc?archive:home+'?directory=1#restored-directory'));
+ right.append(make('h2','','猫じろうのサイト'));
+ [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label],i)=>{
+  const a=link('',base+path+'/'),img=make('img');img.alt='';img.width=382;img.height=334;img.src=base+'board/house-'+i+'.webp';img.loading='lazy';a.append(img,make('b','',label));right.append(a);
+ });
+ bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
+ const old=$('neko-a8');if(old){old.replaceChildren();old.remove()}
+ if(!front||params.has('directory'))return;
+ const info=$('neko-info'),topics=$('neko-topics');
+ if(!info||!topics)return;
+ const lead=make('div');lead.id='lead';
+ const [key,label,title,,,next,path,pic,second]=editions[season],research=base+'research/';
+ const feature=link('',research+path);feature.className='feature';
+ const img=make('img');img.src=pic;img.alt='';img.referrerPolicy='no-referrer';
+ img.onerror=()=>{img.onerror=null;img.src=base+'board/season-'+season+'.webp'};
+ const caption=make('b');caption.append(make('small','',label),title);feature.append(img,caption);
+ const reads=make('div','folio reads');
+ reads.append(make('h3','','特集・読み物'),link(next,research+second),link('猫じろう調査室で記事を探す ›',research),link('過去ログ倉庫を開く ›',archive));
+ lead.append(info,feature,reads);
+ const table=make('section');table.id='editions';
+ const headline=make('h2','','新着スレッド');headline.append(link('過去ログ ›',archive));
+ const line=(items,cls='')=>{const r=make('div','line '+cls);for(const x of items)r.append(typeof x==='string'?make('span','',x):x);return r};
+ const rows=make('div');
+ table.append(headline,line(['No.','タイトル','板名','掲載日'],'legend'),rows);
+ const bottom=make('div','bottom');bottom.append(link('板から探す',home+'#board-menu'),'　｜　',link('スレッド一覧へ',archive));table.append(bottom);
+ bbs.prepend(lead,table);
+ const original=fc?$('other-page'):$('board-home');
+ function paint(){
+  const records=[];
+  for(const a of topics.querySelectorAll('.news-item>a:first-child')){
+   const t=a.querySelector('span');if(!t)continue;
+   const u=new URL(a.href),id=u.searchParams.get('neko_topic');
+   const target=link(t.textContent,a.href);
+   if(id)nekoBoardActivity('headline',id,target);
+   records.push([target,'ニュース',new Date(Number(id)).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'})]);
+  }
+  const recent=fc?'#other-page .thread-row':'#home-recent-rows .thread-row,#home-more-rows .thread-row';
+  const orig=[...document.querySelectorAll(recent)];
+  if(!fc)orig.sort((a,b)=>Number(b.closest('#home-recent-rows')!==null)-Number(a.closest('#home-recent-rows')!==null));
+  for(const r of orig){
+   const a=r.querySelector('a'),meta=r.querySelector('.thread-date'),cat=meta?.querySelector('a');
+   if(!a||!meta||!(/blog-entry-|[?&]thread=/.test(a.href)))continue;
+   records.push([link(a.textContent,a.href),cat?link(cat.textContent.replace(/[\[\]]/g,''),cat.href):'掲示板',meta.lastChild?.textContent.trim()||'']);
+  }
+  if(!records.length)return;
+  const stack=records.slice(0,10).map(([title,board,date],i)=>line([String(i+1),title,board,make('small','',date)]));
+  rows.replaceChildren(...stack);
+  if(records.length>10){
+   const more=make('button','','続きを表示');more.type='button';more.onclick=()=>{records.slice(10).forEach(([t,b,d],i)=>rows.append(line([String(i+11),t,b,make('small','',d)])));more.remove()};rows.append(more);
+  }
+  if(orig.length&&original)original.style.setProperty('display','none','important');
+  topics.style.setProperty('display','none','important');
+ }
+ const watch=new MutationObserver(paint);
+ for(const node of [topics,$('home-recent-rows'),$('home-more-rows')])if(node)watch.observe(node,{childList:true,subtree:true});
+ paint();
+ if(location.hash==='#editions'||location.hash==='#board-menu')requestAnimationFrame(()=>$(location.hash.slice(1)).scrollIntoView());
+})();

@@ -12,7 +12,7 @@ async function bodies(){
  }
  return getJSON('threads.json');
 }
-async function loadOriginalRails(){try{const response=await fetch('ads.html');if(!response.ok)return;const wrapper=document.createElement('div');wrapper.innerHTML=await response.text();const rails=wrapper.firstElementChild;if(!rails)return;const black=rails.querySelector('[href="#black-site-unavailable"]');if(black){black.href='../kuronuma/';black.removeAttribute('aria-disabled');black.removeAttribute('tabindex');black.setAttribute('aria-label','黒沼幻司公式記録室を開く');const label=black.closest('.neko-a8-slot')?.querySelector('.neko-a8-label');if(label)label.textContent='黒沼幻司 公式サイト';}rails.hidden=true;rails.style.setProperty('display','none','important');document.getElementById('bbs').append(rails);const script=document.createElement('script');script.src='ads.js?v=20261128-site-id';document.body.append(script);}catch{}}
+
 function link(text,url){const a=document.createElement('a');a.textContent=text;a.href=url;return a;}
 function setCanonical(id){
  const url=new URL('./',location.href);
@@ -164,5 +164,5 @@ async function enablePosting(post){
  try{const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.elements.name.value,body:form.elements.body.value,website:form.elements.website.value})});const data=await response.json();if(!response.ok)throw Error(data.error||'投稿できませんでした');window.nekoBoardActivity?.('posted',String(post.id));form.elements.body.value='';$('board-post-status').textContent='投稿しました。';await refresh();}catch(error){$('board-post-status').textContent=error.message;}finally{button.disabled=false;}});
 }
 $('board-search').addEventListener('submit',event=>{event.preventDefault();const next=new URLSearchParams();if(params.has('board'))next.set('board',params.get('board'));const q=$('board-query').value.trim();if(q)next.set('q',q);location.href='./?'+next;});
-getJSON('catalog.json').then(async data=>{catalog=data;await mergeLiveCatalog();if(threadId)await renderThread();else if(params.has('board')||params.has('q')||params.has('archive'))renderList();else renderHome();await loadOriginalRails();}).catch(error=>{const target=threadId?$('board-title'):$('board-rows');target.textContent=error.message;target.classList.add('board-error');});
+getJSON('catalog.json').then(async data=>{catalog=data;await mergeLiveCatalog();if(threadId)await renderThread();else if(params.has('board')||params.has('q')||params.has('archive'))renderList();else renderHome();}).catch(error=>{const target=threadId?$('board-title'):$('board-rows');target.textContent=error.message;target.classList.add('board-error');});
 })();
