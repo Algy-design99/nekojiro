@@ -1,6 +1,7 @@
+import {Library} from './library.mjs';
 import {pack,rank} from './rank.mjs';
 import {decide} from './adaptive.mjs';
-import {search,norm,artistTerm,derivative} from './match.mjs';
+import {norm,artistTerm,derivative} from './match.mjs';
 import base from './base.mjs';
 
 const origin='https://algy-design99.github.io';
@@ -55,18 +56,26 @@ export default {async fetch(req,env){
 }};
 export class MusicLibrary{
  constructor(ctx,env){
- this.ai=env.AI;this.sql=ctx.storage.sql;
+ this.storage=ctx.storage;this.ai=env.AI;this.reads=0;this.writes=0;this.sql=ctx.storage.sql;
  this.db('CREATE TABLE IF NOT EXISTS tracks(sp TEXT PRIMARY KEY, data TEXT NOT NULL) WITHOUT ROWID');
  this.db('CREATE TABLE IF NOT EXISTS state(k TEXT PRIMARY KEY,v TEXT) WITHOUT ROWID');
  this.db('CREATE TABLE IF NOT EXISTS counts(day INTEGER,scene TEXT,sp TEXT,pos INTEGER,shows INTEGER,opens INTEGER,PRIMARY KEY(day,scene,sp,pos)) WITHOUT ROWID');
- this.rows=new Map(base.map(t=>[t.sp,t]));
- for(const {data} of this.db('SELECT data FROM tracks')){const t=JSON.parse(data);if(!derivative(t)&&!this.rows.has(t.sp))this.rows.set(t.sp,t)}
+
  this.db('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY,data TEXT) WITHOUT ROWID');
  this.pending=new Map(this.db('SELECT id,data FROM pending').map(x=>[x.id,JSON.parse(x.data)]));
- for(const t of base)this.pending.delete(t.id);
+ for(const t of base)if(this.pending.delete(t.id))this.db('DELETE FROM pending WHERE id=?',t.id);
+ this.budgetDay=day();
+ const meter=JSON.parse(this.get('meter')||'{}');
+ if(meter.day===this.budgetDay){this.reads+=meter.r;this.writes+=meter.w}
+ this.rows=new Library(this,base);
+ this.db('CREATE INDEX IF NOT EXISTS counts_lookup ON counts(scene,sp,day)');
  this.tickets=new Map();this.blocked=0;this.aiPause=0;
  }
- db(...a){return this.sql.exec(...a).toArray()}
+ db(...a){
+ const cur=this.sql.exec(...a),rows=cur.toArray();
+ this.reads+=cur.rowsRead??rows.length;this.writes+=cur.rowsWritten??0;return rows;
+ }
+ room(){return this.writes<50000&&(this.sql.databaseSize??0)<720000000}
  get(k){return this.db('SELECT v FROM state WHERE k=?',k)[0]?.v}
  set(k,v){this.db('INSERT OR REPLACE INTO state VALUES(?,?)',k,String(v))}
  async remote(path){
@@ -108,13 +117,13 @@ export class MusicLibrary{
  if(r.status===429)this.nextApple=Date.now()+120000;
  if(!r.ok)throw Error('apple-'+r.status);
  const data=await r.json();
- const seen=new Set([...this.rows.values(),...this.pending.values()].map(t=>norm(t.title)+'/'+norm(t.artist)));
+ const seen=new Set([...this.pending.values()].map(t=>norm(t.title)+'/'+norm(t.artist)));
  let n=0;
  for(const hit of data.results||[]){
  const {trackName:title,artistName:artist}=hit,id=String(hit.trackId);
  if(!/^\d+$/.test(id)||!titleOK(title)||!titleOK(artist)||this.pending.has(id))continue;
  const key=norm(title)+'/'+norm(artist);
- if(seen.has(key)||!(strict?norm(title)===norm(term):key.includes(norm(term))))continue;
+ if(!this.room()||this.rows.known(key)||seen.has(key)||!(strict?norm(title)===norm(term):key.includes(norm(term))))continue;
  const t={id,title,artist};if(derivative(t))continue;
  this.db('INSERT OR REPLACE INTO pending VALUES(?,?)',id,JSON.stringify(t));
  this.pending.set(id,t);seen.add(key);
@@ -140,25 +149,22 @@ export class MusicLibrary{
  if(!similar){
  for(const h of incoming.slice(0,20)){
  const old=this.rows.get(h.href?.split('/').pop());
- if(!old||!Number.isFinite(h.popularity)||old.popularity===h.popularity||!old.id.startsWith('sp-'))continue;
+ if(!old||!this.room()||!Number.isFinite(h.popularity)||old.popularity===h.popularity||!old.id.startsWith('sp-'))continue;
  old.popularity=h.popularity;
  this.db('UPDATE tracks SET data=? WHERE sp=?',JSON.stringify(old),old.sp);
  }
  }
- const skip=new Set([...this.rows.values()].map(t=>norm(t.title)+"/"+norm(t.artist)));
- const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.has(h.href.split('/').pop())).slice(0,8);
+ const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.getIndexed(h.href.split('/').pop())).slice(0,8);
  if(!fresh.length)return 0;
  const features=await this.remote('audio-features?ids='+fresh.map(h=>h.id).join(','));
  let added=0;
  for(const hit of fresh){
  const t=validate(hit,features.find(a=>a.id===hit.id));
- if(!t||derivative(t)||this.rows.has(t.sp)||this.rows.size>=3000)continue;
+ if(!t||!this.room())continue;
  const ik=norm(t.title)+'/'+norm(t.artist);
- if(skip.has(ik))continue;
- skip.add(ik);
+ if(!this.rows.add(t))continue;
  for(const [id,old] of this.pending)if(ik===norm(old.title)+'/'+norm(old.artist)){this.db('DELETE FROM pending WHERE id=?',id);this.pending.delete(id)}
- this.db('INSERT OR IGNORE INTO tracks VALUES(?,?)',t.sp,JSON.stringify(t));
- this.rows.set(t.sp,t);added++;
+ added++;
  }
  return added;
  }
@@ -177,7 +183,7 @@ export class MusicLibrary{
  personalize(group,items,measure){
  if(!items.length||!measure)return null;
  const history=[];
- for(const x of this.db('SELECT * FROM counts WHERE day>=? AND day<? AND scene=? AND sp IN (?,?,?,?,?) LIMIT 700',day()-28,day(),group,...items.map(t=>t.sp).concat(Array(5).fill('')).slice(0,5))){
+ for(const x of this.db('SELECT * FROM counts WHERE scene=? AND sp IN (?,?,?,?,?) AND day>=? AND day<? LIMIT 700',group,...items.map(t=>t.sp).concat(Array(5).fill('')).slice(0,5),day()-28,day())){
  for(const event of ['view','click','arrival','read'])history.push({day:x.day,target:x.sp,position:x.pos,event,total:event==='view'?x.shows:x.opens});
  }
  // The research policy uses a completed outcome. Music measures outbound clicks only.
@@ -192,6 +198,12 @@ export class MusicLibrary{
  }
  async fetch(req){
  if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
+ if(day()!==this.budgetDay){this.budgetDay=day();this.reads=this.writes=0}
+ if(this.reads>=2000000||this.writes>=60000)return respond({},503);
+ try{return await this.process(req)}
+ finally{this.set('meter',JSON.stringify({day:this.budgetDay,r:this.reads,w:this.writes+2}))}
+ }
+ async process(req){
  const x=await req.json();
  if(new URL(req.url).pathname==='/event')return this.event(x);
  const q=typeof x.q==='string'?x.q.trim():'',seed=this.rows.get(x.seed);
@@ -201,24 +213,23 @@ export class MusicLibrary{
  this.used=Number(this.get('day'))===today?Number(this.get('used')||0):0;
  if(!this.used){this.set('used',0);this.set('day',today)}
  this.blocked=Number(this.get('blocked')||0);
- this.db('DELETE FROM counts WHERE day<?',today-28);
+ if(this.room())this.db('DELETE FROM counts WHERE day<?',today-28);
  this.today=today;
  }
- const allowed=this.used<limit;
+ const allowed=this.used<limit&&this.room();
  if(allowed)this.set('used',++this.used);
- const all=()=>[...this.rows.values(),...this.pending.values()];
- const local=search(all(),q,seed);
- let semantic,external=allowed?'ok':'daily',added=0;
+ const find=(q,seed)=>this.rows.find(q,seed,Array.from(this.pending.values()));
+ const local=find(q,seed);
+ let semantic,external=allowed?'ok':this.room()?'daily':'budget',added=0;
  const exact=!seed&&local.type==='name'&&local.items.some(t=>[t.title,t.artist].some(v=>norm(v)===norm(q)));
  const prose=/聴|曲が|音楽|気分|したい|とき|時に|感じ|ながら|向け|たいな|に合う|雰囲気/.test(q);
  if(allowed&&!seed&&!exact&&(local.type==='mood'||prose||/た日の|場面|気持ち|時の|心を|景色|雰囲気|ひと息|一息|沁み|思い出/.test(q)))semantic=await this.scene(q);
  const query=semantic&&local.type==='name'&&!local.items.length?semantic:q;
- const before=search(all(),query,seed);
+ const before=query===q?local:find(query,seed);
  const mode=before.type;
  const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
  if(allowed){
- if(this.rows.size>=3000)external='full';
- else if(this.blocked>Date.now()||Date.now()<this.next)external='busy';
+ if(this.blocked>Date.now()||Date.now()<this.next)external='busy';
  else{
  this.next=Date.now()+2600;
  try{
@@ -229,19 +240,19 @@ export class MusicLibrary{
  }
  }
  let pending=0,fallback;
- if(allowed&&!added&&this.pending.size<1000){
+ if(allowed&&this.room()&&!added&&this.pending.size<1000){
  const couldBeTitle=query===q&&!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
  const name=mode==='name'||couldBeTitle;
  try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
- const result=search(all(),query,seed);
+ const result=added||pending?find(query,seed):before;
  if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));
  if(result.type==='name'){
  const seen=new Set();
  result.items=result.items.filter(t=>{const id=norm(t.title)+'/'+norm(t.artist);if(seen.has(id))return false;seen.add(id);return true});
  }
  if(semantic&&result.type==='mood'&&query===q){
- const other=search(all(),semantic).items;
+ const other=find(semantic).items;
  const ranks=new Map(other.slice(0,30).map((t,i)=>[t.sp,i]));
  result.items=result.items.map((t,i)=>[t,i+.15*(ranks.get(t.sp)??30)]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
  }

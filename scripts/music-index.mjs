@@ -1,3 +1,4 @@
+import {derivative,norm} from '../music/match.mjs';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {setTimeout as wait} from 'node:timers/promises';
 const file='music/tracks.json';
@@ -25,6 +26,7 @@ for(const country of ['jp','us']){
 if(!chart.length)throw Error('empty chart');
 const candidates=chart.filter(t=>!rows.has(t.id));
 const seen=new Set(old.map(t=>t.sp));
+const names=new Set(old.map(t=>norm(t.title)+'/'+norm(t.artist)));
 const queue=[];
 async function flush(){
  if(!queue.length)return;
@@ -33,13 +35,17 @@ async function flush(){
  for(const {song,hit} of batch){
  const a=audio.find(x=>x.id===hit.id);
  const sp=hit.href.split('/').pop();
- if(!a||seen.has(sp))continue;
+ const identity=norm(song.name)+'/'+norm(song.artistName);
+ if(!a||seen.has(sp)||names.has(identity)||derivative({title:song.name,artist:song.artistName}))continue;
  const f=['energy','valence','danceability','acousticness','instrumentalness'].map(k=>a[k]);
  if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!(a.tempo>30&&a.tempo<300))continue;
- rows.set(song.id,{id:song.id,title:song.name,artist:song.artistName,sp,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(x*100))});seen.add(sp);
+ rows.set(song.id,{id:song.id,title:song.name,artist:song.artistName,sp,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(x*100))});seen.add(sp);names.add(identity);
  }
  console.log({checked,matched:rows.size,failed});
- await writeFile(file+'.tmp',JSON.stringify([...rows.values()],null,1)+'\n');await rename(file+'.tmp',file);
+ // Browser fallback and Worker delivery feed only. Older tracks remain in SQLite.
+ const pool=[...rows.values()];
+ const feed=pool.length<=512?pool:pool.slice(0,34).concat(pool.slice(-478));
+ await writeFile(file+'.tmp',JSON.stringify(feed,null,1)+'\n');await rename(file+'.tmp',file);
 }
 // Recheck a rotating slice of the public Apple IDs collected while audio features were unavailable.
 const extras=[];
@@ -67,4 +73,3 @@ for(const song of extras.concat(candidates.slice(start),candidates.slice(0,start
 await flush();
 if(rows.size<10)throw Error('not enough matches');
 console.log({checked,matched:rows.size,failed});
-

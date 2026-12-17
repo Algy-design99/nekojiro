@@ -25,17 +25,22 @@ export function search(rows,input,seed){
  const named=rows.filter(t=>norm(t.title)===q||norm(artistTerm(t.artist))===q);
  if(named.length)return {type:'name',items:named};
  }
- const hits=seed?[]:rules.filter(([pattern])=>pattern.test(q));
- const target=seed?vector(seed):Object.assign({},...hits.map(h=>h[2]));
- const bpm=q.match(/(?:bpm(\d{2,3})|(\d{2,3})bpm)/);
- if(!seed&&bpm)target.b=Number(bpm[1]||bpm[2]);
+ const {hits,target,bpm}=profile(q,seed);
  if(!Object.keys(target).length)return {type:'name',items:rows.filter(t=>norm(t.title+t.artist).includes(q)||norm(t.artist+t.title).includes(q))};
- const explicit=hits.find(h=>h[1]==='切なさ'||h[1]==='明るさ');
- if(explicit)target.v=explicit[2].v;
- if(hits.some(h=>h[1]==='走るリズム')&&hits.some(h=>h[1]==='夜の落ち着き')&&!hits.some(h=>h[1]==='穏やかさ')){target.e=70;target.a=15}
  const dist=t=>Object.entries(target).reduce((sum,[k,v])=>sum+((vector(t)[k]-v)/(k==='b'?90:100))**2,0);
  const items=rows.filter(t=>t.f&&t.id!==seed?.id)
    .filter(t=>seed||((target.b!==155||t.bpm>=120)&&(target.b!==72||t.bpm<=100)&&(target.v!==19||t.f[1]<55)&&(target.v!==88||t.f[1]>=55)))
    .sort((a,b)=>dist(a)-dist(b));
  return {type:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
+}
+
+export function profile(q,seed){
+ const hits=seed?[]:rules.filter(([pattern])=>pattern.test(q));
+ const target=seed?vector(seed):Object.assign({},...hits.map(h=>h[2]));
+ const bpm=q.match(/(?:bpm(\d{2,3})|(\d{2,3})bpm)/);
+ if(!seed&&bpm)target.b=Number(bpm[1]||bpm[2]);
+ const explicit=hits.find(h=>h[1]==='切なさ'||h[1]==='明るさ');
+ if(explicit)target.v=explicit[2].v;
+ if(hits.some(h=>h[1]==='走るリズム')&&hits.some(h=>h[1]==='夜の落ち着き')&&!hits.some(h=>h[1]==='穏やかさ')){target.e=70;target.a=15}
+ return {hits,target,bpm};
 }

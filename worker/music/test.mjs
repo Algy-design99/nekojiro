@@ -31,3 +31,41 @@ console.log('PASS: enrichment, caching, reload, outage, ranking, suppression, da
 
 
 
+
+// Old schema, page boundaries, restart, duplicates and daily safety limits.
+const {search}=await import('./dist/match.mjs');
+const {default:base}=await import('./dist/base.mjs');
+const legacy=new DatabaseSync(':memory:');
+const context={storage:{sql:{exec(sql,...args){return {toArray:()=>legacy.prepare(sql).all(...args)}}}}};
+legacy.exec('CREATE TABLE tracks(sp TEXT PRIMARY KEY, data TEXT NOT NULL) WITHOUT ROWID');
+const saved={...base[0],id:'sp-'+hit.href.split('/').pop(),sp:hit.href.split('/').pop(),title:'過去の保存曲'};
+legacy.prepare('INSERT INTO tracks VALUES(?,?)').run(saved.sp,JSON.stringify(saved));
+const migrated=new MusicLibrary(context,env);
+assert.equal(migrated.rows.find(saved.title,null,[]).items[0].sp,saved.sp);
+assert.equal(migrated.rows.size,base.length+1);
+assert.equal(migrated.rows.add({...saved,sp:'0'.repeat(22)}),false);
+const catalog=[...base,saved];
+for(let i=0;i<3100;i++){
+ const sp=String(i).padStart(22,'0');
+ const t={sp,id:'sp-'+sp,artist:'artist'+i,title:'sample'+i,f:[i%100,i*7%100,i*13%100,i*3%100,i*29%100],bpm:50+i%140};
+ assert(migrated.rows.add(t));catalog.push(t);
+}
+const cold=new MusicLibrary(context,env);
+assert.equal(cold.rows.size,catalog.length);
+const top=r=>r.items.slice(0,5).map(t=>t.sp);
+for(const q of ['夜のドライブ','静かな曲','BPM130','速い切ない曲','仕事に集中','明るい朝','踊れる','ゆっくり','sample3099','artist3099',...base.map(t=>t.title)]){
+ assert.deepEqual(top(cold.rows.find(q,null,[])),top(search(catalog,q)),q);
+}
+for(const seed of [catalog[0],catalog[511],catalog[512],catalog.at(-1)]){
+ assert.deepEqual(top(cold.rows.find('',seed,[])),top(search(catalog,'',seed)));
+}
+cold.writes=50000;
+assert.equal((await ask(cold,'sample3099')).external,'budget');
+assert.equal((await ask(cold,'sample3099')).items[0].title,'sample3099');
+cold.reads=2000000;
+assert.equal((await cold.fetch(new Request('https://music.local/search'))).status,503);
+cold.budgetDay--;
+cold.used=1000;cold.today=Math.floor(Date.now()/86400000);
+assert.equal((await ask(cold,'sample3099')).items.length,1);
+console.log('PASS: legacy migration, restart, top 5 parity, safety limits and next day reset');
+
