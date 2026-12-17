@@ -190,3 +190,76 @@
   },true);
  }
 })();
+
+// Shared news threads. Keep the stock board usable when the API is down.
+(async()=>{
+ const search=document.getElementById('neko-find');
+ if(!search||document.getElementById('neko-topics')||!['/','/nekojiro/board/','/nekojiro/board/index.html'].includes(location.pathname))return;
+ const q=new URLSearchParams(location.search),id=q.get('neko_topic');
+ if(['thread','board','archive','q'].some(k=>q.has(k))||(id&&!/^\d{13}$/.test(id)))return;
+ const off=q.get('neko_measure')==='off'?'?neko_measure=off':'';
+ const base='https://nekojiro-board-posts.conf-uyy.workers.dev/api/topics';
+ const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+ const local=next=>location.pathname+(next?'?neko_topic='+next+(off?'&neko_measure=off':''):off);
+ const link=(text,url)=>{const a=el('a',text);a.href=url;return a};
+ const box=el('section');box.id='neko-topics';box.hidden=!id;
+ const date=n=>new Date(n).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ document.head.append(el('style',`
+ #neko-topics{box-sizing:border-box;max-width:820px;margin:10px auto;padding:10px 12px;border:1px solid #b9b9ae;background:#fafaf6;color:#222;text-align:left;font:14px/1.65 Meiryo,sans-serif;overflow-wrap:anywhere}
+ #neko-topics a{color:#00339a;text-decoration:underline}
+ #neko-topics h2{font:bold 17px/1.55 Meiryo,sans-serif;color:#842215;margin:8px 0;padding:0;background:none}
+ #neko-topics article,#neko-topics form{border-top:1px dotted #aaa;margin-top:8px;padding:8px 0;white-space:pre-wrap}
+ #neko-topics small{font-size:12px;color:#555}
+ #neko-topics form>*{display:block;margin:6px 0;max-width:100%;box-sizing:border-box;font:inherit}
+ #neko-topics textarea{width:100%;height:6em}
+ #neko-topics summary,#neko-topics button{cursor:pointer;padding:5px 0}
+ #neko-topics button{padding:5px 14px}
+ `));
+ search.after(box);
+ const api=async(path='',data)=>{
+  const r=await fetch(base+path+off,{signal:AbortSignal.timeout(12000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+  const json=await r.json();
+  if(!r.ok)throw Error(json.error||'取得できませんでした。');
+  return json;
+ };
+ const title=t=>'【'+t.subject+'】'+t.question;
+ try{
+  if(!id){
+   const list=await api();if(!list.length)return;
+   box.append(el('strong','ニュースからひとこと'),el('small','　自動スレ立て'));
+   const more=el('details');more.append(el('summary','過去の話題を開く'));
+   list.forEach((t,i)=>{
+    const row=el('div');row.append(link(title(t),local(t.id)),el('small','　'+t.source+'／'+date(t.created)));
+    (i<3?box:more).append(row);
+   });
+   if(list.length>3)box.append(more);box.hidden=false;return;
+  }
+  box.append(el('span','話題を読み込み中…'));
+  const t=await api('/'+id);
+  const source=link('出典を読む（'+t.source+'）',t.url);
+  source.target='_blank';source.rel='noopener noreferrer';
+  document.title=title(t)+' - 猫じろう掲示板';
+  box.replaceChildren(link('← 掲示板に戻る',local()),el('small','　ニュースからの自動スレ立て ／ '+date(t.created)),el('h2',title(t)),source,el('small','　配信 '+date(t.published_at)+'（日本時間）'));
+  const comments=el('div'),form=el('form'),name=el('input'),body=el('textarea'),send=el('button','書き込む'),status=el('span');
+  const add=c=>{const row=el('article');row.append(el('strong',c.name),el('small','　'+date(c.createdAt)),el('div',c.body));comments.append(row)};
+  const path='/'+id+'/comments';
+  box.append(comments);
+  const data=await api(path);
+  data.comments.forEach(add);
+  name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;
+  body.placeholder='この話題にひとこと';body.setAttribute('aria-label','返信');body.required=true;body.maxLength=3000;
+  status.setAttribute('role','status');
+  form.append(el('small','返信はGitHub版・FC2版の両方に公開されます。'),name,body,send,status);box.append(form);
+  form.onsubmit=async e=>{
+   e.preventDefault();if(send.disabled||!body.value.trim())return;
+   send.disabled=body.readOnly=true;status.textContent='送信中…';
+   try{
+    const result=await api(path,{name:name.value,body:body.value});
+    add(result.comment);body.value='';status.textContent='書き込みました。';
+   }catch(err){status.textContent=/[ぁ-ん]/.test(err.message)?err.message:'送信を確認できません。再送前に別画面で投稿をご確認ください。'}
+   finally{send.disabled=body.readOnly=false}
+  };
+ }catch{
+  if(id){box.replaceChildren(el('p','この話題を読み込めませんでした。'),link('掲示板に戻る',local()))}
+ }
+})();
