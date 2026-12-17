@@ -64,10 +64,13 @@ export class MusicLibrary{
  set(k,v){this.db('INSERT OR REPLACE INTO state VALUES(?,?)',k,String(v))}
  async remote(path){
  if(Date.now()<this.blocked)throw Error('pause');
- const res=await fetch('https://api.reccobeats.com/v1/'+path,{redirect:'error',signal:AbortSignal.timeout(4000)});
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),5500);
+ let res;
+ try{res=await fetch('https://api.reccobeats.com/v1/'+path,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},redirect:'error',signal:ctl.signal})}
+ finally{clearTimeout(timeout)}
  if(res.status===429){this.blocked=Date.now()+1000*Math.max(90,Number(res.headers.get('retry-after'))||90);this.set('blocked',this.blocked)}
  if(res.status===400)return [];
- if(!res.ok)throw Error('provider');
+ if(!res.ok)throw Error('provider-'+res.status);
  const j=await res.json();if(!Array.isArray(j.content))throw Error('invalid');
  return j.content;
  }
@@ -173,9 +176,10 @@ export class MusicLibrary{
  else{
  this.next=Date.now()+2600;
  try{
- added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q)));
+ if(!seed&&!exact&&!prose&&mode==='mood'&&q.length<=24)added=await this.expand(q,null,false);
+ if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q)));
  if(mode==='name'&&exact&&!added&&local.items[0])added=await this.expand(q,local.items[0]);
- }catch{external='unavailable'}
+ }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name}
  }
  }
  const result=search(all(),query,seed);
