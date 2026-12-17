@@ -45,3 +45,12 @@ db.clear();
 for(let i=0;i<5;i++)await grow(storage,[item],t+2*h+i*h,ok,{run:async()=>({response:'wrong'})});
 assert.equal(db.get('editor-budget').used,4);
 assert.equal(db.get('topics-state').recent.length,0);
+
+const {checkSource}=await import('./topics.mjs');
+const sample={source:'4Gamer',kind:'体験版',subject:'サンプルゲーム'};
+const mock=html=>async()=>new Response('<title>サンプルゲーム体験版</title>'+html,{headers:{'Content-Type':'text/html'}});
+const promo='サンプルゲームの最新体験版についての別記事の広告です。'.repeat(5);
+assert.equal(await checkSource(sample,mock(promo)),false);
+const snippet=await checkSource(sample,mock(promo+'↓本文↓'+'サンプルゲームの体験版は本日配信が開始されたようです。'.repeat(6)+'↑本文↑'+promo));
+assert(snippet&&!snippet.includes('広告'));
+console.log('PASS: article scope, resident count, broken anchors, generation budget');

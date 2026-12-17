@@ -44,13 +44,16 @@ export async function checkSource(item,get=fetch,report=()=>{}){
   try{while(head.length<210000){
    const {done,value}=await reader.read();if(done)break;
    head+=decoder.decode(value,{stream:true});
+   if(item.source==='4Gamer'&&head.includes('↑本文↑'))break;
   }}finally{reader.cancel().catch(()=>{})}
   const title=head.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
   const valid=!!title&&key(title).includes(key(item.subject));
   if(!valid||!rules.find(([re])=>re.source===item.kind)?.[0].test(title)){report('title-mismatch');return false}
   const clean=head.replace(/<(script|style|nav|aside|footer|header)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');
-  const main=clean.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1]||clean;
-  const text=main.replace(/<(?:br|\/p|\/div|\/h[1-6])\b[^>]*>/gi,'\n').replace(/<[^>]+>|&[#\w]+;/g,' ').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=24&&/[。！？]/.test(s)).join('\n').slice(0,1800);
+  const sections=[...clean.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/gi)].map(m=>m[1]);
+  const main=item.source==='4Gamer'?clean.match(/↓本文↓([\s\S]*?)↑本文↑/)?.[1]:sections.find(v=>key(v).includes(key(item.subject)))||clean.match(/<div\b[^>]*(?:id|class|itemprop)=["'](?:articleBody|article-body|article_body|entry-content|articleText|article-text|entry_body|articleBodyText)["'][^>]*>([\s\S]*?)(?:<!--\s*\/|<h2\b|<\/main>|$)/i)?.[1]?.slice(0,12000);
+  if(!main){report('no-article');return false}
+  const text=main.replace(/<(?:ul|ol|figure|aside)\b[^>]*>[\s\S]*?<\/(?:ul|ol|figure|aside)>/gi,' ').replace(/<(?:br|\/p|\/div|\/h[1-6])\b[^>]*>/gi,'\n').replace(/<[^>]+>|&[#\w]+;/g,' ').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=24&&/[。！？]/.test(s)).join('\n').slice(0,1800);
   if(text.length<100||!key(text).includes(key(item.subject))||text.includes('�')){report('no-body');return false}
   report('matched');return text;
  }catch(e){report(e.name==='TimeoutError'?'timeout':'network-error');return false}
