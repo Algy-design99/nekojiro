@@ -11,6 +11,7 @@ export default {
  "エイベルマッコネンテスファイ": "The Weeknd",
  "イコールラブ": "=LOVE",
  "イコラブ": "=LOVE",
+ "equallove": "=LOVE",
  "ポストマローン": "Post Malone",
  "オースティンリチャードポスト": "Post Malone",
  "オースティンポスト": "Post Malone",

@@ -42,7 +42,7 @@ for(const site of ['ids','jawiki','enwiki']){
  // Former official names need an end date on the same verified entity.
  const former=(e.claims?.P1448||[]).filter(c=>c.rank!=='deprecated'&&c.qualifiers?.P582?.some(q=>q.snaktype==='value')).map(c=>c.mainsnak.datavalue?.value).filter(v=>['ja','en'].includes(v?.language)).map(v=>v.text);
  const readings=(e.claims?.P1814||[]).filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak.datavalue?.value);
- const names=[...former,...readings,e.labels?.ja?.value,e.labels?.en?.value,...(e.aliases?.ja||[]).map(x=>x.value)];
+ const names=[...former,...readings,e.labels?.ja?.value,e.labels?.en?.value,...(e.aliases?.ja||[]).map(x=>x.value),...(/^[a-zA-Z .-]+$/.test(match.name)?[]:(e.aliases?.en||[]).map(x=>x.value))];
  cache[ids[0]]={name:match.name,aliases:[...new Set(names.filter(n=>typeof n==='string'&&n.length<=48&&norm(n)!==norm(match.name)&&(/^[ァ-ヺー・]{3,}$/.test(n)||/^[a-zA-Z .-]{6,}$/.test(n)||readings.includes(n)&&/^[ァ-ヺ]{2}$/.test(n))))].slice(0,10)};
  }
  await wait(1500);

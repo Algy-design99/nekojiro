@@ -142,6 +142,9 @@ for(const term of ['ミスチル','みすちる','ﾐｽﾁﾙ','ミスター・
 }
 assert.equal(artistTerm('ミセス'),'Mrs. GREEN APPLE');
 assert.equal(artistTerm('サザン'),'サザンオールスターズ');
+assert.equal(artistTerm('Equal Love'),'=LOVE');
+assert.equal(artistTerm('ばンプの曲'),'BUMP OF CHICKEN');
+assert.equal(artistTerm('アド'),'Ado');
 assert.equal(search(base,'チル').type,'mood');
 const sampleIds=await (await cold.fetch(new Request('https://music.local/seeds'))).json();
 assert.equal(sampleIds.length,8);
