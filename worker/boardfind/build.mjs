@@ -6,6 +6,7 @@ import {api} from '../search/cloud.mjs';
 import {withModel} from './embed.mjs';
 import {pack} from '../search/rank.mjs';
 import {prepare,find} from './find.mjs';
+import {build} from './relations.mjs';
 const path=process.argv[2]||'cache',read=f=>fs.readFileSync(f,'utf8');
 const raw=read(path+'/docs.json'),docs=JSON.parse(raw),index=prepare(docs);
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -15,7 +16,11 @@ const input=docs.map(d=>{
  return [d.title,d.tags.join(' '),...samples.map(r=>r[2].slice(0,68))].join(' ').slice(0,420);
 });
 const stats=JSON.parse(read(path+'/structure.json'));
+const links={};
 for(const site of ['gh','fc']){
+ links[site]=build(docs,site);
+ const groups=Object.values(links[site].graph);
+ console.log('related',site,groups.length,groups.filter(g=>g.people.length).length,groups.reduce((n,g)=>n+g.topics.length,0));
  const list=docs.filter(d=>d[site]);
  assert(list.length===stats[site].threads&&list.length>=300);
  assert.equal(new Set(list.map(d=>d[site])).size,list.length);
@@ -47,7 +52,7 @@ const name='nekojiro-board-find',route='/workers/scripts/'+name;
 const zone=(await api('/workers/subdomain')).subdomain;
 assert.equal(zone,'conf-uyy');
 const first=!(await api('/workers/scripts')).some(w=>w.id===name);
-const form=new FormData(),version=hash(raw+read('app.mjs')+read('find.mjs')).slice(0,12);
+const form=new FormData(),version=hash(raw+read('app.mjs')+read('find.mjs')+read('relations.mjs')).slice(0,12);
 const meta={main_module:'app.mjs',compatibility_date:'2026-05-01',bindings:[{type:'ai',name:'AI'},{type:'durable_object_namespace',name:'FIND',class_name:'BoardIndex'}]};
 if(first)meta.migrations={new_tag:'v1',new_sqlite_classes:['BoardIndex']};
 form.set('metadata',JSON.stringify(meta));
@@ -57,6 +62,8 @@ function add(f,bytes,type='application/javascript+module'){
 }
 add('app.mjs',read('app.mjs').replace('__VERSION__',version));
 add('find.mjs',read('find.mjs'));
+add('links.mjs','export default JSON.parse('+JSON.stringify(JSON.stringify(links))+');');
+add('lookup.mjs',read('lookup.mjs'));
 add('rank.mjs',read('../search/rank.mjs'));
 add('docs.mjs','export default JSON.parse('+JSON.stringify(raw)+');');
 add('matrix.bin',matrix,'application/octet-stream');
@@ -77,6 +84,11 @@ for(const origin of ['https://algy-design99.github.io','https://jig0u.fc2.net'])
   ready=r?.version===version&&r.items.some(t=>t.no===98&&t.title.includes('催眠術'));
  }
  assert(ready,origin);
+ const id=origin.includes('fc2')?'385':'1797394632978';
+ if(links[origin.includes('fc2')?'fc':'gh'].graph[id]){
+  const rel=await fetch('https://'+name+'.'+zone+'.workers.dev/related?id='+id+'&neko_measure=off',{headers:{Origin:origin}});
+  assert(rel.ok&&(await rel.json()).people.some(p=>p.name==='黒沼幻司'&&p.targets.length));
+ }
  const r=await ask('暗示をかけられると本当に味覚は変わるのか');
  console.log(origin,r.mode,r.items.slice(0,3).map(t=>t.title));
  assert(r.mode==='semantic'&&r.items.length);

@@ -2,11 +2,19 @@ import data from './docs.mjs';
 import binary from './matrix.bin';
 import {prepare,find,cosine} from './find.mjs';
 import {pack} from './rank.mjs';
+import links from './links.mjs';
+import {lookup} from './lookup.mjs';
 const origins=new Map([['https://jig0u.fc2.net','fc'],['https://algy-design99.github.io','gh']]);
 const matrix=new Int8Array(binary);
 export default {async fetch(req,env){
  const origin=req.headers.get('origin'),site=origins.get(origin);
- if(!site||new URL(req.url).pathname!=='/ask')return new Response(null,{status:403});
+ const url=new URL(req.url);
+ if(site&&url.pathname==='/related'&&req.method==='GET'){
+  const id=url.searchParams.get('id');
+  if(!/^\d{1,17}$/.test(id||''))return new Response(null,{status:400});
+  return Response.json(lookup(links[site],id),{headers:{'Access-Control-Allow-Origin':origin,Vary:'Origin','Cache-Control':'public,max-age=600'}});
+ }
+ if(!site||url.pathname!=='/ask')return new Response(null,{status:403});
  const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store',Vary:'Origin'};
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='POST'||Number(req.headers.get('content-length')||0)>2048)return new Response(null,{status:400,headers});
