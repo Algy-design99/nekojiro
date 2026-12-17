@@ -130,3 +130,4 @@ const secondList=diversify(candidates,null,new Set(firstList.map(t=>t.sp))).slic
 assert.equal(firstList[0],secondList[0]);
 assert(secondList.some(t=>!firstList.includes(t)));
 console.log('PASS: missing query retry, no raw DB text, artist ID restart and variety');
+const peek=await run(renewed,"search",{q:"Ado",measure:false,preview:true});assert(peek.external==="preview"&&!peek.ticket&&!peek.added&&!peek.deferred);

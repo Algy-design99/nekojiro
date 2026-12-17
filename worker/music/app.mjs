@@ -238,18 +238,20 @@ export class MusicLibrary{
  this.today=today;
  }
  const allowed=this.used<limit&&this.room();
+ const preview=x.preview===true&&x.measure===false;
  if(allowed)this.set('used',++this.used);
  const find=(q,seed)=>this.rows.find(q,seed,Array.from(this.pending.values()));
  const local=find(q,seed);
  let semantic,external=allowed?'ok':this.room()?'daily':'budget',added=0;
  const exact=!seed&&local.type==='name'&&local.items.some(t=>[t.title,t.artist].some(v=>norm(v)===norm(q)));
  const prose=/聴|曲が|音楽|気分|したい|とき|時に|感じ|ながら|向け|たいな|に合う|雰囲気/.test(q);
- if(allowed&&!seed&&!exact&&(local.type==='mood'||prose||/た日の|場面|気持ち|時の|心を|景色|雰囲気|ひと息|一息|沁み|思い出/.test(q)))semantic=await this.scene(q);
+ const indirect=!local.items.length&&/[ぁ-ん]/.test(q)&&/たい|とき|気分|気持ち|直後|ような|込んだ|止まらない|のBGM|の日|する時間/.test(q);
+ if(allowed&&!seed&&!exact&&(indirect||local.type==='mood'||prose||/た日の|場面|気持ち|時の|心を|景色|雰囲気|ひと息|一息|沁み|思い出/.test(q)))semantic=await this.scene(q);
  const query=semantic&&local.type==='name'&&!local.items.length?semantic:q;
  const before=query===q?local:find(query,seed);
  const mode=before.type;
  const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
- if(allowed){
+ if(preview)external='preview';else if(allowed){
  for(const [k,expiry] of this.recent)if(expiry<Date.now())this.recent.delete(k);
  const cacheKey=seed?.sp||norm(query);
  if(this.recent.get(cacheKey)>Date.now())external='cached';
@@ -270,12 +272,12 @@ export class MusicLibrary{
  }
  }
  let pending=0,fallback;
- if(allowed&&this.room()&&!added&&external!=='cached'&&!before.items.length&&this.pending.size<1000){
+ if(!preview&&allowed&&this.room()&&!added&&external!=='cached'&&!before.items.length&&this.pending.size<1000){
  const couldBeTitle=query===q&&!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
  const name=mode==='name'||couldBeTitle;
  if(!(Date.now()<this.nextApple))try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
- const deferred=allowed&&!added&&!pending&&!seed&&!prose&&mode==='name'&&!before.items.length&&external!=='ok'&&external!=='cached'?await defer(this,q):false;
+ const deferred=!preview&&allowed&&!added&&!pending&&!seed&&!prose&&mode==='name'&&!before.items.length&&external!=='ok'&&external!=='cached'?await defer(this,q):false;
  const result=added||pending?find(query,seed):before;
  result.items=result.items.filter(t=>!excluded.has(t.sp));
  if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(variant(a))-Number(variant(b))||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));
