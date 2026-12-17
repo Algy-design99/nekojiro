@@ -32,7 +32,7 @@ export function validate(hit,a){
  if(!f.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||!Number.isFinite(a.tempo)||a.tempo<30||a.tempo>300)return;
  const artist=hit.artists.map(x=>x.name).join(', ');
  if(artist.length>250)return;
- return {sp,id:'sp-'+sp,title:hit.trackTitle,artist,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(100*x))};
+ return {sp,popularity:Number.isFinite(hit.popularity)?hit.popularity:0,id:'sp-'+sp,title:hit.trackTitle,artist,bpm:Math.round(a.tempo),f:f.map(x=>Math.round(100*x))};
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
@@ -137,6 +137,14 @@ export class MusicLibrary{
  if(a)incoming=(await this.remote('artist/'+a.id+'/track?size=10')).filter(h=>h.artists?.some(x=>x.id===a.id));
  }
  }
+ if(!similar){
+ for(const h of incoming.slice(0,20)){
+ const old=this.rows.get(h.href?.split('/').pop());
+ if(!old||!Number.isFinite(h.popularity)||old.popularity===h.popularity||!old.id.startsWith('sp-'))continue;
+ old.popularity=h.popularity;
+ this.db('UPDATE tracks SET data=? WHERE sp=?',JSON.stringify(old),old.sp);
+ }
+ }
  const skip=new Set([...this.rows.values()].map(t=>norm(t.title)+"/"+norm(t.artist)));
  const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.has(h.href.split('/').pop())).slice(0,8);
  if(!fresh.length)return 0;
@@ -227,7 +235,7 @@ export class MusicLibrary{
  try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
  const result=search(all(),query,seed);
- if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f));
+ if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f)||Number(/^\d+$/.test(b.id))-Number(/^\d+$/.test(a.id))||(b.popularity||0)-(a.popularity||0));
  if(result.type==='name'){
  const seen=new Set();
  result.items=result.items.filter(t=>{const id=norm(t.title)+'/'+norm(t.artist);if(seen.has(id))return false;seen.add(id);return true});
