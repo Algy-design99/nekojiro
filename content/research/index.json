@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16261767",
+    "title": "【ピアノは同じ鍵盤を押しているのに、なぜ調律が必要？】弦と木材と湿度の関係",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-17T00:07:01.684Z",
+    "updatedAt": "2026-12-17T00:07:18.894Z",
+    "revision": 3,
+    "publishedAt": "2026-12-17T00:07:18.952Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16261575",
     "title": "【動画が終わったことに、なぜ気づかない？】ループ映像と人間が出来事の区切りを認識する仕組み",
     "category": "技術の仕組み",
