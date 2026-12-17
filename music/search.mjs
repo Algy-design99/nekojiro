@@ -7,8 +7,16 @@ function link(label,url){
 }
 const spotify=q=>'https://open.spotify.com/search/'+encodeURIComponent(q);
 const lyrics=q=>'https://www.google.com/search?q='+encodeURIComponent(q+' 歌詞');
-let revision=0;
+const api='https://nekojiro-music-search.conf-uyy.workers.dev/';
+function measure(){
+ const flag=new URLSearchParams(location.search).get('neko_measure'),key='nekojiro-measurement-muted';
+ try{return !['off','owner'].includes(flag)&&localStorage.getItem(key)!=='1'&&sessionStorage.getItem(key)!=='1'&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'}
+ catch{return false}
+}
+const events=(ticket,event)=>ticket&&measure()?fetch(api+'event',{method:'POST',body:JSON.stringify({ticket,event}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{}):null;
+let revision=0,controller,observer;
 async function draw(seed){
+ controller?.abort();observer?.disconnect();
  const rev=++revision,q=input.value.trim();
  out.replaceChildren();
  if(!seed&&!q){msg.textContent='気分や場面、曲名、歌手名を入れてください。';input.focus();return}
@@ -20,25 +28,47 @@ async function draw(seed){
  if(rev!==revision)return;
  const all=new Map(rows.map(t=>[t.id,t]));
  for(const t of window.jpChart||[])if(/^\d+$/.test(t.id)&&!all.has(t.id))all.set(t.id,t);
- const r=search([...all.values()],q,seed);
+ const offline=search([...all.values()],q,seed);
+ msg.textContent='保存済みの曲と外部の候補を照合中…';
+ controller=new AbortController();
+ const signal=controller.signal;
+ let online;
+ try{
+ const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(13500)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,measure:measure()})});
+ if(response.ok)online=await response.json();
+ }catch{}
+ if(rev!==revision||signal.aborted)return;
+ const r=online?.items?.length?online:offline;
+ if(online&&offline.type==='name'&&offline.items.length&&online.type==='mood')Object.assign(r,{type:'name',items:offline.items,ticket:null});
+ const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?'新たに'+online.added+'曲を追加':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):'通信できないため、この端末で探しました。';
+ el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':'一致する候補がありません。別の言葉でも試せます。';
+ msg.append(node('small',note+(online&&online.external!=='ok'&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
+ let seen;
+ const view=()=>{if(r.ticket&&!seen)seen=events(r.ticket,'view')};
  for(const t of r.items.slice(0,5)){
  const card=node('article',''),body=node('div',''),actions=node('div','');
  body.append(node('h3',t.title),node('p',t.artist));
+ if(!t.f)body.append(node('small','曲名・歌手名の一致（音響指標なし）'));
  if(t.f)body.append(node('small',t.bpm+' BPM ・ '+(t.f[0]>=75?'力強い':t.f[0]<50?'穏やか':'ほどよい強さ')+' ・ '+(t.f[1]>=55?'明るめ':'陰りのある響き')+(t.f[2]>=65?' ・ 踊りやすい':'')));
  const term=t.title+' '+t.artist;
- actions.append(link('Spotify',t.sp?'https://open.spotify.com/track/'+t.sp:spotify(term)),link('Apple Music','https://music.apple.com/jp/song/'+t.id),link('歌詞',lyrics(term)));
+ actions.append(link('Spotify',t.sp?'https://open.spotify.com/track/'+t.sp:spotify(term)),link('Apple Music',/^\d+$/.test(t.id)?'https://music.apple.com/jp/song/'+t.id:'https://music.apple.com/jp/search?term='+encodeURIComponent(term)),link('歌詞',lyrics(term)));
+ if(r.ticket)for(const a of [...actions.children].slice(0,2))a.addEventListener('click',()=>{view();Promise.resolve(seen).then(()=>events(r.ticket,t.sp))},{once:true});
  if(t.f){const b=node('button','似た曲へ');b.type='button';b.onclick=()=>{draw(t);msg.focus()};actions.append(b)}
  card.append(body,actions);out.append(card);
+ }
+ if(r.ticket&&'IntersectionObserver' in window){
+ observer=new IntersectionObserver(([entry])=>{if(rev===revision&&entry.isIntersecting&&document.visibilityState==='visible'){view();observer.disconnect()}});
+ observer.observe(out);
  }
  if(!seed&&q)out.append(link('Spotifyでも検索',spotify(q)),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(q)));
 }
 form.onsubmit=e=>{e.preventDefault();draw()};
-form.onchange=e=>{if(e.target.name==='kind'){
+form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();
  const lyric=e.target.value==='lyrics';input.placeholder=lyric?'覚えている歌詞の一節':'例　切ないけどテンポは速い曲';
  el('song-examples').hidden=lyric;out.replaceChildren();revision++;
  msg.textContent=lyric?'一節を入力して、外部検索のリンクを表示します。':'';input.focus()
 }};
 for(const button of el('song-examples').querySelectorAll('button'))button.onclick=()=>{input.value=button.textContent;draw()};
-catalog.then(rows=>{el('song-count').textContent=rows.length?'音の特徴を照合済みの'+rows.length+'曲から選びます。':'音のデータは現在利用できません。'});
+catalog.then(rows=>{if(revision)return;el('song-count').textContent=rows.length?'端末用の基本データは'+rows.length+'曲です。検索時にはサーバーの登録曲も照合します。':'音のデータは現在利用できません。'});

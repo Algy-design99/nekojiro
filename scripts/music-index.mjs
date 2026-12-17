@@ -41,8 +41,20 @@ async function flush(){
  console.log({checked,matched:rows.size,failed});
  await writeFile(file+'.tmp',JSON.stringify([...rows.values()],null,1)+'\n');await rename(file+'.tmp',file);
 }
+// Recheck a rotating slice of the public Apple IDs collected while audio features were unavailable.
+const extras=[];
+try{
+ const ids=await (await fetch('https://nekojiro-music-search.conf-uyy.workers.dev/catalog?neko_measure=off',{signal:AbortSignal.timeout(8000)})).json();
+ const pool=ids.filter(x=>/^\d+$/.test(x)&&!rows.has(x));
+ if(pool.length){
+ const offset=Math.floor(Date.now()/86400000)*8%pool.length;
+ const slice=pool.slice(offset).concat(pool.slice(0,offset)).slice(0,8);
+ const hits=await (await fetch('https://itunes.apple.com/lookup?country=jp&id='+slice.join(','),{signal:AbortSignal.timeout(8000)})).json();
+ for(const h of hits.results)if(slice.includes(String(h.trackId))&&h.kind==='song')extras.push({id:String(h.trackId),name:h.trackName,artistName:h.artistName});
+ }
+}catch{console.warn('Pending ID lookup unavailable; keeping chart update.')}
 const start=Number(process.argv[3]??(Math.floor(Date.now()/86400000)*24%Math.max(1,candidates.length)));
-for(const song of candidates.slice(start).concat(candidates.slice(0,start)).slice(0,Number(process.argv[2]||24))){
+for(const song of extras.concat(candidates.slice(start),candidates.slice(0,start)).slice(0,Number(process.argv[2]||24))){
  if(!/^\d+$/.test(song.id)||!song.name||!song.artistName)continue;
  try{
  checked++;
