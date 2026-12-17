@@ -46,7 +46,11 @@ await Promise.all([0,1,2].map(async i=>{
    const body=await get('blog-entry-'+id+'.html');
    fs.writeFileSync(dir+'/'+id+'.json',JSON.stringify({id,title,body}));
    if(++n%40===0)console.log('Saved',n);
-  }catch(e){console.warn(id,e.message);if(/429|403/.test(e.message))stop=true;process.exitCode=1}
+  }catch(e){
+   console.warn('::warning::FC2 '+id+' '+e.message);
+   if(!fs.existsSync(dir+'/'+id+'.json'))process.exitCode=1;
+   if(/429|403/.test(e.message))stop=true;
+  }
   await wait(1400);
  }
 }));

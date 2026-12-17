@@ -37,7 +37,7 @@ jobs:
           restore-keys: board-find-v1-
       - name: Refresh public FC2 posts and verify structure
         env:
-          ROTATE: '1'
+          ROTATE: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: |
           node worker/boardfind/collect.mjs worker/boardfind/cache
           python3 worker/boardfind/parse.py worker/boardfind/cache worker/boardfind/cache
