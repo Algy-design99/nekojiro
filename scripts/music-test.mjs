@@ -17,3 +17,4 @@ assert(search(rows,'切ないけどテンポは速い曲').items.every(t=>t.bpm>
 assert.equal(search(rows,'xyz678nohit').items.length,0);
 assert.equal(search(rows,'   ').type,'empty');
 console.log('tracks',rows.length);
+assert(!search(rows,'帰りの電車で昔の友人を思い出したときに聴きたい音楽').labels.includes('走るリズム'));

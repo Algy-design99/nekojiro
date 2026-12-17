@@ -202,7 +202,7 @@ export class MusicLibrary{
  let semantic,external=allowed?'ok':'daily',added=0;
  const exact=!seed&&local.type==='name'&&local.items.some(t=>[t.title,t.artist].some(v=>norm(v)===norm(q)));
  const prose=/聴|曲が|音楽|気分|したい|とき|時に|感じ|ながら|向け|たいな|に合う|雰囲気/.test(q);
- if(allowed&&!seed&&!exact&&(local.type==='mood'||prose))semantic=await this.scene(q);
+ if(allowed&&!seed&&!exact&&(local.type==='mood'||prose||/た日の|場面|気持ち|時の|心を|景色|雰囲気|ひと息|一息|沁み|思い出/.test(q)))semantic=await this.scene(q);
  const query=semantic&&local.type==='name'&&!local.items.length?semantic:q;
  const before=search(all(),query,seed);
  const mode=before.type;
@@ -213,7 +213,7 @@ export class MusicLibrary{
  else{
  this.next=Date.now()+2600;
  try{
- if(!seed&&!exact&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1)added=await this.expand(q,null,false);
+ if(!seed&&!exact&&!prose&&mode==='mood'&&query===q&&q.length<=24&&before.labels.length===1)added=await this.expand(q,null,false);
  if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q))||undefined);
  if(mode==='name'&&exact&&!added&&local.items[0]?.sp)added=await this.expand(q,local.items[0]);
  }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
@@ -221,7 +221,7 @@ export class MusicLibrary{
  }
  let pending=0,fallback;
  if(allowed&&!added&&this.pending.size<1000){
- const couldBeTitle=!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
+ const couldBeTitle=query===q&&!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
  const name=mode==='name'||couldBeTitle;
  try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
