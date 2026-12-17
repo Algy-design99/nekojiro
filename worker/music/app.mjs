@@ -36,6 +36,10 @@ export function validate(hit,a){
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
+ if(path==='/catalog'&&req.method==='GET'){
+ const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
+ return stub.fetch('https://music.local/catalog');
+ }
  if(req.headers.get('Origin')!==origin)return new Response(null,{status:403});
  if(req.method==='OPTIONS')return new Response(null,{headers});
  if(req.method!=='POST'||!['/search','/event'].includes(path)||Number(req.headers.get('content-length'))>1600)return respond({},400);
@@ -57,6 +61,9 @@ export class MusicLibrary{
  this.db('CREATE TABLE IF NOT EXISTS counts(day INTEGER,scene TEXT,sp TEXT,pos INTEGER,shows INTEGER,opens INTEGER,PRIMARY KEY(day,scene,sp,pos)) WITHOUT ROWID');
  this.rows=new Map(base.map(t=>[t.sp,t]));
  for(const {data} of this.db('SELECT data FROM tracks')){const t=JSON.parse(data);if(!this.rows.has(t.sp))this.rows.set(t.sp,t)}
+ this.db('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY,data TEXT) WITHOUT ROWID');
+ this.pending=new Map(this.db('SELECT id,data FROM pending').map(x=>[x.id,JSON.parse(x.data)]));
+ for(const t of base)this.pending.delete(t.id);
  this.tickets=new Map();this.blocked=0;this.aiPause=0;
  }
  db(...a){return this.sql.exec(...a).toArray()}
@@ -90,6 +97,30 @@ export class MusicLibrary{
  const hit=rank(this.matrix,pack(r.data[0]),scenes.map(x=>x[0]));
  if(hit.score>=.41)return hit.ids[0];
  }catch{this.aiPause=Date.now()+60000}
+ }
+ async apple(term,strict){
+ if(!term||!norm(term)||Date.now()<this.nextApple||this.pending.size>=1000)return 0;
+ this.nextApple=Date.now()+4000;
+ const u='https://itunes.apple.com/search?media=music&entity=song&country=jp&limit=10&term='+encodeURIComponent(term);
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4000);
+ let r;
+ try{r=await fetch(u,{signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer)}
+ if(r.status===429)this.nextApple=Date.now()+120000;
+ if(!r.ok)return 0;
+ const data=await r.json();
+ const seen=new Set([...this.rows.values(),...this.pending.values()].map(t=>norm(t.title)+'/'+norm(t.artist)));
+ let n=0;
+ for(const hit of data.results||[]){
+ const {trackName:title,artistName:artist}=hit,id=String(hit.trackId);
+ if(!/^\d+$/.test(id)||!titleOK(title)||!titleOK(artist)||this.pending.has(id))continue;
+ const key=norm(title)+'/'+norm(artist);
+ if(seen.has(key)||!(strict?norm(title)===norm(term):key.includes(norm(term))))continue;
+ const t={id,title,artist};
+ this.db('INSERT OR REPLACE INTO pending VALUES(?,?)',id,JSON.stringify(t));
+ this.pending.set(id,t);seen.add(key);
+ if(++n>=4||this.pending.size>=1000)break;
+ }
+ return n;
  }
  async expand(q,similar,artist){
  let incoming=[];
@@ -146,6 +177,7 @@ export class MusicLibrary{
  return ticket;
  }
  async fetch(req){
+ if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
  const x=await req.json();
  if(new URL(req.url).pathname==='/event')return this.event(x);
  const q=typeof x.q==='string'?x.q.trim():'',seed=this.rows.get(x.seed);
@@ -160,7 +192,7 @@ export class MusicLibrary{
  }
  const allowed=this.used<limit;
  if(allowed)this.set('used',++this.used);
- const all=()=>[...this.rows.values()];
+ const all=()=>[...this.rows.values(),...this.pending.values()];
  const local=search(all(),q,seed);
  let semantic,external=allowed?'ok':'daily',added=0;
  const exact=!seed&&local.type==='name'&&local.items.some(t=>[t.title,t.artist].some(v=>norm(v)===norm(q)));
@@ -178,11 +210,21 @@ export class MusicLibrary{
  try{
  if(!seed&&!exact&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1)added=await this.expand(q,null,false);
  if(!added)added=await this.expand(q,lead,local.items.some(t=>norm(t.artist)===norm(q))||undefined);
- if(mode==='name'&&exact&&!added&&local.items[0])added=await this.expand(q,local.items[0]);
+ if(mode==='name'&&exact&&!added&&local.items[0]?.sp)added=await this.expand(q,local.items[0]);
  }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
  }
  }
+ let pending=0;
+ if(allowed&&!added&&this.pending.size<1000){
+ const couldBeTitle=!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
+ const name=mode==='name'||couldBeTitle;
+ try{pending=await this.apple(name?q:lead?.artist,couldBeTitle)}catch{}
+ }
  const result=search(all(),query,seed);
+ if(result.type==='name'){
+ const seen=new Set();
+ result.items=result.items.filter(t=>{const id=norm(t.title)+'/'+norm(t.artist);if(seen.has(id))return false;seen.add(id);return true});
+ }
  if(semantic&&result.type==='mood'&&query===q){
  const other=search(all(),semantic).items;
  const ranks=new Map(other.slice(0,30).map((t,i)=>[t.sp,i]));
@@ -191,6 +233,6 @@ export class MusicLibrary{
  const group=seed?'seed:'+seed.sp:result.type==='mood'?result.labels.join('|'):'';
  const items=result.items.slice(0,5);
  const ticket=group?this.personalize(group,items,x.measure===true):null;
- return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
+ return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,pending,waiting:this.pending.size,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
  }
 }

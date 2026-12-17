@@ -10,12 +10,12 @@ const env={AI:{run:async(model,{text})=>({data:text.map(()=>v)})}};
 const app=new MusicLibrary(ctx,env);
 const hit={id:'12345678-1234-1234-1234-123456789012',trackTitle:'test123',artists:[{name:'sample'}],href:'https://open.spotify.com/track/1234567890123456789012'};
 const audio={...hit,energy:.8,valence:.3,tempo:128,acousticness:.1,danceability:.7,instrumentalness:0};
-app.remote=async p=>p.startsWith('audio')?[audio]:[hit];
+app.apple=async()=>0;app.remote=async p=>p.startsWith('audio')?[audio]:[hit];
 const run=async(a,p,b)=>{a.next=0;return (await a.fetch(new Request('https://music.local/'+p,{method:'POST',body:JSON.stringify(b)}))).json()};
 const ask=(a,q,measure=false)=>run(a,'search',{q,measure});
 const first=await ask(app,'test123');assert.equal(first.added,1);assert.equal(first.items[0].bpm,128);
 assert.equal((await ask(app,'test123')).added,0);
-const second=new MusicLibrary(ctx,env);second.remote=async()=>{throw Error('offline')};
+const second=new MusicLibrary(ctx,env);second.apple=async()=>0;second.remote=async()=>{throw Error('offline')};
 const t=await ask(second,'test123');assert(t.stored&&t.items.length===1&&t.external.startsWith('unavailable'));
 const mood=await ask(second,'夜のドライブ');assert(mood.semantic&&!mood.ticket);
 const {ticket,items}=await ask(second,'踊れる',true);assert(ticket);
@@ -28,5 +28,6 @@ for(let day=0;day<7;day++)for(const target of ['a','b'])for(const event of ['vie
 assert.equal(decide([['a'],['b']],history.slice(0,48)).swap,-1);
 assert.equal(decide([['a'],['b']],history).swap,1);
 console.log('PASS: enrichment, caching, reload, outage, ranking, suppression, daily limit');
+
 
 
