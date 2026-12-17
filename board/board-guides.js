@@ -50,6 +50,57 @@
   const thread = document.getElementById('board-guides-thread');
   const body = document.getElementById('neko-original-posts');
   if (!thread || !body) return;
+  async function showThreads(hasGuide) {
+    const fc=location.hostname==='jig0u.fc2.net';
+    const id=fc?location.pathname.match(/blog-entry-(\d+)\.html$/)?.[1]:new URLSearchParams(location.search).get('thread');
+    if(!id||!/^\d+$/.test(id))return;
+    const off=new URLSearchParams(location.search).get('neko_measure')==='off';
+    const req='https://nekojiro-board-find.conf-uyy.workers.dev/related?id='+id+(off?'&neko_measure=off':'');
+    const res=await fetch(req,{referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(6000)});
+    if(!res.ok)return;
+    const {people,topics}=await res.json();
+    if(!people.length&&!topics.length)return;
+    const el=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x};
+    const box=el('section');
+    box.id='neko-related';box.setAttribute('aria-label','関連スレッド');
+    const style=el('style',`
+      #neko-related{box-sizing:border-box;width:100%;margin:16px 0;padding:12px 14px;background:#f6f6ef;border:1px solid #bbb;color:#222;font:14px/1.6 Meiryo,sans-serif;text-align:left;overflow-wrap:anywhere}
+      #neko-related strong{display:block;color:#73331d;font-size:15px;margin:0 0 4px}
+      #neko-related strong:not(:first-child){margin-top:12px}
+      #neko-related a{display:block;border-top:1px dotted #ccc;padding:7px 0;text-decoration:underline;color:#003898}
+      #neko-related small{display:inline-block;color:#52524d;margin-right:10px;font-size:13px}
+      #neko-related summary{cursor:pointer;padding:6px 0;color:#333}
+      #neko-related details[open]{max-height:340px;overflow:auto}
+    `);
+    function entry(t,label,where=box){
+      const url=new URL(fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
+      if(off)url.searchParams.set('neko_measure','off');
+      if(t.no)url.hash=(fc?'neko-res-':'res')+t.no;
+      const a=el('a');a.href=url.href;
+      a.append(el('small',label),document.createTextNode(t.title));where.append(a);
+    }
+    const shown=new Set();
+    if(topics.length){
+      box.append(el('strong','■ この話題のスレッド'));
+      for(const t of topics){entry(t,t.topic);shown.add(t.id)}
+    }
+    for(const p of people){
+      const entries=p.targets.filter(t=>!shown.has(t.id));
+      if(!entries.length)continue;
+      box.append(el('strong','■ '+p.name+' が登場するほかのスレッド'));
+      const link=(t,parent)=>entry(t,'初登場 >>'+t.no,parent);
+      for(const t of entries.slice(0,2)){link(t,box);shown.add(t.id)}
+      if(entries.length>2){
+        const more=el('details');more.append(el('summary','さらに'+(entries.length-2)+'本を見る'));
+        more.addEventListener('toggle',()=>{
+          if(more.open&&more.children.length===1)for(const t of entries.slice(2))link(t,more);
+        });
+        box.append(more);
+      }
+    }
+    document.head.append(style);thread.before(box);
+    if(!hasGuide)thread.hidden=true;
+  }
   function renderRelated() {
     if (!body.textContent.trim()) return false;
     const title = document.querySelector('.neko-entry-title')?.textContent || '';
@@ -57,6 +108,7 @@
     const entries = guides.map(guide => ({guide, score:guide.match.test(title) ? 2 : guide.match.test(text) ? 1 : 0}))
       .filter(entry => entry.score).sort((a,b) => b.score-a.score).slice(0,2).map(entry => entry.guide);
     render(thread, entries, 'この話題の関連記事');
+    showThreads(entries.length>0).catch(()=>{});
     if (!entries.length) {
       const note = document.createElement('p');
       note.textContent = '比較ガイドのリンク先には広告・アフィリエイトリンクが含まれる場合があります。';
