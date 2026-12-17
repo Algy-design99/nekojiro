@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import worker,{BoardRoom,StudioNews} from './index.mjs';
+import {grow} from './topics.mjs';
+const db=new Map(),storage={
+ get:k=>db.get(k),put:(k,v)=>typeof k==='string'?db.set(k,v):Object.entries(k).forEach(([a,b])=>db.set(a,b)),
+ list:({prefix})=>new Map([...db].filter(([k])=>k.startsWith(prefix))),transaction:f=>f(storage)
+};
+const ctx={storage,blockConcurrencyWhile:f=>f()};
+const bind=instance=>({idFromName:s=>s,get:()=>({fetch:r=>instance.fetch(new Request(r))})});
+const env={BOARD:bind(new BoardRoom(ctx)),STUDIO_NEWS:bind(new StudioNews(ctx))};
+const t=1797518882473,h=3600000;
+const item={source:'GAME Watch',url:'https://game.watch.impress.co.jp/news/123.html',title:'「サンプルゲーム」の体験版',published_at:new Date(t).toISOString()};
+const ok=async()=>new Response('<title>サンプルゲームの体験版</title>',{headers:{'Content-Type':'text/html'}});
+await grow(storage,[item],t,async()=>new Response('',{status:403}));
+await grow(storage,[item],t+h,async()=>new Response('<title>別のゲーム</title>',{headers:{'Content-Type':'text/html'}}));
+assert.equal(db.get('topics-state').recent.length,0);
+const id=t+2*h;
+await grow(storage,[{...item,url:'https://example.org'},{...item,title:'「サンプルゲーム」体験版で事故'},item],id,ok);
+await grow(storage,[item],id+1,ok);
+await grow(storage,[item],id+12*h,ok);
+assert.equal(db.get('topics-state').recent.length,1);
+assert.equal(db.get('topic:'+id).url,item.url);
+const fc='https://jig0u.fc2.net',gh='https://algy-design99.github.io';
+const api=(path,Origin=fc,method='GET')=>worker.fetch(new Request('https://unit.test/api/'+path,{method,headers:{Origin,'Content-Type':'application/json'},body:method==='POST'?'{"body":"test"}':undefined}),env);
+const path='topics/'+id+'/comments';
+assert.equal((await api(path,'https://example.org','POST')).status,403);
+assert.equal((await api(path.replace(String(id),String(t)),fc,'POST')).status,404);
+assert.equal((await api(path,fc,'OPTIONS')).headers.get('access-control-allow-origin'),fc);
+assert.equal((await api(path,fc,'POST')).status,201);
+assert.equal((await api(path,gh,'POST')).status,429);
+const c=(await(await api(path,gh)).json()).comments;
+assert.equal(c[0].body,'test');assert(!('ipHash' in c[0]));
+assert.equal((await(await api('threads/'+id,gh)).json()).comments.length,0);
+console.log('PASS: sources, filters, dedup, intervals, origins, shared comments, throttling, isolation');

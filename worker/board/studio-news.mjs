@@ -1,4 +1,5 @@
 import {SaxesParser} from 'saxes';
+import {grow} from './topics.mjs';
 
 const SOURCES = [
   ['Google ニュース', 'https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja'],
@@ -128,6 +129,9 @@ function selectCandidates(items, limit) {
 const stub = env => env.STUDIO_NEWS.get(env.STUDIO_NEWS.idFromName('latest'));
 const publicHeaders = {'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'};
 
+export async function topicResponse(env,id){
+  return stub(env).fetch('https://studio-news.internal/topics/'+id);
+}
 export async function studioNewsResponse(request, env) {
   if (request.method !== 'GET') return new Response(null,{status:405,headers:{...publicHeaders,Allow:'GET'}});
   const stored = await stub(env).fetch('https://studio-news.internal/latest');
@@ -149,6 +153,12 @@ export class StudioNews {
 
   async fetch(request) {
     if (request.method === 'GET') {
+      const path=new URL(request.url).pathname;
+      if(path==='/topics/')return Response.json((await this.storage.get('topics-state'))?.recent||[]);
+      if(path.startsWith('/topics/')){
+        const topic=await this.storage.get('topic:'+path.split('/').pop());
+        return Response.json(topic||null,{status:topic?200:404});
+      }
       const latest = await this.storage.get(STORAGE_KEY);
       return latest ? Response.json(latest) : Response.json({error:'Waiting for scheduled collection'},{status:503});
     }
@@ -167,6 +177,7 @@ export class StudioNews {
         max_age_hours:36, count:items.length, items,
       });
     });
+    try{await grow(this.storage,items,Date.now())}catch(e){console.error('topic update failed',e.name)}
     return new Response(null,{status:204});
   }
 }

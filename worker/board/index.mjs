@@ -1,6 +1,6 @@
 import {ContentAdmin} from './cms.mjs';
 import {consoleResponse} from './console.mjs';
-import {studioNewsResponse, scheduleStudioNews} from './studio-news.mjs';
+import {studioNewsResponse, scheduleStudioNews,topicResponse} from './studio-news.mjs';
 export {ContentAdmin};
 export {StudioNews} from './studio-news.mjs';
 const ORIGIN='https://algy-design99.github.io';
@@ -8,6 +8,22 @@ const headers={'Content-Type':'application/json; charset=utf-8','Access-Control-
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 export default {async fetch(request,env){
  const url=new URL(request.url),match=url.pathname.match(/^\/api\/threads\/(\d+)$/);
+ const topic=url.pathname.match(/^\/api\/topics(?:\/(\d{13})(\/comments)?)?$/);
+ if(topic){
+  const origin=request.headers.get('Origin');
+  if(origin&&![ORIGIN,'https://jig0u.fc2.net'].includes(origin))return reply({},403);
+  const cors={...headers,'Access-Control-Allow-Origin':origin||ORIGIN};
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  const post=request.method==='POST';
+  if(request.method!=='GET'&&!(post&&topic[2]&&origin))return reply({},405);
+  if(post&&(!(request.headers.get('Content-Type')||'').startsWith('application/json')||Number(request.headers.get('Content-Length'))>20000))return reply({},400);
+  let res=await topicResponse(env,topic[1]||'');
+  if(res.ok&&topic[2]){
+   const room=env.BOARD.get(env.BOARD.idFromName('nekojiro-board-v1'));
+   res=await room.fetch(request);
+  }
+  return new Response(res.body,{status:res.status,headers:cors});
+ }
  if(url.pathname==='/api/studio-news')return studioNewsResponse(request,env);
  if(url.pathname==='/console'||url.pathname.startsWith('/console/'))return consoleResponse(request,env);
  if(url.pathname.startsWith('/api/admin')||url.pathname.startsWith('/api/content/'))return env.ADMIN.get(env.ADMIN.idFromName('content-admin-v1')).fetch(request);
@@ -27,7 +43,8 @@ export default {async fetch(request,env){
 export class BoardRoom {
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.ready=ctx.blockConcurrencyWhile(async()=>{let salt=await ctx.storage.get('salt');if(!salt){salt=crypto.randomUUID();await ctx.storage.put('salt',salt);}this.salt=salt;});}
  async fetch(request){
-  await this.ready;const thread=Number(new URL(request.url).pathname.split('/').pop());
+  await this.ready;const path=new URL(request.url).pathname.split('/');
+  const thread=path[2]==='topics'?'news-'+path[3]:Number(path.pop());
   if(request.method==='GET'){const rows=await this.ctx.storage.list({prefix:'post:'+thread+':',limit:500});return reply({comments:[...rows.values()].map(({ipHash,...row})=>row)});}
   let data;try{const text=await request.text();if(text.length>12000)return reply({error:'本文が長すぎます'},413);data=JSON.parse(text);}catch{return reply({error:'入力を確認してください'},400);}
   if(!data||typeof data!=='object'||Array.isArray(data))return reply({error:'入力を確認してください'},400);
