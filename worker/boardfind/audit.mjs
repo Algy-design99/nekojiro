@@ -19,7 +19,7 @@ for(const [s,v] of Object.entries(stats)){
  '元HTMLあり '+v.raw+'件、解析済みデータのみ '+(v.threads-v.raw)+'件。削除表示 '+v.deleted+'件は空欄から除外。','');
 }
 lines.push('同名 '+paired+'組。表記やリンクの変換で一致 '+converted+'組。片方だけの掲載は欠落に含めない。','',
- '## 前回との差分','',changes?'追加 '+changes.added.length+'、一覧から離脱 '+changes.removed.length+'、変更 '+changes.changed.length+'、新規指摘 '+changes.found.length+'、今回検出なし '+changes.cleared.length:'初回基準を保存。前回との差分は未判定。','');
+ '## 前回との差分','',changes?'追加 '+changes.added.length+'、一覧から離脱 '+changes.removed.length+'、変更 '+(previous.markupHashes?changes.changed.length:'形式移行のため未判定')+'、新規指摘 '+changes.found.length+'、今回検出なし '+changes.cleared.length:'初回基準を保存。前回との差分は未判定。','');
 if(changes)for(const k of ['added','removed','changed'])if(changes[k].length)lines.push(k+' '+changes[k].join('、'),'');
 lines.push('## 要確認 '+next.issues.length+'件','','取得制約の記載は出典不足を意味しない。真偽や著作権、外部リンクの現在の有効性は自動判定の対象外。','','|状態|版|ID|レス|項目|比較先|','|---|---|---|---|---|---|');
 const row=(x,state)=>lines.push('|'+[state,x.site,x.id,x.no||'ー',x.code,x.other].join('|')+'|');

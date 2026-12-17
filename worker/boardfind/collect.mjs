@@ -35,9 +35,19 @@ const list=[...html.matchAll(/class="entry_title" href="(?:https:\/\/jig0u.fc2.n
 if(list.length<300||new Set(list.map(x=>x[0])).size!==list.length)throw Error('Incomplete FC2 list');
 fs.writeFileSync(dir+'/list.json',JSON.stringify(list));
 let n=0;
+// Seed snapshots omit empty fragments. Inspect their counterparts before normal rotation.
+const lastFile=dir+'/quality-state.json';
+const prior=fs.existsSync(lastFile)?JSON.parse(fs.readFileSync(lastFile)):null;
+const priority=new Set();
+if(prior){
+ const catalog=new Map(JSON.parse(fs.readFileSync('board/catalog.json')).threads.map(t=>[String(t.id),t.title]));
+ for(const x of prior.issues)if(x.site==='gh'&&/未収録|アンカー|冒頭欠落/.test(x.code))priority.add(catalog.get(x.id));
+}
 const queue=list.filter(([id,title],i)=>{
  const file=dir+'/'+id+'.json';
- return !fs.existsSync(file)||JSON.parse(fs.readFileSync(file)).title!==title||(process.env.ROTATE&&(i<3||Number(id)%30===Math.floor(Date.now()/86400000)%30));
+ if(!fs.existsSync(file))return true;
+ const cached=JSON.parse(fs.readFileSync(file));
+ return cached.title!==title||(cached.parsed&&priority.has(title))||(process.env.ROTATE&&(i<3||Number(id)%30===Math.floor(Date.now()/86400000)%30));
 });
 console.log('FC2',list.length,'pending',queue.length);
 refresh.list=true;refresh.planned=queue.length;

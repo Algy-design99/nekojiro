@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 export function audit(boards,raw,previous){
- const issues=[],stats={},hashes={},titles={},editions={};
+ const issues=[],stats={},hashes={},markupHashes={},titles={},editions={};
  const add=(code,site,id,no=0,other='')=>issues.push({code,site,id,no,other});
  const canonical=(s,site)=>norm(s.replace(/(?:https:\/\/jig0u\.fc2\.net\/blog-entry-(\d+)\.html|\.\/\?thread=(\d+))/g,(m,a,b)=>{
   const title=titles[a?'fc':'gh'].get(a||b);
@@ -22,7 +22,8 @@ export function audit(boards,raw,previous){
    if(same)flag(digest(same.rows)===digest(rows)?'タイトル・全レス一致':'同名スレ',0,same.id);
    editions[site].set(titleKey,t);
    const html=raw(site,id);
-   hashes[site+'/'+id]=digest([title,rows,html===null?null:digest(html)]);
+   hashes[site+'/'+id]=digest([title,rows]);
+   if(html!==null)markupHashes[site+'/'+id]=digest(html);
    summary.threads++;summary.replies+=rows.length;
    const numbers=new Set(rows.map(r=>r[0]));
    if(!titleKey||!rows.length||!numbers.has(1))flag('冒頭欠落');
@@ -78,12 +79,13 @@ export function audit(boards,raw,previous){
    add(digest(mediaOnly(left))===digest(mediaOnly(right))?'サイト・画像パス差分':'両版の内容差分','gh',t.id,left[i]?.[0]||right[i][0],f.id);
   }else if(digest(t.rows)!==digest(f.rows))converted++;
  }
- const next={hashes,issues};
+ const next={hashes,issues,markupHashes};
  const before=new Set(previous?.issues.map(digest)),after=new Set(issues.map(digest));
  const changes=previous?{
   added:Object.keys(hashes).filter(k=>!previous.hashes[k]),
   removed:Object.keys(previous.hashes).filter(k=>!hashes[k]),
-  changed:Object.keys(hashes).filter(k=>previous.hashes[k]&&previous.hashes[k]!==hashes[k]),
+  changed:Object.keys(hashes).filter(k=>previous.markupHashes&&previous.hashes[k]&&
+   (previous.hashes[k]!==hashes[k]||(previous.markupHashes[k]&&markupHashes[k]&&previous.markupHashes[k]!==markupHashes[k]))),
   found:issues.filter(x=>!before.has(digest(x))),
   cleared:previous.issues.filter(x=>!after.has(digest(x)))
  }:null;
