@@ -8,6 +8,10 @@ const headers={'Content-Type':'application/json; charset=utf-8','Access-Control-
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 export default {async fetch(request,env){
  const url=new URL(request.url),match=url.pathname.match(/^\/api\/threads\/(\d+)$/);
+ if(url.pathname==='/api/topic-index'&&request.method==='GET'){
+  const res=await topicResponse(env,'index');
+  return new Response(res.body,{status:res.status,headers:{...headers,'Cache-Control':'public, max-age=90'}});
+ }
  const topic=url.pathname.match(/^\/api\/topics(?:\/(\d{13})(\/comments)?)?$/);
  if(topic){
   const origin=request.headers.get('Origin');

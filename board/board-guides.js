@@ -77,7 +77,7 @@ var nekoBoardActivity=(()=>{
   return (k,a,node,b)=>{try{
    if(k==='headline'||k==='actor'||k==='related'||k==='archive')watch(node,k,a,b);
    else if(k==='topic')dwell(node,a,true);
-   else if(k==='source'||k==='result')node.addEventListener('click',e=>{if(e.isTrusted){count(k,a);flush()}});
+   else if(k==='source'||k==='result'||k==='newsClick')node.addEventListener('click',e=>{if(e.isTrusted){count(k,a);flush()}});
    else {count(k,a);if(k==='reply'||k==='posted')flush()}
   }catch{}};
  }catch{return skip}
@@ -157,9 +157,9 @@ var nekoBoardActivity=(()=>{
       #neko-related details[open]{max-height:340px;overflow:auto}
     `);
     function entry(t,label,where=box){
-      const url=new URL(fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
+      const url=new URL(t.news?(fc?'/':'/nekojiro/board/')+'?neko_topic='+t.id:fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
       if(off)url.searchParams.set('neko_measure','off');
-      if(t.no)url.hash=(fc?'neko-res-':'res')+t.no;
+      if(t.no)url.hash=(fc&&!t.news?'neko-res-':'res')+t.no;
       const a=el('a');a.href=url.href;
       a.append(el('small',label),document.createTextNode(t.title));where.append(a);
       nekoBoardActivity(t.no?'actor':'related',id,a,String(t.id));
@@ -254,8 +254,8 @@ var nekoBoardActivity=(()=>{
     if(off)url.searchParams.set('neko_measure','off');
     if(t.kind!=='意味が近い')url.hash=(fc?'neko-res-':'res')+t.no;
     link.href=url.href;
-    link.append(node('small',t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
-    nekoBoardActivity('result',String(t.id),link);
+    link.append(node('small',(t.news?'ニューススレ　':'')+t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
+    nekoBoardActivity(t.news?'newsClick':'result',String(t.id),link);
    }
   }catch{
    if(current!==ctl)return;

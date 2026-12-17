@@ -174,6 +174,16 @@ export class StudioNews {
   async fetch(request) {
     if (request.method === 'GET') {
       const path=new URL(request.url).pathname;
+      if(path==='/topics/index'){
+        const state=await this.storage.get('topics-state');
+        const ids=(state?.recent||[]).map(t=>'topic:'+t.id);
+        if(!ids.length)return Response.json([]);
+        const entries=await this.storage.get(ids);
+        return Response.json(ids.map(k=>edition(entries.get(k))).filter(Boolean).map(t=>({
+          title:t.threadTitle||t.headline,fc:t.id,gh:t.id,news:true,
+          tags:[t.subject||'',t.source||''],rows:[[1,'電脳記者',t.headline],...(t.residents||[]).map((r,i)=>[i+2,'名無しさん',r[1]])]
+        })));
+      }
       if(path==='/topics/'){
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');

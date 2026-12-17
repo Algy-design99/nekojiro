@@ -1,5 +1,5 @@
 // IDs, links and reply numbers always refer to the requested edition.
-const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+const norm=s=>s.normalize('NFKC').replace(/フェイトエクストラ/g,'FateEXTRA').replace(/ポケットモンスター/g,'ポケモン').toLowerCase().replace(/[\s\p{P}]/gu,'');
 export function prepare(docs){
  return docs.map((d,i)=>{
   const text=d.rows.map(r=>norm(r[1]+' '+r[2]));
@@ -7,6 +7,7 @@ export function prepare(docs){
  });
 }
 export function find(docs,site,input,category,semantic=[]){
+ input=input.normalize('NFKC').replace(/フェイト(?=\s|$|エクストラ)/g,'Fate').replace(/Fateエクストラ/gi,'FateEXTRA').replace(/ポケットモンスター/g,'ポケモン');
  const q=norm(input);
  if(!q)return [];
  const terms=[...new Set(input.split(/[\s　]+/).map(norm).filter(Boolean))].slice(0,6);
@@ -18,13 +19,14 @@ export function find(docs,site,input,category,semantic=[]){
   const full=title||tags||body;
   const count=full?terms.length:terms.filter(w=>d.t.includes(w)||d.tagsText.includes(w)||d.full.includes(w)).length;
   const all=count&&count===terms.length;
-  if(!full&&!all&&related<0.44)continue;
-  let score=(d.t===q?15:title?12:tags?9:body?8:all?7:count*.4)+related*3;
-  hits.push({d,score,full,all,body,related});
+  const newsMatch=d.news&&terms.every(w=>d.t.includes(w)||d.tagsText.includes(w)||d.text[0].includes(w));
+  if(!full&&!all&&(related<0.49||terms.length>1&&count===0||/天気|天候|気温/.test(q)&&!/(天気|予報|天候|気温)/.test(d.t+d.tagsText)))continue;
+  let score=(d.t===q?15:title?12:tags?9:body?6:all?7:4+count*.4)+related*4+(newsMatch?6:0);
+  hits.push({d,strong:!!(title||tags||newsMatch||all&&terms.length>1||body&&q.length>=8),score,full,all,body,related});
  }
  hits.sort((a,b)=>b.score-a.score);
- const literal=hits.some(h=>h.full||h.all);
- return hits.filter(h=>h.full||h.all||!literal&&h.related>=Math.max(.44,hits[0].related-.055)).slice(0,16).map(({d,all,full,body})=>{
+ const literal=hits.some(h=>h.strong);
+ return hits.filter(h=>h.full||h.all||!literal&&h.related>=Math.max(.49,Math.max(...hits.map(x=>x.related))-.041)).slice(0,16).map(({d,all,full,body,strong})=>{
   let best=-1,idx=0;
   for(let i=0;i<d.rows.length;i++){
    if(!d.rows[i][2])continue;
@@ -35,7 +37,7 @@ export function find(docs,site,input,category,semantic=[]){
   }
   const [no,name,text]=d.rows[idx];
   const pos=Math.max(0,text.indexOf(input.trim())-36);
-  return {id:d[site],title:d.title,no,name,excerpt:(pos?'…':'')+text.slice(pos,pos+108)+(text.length>pos+108?'…':''),kind:body?'レス一致':full?'題名・タグ一致':all?'複数語一致':'意味が近い'};
+  return {strong,news:!!d.news,id:d[site],title:d.title,no,name,excerpt:(pos?'…':'')+text.slice(pos,pos+108)+(text.length>pos+108?'…':''),kind:body?'レス一致':full?'題名・タグ一致':all?'複数語一致':'意味が近い'};
  });
 }
 export function cosine(matrix,query){

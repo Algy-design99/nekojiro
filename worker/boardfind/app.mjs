@@ -60,6 +60,21 @@ export class BoardIndex{
   this.sql.exec('CREATE TABLE IF NOT EXISTS allowance(id INTEGER PRIMARY KEY,day INTEGER,used INTEGER)');
   this.pause=0;
  }
+ async news(){
+  if(Date.now()>= (this.expires||0)){
+   this.expires=Date.now()+30000;
+   this.refresh=(async()=>{
+    try{
+     const r=await fetch('https://nekojiro-board-posts.conf-uyy.workers.dev/api/topic-index?neko_measure=off',{signal:AbortSignal.timeout(2200)});
+     if(!r.ok)return;
+     this.latest=prepare(await r.json()).map(d=>({...d,i:-1}));
+     this.expires=Date.now()+90000;
+    }catch{} 
+   })();
+  }
+  await this.refresh;
+  return this.latest||[];
+ }
  async fetch(req){
   if(new URL(req.url).pathname==='/cadence')return this.activity('summary');
   if(new URL(req.url).pathname==='/report')return this.activity();
@@ -67,9 +82,10 @@ export class BoardIndex{
    const {site,rows}=await req.json();return this.activity(site,rows);
   }
   const {site,q,category}=await req.json();
-  const exact=find(this.docs,site,q,category);
+  const pool=category?this.docs:[...await this.news(),...this.docs];
+  const exact=find(pool,site,q,category);
   const send=(items,mode)=>Response.json({items,mode,version:'__VERSION__'});
-  if(exact.length||q.length<3)return send(exact,'text');
+  if(exact.some(t=>t.strong)||q.length<3)return send(exact,'text');
   if(Date.now()<this.pause)return send(exact,'limited');
   const day=Math.floor(Date.now()/86400000);
   const row=this.sql.exec('SELECT day,used FROM allowance WHERE id=1').toArray()[0];
@@ -79,7 +95,7 @@ export class BoardIndex{
   try{
    const v=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
    const scores=cosine(matrix,pack(v.data[0]));
-   return send(find(this.docs,site,q,category,scores),'semantic');
+   return send(find(pool,site,q,category,scores),'semantic');
   }catch{this.pause=Date.now()+90000;return send(exact,'limited')}
  }
 }
