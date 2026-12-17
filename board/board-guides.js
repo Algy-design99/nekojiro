@@ -318,7 +318,9 @@ var nekoBoardActivity=(()=>{
   if(!r.ok)throw Error(json.error||'取得できませんでした。');
   return json;
  };
- const title=t=>t.threadTitle||t.headline||t.subject;
+ // Keep numerical separators and English punctuation intact.
+ const japanese=s=>s.replace(/(?<=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}々」』】）])[，,][ 　]?|[，,][ 　]?(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}「『【])/gu,'、');
+ const title=t=>japanese(t.threadTitle||t.headline||t.subject);
  try{
   if(!id){
    const list=await api();if(!list.length)return;
@@ -332,19 +334,20 @@ var nekoBoardActivity=(()=>{
    if(list.length>3)box.append(more);box.hidden=false;return;
   }
   document.head.append(el('style',`
-  #neko-topics.news-page{max-width:1000px;margin:0 auto;padding:0 12px;border:0;background:transparent}
+  #neko-topics.news-page{max-width:none;margin:0;padding:0;border:0;background:transparent;font:16px/1.45 "MS PGothic","ＭＳ Ｐゴシック",sans-serif}
   #neko-topics.news-page ~ :not(script):not(style):not(footer):not(#bbs-footer){display:none!important}
-  #neko-topics.news-page nav{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  #neko-topics.news-page nav{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;line-height:1.7;padding:0 4px 7px}
   #neko-topics #neko-news-thread{white-space:normal;background:transparent;border:0;padding:0;margin:0;text-align:left}
-  #neko-news-thread h1.neko-entry-title{color:#c00;background:none;font:bold 20px/1.45 Meiryo,sans-serif;padding:0;margin:12px 0 18px;border:none}
-  #neko-news-thread .res{display:block;padding:0;border:none;margin:0 0 16px;scroll-margin-top:12px}
+  #neko-topics #neko-news-thread h1.neko-entry-title{color:#d00000;background:none;font:bold 21px/1.4 "MS PGothic","ＭＳ Ｐゴシック",sans-serif;margin:12px 0 16px;padding:0 4px;border:none}
+  #neko-topics #neko-news-thread :is(.thread-body,.res,.meta,.body,.meta span,.body a){font-size:16px!important;line-height:1.45!important;font-family:"MS PGothic","ＭＳ Ｐゴシック",sans-serif!important}
+  #neko-news-thread .res{display:block;padding:0;border:none;margin:0 0 14px;scroll-margin-top:12px}
   #neko-news-thread .res:target{background:#fff6cc}
-  #neko-news-thread .meta{color:#222;font:14px/1.5 Meiryo,sans-serif;margin:0;padding:0}
+  #neko-news-thread .meta{color:#111;margin:0;padding:0}
   #neko-news-thread .meta span{color:green;font-weight:bold}
-  #neko-news-thread .body{white-space:pre-wrap;font:16px/1.5 "MS PGothic",Meiryo,sans-serif;margin:3px 0 0 2em;padding:0;overflow-wrap:anywhere}
-  @media(max-width:600px){#neko-news-thread .body{margin-left:1em}#neko-news-thread h1.neko-entry-title{font-size:18px}}
+  #neko-news-thread .body{white-space:pre-wrap;margin:0;padding:0;overflow-wrap:anywhere}
+  @media(max-width:700px){#neko-topics #neko-news-thread h1.neko-entry-title{font-size:18px}}
   `));
-  box.classList.add('news-page');search.style.display='none';
+  box.classList.add('news-page');
   box.append(el('span','話題を読み込み中…'));
   const t=await api('/'+id);
   const source=link(t.url,t.url);
@@ -352,19 +355,25 @@ var nekoBoardActivity=(()=>{
   document.title=title(t)+' - 猫じろう掲示板';
   const replies=t.residents||[],nav=el('nav'),thread=el('article'),list=el('div');
   nav.className='thread-toolbar';
-  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス':'')));
+  nav.append(link('← 一覧へ戻る',local()),el('small',t.source+' ／ '+date(t.created)+' 公開'+(replies.length?'　2〜'+(replies.length+1)+'はAIによる創作レス（日時も演出）':'')));
   thread.className='thread';thread.id='neko-news-thread';
   const heading=el('h1',title(t));heading.className='neko-entry-title';
   list.className='thread-body board-thread-content neko-res-list';
   thread.append(heading,list);
   box.replaceChildren(nav,thread);
+  const stamp=ms=>{
+   const d=new Date(ms+9*3600000),iso=d.toISOString();
+   return iso.slice(0,10).replaceAll('-','/')+'('+'日月火水木金土'[d.getUTCDay()]+') '+iso.slice(11,19);
+  };
+  let time=Number(t.created);
   const post=(n,who,text)=>{
+   if(n>1)time+=1000*(11+(n*37)%83);
    const row=el('div'),meta=el('div'),name=el('span',n===1?'電脳記者 ★':'名無しさん'),body=el('div');
    row.className='res board-editorial-reply';row.id='res'+n;
    name.className='neko-editorial-name';meta.className='meta neko-editorial-meta';
-   meta.append(n+'：',name,' '+(n===1?date(t.created)+' ':'')+'ID:'+who);
+   meta.append(n+': ',name,' '+stamp(time)+' ID:'+who);
    body.className='body';
-   for(const part of text.split(/(>>\d+)/g))body.append(/^>>\d+$/.test(part)?link(part,'#res'+part.slice(2)):part);
+   for(const part of japanese(text).split(/(>>\d+)/g))body.append(/^>>\d+$/.test(part)?link(part,'#res'+part.slice(2)):part);
    if(n===1)body.append(el('br'),source);
    row.append(meta,body);list.append(row);
   };
