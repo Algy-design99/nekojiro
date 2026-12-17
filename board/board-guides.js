@@ -393,7 +393,16 @@ var nekoBoardActivity=(()=>{
    name.className='neko-editorial-name';meta.className='meta neko-editorial-meta';
    meta.append(n+': ',name,' '+stamp(time)+' ID:'+who);
    body.className='body';
-   for(const part of japanese(text).split(/(>>\d+)/g))body.append(/^>>\d+$/.test(part)?link(part,'#res'+part.slice(2)):part);
+   const message=japanese(text);
+   const leading=n>1&&message.match(/^((?:>>\d+[ \t　]*)+)(?:\r?\n)?/);
+   if(leading){
+    for(const ref of leading[1].match(/>>\d+/g)){
+     if(body.childNodes.length)body.append(' ');
+     body.append(link(ref,'#res'+ref.slice(2)));
+    }
+    if(leading[0].length<message.length)body.append(el('br'));
+   }
+   for(const part of message.slice(leading?leading[0].length:0).split(/(>>\d+)/g))body.append(/^>>\d+$/.test(part)?link(part,'#res'+part.slice(2)):part);
    if(n===1)body.append(el('br'),source);
    row.append(meta,body);list.append(row);
   };
