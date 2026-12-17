@@ -154,7 +154,13 @@ export class StudioNews {
   async fetch(request) {
     if (request.method === 'GET') {
       const path=new URL(request.url).pathname;
-      if(path==='/topics/')return Response.json((await this.storage.get('topics-state'))?.recent||[]);
+      if(path==='/topics/'){
+        const state=await this.storage.get('topics-state');
+        return Response.json(state?.recent||[],{headers:{
+          'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
+          'X-Topic-Next':String(state?.next||0)
+        }});
+      }
       if(path.startsWith('/topics/')){
         const topic=await this.storage.get('topic:'+path.split('/').pop());
         return Response.json(topic||null,{status:topic?200:404});

@@ -34,28 +34,33 @@ export function candidates(items,recent,now){
  }
  return out.sort((a,b)=>Number(a.source===recent[0]?.source)-Number(b.source===recent[0]?.source));
 }
-export async function checkSource(item,get=fetch){
+export async function checkSource(item,get=fetch,report=()=>{}){
  try{
   const r=await get(item.url,{redirect:'error',signal:AbortSignal.timeout(5000),headers:{'User-Agent':'NekojiroBoard/1.0 (+https://algy-design99.github.io/nekojiro/board/)'}});
-  if(r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return false;
+  if(r.status!==200||!r.headers.get('content-type')?.includes('text/html')){
+   report('http-'+r.status);return false;
+  }
   const reader=r.body.getReader(),decoder=new TextDecoder();let head='';
   try{while(head.length<64000&&!/<\/title>/i.test(head)){
    const {done,value}=await reader.read();if(done)break;
    head+=decoder.decode(value,{stream:true});
-  }}finally{await reader.cancel()}
+  }}finally{reader.cancel().catch(()=>{})}
   const title=head.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
-  return !!title&&key(title).includes(key(item.subject));
- }catch{return false}
+  const valid=!!title&&key(title).includes(key(item.subject));
+  report(valid?'matched':'title-mismatch');
+  return valid;
+ }catch(e){report(e.name==='TimeoutError'?'timeout':'network');return false}
 }
 export async function grow(storage,items,now,get=fetch){
  const state=await storage.get('topics-state')||{recent:[],next:0};
- if(now<state.next)return;
+ if(now<state.next&&(state.recent.length||state.checked))return;
+ const checks=[];
  const seen=new Set();
  let selected;
  for(const item of candidates(items,state.recent,now)){
   if(seen.has(item.source))continue;
   seen.add(item.source);
-  if(await checkSource(item,get)){selected=item;break}
+  if(await checkSource(item,get,result=>checks.push(result))){selected=item;break}
   if(seen.size>=3)break;
  }
  await storage.transaction(async tx=>{
@@ -66,6 +71,6 @@ export async function grow(storage,items,now,get=fetch){
    await tx.put('topic:'+t.id,t);
    recent=[t,...recent].slice(0,30);
   }
-  await tx.put('topics-state',{recent,next:now+(selected?12*hour:hour)});
+  await tx.put('topics-state',{recent,checked:now,checks,next:now+(selected?12*hour:hour)});
  });
 }
