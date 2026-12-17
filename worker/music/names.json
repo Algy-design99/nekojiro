@@ -2,6 +2,7 @@
  "1qma7XhwZotCAucL7NHVLY": {
   "name": "Mr.Children",
   "aliases": [
+   "ミスターチルドレン",
    "ミスチル",
    "ミスター・チルドレン"
   ]
@@ -22,7 +23,9 @@
  },
  "6mEQK9m2krja6X1cfsAjfl": {
   "name": "Ado",
-  "aliases": []
+  "aliases": [
+   "アド"
+  ]
  },
  "36cgvBn0aadzOijnjjwqMN": {
   "name": "ILLIT",
@@ -42,8 +45,7 @@
   "name": "=LOVE",
   "aliases": [
    "イコールラブ",
-   "イコラブ",
-   "equal love"
+   "イコラブ"
   ]
  },
  "246dkjvS1zLTtiykXe5h60": {
@@ -52,6 +54,60 @@
    "ポスト・マローン",
    "オースティン・リチャード・ポスト",
    "オースティン・ポスト"
+  ]
+ },
+ "6rs1KAoQnFalSqSU4LTh8g": {
+  "name": "back number",
+  "aliases": [
+   "バックナンバー"
+  ]
+ },
+ "0hSFeqPehe7FtCNWuQ6Bsy": {
+  "name": "BUMP OF CHICKEN",
+  "aliases": [
+   "バンプオブチキン",
+   "バンチキ",
+   "バンプ・オブ・チキン",
+   "バンプ"
+  ]
+ },
+ "2kIs76sEGiulKeqetZq6ua": {
+  "name": "Jok'air",
+  "aliases": []
+ },
+ "1ywkNtrO3WGuwaehqxyjAO": {
+  "name": "Chilla",
+  "aliases": []
+ },
+ "1QsdzIKkTT5gDFj8GB1cIX": {
+  "name": "Yseult",
+  "aliases": [
+   "イスールト",
+   "Yseult Onguenet",
+   "Yseult Marie Onguenet"
+  ]
+ },
+ "49GY4uPAwdlk5lSGtfKWYl": {
+  "name": "MJ Cole",
+  "aliases": [
+   "Matthew James Firth Coleman",
+   "Matt Coleman",
+   "Box Clever",
+   "Max Coleman",
+   "Babyback",
+   "Teddy Tinkleman"
+  ]
+ },
+ "0C0XlULifJtAgn6ZNCW2eu": {
+  "name": "The Killers",
+  "aliases": [
+   "ザ・キラーズ"
+  ]
+ },
+ "2oM7LMPFu882oC6jSwEqjd": {
+  "name": "xaviersobased",
+  "aliases": [
+   "ゼイヴィアソーベースド"
   ]
  }
 }

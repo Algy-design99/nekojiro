@@ -55,5 +55,5 @@ export function report(){
  this.snapshot={size,audit:audit(sample),active:audit(active)};
  }
  return Response.json({...this.snapshot,size,artistJobs:JSON.parse(this.get("artistJobs")||"[]").length,waiting:this.pending.size,featuresQueued:JSON.parse(this.get('audioQueue')||'[]').length,
- patrol:scan,daily:JSON.parse(this.get('operations')||'{}')},{headers:{'Cache-Control':'no-store'}});
+ release:'__MUSIC_RELEASE__',patrol:scan,daily:JSON.parse(this.get('operations')||'{}')},{headers:{'Cache-Control':'no-store'}});
 }
