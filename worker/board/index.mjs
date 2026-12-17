@@ -17,7 +17,7 @@ export default {async fetch(request,env){
   const post=request.method==='POST';
   if(request.method!=='GET'&&!(post&&topic[2]&&origin))return reply({},405);
   if(post&&(!(request.headers.get('Content-Type')||'').startsWith('application/json')||Number(request.headers.get('Content-Length'))>20000))return reply({},400);
-  let res=await topicResponse(env,topic[1]||'');
+  let res=await topicResponse(env,topic[1]||'',!topic[1]&&url.searchParams.get('neko_measure')==='off'&&url.searchParams.get('check')==='residents');
   if(!topic[1])for(const name of ['X-Resident-Test','X-Topic-Check','X-Topic-Next'])cors[name]=res.headers.get(name)||'';
   if(res.ok&&topic[2]){
    const room=env.BOARD.get(env.BOARD.idFromName('nekojiro-board-v1'));
