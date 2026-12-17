@@ -131,3 +131,19 @@ assert.equal(firstList[0],secondList[0]);
 assert(secondList.some(t=>!firstList.includes(t)));
 console.log('PASS: missing query retry, no raw DB text, artist ID restart and variety');
 const peek=await run(renewed,"search",{q:"Ado",measure:false,preview:true});assert(peek.external==="preview"&&!peek.ticket&&!peek.added&&!peek.deferred);
+
+const {artistTerm}=await import('./dist/match.mjs');
+for(const term of ['ミスチル','みすちる','ﾐｽﾁﾙ','ミスター・チルドレン']){
+ assert.equal(artistTerm(term),'Mr.Children');
+ const found=cold.rows.find(term,null,[]);
+ if(base.some(t=>t.artist==='Mr.Children')){
+ assert(found.items.length&&found.items.every(t=>t.artist==='Mr.Children'));
+ }
+}
+assert.equal(artistTerm('ミセス'),'Mrs. GREEN APPLE');
+assert.equal(artistTerm('サザン'),'サザンオールスターズ');
+assert.equal(search(base,'チル').type,'mood');
+const sampleIds=await (await cold.fetch(new Request('https://music.local/seeds'))).json();
+assert.equal(sampleIds.length,8);
+assert(sampleIds.every(sp=>cold.rows.getIndexed(sp)));
+console.log('PASS: artist aliases, chill intent, daily seed rotation');

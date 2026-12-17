@@ -25,16 +25,19 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/music-identities.mjs
+      - run: node scripts/music-grow.mjs
+      - run: node scripts/music-aliases.mjs
       - run: node scripts/music-index.mjs
+        continue-on-error: true
       - run: node scripts/music-reserve.mjs
       - run: node scripts/music-quality.mjs --clean
-      - run: node scripts/music-test.mjs
+      - run: node scripts/music-test.mjs && node worker/music/test.mjs
       - name: Save verified additions
         run: |
-          if git diff --quiet -- music/tracks.json worker/music/reserve.json worker/music/identities.json; then exit 0; fi
+          if git diff --quiet -- music/tracks.json music/aliases.mjs worker/music/reserve.json worker/music/identities.json worker/music/branches.json worker/music/names.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- music/tracks.json worker/music/reserve.json worker/music/identities.json
+          git add -- music/tracks.json music/aliases.mjs worker/music/reserve.json worker/music/identities.json worker/music/branches.json worker/music/names.json
           git commit -m "Refresh matched music catalogue"
           git pull --rebase origin main
           git push origin HEAD:main

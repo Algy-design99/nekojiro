@@ -1,5 +1,10 @@
+import aliases from './aliases.mjs';
 export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
-export const artistTerm=q=>norm(q)==='宇多田ヒカル'?'Hikaru Utada':q;
+const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
+export function artistTerm(q){
+ const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+ return nick.get(key)||q;
+}
 export const derivative=t=>/が語る[「『]|talks about|audio commentary|カラオケ|原曲歌手|原唱[:：]|オルゴール|karaoke|cover(?:ed)? by|originally (?:by|performed)|tribute to|backing track|\(cover\)|（カバー）/i.test(t.title+' '+t.artist);
 const rules=[
  [/切な|せつな|悲し|失恋|寂し|さみし|さびし|胸が締め[付つ]け|やるせな|もの悲し|泣け|泣き|哀愁|物悲|胸が痛|暗め|エモい/,'切なさ', {v:19}],

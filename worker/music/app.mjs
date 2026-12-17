@@ -33,7 +33,7 @@ export {validate} from './validate.mjs';
 import {retryAt,install,supply,recover,alarm} from './supply.mjs';
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
- if(['/catalog','/status'].includes(path)&&req.method==='GET'){
+ if(['/catalog','/status','/seeds'].includes(path)&&req.method==='GET'){
  const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
  return stub.fetch('https://music.local'+path);
  }
@@ -217,6 +217,15 @@ export class MusicLibrary{
  return ticket;
  }
  async fetch(req){
+ if(new URL(req.url).pathname==='/seeds'){
+ // One rotating daily sample of public song IDs, independent of listener activity.
+ if(!this.seeds||this.seeds.day!==day()){
+ const n=this.rows.size;
+ const ids=Array.from({length:Math.min(8,n)},(_,i)=>1+((day()*8+i)%n));
+ this.seeds={day:day(),values:this.rows.load(ids).map(t=>t.sp).sort()};
+ }
+ return Response.json(this.seeds.values,{headers:{'Cache-Control':'public,max-age=3600'}});
+ }
  if(new URL(req.url).pathname==='/status')return report.call(this);
  if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
  this.resetMeter();
@@ -227,7 +236,7 @@ export class MusicLibrary{
  async process(req){
  const x=await req.json();
  if(new URL(req.url).pathname==='/event')return this.event(x);
- const q=typeof x.q==='string'?x.q.trim():'',seed=this.rows.get(x.seed);
+ const q=typeof x.q==='string'?artistTerm(x.q.trim()):'',seed=this.rows.get(x.seed);
  if(x.seed&&!seed)return respond({},404);
  const today=day();
  if(this.today!==today){

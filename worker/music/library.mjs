@@ -27,12 +27,13 @@ export class Library{
    for(const row of this.db('SELECT data FROM tracks'))this.add(decode(row));
    owner.set('directory1',1);
   }
-  if(owner.get('feed1')!==base.at(-1)?.sp){
+  const snapshot=base.map(t=>t.sp).join('.');
+  if(owner.get('feed2')!==snapshot){
    for(const t of base){
     if(!owner.room())return;
     this.add(t);
    }
-   owner.set('feed1',base.at(-1)?.sp||'');
+   owner.set('feed2',snapshot);
   }
  }
  get(sp){return sp&&decode(this.db('SELECT data FROM tracks WHERE sp=?',sp)[0])}

@@ -1,0 +1,42 @@
+// Merge public Japanese Wikidata names only when P1902 matches our artist.
+import fs from 'node:fs';
+import {setTimeout as wait} from 'node:timers/promises';
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const refs=read('worker/music/identities.json'),cache=read('worker/music/names.json');
+const entries=Object.entries(refs);
+const jobs=read('worker/music/branches.json').jobs.filter(j=>j.name);
+const day=Math.floor(Date.now()/86400000);
+for(let i=0;i<Math.min(12,jobs.length);i++){
+ const j=jobs[(day*12+i)%jobs.length];
+ if(!entries.some(([,r])=>r.id===j.id))entries.push(['',j]);
+}
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+for(const known of [true,false]){
+ const chosen=entries.filter(([qid])=>!!qid===known);
+ if(!chosen.length)continue;
+ try{
+ const url=new URL('https://www.wikidata.org/w/api.php');
+ const target=known?{ids:chosen.map(([id])=>id).join('|')}:{sites:'jawiki',titles:chosen.map(([,a])=>a.name).join('|')};
+ url.search=new URLSearchParams({action:'wbgetentities',...target,props:'claims|labels|aliases',languages:'ja|en',format:'json'});
+ const res=await fetch(url,{headers:{'User-Agent':'TSUKASAMusic/1.0 (https://algy-design99.github.io/nekojiro/music/)'},signal:AbortSignal.timeout(12000)});
+ if(!res.ok)break;
+ for(const e of Object.values((await res.json()).entities)){
+ const ids=e.claims?.P1902?.filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak.datavalue?.value);
+ if(ids?.length!==1)continue;
+ const match=chosen.find(([,a])=>a.id===ids[0])?.[1];if(!match)continue;
+ const names=[e.labels?.ja?.value,e.labels?.en?.value,...(e.aliases?.ja||[]).map(x=>x.value)];
+ cache[ids[0]]={name:match.name,aliases:names.filter(n=>n&&n.length<=48&&norm(n)!==norm(match.name)&&(/^[ァ-ヺー・]{3,}$/.test(n)||/^[a-zA-Z .-]{6,}$/.test(n))).slice(0,6)};
+ }
+ await wait(1500);
+ }catch(e){console.warn('retained previous aliases',e.message);break}
+}
+const records=Object.values(cache),out=new Map(),blocked=new Set(records.map(a=>norm(a.name)));
+for(const a of records)for(const alias of a.aliases){
+ const k=norm(alias);
+ if(out.has(k)&&out.get(k)!==a.name)blocked.add(k);
+ if(!blocked.has(k))out.set(k,a.name);
+}
+for(const key of blocked)out.delete(key);
+fs.writeFileSync('worker/music/names.json',JSON.stringify(cache,null,1)+'\n');
+fs.writeFileSync('music/aliases.mjs','export default '+JSON.stringify(Object.fromEntries(out),null,1)+';\n');
+console.log('aliases',out.size);

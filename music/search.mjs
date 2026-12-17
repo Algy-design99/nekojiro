@@ -1,4 +1,4 @@
-import {search} from './match.mjs';
+import {search,artistTerm} from './match.mjs';
 const el=id=>document.getElementById(id),input=el('song-query'),out=el('song-output'),msg=el('song-status'),form=el('song-form');
 const catalog=fetch('./tracks.json').then(r=>r.json()).then(a=>a.filter(t=>/^\d+$/.test(t.id)&&/^[\w]{22}$/.test(t.sp)&&t.f?.length===5)).catch(()=>[]);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -64,7 +64,7 @@ async function draw(seed){
  observer=new IntersectionObserver(([entry])=>{if(rev===revision&&entry.isIntersecting&&document.visibilityState==='visible'){view();observer.disconnect()}});
  observer.observe(out);
  }
- if(!seed&&q)out.append(link('Spotifyでも検索',spotify(q)),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(q)));
+ if(!seed&&q)out.append(link('Spotifyでも検索',spotify(artistTerm(q))),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(artistTerm(q))));
 }
 form.onsubmit=e=>{e.preventDefault();draw()};
 form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();

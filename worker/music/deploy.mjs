@@ -14,4 +14,16 @@ form.set('metadata',JSON.stringify(metadata));
 for(const file of files)form.set(file+'.mjs',new Blob([read('worker/music/dist/'+file+'.mjs')],{type:'application/javascript+module'}),file+'.mjs');
 await api(path,'PUT',form);
 await api(path+'/subdomain','POST','{"enabled":true,"previews_enabled":false}');
-console.log('Music deployment ready');
+// Wake the deployed collection even on days with no visitors.
+for(let i=0;i<4;i++){
+ await new Promise(resolve=>setTimeout(resolve,4000));
+ try{
+ const u='https://'+name+'.conf-uyy.workers.dev/';
+ const res=await fetch(u+'seeds?neko_measure=off');
+ if(res.ok&&(await res.json()).length){
+ const info=await (await fetch(u+'status?neko_measure=off')).json();
+ console.log('Music deployment ready, indexed',info.size);break;
+ }
+ }catch{}
+ if(i===3)throw Error('Catalogue wake-up failed');
+}
