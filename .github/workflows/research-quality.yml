@@ -15,7 +15,7 @@ jobs:
   inspect:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,7 @@ jobs:
           export QUALITY_SHA=$(git rev-parse HEAD)
           trap 'if [ -f report/report.md ]; then cat report/report.md >> "$GITHUB_STEP_SUMMARY"; fi' EXIT
           node scripts/research-quality.cjs report previous/snapshot.json
+          python3 scripts/research-editorial.py report previous/editorial.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
