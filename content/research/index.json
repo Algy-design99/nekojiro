@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16268913",
+    "title": "【映画館はなぜ上映が始まる前からポップコーンの匂いがする？】映画興行と飲食販売の関係",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-17T16:37:45.297Z",
+    "updatedAt": "2026-12-17T16:37:55.674Z",
+    "revision": 3,
+    "publishedAt": "2026-12-17T16:37:55.736Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16261818",
     "title": "【CDを買う前に、なぜその曲が好きだと思えた？】ジャケット、テレビ、店頭試聴が作った購買動機",
     "category": "メディア・ネット文化",
