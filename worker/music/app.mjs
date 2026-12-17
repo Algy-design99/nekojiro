@@ -104,9 +104,9 @@ export class MusicLibrary{
  const u='https://itunes.apple.com/search?media=music&entity=song&country=jp&limit=10&term='+encodeURIComponent(term);
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4000);
  let r;
- try{r=await fetch(u,{signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer)}
+ try{r=await fetch(u,{headers:{Accept:'application/json','User-Agent':'NekojiroMusic/1.0 (+https://algy-design99.github.io/nekojiro/music/)'},signal:ctl.signal,redirect:'manual'})}finally{clearTimeout(timer)}
  if(r.status===429)this.nextApple=Date.now()+120000;
- if(!r.ok)return 0;
+ if(!r.ok)throw Error('apple-'+r.status);
  const data=await r.json();
  const seen=new Set([...this.rows.values(),...this.pending.values()].map(t=>norm(t.title)+'/'+norm(t.artist)));
  let n=0;
@@ -136,6 +136,7 @@ export class MusicLibrary{
  if(a)incoming=[...await this.remote('artist/'+a.id+'/track?size=10'),...incoming];
  }
  }
+ const skip=new Set([...this.rows.values()].map(t=>norm(t.title)+"/"+norm(t.artist)));
  const fresh=incoming.filter(h=>uuid(h.id)&&typeof h.href==='string'&&!this.rows.has(h.href.split('/').pop())).slice(0,8);
  if(!fresh.length)return 0;
  const features=await this.remote('audio-features?ids='+fresh.map(h=>h.id).join(','));
@@ -143,6 +144,10 @@ export class MusicLibrary{
  for(const hit of fresh){
  const t=validate(hit,features.find(a=>a.id===hit.id));
  if(!t||this.rows.has(t.sp)||this.rows.size>=3000)continue;
+ const ik=norm(t.title)+'/'+norm(t.artist);
+ if(skip.has(ik))continue;
+ skip.add(ik);
+ for(const [id,old] of this.pending)if(ik===norm(old.title)+'/'+norm(old.artist)){this.db('DELETE FROM pending WHERE id=?',id);this.pending.delete(id)}
  this.db('INSERT OR IGNORE INTO tracks VALUES(?,?)',t.sp,JSON.stringify(t));
  this.rows.set(t.sp,t);added++;
  }
@@ -214,13 +219,14 @@ export class MusicLibrary{
  }catch(e){external=/^provider-\d+$/.test(e.message)?e.message:'unavailable-'+e.name+'-'+(e.stack?.match(/app.mjs:(\d+)/)?.[1]||'0')}
  }
  }
- let pending=0;
+ let pending=0,fallback;
  if(allowed&&!added&&this.pending.size<1000){
  const couldBeTitle=!seed&&!prose&&mode==='mood'&&q.length<=24&&before.labels.length===1;
  const name=mode==='name'||couldBeTitle;
- try{pending=await this.apple(name?q:lead?.artist,couldBeTitle)}catch{}
+ try{pending=await this.apple(name?q:lead?.artist,couldBeTitle);fallback='checked'}catch(e){fallback=/^apple-\d+$/.test(e.message)?e.message:e.name}
  }
  const result=search(all(),query,seed);
+ if(result.type==='name'&&result.items.length>1)result.items.sort((a,b)=>Number(!!b.f)-Number(!!a.f));
  if(result.type==='name'){
  const seen=new Set();
  result.items=result.items.filter(t=>{const id=norm(t.title)+'/'+norm(t.artist);if(seen.has(id))return false;seen.add(id);return true});
@@ -233,6 +239,6 @@ export class MusicLibrary{
  const group=seed?'seed:'+seed.sp:result.type==='mood'?result.labels.join('|'):'';
  const items=result.items.slice(0,5);
  const ticket=group?this.personalize(group,items,x.measure===true):null;
- return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,pending,waiting:this.pending.size,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
+ return respond({type:result.type,labels:result.labels,items,ticket,semantic,added,pending,fallback,waiting:this.pending.size,external,total:this.rows.size,stored:seed?true:local.items.some(t=>t.id.startsWith('sp-'))});
  }
 }
