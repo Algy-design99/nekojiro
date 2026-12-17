@@ -58,7 +58,7 @@ var nekoBoardActivity=(()=>{
    const mo=new MutationObserver(init);mo.observe(body,{childList:true,subtree:true});init();
   }
   return (k,a,node,b)=>{try{
-   if(k==='headline'||k==='actor'||k==='related')watch(node,k,a,b);
+   if(k==='headline'||k==='actor'||k==='related'||k==='archive')watch(node,k,a,b);
    else if(k==='topic')dwell(node,a,true);
    else if(k==='source'||k==='result')node.addEventListener('click',e=>{if(e.isTrusted){count(k,a);flush()}});
    else count(k,a);
@@ -287,6 +287,31 @@ var nekoBoardActivity=(()=>{
  #neko-topics button{padding:5px 14px}
  `));
  search.after(box);
+ if(!id&&!['page','cat','tag','mode','search'].some(k=>q.has(k))){
+  const fc=location.hostname==='jig0u.fc2.net';
+  fetch('https://nekojiro-board-find.conf-uyy.workers.dev/rediscover'+off,{
+   credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)
+  }).then(r=>r.ok?r.json():[]).then(items=>{
+   if(!items.length||document.getElementById('neko-archive-picks'))return;
+   const picks=el('section');picks.id='neko-archive-picks';
+   picks.setAttribute('aria-label','過去スレッドから今日の2本');
+   picks.append(el('strong','過去スレから今日の2本'));
+   for(const item of items.slice(0,2)){
+    if(!/^\d+$/.test(item.id)||!item.title)return;
+    const u=new URL(fc?'/blog-entry-'+item.id+'.html':'/nekojiro/board/?thread='+item.id,location.origin);
+    if(off)u.searchParams.set('neko_measure','off');
+    const a=link(item.title,u.href);picks.append(a);
+    nekoBoardActivity('archive',String(item.id),a);
+   }
+   if(picks.childElementCount!==3)return;
+   document.head.append(el('style',`
+   #neko-archive-picks{box-sizing:border-box;max-width:820px;margin:10px auto;padding:8px 12px;display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px;background:#f6f6ef;color:#73331d;border-left:3px solid #933b26;text-align:left;font:14px/1.55 Meiryo,sans-serif}
+   #neko-archive-picks a{min-width:0;overflow-wrap:anywhere;color:#00339a;text-decoration:underline;border-left:1px dotted #aaa;padding:3px 0 3px 12px}
+   @media(max-width:700px){#neko-archive-picks{display:block}#neko-archive-picks a{display:block;border:0;border-top:1px dotted #ccc;margin-top:4px;padding:5px 0}}
+   `));
+   box.after(picks);
+  }).catch(()=>{});
+ }
  const api=async(path='',data)=>{
   const r=await fetch(base+path+off,{signal:AbortSignal.timeout(12000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
   const json=await r.json();
