@@ -156,7 +156,7 @@ export class StudioNews {
 
   async testEdition(get=fetch){
     // Validate a new generator once, without publishing or consuming a topic slot.
-    const probe='residents-check-52-v5';
+    const probe='residents-check-52-v6';
     if(!this.ai||await this.storage.get(probe))return;
     const item=(await this.storage.get('topics-state'))?.recent?.[0];
     if(!item||!item.url||!item.headline)return;
@@ -201,7 +201,7 @@ export class StudioNews {
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
-          'X-Resident-Test':await this.storage.get('residents-check-52-v5')||'waiting',
+          'X-Resident-Test':await this.storage.get('residents-check-52-v6')||'waiting',
           'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),

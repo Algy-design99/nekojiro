@@ -168,20 +168,29 @@ export function decode(text,excerpt,range){
  return rows;
 }
 const requested=r=>r?Math.min(r.hot?100:50,r.target+Math.min(6,Math.ceil(r.target/8))):19;
-const outputLimit=target=>Math.max(1100,36*target);
+const outputLimit=target=>target===19?1100:Math.max(850,34*target);
 const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
 function batches(goal,hot){
  if(!hot)return [goal===19?19:requested({target:goal,hot})];
- const n=goal>68?3:2;
- return Array(n).fill(Math.ceil((goal-1)/n)+9);
+ const n=goal>78?4:3;
+ return Array(n).fill(Math.ceil((goal-1)/n)+10);
 }
-function prompt(headline,excerpt,target,i){
+function prompt(headline,excerpt,target,i,hot){
  const m=messages(headline,excerpt,target);
- if(i)m[0].content+='\n別の話者グループによる続き。番号は仮番号2から開始。ニュースの再紹介は不要。'+(i===1?'生活の中で実際にどんな時に使うか、昔との違い、少数派の疑問に集中。':'見落としやすい細部、使わない理由、別の趣味から見た感想に集中。');
+ if(i===3)m[0].content+="\n古い道具と比較する層や、初めて知った人の素朴な疑問を中心に。";
+ else if(i)m[0].content+='\n別の話者グループによる続き。番号は仮番号2から開始。ニュースの再紹介は不要。'+(i===1?'生活の中で実際にどんな時に使うか、昔との違い、少数派の疑問に集中。':'見落としやすい細部、使わない理由、別の趣味から見た感想に集中。');
+ if(hot){
+  const rest=Array.from({length:target-19},(_,j)=>{
+   const n=j+20;
+   const ref=j%4===2?'>>'+(n-2)+' ':'';
+   return n+'|'+String.fromCharCode(65+(j+13+i*4)%26)+'|'+ref;
+  });
+  m[0].content+='\n20番以降も各行に本文を入れる。各行の冒頭は次の通り。\n'+rest.join('\n');
+ }
  return m;
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
- return batches(goal,hot).reduce((sum,target,i)=>sum+cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,target,i))).length+200,outputLimit(target)),0);
+ return batches(goal,hot).reduce((sum,target,i)=>sum+cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,target,i,hot))).length+200,outputLimit(target)),0);
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
  const chunks=batches(range?.target||19,range?.hot);
@@ -189,7 +198,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
  let spent=0,inputs=0,outputs=0;
  try{
   for(const [i,target] of chunks.entries()){
-   const msg=prompt(headline,excerpt,target,i);
+   const msg=prompt(headline,excerpt,target,i,range?.hot);
    const hold=cost(new TextEncoder().encode(JSON.stringify(msg)).length+200,outputLimit(target));
    spent+=hold;
    const result=await ai.run(model,{messages:msg,max_tokens:outputLimit(target),temperature:0.75});
@@ -212,7 +221,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
     lines.push([num+offset,'G'+i+p[2],body].join('|'));
    }
    if(lines.length>=range.target-1){
-    try{return screened(lines.join('\n'),excerpt,range)}catch(e){if(i===chunks.length-1)throw e}
+    try{const valid=screened(lines.join('\n'),excerpt,range);if(valid.length>=range.target-1||i===chunks.length-1)return valid}catch(e){if(i===chunks.length-1)throw e}
    }
   }
   return screened(lines.join('\n'),excerpt,range);
