@@ -1,5 +1,5 @@
-import {traffic} from './cadence.mjs';
-import {edition,compose} from './residents.mjs';
+import {traffic,limits} from './cadence.mjs';
+import {edition,compose,reserve} from './residents.mjs';
 import {SaxesParser} from 'saxes';
 import {grow} from './topics.mjs';
 
@@ -156,20 +156,29 @@ export class StudioNews {
 
   async testEdition(){
     // Validate a new generator once, without publishing or consuming a topic slot.
-    const probe='residents-check-v2';
-    if(this.ai&&await this.storage.transaction(async tx=>{
+    const probe='residents-check-100-v1';
+    const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
+    const excerpt='PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。';
+    const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,100);
+    if(!this.ai||!await this.storage.transaction(async tx=>{
       if(await tx.get(probe))return false;
+      const b=await tx.get('editor-budget');
+      if(b?.day!==day||b.spent+hold+1500>limits.neurons)return false;
+      await tx.put('editor-budget',{...b,spent:b.spent+hold});
       await tx.put(probe,'pending');return true;
-    })){
-      try{
-        const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
-        const rows=await compose(this.ai,headline,'PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。');
-        await this.storage.put(probe,'validated-'+rows.length);
-      }catch(e){
-        await this.storage.put(probe,['length','sequence','content','anchor','dialogue','empty'].includes(e.message)?e.message:'inference-error');
-      }
+    }))return;
+    let cost=hold,status;
+    try{
+      const rows=await compose(this.ai,headline,excerpt,c=>{cost=c},{min:50,target:100});
+      status='validated-'+(rows.length+1)+'-speakers-'+new Set(rows.map(r=>r[0])).size+'-refs-'+rows.filter(r=>r[1].includes('>>')).length;
+    }catch(e){
+      status=/^(length|sequence|content|anchor|dialogue(-[a-z-]+)?|empty)$/.test(e.message)?e.message:'inference-error';
     }
-
+    await this.storage.transaction(async tx=>{
+      const b=await tx.get('editor-budget');
+      if(b?.day===day)await tx.put('editor-budget',{...b,spent:b.spent-hold+cost,probeCost:cost});
+      await tx.put(probe,status+'-cost-'+cost);
+    });
   }
   async fetch(request) {
     if (request.method === 'GET') {
@@ -188,7 +197,7 @@ export class StudioNews {
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
-          'X-Resident-Test':await this.storage.get('residents-check-v2')||'waiting',
+          'X-Resident-Test':await this.storage.get('residents-check-100-v1')||'waiting',
           'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
