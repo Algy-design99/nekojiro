@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16275023",
+    "title": "【鏡は左右を逆にするのに、なぜ上下は逆にしない？】人間の認識と鏡像の正体",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-18T02:53:19.879Z",
+    "updatedAt": "2026-12-18T02:53:28.691Z",
+    "revision": 3,
+    "publishedAt": "2026-12-18T02:53:28.756Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16270170",
     "title": "【新人に教える時間がない会社は、いつになったら暇になる？】教育コストと人手不足の循環",
     "category": "社会・制度",
