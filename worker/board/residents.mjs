@@ -170,17 +170,51 @@ export function decode(text,excerpt,range){
 const requested=r=>r?Math.min(r.hot?100:50,r.target+Math.min(6,Math.ceil(r.target/8))):19;
 const outputLimit=target=>Math.max(1100,36*target);
 const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
+function batches(goal,hot){
+ if(!hot)return [goal===19?19:requested({target:goal,hot})];
+ const n=goal>68?3:2;
+ return Array(n).fill(Math.ceil((goal-1)/n)+9);
+}
+function prompt(headline,excerpt,target,i){
+ const m=messages(headline,excerpt,target);
+ if(i)m[0].content+='\n別の話者グループによる続き。番号は仮番号2から開始。ニュースの再紹介は不要。'+(i===1?'生活の中で実際にどんな時に使うか、昔との違い、少数派の疑問に集中。':'見落としやすい細部、使わない理由、別の趣味から見た感想に集中。');
+ return m;
+}
 export function reserve(headline,excerpt,goal=19,hot=false){
- const target=goal===19?19:requested({target:goal,hot});
- // Byte-level tokenizer upper estimate plus chat template overhead.
- return cost(new TextEncoder().encode(JSON.stringify(messages(headline,excerpt,target))).length+200,outputLimit(target));
+ return batches(goal,hot).reduce((sum,target,i)=>sum+cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,target,i))).length+200,outputLimit(target)),0);
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
- const result=await ai.run(model,{messages:messages(headline,excerpt,requested(range)),max_tokens:outputLimit(requested(range)),temperature:0.75});
- const u=result?.usage;
- const input=u?.prompt_tokens??u?.input_tokens,output=u?.completion_tokens??u?.output_tokens;
- if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0)charge(cost(input,output),input,output);
- const text=result?.choices?.[0]?.message?.content??result?.response;
- if(!text)throw Error('empty');
- return screened(text,excerpt,range);
+ const chunks=batches(range?.target||19,range?.hot);
+ const lines=[];
+ let spent=0,inputs=0,outputs=0;
+ try{
+  for(const [i,target] of chunks.entries()){
+   const msg=prompt(headline,excerpt,target,i);
+   const hold=cost(new TextEncoder().encode(JSON.stringify(msg)).length+200,outputLimit(target));
+   spent+=hold;
+   const result=await ai.run(model,{messages:msg,max_tokens:outputLimit(target),temperature:0.75});
+   const u=result?.usage;
+   const input=u?.prompt_tokens??u?.input_tokens,output=u?.completion_tokens??u?.output_tokens;
+   if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0){
+    spent+=cost(input,output)-hold;inputs+=input;outputs+=output;
+   }
+   const text=result?.choices?.[0]?.message?.content??result?.response;
+   if(!text)throw Error('empty');
+   if(!range?.hot)return screened(text,excerpt,range);
+   const offset=lines.length;
+   let num=1;
+   for(const line of text.normalize('NFKC').split(/\r?\n/)){
+    const p=line.trim().match(/^(\d+)\s*\|\s*([a-zA-Z0-9]{1,6})\s*\|\s*(.+)$/);
+    if(!p)continue;
+    if(+p[1]!==++num||num>target)break;
+    if([...p[3].matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=num))break;
+    const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:offset+Number(n)));
+    lines.push([num+offset,'G'+i+p[2],body].join('|'));
+   }
+   if(lines.length>=range.target-1){
+    try{return screened(lines.join('\n'),excerpt,range)}catch(e){if(i===chunks.length-1)throw e}
+   }
+  }
+  return screened(lines.join('\n'),excerpt,range);
+ }finally{if(spent)charge(spent,inputs,outputs)}
 }
