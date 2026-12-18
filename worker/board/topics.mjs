@@ -88,7 +88,9 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
  const {minutes,reasons,eligible,unread,stopped}=decision;
  const cadence={minutes,reasons,eligible,unread,at:now};
  const reset=(day+1)*86400000;
- const due=Math.max(latest+minutes*60000,state.retry||0);
+ // Allow cron jitter on rejected retries only, never on publication intervals or UTC reset.
+ const retryAt=state.retry&&state.retry!==reset?state.retry-15000:state.retry||0;
+ const due=Math.max(latest+minutes*60000,retryAt);
  const retry=stopped?reset:due;
  if(now<retry){
   await storage.put('topics-state',{...state,cadence,next:retry});return;
