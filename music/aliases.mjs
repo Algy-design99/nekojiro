@@ -21,5 +21,21 @@ export default {
  "バンプ": "BUMP OF CHICKEN",
  "イスールト": "Yseult",
  "ザキラーズ": "The Killers",
- "ゼイヴィアソーベースド": "xaviersobased"
+ "ゼイヴィアソーベースド": "xaviersobased",
+ "オリヴィアディーン": "Olivia Dean",
+ "キムジェニ": "JENNIE",
+ "ジェニー": "JENNIE",
+ "キムジェニー": "JENNIE",
+ "ジェニーキム": "JENNIE",
+ "トゥエンティワンサヴェージ": "21 Savage",
+ "ハレドモハメドハレド": "DJ Khaled",
+ "トラヴィススコット": "Travis Scott",
+ "ジャックジュニア": "Travis Scott",
+ "ジャックウェブスタージュニア": "Travis Scott",
+ "トラビススコット": "Travis Scott",
+ "ヨアソビ": "YOASOBI",
+ "ナルバリッチ": "Nulbarich",
+ "バウンディ": "Vaundy",
+ "テイラースウィフト": "Taylor Swift",
+ "テイラーアリソンスウィフト": "Taylor Swift"
 };
