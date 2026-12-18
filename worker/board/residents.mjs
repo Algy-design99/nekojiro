@@ -65,7 +65,26 @@ export function messages(headline,excerpt){
 7|A|>>5 引っ越し前からだから少なくとも15年
 「そうだよ」等の同意から始める癖、交互の質問と回答、宣伝、購入推奨、まとめ、語尾だけのネットスラングは禁止。例の話題は出力しない。
 確認できない日付・金額・仕様や実在者の発言、内部情報、被害、実際に試したかのようなレビューは創作しない。個人攻撃や差別、宣伝、URL禁止。資料にない事実を断定しない。個人の感想と意見を中心に。記事の丸写し不可。
-出力形式は1行1人の「レス番号|話者記号|本文」。番号は2から連番。話者記号は英数字1〜4字。最初の行は 2|A| から始め、次は 3|B| 、4|C| と続ける。話者にはA〜Zを使う。前置き、表の見出しは禁止。発言は1行で短く、自然に16〜22レス。解説やコード囲み不要。`},
+出力形式は1行1人の「レス番号|話者記号|本文」。番号は2から連番。話者記号は英数字1〜4字。最初の行は 2|A| から始め、次は 3|B| 、4|C| と続ける。話者にはA〜Zを使う。前置き、表の見出しは禁止。発言は1行で短く、全18レス。以下の話者順を使う。括弧の指示は本文に出さず、>>番号 は本文の先頭に残す。
+2|A|（記事の中の小さな一点）
+3|B|（別の話）
+4|C|>>2 （具体的に何が気になったか聞く）
+5|D|
+6|E|
+7|A|>>4 （2の本人として短く答える）
+8|F|
+9|G|>>3 （3の話を拾う）
+10|H|
+11|B|>>9 （3の本人）
+12|I|
+13|D|
+14|J|
+15|K|>>10 （10の話を拾う）
+16|L|
+17|H|>>15 （10の本人）
+18|M|
+19|F|
+全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
  {role:'user',content:JSON.stringify({headline,excerpt})}];
 }
 export function decode(text,excerpt){
@@ -95,8 +114,10 @@ export function decode(text,excerpt){
    const k=s.slice(0,4);starts.set(k,(starts.get(k)||0)+1);
   }
  }
- if(Math.max(...starts.values())>=4||plain.filter(b=>/^そう(だ|な|ね|らし|だけど)/.test(b)).length>=3||ids.size===rows.length)throw Error('dialogue');
- if(ids.size<5||refs<2)throw Error('dialogue');
+ if(Math.max(...starts.values())>=4||plain.filter(b=>/^そう(だ|な|ね|らし|だけど)/.test(b)).length>=3)throw Error('dialogue-repeat');
+ if(ids.size===rows.length)throw Error('dialogue-no-return');
+ if(ids.size<5)throw Error('dialogue-speakers');
+ if(refs<2)throw Error('dialogue-refs');
  return rows;
 }
 const outputLimit=1100;

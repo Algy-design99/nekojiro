@@ -53,7 +53,8 @@ export async function checkSource(item,get=fetch,report=()=>{}){
   if(!valid||!rules.find(([re])=>re.source===item.kind)?.[0].test(title)){report('title-mismatch');return false}
   const clean=head.replace(/<(script|style|nav|aside|footer|header)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');
   const sections=[...clean.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/gi)].map(m=>m[1]);
-  const main=item.source==='4Gamer'?clean.match(/↓本文↓([\s\S]*?)↑本文↑/)?.[1]:sections.find(v=>key(v).includes(key(item.subject)))||clean.match(/<div\b[^>]*(?:id|class|itemprop)=["'](?:articleBody|article-body|article_body|entry-content|articleText|article-text|entry_body|articleBodyText)["'][^>]*>([\s\S]*?)(?:<!--\s*\/|<h2\b|<\/main>|$)/i)?.[1]?.slice(0,12000);
+  const lead=item.source==='GIGAZINE'&&clean.match(/<h1 class="title">[\s\S]*?<\/h1>\s*<!-- google_ad_section_start -->([\s\S]*?)(?:<p class="article">|<!-- google_ad_section_end -->)/i)?.[1];
+  const main=lead|| (item.source==='4Gamer'?clean.match(/↓本文↓([\s\S]*?)↑本文↑/)?.[1]:sections.find(v=>key(v).includes(key(item.subject)))||clean.match(/<div\b[^>]*(?:id|class|itemprop)=["'](?:articleBody|article-body|article_body|entry-content|articleText|article-text|entry_body|articleBodyText)["'][^>]*>([\s\S]*?)(?:<!--\s*\/|<h2\b|<\/main>|$)/i)?.[1]?.slice(0,12000));
   if(!main){report('no-article');return false}
   const text=main.replace(/<(?:ul|ol|figure|aside)\b[^>]*>[\s\S]*?<\/(?:ul|ol|figure|aside)>/gi,' ').replace(/<(?:br|\/p|\/div|\/h[1-6])\b[^>]*>/gi,'\n').replace(/<[^>]+>|&[#\w]+;/g,' ').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=24&&/[。！？]/.test(s)).join('\n').slice(0,1800);
   if(text.length<100||!key(text).includes(key(item.subject))||text.includes('�')){report('no-body');return false}
@@ -79,7 +80,8 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
  let selected,attempted;
  const skip=new Set(state.skipped||[]);
  const pool=rank(choices,history,decision,now);
- const ordered=pool.filter(x=>!skip.has(x.url)).concat(pool.filter(x=>skip.has(x.url)));
+ // Least recently tried first, including when all available stories have been tried.
+ const ordered=pool.slice().sort((a,b)=>[...skip].indexOf(a.url)-[...skip].indexOf(b.url));
  const skipped=[];
  for(const item of ordered.slice(0,4)){
   skipped.push(item.url);
@@ -95,7 +97,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
    if(!allowed){checks.push('daily-stop');break}
    attempted={hold};
    try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}))}}
-   catch(e){checks.push(['length','sequence','content','anchor','dialogue','empty'].includes(e.message)?e.message:'generation-failed')}
+   catch(e){checks.push(['length','sequence','content','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','empty'].includes(e.message)?e.message:'generation-failed')}
    break;
   }
 
@@ -115,6 +117,6 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
   }
   const backoff=checks.includes('daily-stop')?reset:selected?0:now+(attempted?5*60000:hour/4);
   const next=backoff||now+minutes*60000;
-  await tx.put('topics-state',{version:4,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...skip,...skipped].slice(-12)});
+  await tx.put('topics-state',{version:4,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...[...skip].filter(u=>!skipped.includes(u)),...skipped].slice(-12)});
  });
 }
