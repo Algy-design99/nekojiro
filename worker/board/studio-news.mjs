@@ -156,7 +156,7 @@ export class StudioNews {
 
   async testEdition(){
     // Validate a new generator once, without publishing or consuming a topic slot.
-    const probe='residents-check-100-v1';
+    const probe='residents-check-100-v2';
     const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
     const excerpt='PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。';
     const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,100);
@@ -176,7 +176,7 @@ export class StudioNews {
     }
     await this.storage.transaction(async tx=>{
       const b=await tx.get('editor-budget');
-      if(b?.day===day)await tx.put('editor-budget',{...b,spent:b.spent-hold+cost,probeCost:cost});
+      if(b?.day===day)await tx.put('editor-budget',{...b,spent:b.spent-hold+cost,probeCost:(b.probeCost||0)+cost});
       await tx.put(probe,status+'-cost-'+cost);
     });
   }
@@ -197,7 +197,7 @@ export class StudioNews {
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
-          'X-Resident-Test':await this.storage.get('residents-check-100-v1')||'waiting',
+          'X-Resident-Test':await this.storage.get('residents-check-100-v2')||'waiting',
           'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),

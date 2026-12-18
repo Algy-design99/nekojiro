@@ -89,6 +89,21 @@ ${Array.from({length:Math.max(1,Math.round((target-19)/10))},(_,i)=>(20+10*i)+'�
 3〜4件に1件は別人に>>番号で返す。「そう」「確かに」から始まる相槌はゼロ。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。既出の疑問や感想、数値の説明を繰り返さない。最後は${target}番。`:""}全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
  {role:'user',content:JSON.stringify({headline,excerpt})}];
 }
+// Keep only an intact, fully screened prefix. Never renumber replies or
+// change the tier minimum. Earlier replies cannot point into a removed tail.
+export function screened(text,excerpt,range){
+ if(!range)return decode(text,excerpt);
+ let rejection;
+ for(let end=range.target;end>=range.min;end--){
+  try{return decode(text,excerpt,{...range,target:end})}
+  catch(e){
+   rejection??=e;
+   if(!/^(length|sequence|content|anchor|dialogue(-[a-z-]+)?)$/.test(e.message))throw e;
+   if(e.message==='length')break;
+  }
+ }
+ throw rejection;
+}
 export function decode(text,excerpt,range){
  const lines=text.normalize('NFKC').split(/\r?\n/).map(s=>s.trim().replace(/^\||\|$/g,'').trim())
   .filter(s=>/^\d+[.)]?\s*[|:]/.test(s));
@@ -137,5 +152,5 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
  if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0)charge(cost(input,output),input,output);
  const text=result?.choices?.[0]?.message?.content??result?.response;
  if(!text)throw Error('empty');
- return decode(text,excerpt,range);
+ return screened(text,excerpt,range);
 }
