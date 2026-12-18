@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16282951",
+    "title": "【会議を減らすための会議はなぜ生まれる？】組織の意思決定と情報共有の歴史",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2026-12-18T18:20:19.132Z",
+    "updatedAt": "2026-12-18T18:20:27.073Z",
+    "revision": 2,
+    "publishedAt": "2026-12-18T18:20:27.132Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16282795",
     "title": "【仕事ができる人に仕事が集まると、なぜ会社全体が弱くなる？】業務の属人化と後継者問題",
     "category": "社会・制度",
