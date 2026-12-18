@@ -139,21 +139,23 @@ console.log('PASS hot across editions, 30-50 and 50-100, depletion, rejection an
 
 db.clear();
 const probe=new StudioNews(ctx,{AI:ai});
+const originalState={recent:[{...sample,source:item.source,url:item.url,headline:item.title}]};
+db.set('topics-state',originalState);
 const today=Math.floor(Date.now()/86400000);
 db.set('editor-budget',{day:today,spent:6850,used:12,published:6});
-await probe.testEdition();
-assert(!db.has('residents-check-100-v3'));
+await probe.testEdition(ok);
+assert(!db.has('residents-check-52-v4'));
 db.get('editor-budget').spent=1000;
 probe.ai={run:async()=>({response:long,usage:{prompt_tokens:1300,completion_tokens:2300}})};
-await probe.testEdition();
+await probe.testEdition(ok);
 const afterProbe=db.get('editor-budget');
 assert.equal(afterProbe.spent,1000+afterProbe.probeCost);
 assert.equal(afterProbe.published,6);
-assert.match(db.get('residents-check-100-v3'),/^validated-100-/);
-await probe.testEdition();
+assert.match(db.get('residents-check-52-v4'),/^validated-52-/);
+await probe.testEdition(ok);
 assert.equal(db.get('editor-budget').spent,afterProbe.spent);
-assert(!db.has('topics-state'));
-console.log('PASS one-time nonpublishing upper-bound test charges shared budget once');
+assert.deepEqual(db.get('topics-state'),originalState);
+console.log('PASS one-time nonpublishing trending-tier test charges shared budget once');
 
 const {screened}=await import('./residents.mjs');
 const tier={min:50,target:100};

@@ -1,7 +1,7 @@
 import {traffic,limits} from './cadence.mjs';
 import {edition,compose,reserve} from './residents.mjs';
 import {SaxesParser} from 'saxes';
-import {grow} from './topics.mjs';
+import {grow,checkSource} from './topics.mjs';
 
 const SOURCES = [
   ['Google ニュース', 'https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja'],
@@ -154,12 +154,16 @@ export async function scheduleStudioNews(event, env) {
 export class StudioNews {
   constructor(ctx,env) { this.ai=env?.AI; this.metrics=env?.BOARD_METRICS; this.storage = ctx.storage; }
 
-  async testEdition(){
+  async testEdition(get=fetch){
     // Validate a new generator once, without publishing or consuming a topic slot.
-    const probe='residents-check-100-v3';
-    const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
-    const excerpt='PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。';
-    const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,100,true);
+    const probe='residents-check-52-v4';
+    if(!this.ai||await this.storage.get(probe))return;
+    const item=(await this.storage.get('topics-state'))?.recent?.[0];
+    if(!item||!item.url||!item.headline)return;
+    const {headline}=item;
+    const excerpt=await checkSource(item,get);
+    if(!excerpt)return;
+    const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,52,true);
     if(!this.ai||!await this.storage.transaction(async tx=>{
       if(await tx.get(probe))return false;
       const b=await tx.get('editor-budget');
@@ -169,7 +173,7 @@ export class StudioNews {
     }))return;
     let cost=hold,status;
     try{
-      const rows=await compose(this.ai,headline,excerpt,c=>{cost=c},{min:50,target:100,hot:true});
+      const rows=await compose(this.ai,headline,excerpt,c=>{cost=c},{min:50,target:52,hot:true});
       status='validated-'+(rows.length+1)+'-speakers-'+new Set(rows.map(r=>r[0])).size+'-refs-'+rows.filter(r=>r[1].includes('>>')).length;
     }catch(e){
       status=/^(length|sequence|content|quote|too-long|duplicate|anchor|dialogue(-[a-z-]+)?|empty)$/.test(e.message)?e.message:'inference-error';
@@ -197,7 +201,7 @@ export class StudioNews {
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
-          'X-Resident-Test':await this.storage.get('residents-check-100-v3')||'waiting',
+          'X-Resident-Test':await this.storage.get('residents-check-52-v4')||'waiting',
           'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),
