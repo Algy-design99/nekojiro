@@ -156,10 +156,10 @@ export class StudioNews {
 
   async testEdition(){
     // Validate a new generator once, without publishing or consuming a topic slot.
-    const probe='residents-check-100-v2';
+    const probe='residents-check-100-v3';
     const {headline}=edition({id:'1797520082545',subject:'Fate/EXTRA Record'});
     const excerpt='PSP向けに2010年に発売されたRPGのリメイク。体験版では1回戦までを遊べる。Steam版は17時配信予定。製品版への引き継ぎあり。価格8910円。';
-    const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,100);
+    const day=Math.floor(Date.now()/86400000),hold=reserve(headline,excerpt,100,true);
     if(!this.ai||!await this.storage.transaction(async tx=>{
       if(await tx.get(probe))return false;
       const b=await tx.get('editor-budget');
@@ -169,10 +169,10 @@ export class StudioNews {
     }))return;
     let cost=hold,status;
     try{
-      const rows=await compose(this.ai,headline,excerpt,c=>{cost=c},{min:50,target:100});
+      const rows=await compose(this.ai,headline,excerpt,c=>{cost=c},{min:50,target:100,hot:true});
       status='validated-'+(rows.length+1)+'-speakers-'+new Set(rows.map(r=>r[0])).size+'-refs-'+rows.filter(r=>r[1].includes('>>')).length;
     }catch(e){
-      status=/^(length|sequence|content|anchor|dialogue(-[a-z-]+)?|empty)$/.test(e.message)?e.message:'inference-error';
+      status=/^(length|sequence|content|quote|too-long|duplicate|anchor|dialogue(-[a-z-]+)?|empty)$/.test(e.message)?e.message:'inference-error';
     }
     await this.storage.transaction(async tx=>{
       const b=await tx.get('editor-budget');
@@ -197,7 +197,7 @@ export class StudioNews {
         if(request.headers.get('X-Resident-Preview')==='1')await this.testEdition();
         const state=await this.storage.get('topics-state');
         return Response.json((state?.recent||[]).map(t=>edition(t,true)),{headers:{
-          'X-Resident-Test':await this.storage.get('residents-check-100-v2')||'waiting',
+          'X-Resident-Test':await this.storage.get('residents-check-100-v3')||'waiting',
           'X-Topic-Cadence':JSON.stringify(state?.cadence||{}),
           'X-Topic-Budget':JSON.stringify(await this.storage.get('editor-budget')||{}),
           'X-Topic-Check':state?.checks?.join(',')||(state?.checked?'no-candidates':'pending'),

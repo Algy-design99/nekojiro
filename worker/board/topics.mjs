@@ -73,7 +73,7 @@ export function sizeFor(item,excerpt,decision,b,now){
  const preferred=Math.round((allowance*(hot?1.6:1)-45)/5);
  const ceiling=Math.floor(min+(max-min)*Math.min(1,remaining/2600,acceptance*1.5));
  for(let target=Math.max(min,Math.min(ceiling,preferred));target>=min;target--){
-  const hold=reserve(item.headline,excerpt,target);
+  const hold=reserve(item.headline,excerpt,target,hot);
   if(hold<=remaining)return {target,min,hot,hold};
  }
  return null;
@@ -84,13 +84,20 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
  const latest=state.recent[0]?.created||0;
  const history=state.history||state.recent.map(({id,created,kind,source})=>({id,created,kind,source}));
  const choices=candidates(items,state.recent,now);
- const decision=plan(now,history,choices,await storage.get('editor-budget'),report);
+ const balance=await storage.get('editor-budget');
+ const decision=plan(now,history,choices,balance,report);
  const {minutes,reasons,eligible,unread,stopped}=decision;
  const cadence={minutes,reasons,eligible,unread,at:now};
  const reset=(day+1)*86400000;
  // Allow cron jitter on rejected retries only, never on publication intervals or UTC reset.
  const retryAt=state.retry&&state.retry!==reset?state.retry-15000:state.retry||0;
- const due=Math.max(latest+minutes*60000,retryAt);
+ // A rejected draft has already waited its interval. Allow one retry when
+ // only the cost estimate changed, never while traffic or reserves require a pause.
+ const redo=state.retry&&state.retry!==reset&&state.checked>latest&&state.checks?.includes('matched')
+   &&!state.redone&&balance?.day===day&&balance.spent<limits.neurons/2
+   &&balance.published/Math.max(1,balance.used)>=.3&&reasons.includes('pace')&&!reasons.some(r=>['unread','conversation','reserve','no-data'].includes(r))
+   &&now-latest>=hour;
+ const due=Math.max(latest+(redo?60:minutes)*60000,retryAt);
  const retry=stopped?reset:due;
  if(now<retry){
   await storage.put('topics-state',{...state,cadence,next:retry});return;
@@ -118,7 +125,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
    if(!allowed){checks.push('daily-stop');break}
    attempted={...range};
    try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}),range)};attempted.count=selected.residents.length+1}
-   catch(e){checks.push(['length','sequence','content','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','empty'].includes(e.message)?e.message:'generation-failed')}
+   catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','empty'].includes(e.message)?e.message:'generation-failed')}
    break;
   }
 
@@ -136,8 +143,9 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
    history.unshift({id:t.id,created:now,kind:t.kind,source:t.source});
    recent=[t,...recent].slice(0,30).map(x=>edition(x,true));
   }
-  const backoff=checks.includes('daily-stop')?reset:selected?0:now+(attempted?5*60000:hour/4);
+  const failures=selected?0:Math.min(4,(state.failures??(state.checks?.includes('matched')&&state.retry?1:0))+Number(!!attempted));
+  const backoff=checks.includes('daily-stop')?reset:selected?0:now+(attempted?[0,5,15,30,60][failures]*60000:hour/4);
   const next=backoff||now+minutes*60000;
-  await tx.put('topics-state',{version:4,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...[...skip].filter(u=>!skipped.includes(u)),...skipped].slice(-12)});
+  await tx.put('topics-state',{version:4,failures,redone:!!redo&&!selected,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...[...skip].filter(u=>!skipped.includes(u)),...skipped].slice(-12)});
  });
 }

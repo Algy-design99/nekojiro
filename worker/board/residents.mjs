@@ -89,16 +89,41 @@ ${Array.from({length:Math.max(1,Math.round((target-19)/10))},(_,i)=>(20+10*i)+'�
 3〜4件に1件は別人に>>番号で返す。「そう」「確かに」から始まる相槌はゼロ。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。既出の疑問や感想、数値の説明を繰り返さない。最後は${target}番。`:""}全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
  {role:'user',content:JSON.stringify({headline,excerpt})}];
 }
-// Keep only an intact, fully screened prefix. Never renumber replies or
+// Compact only unpublished drafts. Remove repeated lines and their dependent
+// branches. Only map intact references to the same prior speaker and text.
+function draft(text){
+ const seen=new Set(),starts=new Map(),map=new Map([[1,1]]),out=[];
+ let yes=0,n=1;
+ for(const line of text.normalize('NFKC').split(/\r?\n/)){
+  if(!/^\s*\|?\s*\d+[.)]?\s*[|:]/.test(line))continue;
+  const parts=line.trim().match(/^(\d+)\s*\|\s*([A-Za-z0-9]{1,8})\s*\|\s*(.+)$/);
+  if(!parts||Number(parts[1])!==++n)return text;
+  const body=parts[3].trim(),refs=[...body.matchAll(/>>(\d+)/g)].map(m=>Number(m[1]));
+  if(refs.some(r=>!r||r>=n)||body.split('>>').length-1!==refs.length)return text;
+  if(refs.some(r=>!map.has(r)))continue;
+  const bare=body.replace(/^(?:>>\d+\s*)+/,'').trim();
+  const key=bare.replace(/[\s。、!?！？]+/g,'');
+  const start=bare.slice(0,4),agree=/^そう(だ|な|ね|らし|だけど)/.test(bare);
+  if(!key||seen.has(key)||bare.length>=5&&starts.get(start)>=3||agree&&yes>=2)continue;
+  if(agree)yes++;
+  if(bare.length>=5)starts.set(start,1+(starts.get(start)||0));
+  seen.add(key);
+  map.set(n,out.length+2);
+  out.push([map.get(n),parts[2],body.replace(/>>(\d+)/g,(_,id)=>'>>'+map.get(+id))].join('|'));
+ }
+ return out.join('\n');
+}
+// Truncate only at complete reply boundaries. Do not
 // change the tier minimum. Earlier replies cannot point into a removed tail.
 export function screened(text,excerpt,range){
  if(!range)return decode(text,excerpt);
+ text=draft(text);
  let rejection;
  for(let end=range.target;end>=range.min;end--){
   try{return decode(text,excerpt,{...range,target:end})}
   catch(e){
    rejection??=e;
-   if(!/^(length|sequence|content|anchor|dialogue(-[a-z-]+)?)$/.test(e.message))throw e;
+   if(!/^(length|sequence|content|quote|too-long|duplicate|anchor|dialogue(-[a-z-]+)?)$/.test(e.message))throw e;
    if(e.message==='length')break;
   }
  }
@@ -116,7 +141,10 @@ export function decode(text,excerpt,range){
 
   if(!parts||Number(parts[1])!==i+2)throw Error('sequence');
   const [, ,who,raw]=parts,body=raw.trim().replaceAll('＞＞','>>');
-  if(!body||body.length>150||/[<]|https?:|www\.|@|死ね|殺す|自殺|レイプ|連絡先|電話番号|\d{9}|[\u0000-\u001f]/i.test(body)||seen.has(body)||body.length>=30&&excerpt.includes(body))throw Error('content');
+  if(body.length>150)throw Error('too-long');
+  if(seen.has(body))throw Error('duplicate');
+  if(body.length>=30&&excerpt.includes(body))throw Error('quote');
+  if(!body||/[<]|https?:|www\.|@|死ね|殺す|自殺|レイプ|連絡先|電話番号|\d{9}|[\u0000-\u001f]/i.test(body))throw Error('content');
   seen.add(body);
   const anchors=[...body.matchAll(/>>(\d+)/g)];
   if(anchors.some(m=>+m[1]<1||+m[1]>=i+2)||body.split('>>').length!==anchors.length+1)throw Error('anchor');
@@ -139,14 +167,16 @@ export function decode(text,excerpt,range){
  if(refs<Math.max(2,Math.floor(rows.length/7)))throw Error('dialogue-refs');
  return rows;
 }
+const requested=r=>r?Math.min(r.hot?100:50,r.target+Math.min(6,Math.ceil(r.target/8))):19;
 const outputLimit=target=>Math.max(1100,36*target);
 const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
-export function reserve(headline,excerpt,target=19){
+export function reserve(headline,excerpt,goal=19,hot=false){
+ const target=goal===19?19:requested({target:goal,hot});
  // Byte-level tokenizer upper estimate plus chat template overhead.
  return cost(new TextEncoder().encode(JSON.stringify(messages(headline,excerpt,target))).length+200,outputLimit(target));
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
- const result=await ai.run(model,{messages:messages(headline,excerpt,range?.target),max_tokens:outputLimit(range?.target||19),temperature:0.75});
+ const result=await ai.run(model,{messages:messages(headline,excerpt,requested(range)),max_tokens:outputLimit(requested(range)),temperature:0.75});
  const u=result?.usage;
  const input=u?.prompt_tokens??u?.input_tokens,output=u?.completion_tokens??u?.output_tokens;
  if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0)charge(cost(input,output),input,output);
