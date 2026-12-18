@@ -250,9 +250,9 @@ var nekoBoardActivity=(()=>{
    if(!items.length)status.append('　別の言葉でもお試しください。');
    for(const t of items){
     const link=node('a',t.title);
-    const url=new URL(fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
+    const url=new URL(t.news?(fc?'/':'/nekojiro/board/')+'?neko_topic='+t.id:fc?'/blog-entry-'+t.id+'.html':'/nekojiro/board/?thread='+t.id,location.origin);
     if(off)url.searchParams.set('neko_measure','off');
-    if(t.kind!=='意味が近い')url.hash=(fc?'neko-res-':'res')+t.no;
+    if(t.kind!=='意味が近い')url.hash=(fc&&!t.news?'neko-res-':'res')+t.no;
     link.href=url.href;
     link.append(node('small',(t.news?'ニューススレ　':'')+t.kind+' ／ '+t.no+' '+t.name+'　'+t.excerpt));panel.append(link);
     nekoBoardActivity(t.news?'newsClick':'result',String(t.id),link);
