@@ -1,8 +1,211 @@
 {
-  "updated_at": "2026-12-18T22:15:46.647785Z",
+  "updated_at": "2026-12-18T23:51:13.568492Z",
   "max_age_hours": 36,
   "count": 60,
   "items": [
+    {
+      "title": "NYダウ終値 600ドル超値上がりで3日続伸 円相場は日銀利上げも円高に進まず - TBS NEWS DIG",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9TS3hsRnJfQm1KTTNWRzRlVjRBVVhpMWlqZHpFR1ltRHNmOF9VMzgtX1dNLUJYcXh1N0U3aGJ0cWhWS1FOaFlYbktiU0txYzVBMlY0b2dBZnVnTkxUQjJTVUNURXU?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T23:44:21Z"
+    },
+    {
+      "title": "2027年、激動の中国経済を読む - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5Cd25xWldPZ2lKNXZnZlZoMkNoVHhVQmdIZndwaEFNVVY3TTJ4dlVSTW9HN0dNZzhRUWFCU0ZvMzZVTjlNWmVLeE9hYXJDZExjcEgyS08wT0M0UQ?oc=5",
+      "source": "世界経済",
+      "category": "世界経済",
+      "published_at": "2026-12-18T23:42:23Z"
+    },
+    {
+      "title": "金利引き上げ、家計へのプラス効果は「６０代以上」で大きく…３メガバンクの普通預金は年０・６％に - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9xcEVRUE5IYWdsc2JUcVh6ZjFQc1FUbHd5RmVuTUVHWUtGUjZwaFBzaU1ZUldCQWxQY0lpWGg4LU0wX0NwOHZZRHl3UjctZWRXdlVFLVEydUU2UElIQWxJV0Z4VEw?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T23:09:53Z"
+    },
+    {
+      "title": "暗号資産取引用のスマホを送りつけられ...70代女性が1150万円分の特殊詐欺被害に　「違法薬物があなた宛てに届いている」（山形） - ｄメニューニュース",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5qT2RtZmdWOG1mTEFrOW5LeHFMNzB5eWpTdXpWR01EYU0yY0ptLVB1MnR5QURzd0xnZ0lzbEk4SkhqMzlqMzN1X0FYNE9tUjFXejdNSWE3WjZwU0FtSDVDdGt2TVU5SzJodTR6aGNwb9IBdEFVX3lxTFBqZTMxN2tNTVUxX1d5c29xQWVyR3NwUnpuSXRNOGJZTHZtSUlkNHhtdkVPbDA3aVoteDlDdDRxOWszX1FGSjlFcVJZT1BNeEhyamttZXlBU1AwMGd2RFJlaWZicDZwaG01R2M0OEJpekpGU2xE?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T23:05:33Z"
+    },
+    {
+      "title": "米消費者信頼感が予想上回る、ドル円161円台後半へ上昇 日銀決定も円売り材料に - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9IOUcxNTNkQ2RWaERkaEd2YXh2REs1bHpkdDR5U3hmTWxPTi1CVldKZ180aVlHRE5NLXFEUFhoa0JrbzY4VGVGaXdubFR3Rno1NlBLOEtBMDU4NGxBLXd6SW9lZnlqbFBHYVQ5QWNSRmFsaUsy?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T23:05:00Z"
+    },
+    {
+      "title": "NYダウの指数情報・推移 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9RX1F0c3NoRW1WOGhKVzFzd0tzWTlBS0NtMVZFbUUyZm14Z1Y5VWhzMjctd201Y2RMTFhBSGx0Rmdqc0ZFY1R2VzZUUG9PVjdUaXc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T23:01:55Z"
+    },
+    {
+      "title": "米国市場データ ＮＹダウは600ドル高と3日続伸 （12月18日）(株探ニュース) - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNMW1LTHhnQXJ6VHJ6dHJLNFVDR0h0NndkVDJuRWFFRUwtaGY4ZF9EdXNITUtGdEhtYVl5UkhLZ1dLaHg3Zi12TUdqTFhQSjVlUHdYNnZ3S0lob2pqdjg5NG1GUUNBdlpFUFNqUldxUDVfVmVMV1o0dXdrMHlEX1BITmRmWGpEa0E?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T23:01:47Z"
+    },
+    {
+      "title": "日経平均の｢予想PER15倍弱｣は\"割安\"になったと見ていいのか - 四季報オンライン",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5rM2pyeXZNbjJ4RmpfWmpXeXV0bFdsX2IxTC1UNnVyTXFMbU1vaDRWeWtiNjhQY292Y2JCSERKcXllNXUyQTJjRXZyMzVwRm1PTkxaaWdQOA?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T23:00:00Z"
+    },
+    {
+      "title": "暗号資産取引用のスマホを送りつけられ...70代女性が1150万円分の特殊詐欺被害に 「違法薬物があなた宛てに届いている」（山形） - TBS NEWS DIG",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE04OWstWTZ6bzg4RXBSamUycHlnWFBWNWU3ZVdIQVFjOF91WHdzSVk4a2NLVVhGbEwxM1pRVHVDZ01YX25UbDlZSXNUUWFfbld3RzdrRDhoMTltdw?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T23:00:00Z"
+    },
+    {
+      "title": "シカゴ日経平均先物 大取終値比 945円高 （12月18日）(株探ニュース) - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNZXhNSkhFYjlHcGxCV1lQSGxNelhHbWlIelRORjBxcDlYbUxtcE1uaWIwbmxDRmEtbVcyVExJY0t6ckM1b1ViczBIQ0xmT25mNWlhV2hTNzZTTjBaNjFHc0pjVmhXd2RRQkpQSFZNU2diRUgzenFsXzZDMmJkS3pianZrVGZoc1U?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T22:58:17Z"
+    },
+    {
+      "title": "シカゴ日経平均先物 大取終値比 945円高 （12月18日） 投稿日時： 2026/12/19 07:57[株探] - みんかぶ",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5kZnRuSzNBT3N6MnFpU00zbkJDWUY2NVFpOGhNcTd5MHVsaEtQaGs2TXBzZGowdGN2SFppRVBNbTdyUnhMOV9qQw?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T22:57:45Z"
+    },
+    {
+      "title": "ＦＲＢ理事解任「したい」 - 下野新聞社",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9ZTjluVWRkdk9SQnlzMU4wbVZUbVBGZTR1SEpNbTlEQmJpUnR3aS1wV3BLM0d1Y2NEenBYUkdXVmhxUU9lV2psS2FvVHBTWElKTGVvVXZEWEZLc0k?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:55:29Z"
+    },
+    {
+      "title": "米国株式市場は大幅続伸、主要企業の好決算を好感／海外市場動向(フィスコ) - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNWDJPSFhEb0R0bVFid2g0dWJXRVRSU1BkdVpwc21PSkZQN3dWY2tnU0c1c2NreXBOYjZ4cGk1dnM2QVQyZUt0SEhiVEdNbENNZG5BcHczdlAzVjRyYWxlcFAtVUY4ZkhVU1Q5Vnk3aWE4ZV9fQk9CWmttcE9mTUtTNVNEaFB1Rnc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T22:54:30Z"
+    },
+    {
+      "title": "ファミマ印刷情報漏えいか 最大36万件、不正アクセス - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE01TWJWVDNNcVlBX2YtclZVczdZaFpoRVYtb0NRdjYtajV5OVcydFZReWZmM01xckZnUkwyRVpsSllHNHdscWRmS29jNnFWNE9I?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-18T22:52:45Z"
+    },
+    {
+      "title": "為替相場まとめ１２月１４日から１２月１８日の週 - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE1odzdFSlVGQmQyYTVkcE56TE5MNlJjUFdTR1ZLQm92RWFDczRvS2k1V3paLWZxNE9Yc0kzOGF5bGN2UEJqVlNJcQ?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:50:50Z"
+    },
+    {
+      "title": "来週の主な予定 クリスマス週 米ＰＣＥ価格指数 植田総裁が講演 - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9VWUFYemZRQ0J6dkhCbjVWbm9BMlJjdmtaOGRxT19JckpFNDJoeHBZTVdxRVZJNFZiVjRIcFUzVDR5R2lSMEFHWg?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:40:49Z"
+    },
+    {
+      "title": "FRB理事解任「したい」 米大統領、影響力拡大狙う - 西日本新聞me",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5iSHVQY2lqVjl3STMwei1tU090aWNkOFFNWUdIZWxWRWZTVE41WjhvTERYWnJZNHVUUTZ4NGZ4NUMyZWRXdTRzRkw1MW5yQ0x0LWE1REt3?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:40:44Z"
+    },
+    {
+      "title": "来週の米国債償還カレンダー なし - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9oN25NUjlrNFVPSWxiZFB0bllNU2NpZWhXX1kxeDI0LXdjSkFEdDFUTU1jcF96S1k0bzdOWHE4WjZmOEZJRTdFQw?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:37:49Z"
+    },
+    {
+      "title": "来週の欧州主要企業決算 なし - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE11TTZOZTR0dTI3S1B5YzhDSVAydXZqWmVOYTNJS0hQQ0hEcjlDcjhCMkRqbWZmTWVUc3B2SVZmTUQxc05UaHV1dg?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:36:50Z"
+    },
+    {
+      "title": "NY為替：米12月ミシガン大学消費者信頼感指数確定値が予想を上回る(フィスコ) - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNUzZkQllUQThyUzVrSlRoZ3puZHY5aFZvLTgxQm1FRWQzRks4SlN5OEl5UF9LV05PbGJ0SWdSSUFadFRMS1hqX0RPZ1dNbDdkWWxnSF9mcXZxNE43OWZzWmQ2SGdBVVJscElKYkVGdTh1c2tJcGxibnVVS0RobmVPMUxwVm9FZVE?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:30:43Z"
+    },
+    {
+      "title": "暗号資産投資で「借金の94％免除」と投稿…韓国で個人再生制度の公平性巡り論争 - AFPBB News",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5tazAtamlSR011aTVIQUxqNXZKRldxTEpScmNLeDRQUWN5THNMMU10QllVOXkwcE1ka08xWkYxZkxBVUJUeGZjWGpYQUNQS1Vsa1hSUGFrZ2tjUmg3d2VzeUpBVzU1dU9YVnBQYi02aHRqQdIBVEFVX3lxTE40NVo1QTUxbVlKNVh1cjNnSTB0R3FibXAzWXVEeV9BR0V2ZGdZY25MLTJJZDFmSkRQMDRGUVVrd21lTkN3V3VtNGhfMlNab0hfaWJveQ?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:29:40Z"
+    },
+    {
+      "title": "暗号資産投資で「借金の94％免除」と投稿…韓国で個人再生制度の公平性巡り論争（KOREA WAVE） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAweU5aVG5NR0w5bEJpWm5XVFBwUVd1RTdSLXd4UGJGMTJveUY1UU5GWTFxbUZqQWtwZDZlZi1rY1JsX0lMSzBNTlc3Mk9va1ZUWVNyYXlXMGFoMlE1b21vRzZpaTZSSVhyb2JRdkw4Qm52ZlJHUmpPS0pRSTR1ODg?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:27:50Z"
+    },
+    {
+      "title": "アメリカ ドル / 日本 円【USDJPY=X】：為替レート・相場 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBQa1U5NTk2aS1xRjBZb0dxSzJocWtGel9GdVBUTEx4TVhJY0R1cHB1aGlFZnltb1dpQ3lYVmd2M09TUnMxXzV2cE1GR1kxbGhHWXNGUQ?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:27:40Z"
+    },
+    {
+      "title": "エニッシュのビットコイン保有量と株価｜mNAV・購入履歴・損益推移【最新】 - JinaCoin",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9PNFFLaTh3c19fVnk4bXh3eC02WGhCUHZ3RHFOQWl6Njk0QjlRUDREOTdvLTZMYjJUb1NqbUVqNlA1ZVE0bXhkMUFMX3lYekRCNnRETUx5NjM5WWs?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:20:31Z"
+    },
+    {
+      "title": "ビットコインはポストクォンタム対応へアップグレード、「第1四半期末までに解決策を導入できる見込み」 - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxObTdFOXAxNC0xbDlIT0RORjcyZWJTbUVEcEt6dEw3eE1nRUdxVFBHMDhPTXFrcjBpLTE0VjBWLTZsMFMyRW1pQl9Ndzh6Qi15MG5weFU0X2NBdVFHeW4yV3g1anIzMXdxWXdkV3dpcm0zUXgzT2tOSHplNDVLdWkwM0x0eG4wRDJkMFQxcGotQXpUVWZyZEM4dUlOeFh5NV93RGVYRDZmbWR3cDlLS3pMRw?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:19:41Z"
+    },
+    {
+      "title": "「防衛費の増額」などの歳出増は、経済成長による「税収増」で十分に賄える（ダイヤモンド・オンライン） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9MQ0dSWXBSMVpldk1vWlF5Sm40Z3FNUUlJT2NFZnNOazBIYTZJQzhNcTVfUE5XMi0wREt6Z0dkZHhuMm9PLVhOTmhiVlpOUzA3cFNyTS00VXluY2VRV3V1eTVJOVo5d0hJUWQ4elkyMENZN2xiSlE3TmFkWmdmdm8?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-18T22:18:22Z"
+    },
+    {
+      "title": "１８日の為替市場の四本値（ポンド円・豪ドル円・カナダ円） - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5GamhSWVYxTEpmeWRyY08yOHBUVFZURVYtZE9oaFkxR2VXLW82RV84QnB4Q3dScDhmWWZrYThsOTlINktvVFd6Xw?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:11:50Z"
+    },
+    {
+      "title": "楽天 日本株4.3倍ブル【9I31115A】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFAzTVhNVjdtU2Fob0pqRXE2VVdNWXFYM3NsbG9RVFpqdUc0b0w4bVpmTVNvdjZ2c0NwSjJnQ0dPcWVPRldTYnVWMUVQUW95LU9oZWN4bg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T22:11:29Z"
+    },
+    {
+      "title": "ＮＹ外為市場＝円下落、ドルは8週続伸へ 日銀利上げも金利差響く - Reuters",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE13OEpoNDl3X1hSRWZONUx5cXZzUno3Zm91eDViRHVMWnYwdFMyQmtNeW1VZk1kM0llQ0tTaWlpT2NEd0ctWHhlMkZYdGQ1WUtObUxkNkxGZWVyTnFDX05PdFp2XzIyT0k4QmlFd0lkSHNlUHZ0bzBYYS1rY0ZoUQ?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:11:23Z"
+    },
     {
       "title": "NY株式：NYダウは600.84ドル高、主要企業の好決算を好感 - 株探",
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5JLUtzZC1ITVZwd2h6RElBQVl2TG1tdHNMUXplbWM2dlluaklpR2RIdmJZVTNwbVduVVRqaVJVZVdGT0p2ZV8zQVFZZHlzZGhrdzBnWmpveGxKNzBKMnRaSmF3?oc=5",
@@ -12,7 +215,7 @@
     },
     {
       "title": "TOPIX先物テクニカルポイント（19日夜間取引終了時点） - 株探",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1wYjhQZWVsNk9MdDA1STM1ekNhc3FvYzFKWF9CY21BQXdqbm9TT211dVVVajFKOVJMT2ROeVRPUnFIQi1jX2lnNmpreU1fU0tRTVdHc3h4TFRIQUdSNlpZQTZ3?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE81R1JJN0ZQMnhqSlQ2N1lOUTRIcGV5Ukt4UXE2MmJlSTBpWXVUZGs2MnA2NWJSLUtQNlhjNnJSeTAzc096Q29sSTlJc05sRkIyclN1UnUxRGVLcDFIbWtlSw?oc=5",
       "source": "株式市場",
       "category": "株式市場",
       "published_at": "2026-12-18T22:10:32Z"
@@ -25,8 +228,50 @@
       "published_at": "2026-12-18T22:09:04Z"
     },
     {
+      "title": "ビットコイン、過去4回の半減期前と同じ形に／ゴールドマン・サックス、ビットコイン関連ETFの申請取り下げを要請【週末に読みたい厳選5本_相場編】（NADA NEWS） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5PbnA4c1NWWUdXeGpLOHBteS0yaTl1TWlJVDFxUENVXzI5WVBSTU1aYTRLSW1WakU3Tk1saXB6cEpJOEFYUnUyaXluVjNpN0IxaWRIQmVNZHoyVU5aaGdUakJLNXZLXzJ6ZkNEelNTallSU3hsMkNLbm1qblFvZlk?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:06:51Z"
+    },
+    {
+      "title": "ヤマハ発動機[7272]の株価・株主優待など。 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9IczY4UEtpX05RN2RxZ0NqNXFIbGNGSFozdmxmbHl3OS1rbklpR0dMdlJpdHJLSFFIZnJrM2N3d0todEoxLTJ4NVdLUG9ub0d1QUJkLUJVSXlrZw?oc=5",
+      "source": "日本経済",
+      "category": "日本経済",
+      "published_at": "2026-12-18T22:06:28Z"
+    },
+    {
+      "title": "テキサス州、Bitcoin mining・AIデータセンターに「15年間の最低料金」賦課を確定 - BigGo ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE83cHVpbTFURFo2YzQycmliRnNEMVlCRmhOTkRjcWVWWU5SYjAwbnhKZ0MwdE1FUEh5b1hTT0hKZVZnVTJzWThPanZoQkswZ3RycWxnWFJmZEo3Rlh6bl94MlJvMmZPa3ZJYjhXLXFreHZITXJD?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T22:05:00Z"
+    },
+    {
+      "title": "ニューヨーク外国為替市場概況・18日 ユーロドル、反落｜FX・為替ニュース - ザイFX！",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5nUHJUSFl1MkNWWjFpTTlmVVFmSThqR3IzUnNSMGs1Z2ZyRUFqTHZ5ZVlZN3NZeUtWVW8tbF9xVnBwWEptSC05bGVUYzNuM3hBdUE?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:04:00Z"
+    },
+    {
+      "title": "ＦＲＢ理事を「解任したい」とトランプ氏 - 沖縄タイムス社",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA3TnhpeS00N05ycGF3R1VlSjJtUFBhYkVSOFpUZVN0T3VqMG9QbEtmSUVnSzJ5ZHZ3QmtxWG05X0ExUS1DQkpUQjFOTUJVRlltc2xMZlNmWks2aGdabXc?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:02:54Z"
+    },
+    {
       "title": "【速報】FRB理事を「解任したい」とトランプ氏 - 47NEWS",
       "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE94TmNVNFluLVRoUHM2Rk5felo5RTQ3S2t4dEVQMEVIT0xLTVVQcG9Qdk1laTlIdDl5TEZMTGZnU1Y4LURUZVk1Sld2TQ?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T22:02:54Z"
+    },
+    {
+      "title": "ＦＲＢ理事を「解任したい」とトランプ氏 - 下野新聞社",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE84a1Q1T2p0S2h3bHllU3hKdDBTTkw4SV9WY2lOQ1FDbDZ6TzZEbFVNck1ZX0swZHI1LW9pM1YwZDZKSENWeDd2X2tfbU5GR0YycUFSaUJKX0ljUDg?oc=5",
       "source": "為替・金融",
       "category": "為替・金融",
       "published_at": "2026-12-18T22:02:54Z"
@@ -39,11 +284,46 @@
       "published_at": "2026-12-18T22:00:24Z"
     },
     {
-      "title": "ビットコイン、過去4回の半減期前と同じ形に／ゴールドマン・サックス、ビットコイン関連ETFの申請取り下げを要請【週末に読みたい厳選5本_相場編】(NADA NEWS) - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOdV9oOVNaWnk0bEU0MkZYOEtVVm50Qk0xLXNnbkVMQjBfSl8xZUg1YkVuY3BRRDFJR1hGSWtUV0VMZks0bFJVN1ktRlBBYjBGUERwRlVLQ1FiekJvVHpMMXRKWTNveElXSHA0UXZacWpuRHRhcDBHM3lXNXl1cVlUVWV1aEVhYlE?oc=5",
+      "title": "電気・ガス代の補助、来年３月分まで１か月延長…高市首相「消費税減税までの物価高対策」と説明 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBtRmZGSzB1WXA0Q0V4aTQyenhrN1llR2lLM2FqWnFPNEZmSGNmY05ZMWJIQTRPTEk5RkpHY3BrTlRkeTQySTAzN2NDZERBS0M0aTZUbEs2al8wOHRyd2RPeDVlNkF3dw?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-18T22:00:00Z"
+    },
+    {
+      "title": "米国株の23時間取引がアジアで始動、AI株に関心－エヌビディア大幅安 フォトギャラリー | TBS CROSS DIG with Bloomberg - TBS NEWS DIG",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQeUd2SmZfWE5VR0FuaHFUNnloUm9HcmZVYjk4UG1hbjhVclo3SkFubmNrMTNyb0RyYUpkdHE5aVJBYTNyVnh3elJEYThCOTQwamJMZ0psVFd4cHV2ZHhIejNzNnZ3ZlczQVAtaGRWVzk0SGNDMzlXZ3pZVVV3ZDZrU1hDUVcyUHc?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T22:00:00Z"
+    },
+    {
+      "title": "サロモン通知後、4つの休眠ビットコインウォレットが9180万ドル相当を移動 - FinanceFeeds",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxORHl5ODdZRVJSU0FyMmNQR0xoSkx4YlJUVGZLbVA0Y3hKOW1OOUQzOXotM2N1eUloeFRTaENxdWtydmJ3Mm5PcUVBT3ktV0xvY2dsMDZJbV9QY2NsOGxjXzIwdHJxQThEQ1NlVWZOSmg1ei1NWU8xelpVM3dvSnZuUThYNA?oc=5",
       "source": "暗号資産",
       "category": "暗号資産",
-      "published_at": "2026-12-18T22:00:00Z"
+      "published_at": "2026-12-18T21:55:14Z"
+    },
+    {
+      "title": "ＮＹダウ３日続伸、終値６００ドル高の４万９５７４ドル…ＩＴ関連銘柄を中心に幅広く買われる - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1xaFYtdWlmSFVtNEFFLWlEUzlTWUd0aFMyaW1hZUFMRUpSbmFJaTJfVEQxd2ZpNTlfbFNpelF1RXpNZVpYQW9rUUNBVTI2VUpHLXNRdjdrSEVhZWpSWGxPRXAwd3k?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:50:00Z"
+    },
+    {
+      "title": "【新着】ビットコインの恐怖・貪欲指数が10に到達、一桁台での連続記録だった14日間の終焉👀 - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPa3czdy04Sm85LUpkTy05aGlSdE1uNUlFMXNGamtBd3lJcXRIQ2N0OHNuZkxpT0FNNzNIWi1abDZfMkdSOTVac3p0VjJpRFVxb29CQ1I5MVJtbHFXNldVZGFDVGxuZUppWGd0N1VPaUJ5YWllUTdhRnZzUnBvdElXTC1uekp1ampwelI2bjFoS1dka3c2Tk1KTDlPcTNZcjZINkFJWTB4UUlfSVla?oc=5",
+      "source": "暗号資産",
+      "category": "暗号資産",
+      "published_at": "2026-12-18T21:47:42Z"
+    },
+    {
+      "title": "米国株、ダウ続伸し600ドル高 ハイテクや消費関連が高い ナスダックも続伸 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE96eXhQYW13bkhWZi1sWHhRYXFNbzRNRFF1cl9fbGFCRWZTMmhLRnBVLTFVY1JFN3ZQSENyRWw5T253UllzblFOVUlwYXRjZ012WWN2V1pGTllhaVZJaDBtM3AtYU5QcVluVnBHSg?oc=5",
+      "source": "経済全般",
+      "category": "経済全般",
+      "published_at": "2026-12-18T21:46:53Z"
     },
     {
       "title": "ビットコイン4万6000ドルで攻防 暗号資産強制決済5億ドル突破 - Bitcoin News",
@@ -51,6 +331,13 @@
       "source": "暗号資産",
       "category": "暗号資産",
       "published_at": "2026-12-18T21:43:21Z"
+    },
+    {
+      "title": "eMAXIS Slim国内株式(日経平均)【03311182】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9zdkVBRWpTSVZ3Y2YxbjVlS2RTTG5aZElFZGx6Vnd3Y1BJUk9KSVduckVyUnUxZWFtcFN4em5TbXJQcUUwanQ0c1FmMVRvMFNDdGR4cw?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:37:16Z"
     },
     {
       "title": "ドル円、１６１円台後半に買い戻し ドル高のムードに戻る＝ＮＹ為替概況 - みんかぶ FX/為替",
@@ -74,18 +361,18 @@
       "published_at": "2026-12-18T21:34:58Z"
     },
     {
-      "title": "FBI、北朝鮮ハッカーが資金窃取に利用した偽暗号資産会社と警告 - Bitcoin News",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQV9nUzFOb09TaEZaMkhEc1daNnE4NXpOVHRBUXpzcjkyOWZzdy15NVdyYnE0RGNHZURMV2ZKOEt3RGdBeWY4NTlIRTBLdE1mODVTMTlkOGZETThEZzV2WGw1RkdxU25PTnY4X1Z6S2VobXhFemE3clNiTnlndzF1Umd4bXA0MVA3UEJ5bUtrOGNQWDlZMHgzQU0yQ1FfVllrNngxdFZPMHp2ZF9qa0Ftbk5zRXNmLXY0R0pnYjhR?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T21:31:56Z"
-    },
-    {
-      "title": "WND MARKET BRIEF｜米国株3日続伸、半導体株は選別へ ― 全11業種が上昇 – World News Daily - Howl.link",
-      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE4tVWdDbWlvaTlKTnRFZE5HaERDUE1BNV9UNjZWSVl3dXBURnhLdkhUQ3B6aDNHcTdIeDRv?oc=5",
+      "title": "Tracers 日経平均高配当株50インデックス(奇数月分配型)【02313241】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1iRWo5aHlsZk1rQWZrZmxtaS1hb2t6VlY3dFpRUHRGODJsVGdMR0tkRDh4UFFwY1h4SE9fUFRaQVo2QzItVGpySkx3Uk10NmczOElhZw?oc=5",
       "source": "株式市場",
       "category": "株式市場",
-      "published_at": "2026-12-18T21:31:06Z"
+      "published_at": "2026-12-18T21:33:31Z"
+    },
+    {
+      "title": "日経平均ベア2倍上場投信【1360】：株価・株式情報（夜間PTS含む） - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBqTENmZUFaNFdfSjNYNDdHREtlZU1HdGpsOXNNU3RIR0MxSlRxLTdrXzdmUlBiQ0l6U3BxWk00eDhncVVwR3BTV1A5TzlJSzExV2c?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:31:47Z"
     },
     {
       "title": "「輸出減＋輸入増で歴史的な円安」いつまで - 毎日新聞",
@@ -95,8 +382,36 @@
       "published_at": "2026-12-18T21:30:00Z"
     },
     {
-      "title": "カナダ投資会社Tony G Corp、購入価格割れでビットコインの半分を売却(CoinPost) - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNV3daMUxtU3ctU3ktb3FsTExkVHlKaE9UbUVPeGlNQ3RzLW4xZS1rV3otdk1jelN5RG1yU3Q4X0RLME4td0Ftb0k0UFRIWExHd01iNC1LMmNaN0lHaUR2ckJaSjhLSV83Nlg2UVlFcWFtX190WTY0ZDhWYzRhcEpTeWs4Z1dtWTQ?oc=5",
+      "title": "為替相場 １９日（日本時間 ７時） - 中日新聞Web",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9lNnpCR1pRNUV5bDdCX3lFYjd2YW9vRUJrc09pZENreUJiaVpLZUV4OFU2cU05YlZRQVNzSkdoNWg3elR6Sk13d2U1QVFkdDhJdlA5Sw?oc=5",
+      "source": "為替・金融",
+      "category": "為替・金融",
+      "published_at": "2026-12-18T21:30:00Z"
+    },
+    {
+      "title": "フィデリティ･米国株式ファンドDコース(分配重視型･為替ヘッジなし)【32315185】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFA2UDZ1QjZ4bTBDbE5tRzBTcEpJVktPdWtXV3M1RWNDRXJhd2JRQnRoUXFWbXNwUUdjMWV2NjNCaE50RkRRT2hCN29jdjNyanJZQ0E5Qg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:29:13Z"
+    },
+    {
+      "title": "ダウ平均は大幅に３日続伸 週間で上昇 クリスマスラリーへの期待も＝米国株概況 - みんかぶ FX/為替",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9KOVNfNFYxdTF2VDVZWmZDQnRHSnNWQ0JiRzlVOWNJLUVyckF3UzF2QmNtalBwQmZRUEZ5dFFuZmlMbTU3dDg3eA?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:22:50Z"
+    },
+    {
+      "title": "eMAXIS Slim国内株式(TOPIX)【03317172】：基準価格・投資信託情報 - Yahoo!ファイナンス",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBSalpJb2FzZjBqSU1vTFo3RVd1X3liczdRc25wZU9jMVI2dWJ0R0xDcU1UaWhMOUNxODRGdlNhMU5JYkUzaWJnNEk1QThpODAwM2x4Yg?oc=5",
+      "source": "株式市場",
+      "category": "株式市場",
+      "published_at": "2026-12-18T21:21:04Z"
+    },
+    {
+      "title": "カナダ投資会社Tony G Corp、購入価格割れでビットコインの半分を売却 - CoinPost",
+      "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE4wZVhaSnR1SklhdTllUlUzd3FLdzgtd1hwOVJ4M1YzV1ZKNVpMWkhKSW9ia0l6RWVPZDJaN1VVOUxtOEE?oc=5",
       "source": "暗号資産",
       "category": "暗号資産",
       "published_at": "2026-12-18T21:20:21Z"
@@ -107,321 +422,6 @@
       "source": "日本経済",
       "category": "日本経済",
       "published_at": "2026-12-18T21:20:00Z"
-    },
-    {
-      "title": "NYダウ3日続伸、600ドル高 大型ハイテクや消費関連に買い - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBJb1puWVc5TWRqRjVpWG1DQUFfZXJRMVQzX0I3VVg2VmFVbDdNcmhlX3dSU1Z2REZvX3ByOFFlaV8yaHhQNEpub21FeERZdEsyU2Y2S3Mzd2NFMXFMWnptaURJcjVMNGljZ2R1aA?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-18T21:18:33Z"
-    },
-    {
-      "title": "日銀が政策金利1.5％への引き上げ決定だが…「利上げ」ニュースに一喜一憂する人が知らない“市場の仕組み” - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9PNi1udGpoanNGUVYyNU5rZ1lnZ2JyWnMzTFRJWTBnamszOG9INlZUNFFFUE54SWlEUzEyZ2t4ZWRiek96STN1ZjAtOU9SektoUnNmeGZHbU5FaFAtMnljS3o3OG5nVWhNUFF3QkhRVXZQY1VacW1DUzlGZ0diWUU?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-18T21:16:15Z"
-    },
-    {
-      "title": "政策金利を1・5％程度に引き上げると決めた金融政策決定会合を終え記者会見する日銀の植田総裁＝18日午後、日銀本店 - 西日本新聞me",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBROHUxQkc0NjltMktCU1d5R0pPN0hYR055cW80dkFMUWR4Q2UtRUluSk1ZZ2l0N1VKZjVnUkJ1a1gwSG5ETmFRUXpSNE5YVDU0Rm9UUXR2QQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:15:05Z"
-    },
-    {
-      "title": "スマホ画面に映された住宅ローン金利の引き上げ通知＝11月、東京都内 - 日銀、金融政策かじ取り剣が峰 年3回目の利上げ よぎるバブルの記憶 - 写真・画像(2/2) - 西日本新聞me",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9pVXBBTFVyc1E0VUNXd01nTjNaaGNxbEVhQ3c3TmVuVTVIcGtKOGtfVElrenV5Q3E5OW9ramVwUFFvTExtNk1jamxWTVBMYUZjbXAxTkQ4UQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:15:04Z"
-    },
-    {
-      "title": "日銀が政策金利1.5％への引き上げ決定だが…｢利上げ｣ニュースに一喜一憂する人が知らない\"市場の仕組み\" - 東洋経済オンライン",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5aUHE1WDNMbzllZXBXb0lDaVVudkV5UDk5Q1BWTXduTE5GakxBUXBZZ3d6OXpLcGk3SU9EVTV6M3BrY0ZxSjkyTHZWWk1WOThsM2c?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:15:00Z"
-    },
-    {
-      "title": "ゆうちょ銀行とSBI新生銀行、NISA口座の開設で金利上乗せ。100万円の利息はゆうちょ3か月で6226円、SBI新生はいくら？ - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE83WHMyWGZjMUVfVWNLemtXUXdZWktSSDVtck1PZmFHMUh3ZHZuenNvQXhTZFNYU0pVWjRibHczb01XSXVMekFnVW1ha2cteVpMSlhBVy11NklnX05JMDFaS0V6dzdqQXB2aXZaRzRFbE1PekItcWdWMDNOU2NZc3c?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:12:07Z"
-    },
-    {
-      "title": "12月20日(日) 日本経済大学 vs PEARLS - 関西ラグビーフットボール協会 -",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE8wcFpobjRFOTVtOGpzVGtoNlpETWhtSFY3TVo3YThwdHJGWjl6SkttSEZxWTlFRWx4TjdXQ1RaWEp3TkZQVV9wc2E2elJXX01ZYWN3QWdR?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T21:08:29Z"
-    },
-    {
-      "title": "TS Lombard、AI株の売りは行き過ぎと指摘 米国株をオーバーウエートに引き上げ - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBqdG51ZktLakhJT0xIVlU5eTdCMUxTLVBFSXphWG5md2w5cnZBZUhEUURPMjNuNDlLbUotUmJBc3hKcHdqYklfSVcwN0lpa09WVVRfcU95RzFPaFU0SHZjMjR0eDRYMEdyRmNWazQxY0gtR25G?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T21:05:00Z"
-    },
-    {
-      "title": "FBI：北朝鮮の「TraderTraitor」、偽の暗号資産企業CITA Labを使いマルウェアを植え付け - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE40YnhFNVRDTDdqa2pFX2ZqSXpRdWxadzhmUi1WZDdFQ2Naam5ZWklFMmJZdzFsY2E3T1hsbEhaNUJuV2lvdVUyMWd1QVBKQU5HWFBxQ1FzTG5YbjlNZkpYLUNLY0ZSMFBQOUxOYkRpd0laX0s4?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T21:05:00Z"
-    },
-    {
-      "title": "来週の為替予想（豪ドル/円 NZドル/円）「RBAと市場の温度差に注目 クリスマス相場の急変動にも警戒」ハロンズ FX 2026/12/19 - 外為どっとコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1xV1Q1WEZaRU51NUJKaHRPQ0o5NGlNV2h2SzdhTEJQT3h4ZnBLMFd6QWEta0pCTFF1RmtaandrblVic1pVYXU3N0tBcDIzaVl1Q3VRUlZpbzBnV1Q2RWZ2YTNLaw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:03:41Z"
-    },
-    {
-      "title": "来週の為替予想（米ドル/円）日銀1.5％でも縮まらない半年先の日米金利差、進まない円高と加速しない円安 ハロンズFX 2026/12/19 - 外為どっとコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5MY3FkYWRYeFU4WkROSDlWZjFHZkU3RnFQQWZHdDBmdktwSXdMWDNvRlRBdUZFWFgyVFNuc2N2RWVhb3p0dzItVmZNWVdXSlBwbjZPYTFFMVNOVk1OSzZwc0J0WQ?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T21:03:13Z"
-    },
-    {
-      "title": "政策金利は1.5％へ〉日銀がタカ派姿勢の裏でにじませた「AI投資失速」への警戒感（東洋経済オンライン - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1hbWd6N3RnZnpTYnhCa3Fva0pxMEtwT2xTeEtSdTV4ZXRDSGNmb1J0eEJTT1BnUklZYnZjTFRidGs3OGRmdlRwbWZ5cm1URkNlM3VaRWxiVE1oUUNUdGxCc0RVc1dwRlpnSzFDaUtSZ1hsanJfVGFtcEo0N2VnejQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:00:51Z"
-    },
-    {
-      "title": "日銀と世界同時利上げ、トランプ流G20、AI投資の余波、2027年のリスク─1週間のニュース5選 - Bloomberg.com",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9vSmRQYkVFVHF2cnZJZnhVaVhzSmtXRG11UDc1OXZsTmp5a0xiVjJKMUVLYkZPbzN2T1praGFrMVFTNW9JLVA0dXpUb255T3lNOUtDdWlZX1I3YkNmcEROSlFvcEctMGgwY0h2dVRfZnU2cnJLLVlld2ZYMA?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T21:00:02Z"
-    },
-    {
-      "title": "為替相場 19日（日本時間 6時） - 47NEWS",
-      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBXRGtRYXgza0NqY0x0ZWN6ZlhpX0pWTnpBMlA0YjFab3RKUnNuTmlpcmh5WXJ0QUZWTWVsVUdoczJPdmRXaWVCYlBjVQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:00:00Z"
-    },
-    {
-      "title": "〈政策金利は1.5％へ〉日銀･植田総裁がタカ派姿勢の裏でにじませた｢AI投資失速｣への警戒感 - 東洋経済オンライン",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE04S0FubDNNZFM1blFKbEMwTjNqSVJQd3gtLUsyTTJHbzhYZVhZRmpkZVpwSmFDSllyLV8yYUZwMnlPanE1NVZxaTNwS0VEVlFoMnc?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T21:00:00Z"
-    },
-    {
-      "title": "ビットコイン65％安、ステーブルコインはわずか9％減──投資家は何を待っているのか【エックスウィン】(NADA NEWS) - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOaXFmTXZDOFZDWlRoY01wcVF5N1lVUUpHbDlGMm5oMUhXb0N1TXpDWk9uVi1fMnFKbnE4UVM2eHNieWVmSzFBWnVWNUY5MVBnWlpyc040UndpNTNBRlUybnlVX2xudU5aRTNicGVManRZbDNIZEwtMWFnekdsVEFFb2RwNnhtbXc?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T21:00:00Z"
-    },
-    {
-      "title": "暗号資産の取引履歴、発行方法にばらつき　課税準備に課題 - Chosunbiz",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOZm9RaFA2d1dWSF8wbTFzbXNaRzRQT0NLLWNUdVJmTDh0YTB6Zko4R2Y4ZHp4WFlMV3VCaTlnYXRMOTljUGNucWJveVJBY2ZCSHdPeG45RGpTOFpjN1lzNHNhS3hzTkhQamJhdFBteDBXdjdPS24xZC1DOGJKdDdOR9IBlAFBVV95cUxPYlF0THpFNzJnSUxOZVNfa0RBQkZELUVEWVFuRzN5NjVVeS13SFhKVVNLZF84MHQxWGhsUzJFdURZQ21nTUhvc3pkWWVnOE9tbFVXbzN4NnZ2ZTFyV2R4d0dVT2k2ekxpdG4wR2JBRkVfZkJDdTJEdVFVLXdSVnhsSnAzS1doMDdZNmRqUGNxTVU4Ulgz?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T21:00:00Z"
-    },
-    {
-      "title": "ビットコイン（BTC）リアルタイム価格・チャート・掲示板 - Moomoo",
-      "url": "https://news.google.com/rss/articles/CBMi9gJBVV95cUxPNmF2MEc5ZFpZc25HdC1DVnB3UXFmeUZVanFaaDUtM3lWRWUyZThUU1ptZ1hFVVcxS0tBbGtQZDN2MTZOTENWbnNaY2VKcnVXdEtad0h1bnNLZWZjSUUwVms3SWRDYTlJMnRuY3o5bDhiZ2NDdGdsdUFwSFpGdzEwU1FsNnNTNUNFTE1wOTBSdF9ra0NzWjB4a05hQ2k2Z3dFREN6S0tWenBHcFRaeTZkejZfeFZfRm9kSnM0RnNZRUxWRWZFbkFmeDJfSXFiejhnNWgzSVU3Y05LTnZKbzhHTzVWT1BCaFRpcGx3MGZFekVrc2ozZWhFWUVQaE9PWlcxS2tMcW5XejFEeVdON0JiSTlqMnNaTnR4S0Q2cTRKY2E3OXR1eW5HcGpGbURPWjZhWTdRZktpdkNnRWZ1T1Q2aVduRG1pUHh0bW9wdlp5ZDB3NHFSU3hoaUNtRkV4TzZYWTNvY2JFakx6dkdsUFJ2Z2tPUkxRZw?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T20:56:00Z"
-    },
-    {
-      "title": "日銀利上げ後も円安継続！植田日銀総裁の講演・米11月PCEデフレーターに注目｜来週のドル円見通しと注目経済指標（12/21～12/27） - 外為どっとコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBsRW9TQVlFM2dyMFpLX0hnYWNOaFFhTXE2dHRvN09od1JDd1RSc2NKNWx0LXFmcjJJbzM4Zl9pWk5KNGE5MmFSNVFoeFZFdmExUzlnV3M5VmFqamhadVd6SHdDMA?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:54:59Z"
-    },
-    {
-      "title": "ＮＹ外為市場＝円下落、ドルは8週続伸へ 日銀利上げも金利差響く - Reuters",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE13OEpoNDl3X1hSRWZONUx5cXZzUno3Zm91eDViRHVMWnYwdFMyQmtNeW1VZk1kM0llQ0tTaWlpT2NEd0ctWHhlMkZYdGQ1WUtObUxkNkxGZWVyTnFDX05PdFp2XzIyT0k4QmlFd0lkSHNlUHZ0bzBYYS1rY0ZoUQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:53:43Z"
-    },
-    {
-      "title": "ＣＦＴＣ建玉報告 資源国通貨 豪ドルの売り越し減少 - みんかぶ FX/為替",
-      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFBIVU1sREFvSkF2ZWlIeFNROHY3VkFkRXZlNVBxTHFGLU5VWndMWUQ0SkI2aVhwdXZ3TExzYmxCSnRnLXFNRVZXbw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:46:50Z"
-    },
-    {
-      "title": "ＣＦＴＣ建玉報告 主要通貨 レバレッジド・ファンズは円の売り越し増加 - みんかぶ FX/為替",
-      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE1LblluSlc0cEQ3cUtpYXF0Y1Mtc18xempkZTMyZjVMVk9lZmRxb0l6WTRQZ1c2XzRzZG5JTzZkUXY0MDdNUUI1dA?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:45:50Z"
-    },
-    {
-      "title": "日銀 政策金利1.5％へ 今後も利上げ続ける姿勢 会見で植田総裁この先の難しさにじませる…物価と景気の両方に目配り バブル期以来37年ぶりの年3回の利上げ - TBS NEWS DIG",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE42UmlVY2dyZU5fbG53NW51RVFFMndLclpKYWh4ZU9fREw3dlBoUmdKdEw5M0hjNzdHa2o1Mm41VG5hWkI2TEsxY2puZHdIOVJ1OHllUUFtcw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:41:21Z"
-    },
-    {
-      "title": "ウズベキスタン大統領、G20サミット（G20 Summit）で中堅国の議題を提示 - ACROFAN Japan",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5PS3pYaVZHdjNMZ1pTZ08zSzk4b2V2Sk1QZXgtSlMwOWljNGFqUjV6Z0RCU0ZFeTBINWJNYWhaQnBBeTBKTWlMSmJOUjlFaWQ2QnNFdnJWd0g5djQ?oc=5",
-      "source": "世界経済",
-      "category": "世界経済",
-      "published_at": "2026-12-18T20:33:00Z"
-    },
-    {
-      "title": "為替相場 １９日（日本時間 ６時） - 中日新聞Web",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9lNnpCR1pRNUV5bDdCX3lFYjd2YW9vRUJrc09pZENreUJiaVpLZUV4OFU2cU05YlZRQVNzSkdoNWg3elR6Sk13d2U1QVFkdDhJdlA5Sw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:30:00Z"
-    },
-    {
-      "title": "米議会予算局、成長とインフレ見通しを上方修正 FRBは2027年4〜6月期に4.5%へ利上げと予測 - BigGo ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9vVUFpN2Y1Y2JKLXQ4Y2o5LXhNVkxPUDZsNXFSdE4wV0hfNmZ5M2RwRGpDemQzRFIxd3haVHM1em5wREVTX2UwWTV0c0g5MWdfY0FpRlVDckl5R3pIODFOTzQ3VHpIX19pRmdJeDlXLWhBY1hz?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:25:00Z"
-    },
-    {
-      "title": "ビットコイン開発者、批判受け暗号の更新案を修正 導入しやすさを重視 - Iolite（アイオライト）",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1oZ0taeExhdTU4b1BaYm80Sl9vSU1odlJDcmZtNEtDRE92QTczY0l6T2MxbGNlYllNUzBjNUhuTEpsSG0tMEU2MjByZ3NBYk92?oc=5",
-      "source": "暗号資産",
-      "category": "暗号資産",
-      "published_at": "2026-12-18T20:22:27Z"
-    },
-    {
-      "title": "日本経済新聞社、広告料金の過大請求１・８億円…広告主１２社に７年半で７７件 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBhUDhCRERhSmFkOHgxZjc4T2UtMVVJdnI3bzNlNkpNV2RSNjU2c2FKV2szWEUwMlktdC1oalM5NVpsUWVDN1B2bXpSOGVIZjY5c1g0MWZwaEFIYWNvYzlicmR4Z2ZlUQ?oc=5",
-      "source": "経済全般",
-      "category": "経済全般",
-      "published_at": "2026-12-18T20:17:22Z"
-    },
-    {
-      "title": "ＮＹ各市場 ５時台 ダウ平均は７２０ドル高 シカゴ日経平均先物は６万１６８５円 - みんかぶ FX/為替",
-      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE56Y2ZnV0dNMHFTM1ZNT2ROZGRkbU1hWjBfSVNaS1d2X3NtRVJRX0NfWTdEclJBcGNCM0IzWjhuZE5ULWpDcDU3UQ?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T20:03:50Z"
-    },
-    {
-      "title": "金利上昇の終焉で問われる金融機関、AIセキュリティ、などの課題に対応（Wedge（ウェッジ）） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBST3lJNnRyeWZjR19yaU9XeFZHV2lhd0RWUlVmQmJqYURKTmNSWWFuQjFFOGFzN1g2TG5xaVlGczdEaXJaWkZWcklvZ25lZzd3M3hyemkzc1dRWjJKZk5uVF8xcW1JU1hSVGE2SnVRMUNwVjlsREFQaVdsMEwzRUk?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:00:37Z"
-    },
-    {
-      "title": "12月14〜18日 スタートアップ資金調達まとめ読み - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBXb292Z2FnQzFlZ21Pb1ktN042UUJiRHBrMDF0bm0xYUhMRG1WQnNkenVDX0o1UEw2Nk5UOThxVFlMV1JHTkxfbW14cjEzOGluc1ZBQlpKMDlXXzNvamE0RFlOaTdfWDJtODlEZA?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "物流が抱える課題と対策 やさしい経済学まとめ読み - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5LczZTd1hSU0xua0NFcElraG82eF84amthT2pLS1ZpZ0NSV2ZPSmdPdFJOY3VWOW5RbzAycklOOHlwZE9ic1A5TENoSEctVWNycXU5V2h1Ry1nc2ZwM0J4Wm1JbzZzUGF1WjBWWQ?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "不登校生の一歩 「好き」を希望に変える - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9yX3dsUTlnbkVKRF9GUGZiQ3hTNGc3dFk0blRCalMyM1ZVeTFCWm5ySXZNajhXTk5WeGdiSUxoUTFsalMwMlp3M2hheWpLUEhndnhoWW9KUWl6WnNlSXdvSW5LeURfRUhEVFZTcw?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "米国株Q&A、投資の疑問をやさしく解説 （6）〜（10）まとめ読み - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE44OVVMT3Z4NjktQmVyZVkySFZ5T29DdkZfY0tfZE5Ud0FKazU3TEZ0RVJJN1duZHF0NnBQMXJyNkFjWGZTb2t6OW1LVXBEMWN4OXpKYTExTjBlYlVQcXVKenJvYXBaQ0dubThxSQ?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "「辛抱」の年、最後に笑う 日経平均、5割が最高値予想 27年プロ88人調査① - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNNmJrdXoxMXpXOHQ2ZnVTU01FY2szSHBGQXV3MDVDR05acGkxZXFFaFByS0xncFlqQlo4a2t3UklBSm9lYkF0a0pkT3k5UHBudFRodTM2UGY2QW5YdG9WWTUwalROdnUwQlE1ZUR1MjVVSGlBWTRQZlNSWWc4cTVKNFhIQWRtY29FNk9pZlh4TUpMejBZR2RqV3hzbEF0WWM?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "27年末の日経平均7万3000円へ AIに頼らない利益成長が強み - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSzlIaVBHOE4zYU1hOFNOMkRmQmdWOHVRMks0V1k2amhseUJJUHZJWmM5bFk0MFdjRE5RTEFxNHhHb0RlZ0FoU2dibUV6WmxuZTlyNjJtWi14eVdnaDdVWkpMSjB4NjczU3dqNnB3S19Tel9obHIxcmw3cHo2N3RmVF9Xck9ETWVZLWxpMGVwMUxiUDJYN2d3b05BclpWVW9ST0N3?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "「米国が景気後退入りで1ドル135円」 27年プロ88人調査④ - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQSHBGM3RqeThERzV6U1ZDU2hrcld6NGJLT1VpRlNhdmdQT3RVQ21hNEhPS1RJUE02ZHJBSG8yNGswdDVtYjlrcUt5QndfcjNzYUQtQWVjdnVzMWtOYWhaajRVV2VYbHBLTkNobFFodWpIREVPUnozaDRPbm96LUs3Vk9pR2RKT1BYaGJwRXdBaEhNOVFUN1czUF9hbGxJN2ZRR3JR?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "長期金利再上昇、3.6%予想も 日銀利上げ継続で 27年プロ88人調査② - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE44RDRlcmh5OGhESGxaWDFxeXFpUDBpcXVUY055Q3R1MVZ5ajNNdmZoZENVUTcxMkt4NVMwSkFvQlJPb1psaGdMYXVsamRYR0ZEcm01cTE2VlJiY3pSZF9SVGpsVy1MMjZ4X1ZrR3gxMWc5cEI0ZVJOaHFnM01vQQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "「効かぬ」日銀利上げの虚実 不動産に高まる負荷、中小に高金利の波 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9wbktvcUFNVkJqQUpRdzRtejAyaDVESjRyNDRKU2FTZGFHekpZQTd2WHJZOUI2Y094QWlmOE9DN1E1S0JtV29ud3JZNlFOX18wZGVOUWh0UFZhZzRMUVBOTUx1U2htS0ZYcm1jMw?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "12月18日のNY為替概況(フィスコ) - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNMjk2Q0ZYZG5ZX2taeGIzWkhCLWxwSlVqQUtlcWlTMlppbmUwUWU2YzFlNUVJYmMwV1NNaXh5V3lNM08xaHE4MVVZX2Jteld3UWhNTGZMZlpSQTdPdG9QclpodWFIeFJreTkwUUx6dXpvOTVjSFN5cTFVdzJGeXFYejlhbVVoZXc?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "住宅ローン負担増加 日銀金利引き上げ - 北日本新聞webunプラス",
-      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFA2ZGFaUHZrWThjVGUwZ3VNQlhTTUtUNzdRcFlyejA1WjRIajMwbWFQS2dnWjZMcmpYUHhqbHluVjBFdGdOUElYWHc2VQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T20:00:00Z"
-    },
-    {
-      "title": "「AIがあれば英語学習は不要」は根本的な誤り！ノーベル賞経済学者アセモグル氏が指摘「AIにできない仕事を探す」のではなく「人の労働に新たな価値を生む経済構造」を作れ | 総予測2027 - ダイヤモンド・オンライン",
-      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9QTzdJM0NQcFJNLVk0anVVcWZUZDJrZUxIbVVvMUpaNUk2Y0NWWVNZeDkyTVNfcm5oaWRkenJibFBZajJydzBFQjhzUGc?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T19:50:00Z"
-    },
-    {
-      "title": "米国株式が午後に上昇し、上場投資信託（ETF）も advance - Moomoo",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOV2ZwRTM3VkhoZk1WQVR1ckxqSnNZQ0pjRWliNEk2WEpaTjNuN2tpREEwLURnanlJMmlob1hOYjM3aW15eXdxVWY4aWczUWlfdlVrZVBfb0RvS2lvMGNkcHVNcWszWmtvOEpzRGdSejJ0STNyeEV2UzhNeFltbEZVdGx4bEx5ckFjeXBVQ3o4dmdqYXlwQXQ5TDY2Y3BVTVdUaVExM2pBMmJ0V3JJWmc?oc=5",
-      "source": "株式市場",
-      "category": "株式市場",
-      "published_at": "2026-12-18T19:46:44Z"
-    },
-    {
-      "title": "モープラＦＴ【防衛力「3文書改定」で見えた課題／ECB理事会・マイクロン決算】 - www.tv-tokyo.co.jp",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQThqWnBtRXVlSDA0QUZfWnZGSXpSYUdwZlMzNFdKT1RHWm9pVzFCbktTQjlCRXJfanRmdTN6TVJqTzVwV2MwS2x0VDRRbHAxQU5mLThsTkRXbV81dFZVdDRVOWVfRkNNUkk1ZmNuS00wdnV5d3ZUR0c0c1JETkxyZEhBZkFWdzB1ei1yUmk1YldMTDg?oc=5",
-      "source": "日本経済",
-      "category": "日本経済",
-      "published_at": "2026-12-18T19:44:23Z"
-    },
-    {
-      "title": "【テクニカル】乖離ランク＝NZドル円が2位に浮上 - 外為どっとコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBSWHdvTzdlSUhoTzNWcjFLTzQzTmhDVnFMeUNDVXRrb01nWGpGUjRzQUUycllQZzVhMUttNEtwOVpScWl6N1VjMFd2SnFtVllibHBQNUZ0MXB0TnhsYzdXamZNTQ?oc=5",
-      "source": "為替・金融",
-      "category": "為替・金融",
-      "published_at": "2026-12-18T19:43:37Z"
     }
   ],
   "errors": []
