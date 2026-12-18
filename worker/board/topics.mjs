@@ -61,6 +61,23 @@ export async function checkSource(item,get=fetch,report=()=>{}){
   report('matched');return text;
  }catch(e){report(e.name==='TimeoutError'?'timeout':'network-error');return false}
 }
+// The displayed count includes the news opener. Never shrink below the tier minimum.
+export function sizeFor(item,excerpt,decision,b,now){
+ const demand=decision.scores.get(item.kind)||0;
+ const hot=demand>=8;
+ const min=hot?50:30,max=hot?100:50;
+ const remaining=limits.neurons-(b.spent||0);
+ const acceptance=b.used>=4?Math.max(.25,(b.published||0)/b.used):.8;
+ const slots=Math.max(1,Math.ceil((86400000-now%86400000)/(decision.minutes*60000)));
+ const allowance=remaining*acceptance/slots;
+ const preferred=Math.round((allowance*(hot?1.6:1)-45)/5);
+ const ceiling=Math.floor(min+(max-min)*Math.min(1,remaining/2600,acceptance*1.5));
+ for(let target=Math.max(min,Math.min(ceiling,preferred));target>=min;target--){
+  const hold=reserve(item.headline,excerpt,target);
+  if(hold<=remaining)return {target,min,hot,hold};
+ }
+ return null;
+}
 export async function grow(storage,items,now,get=fetch,ai,report=null){
  const state=await storage.get('topics-state')||{recent:[],next:0};
  const day=Math.floor(now/86400000);
@@ -87,16 +104,18 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
   skipped.push(item.url);
   const excerpt=await checkSource(item,get,result=>checks.push(result));
   if(excerpt&&ai){
-   const hold=reserve(item.headline,excerpt);
+   let range;
    const allowed=await storage.transaction(async tx=>{
     const last=await tx.get('editor-budget');
     const b=last?.day===day?last:{day,used:0};
-    if(b.used>=limits.attempts||(b.published||0)>=limits.posts||(b.spent||0)+hold>limits.neurons)return false;
+    range=sizeFor(item,excerpt,decision,b,now);
+    if(!range||b.used>=limits.attempts||(b.published||0)>=limits.posts)return false;
+    const {hold}=range;
     await tx.put('editor-budget',{...b,used:b.used+1,spent:(b.spent||0)+hold});return true;
    });
    if(!allowed){checks.push('daily-stop');break}
-   attempted={hold};
-   try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}))}}
+   attempted={...range};
+   try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}),range)};attempted.count=selected.residents.length+1}
    catch(e){checks.push(['length','sequence','content','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','empty'].includes(e.message)?e.message:'generation-failed')}
    break;
   }

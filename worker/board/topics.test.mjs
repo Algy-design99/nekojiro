@@ -10,7 +10,7 @@ const bind=instance=>({idFromName:s=>s,get:()=>({fetch:r=>instance.fetch(new Req
 const env={BOARD:bind(new BoardRoom(ctx)),STUDIO_NEWS:bind(new StudioNews(ctx))};
 const t=1797518882473,h=3600000;
 const item={source:'GAME Watch',url:'https://game.watch.impress.co.jp/news/123.html',title:'「サンプルゲーム」の体験版',published_at:new Date(t).toISOString()};
-const response=Array.from({length:18},(_,i)=>[i+2,'A'+i%8,(i>2?'>>2 ':'')+'感想'+i].join('|')).join('\n');
+const response=Array.from({length:29},(_,i)=>[i+2,'A'+i%8,(i>2?'>>2 ':'')+'感想'+i].join('|')).join('\n');
 const ai={run:async()=>({response})};
 const ok=async()=>new Response('<title>サンプルゲームの体験版</title><article><p>'+ 'サンプルゲームの体験版の内容を製品版に引き継げます。'.repeat(6)+'</p></article>',{headers:{'Content-Type':'text/html'}});
 await grow(storage,[item],t,async()=>new Response('',{status:403}));
@@ -32,17 +32,17 @@ assert.equal((await api(path,fc,'POST')).status,201);
 assert.equal((await api(path,gh,'POST')).status,429);
 const c=(await(await api(path,gh)).json()).comments;
 assert.equal(c[0].readerIndex,1);assert.equal(c[0].readerId.length,8);
-assert.equal((await(await api('topics',gh)).json())[0].count,20);
+assert.equal((await(await api('topics',gh)).json())[0].count,31);
 assert.equal(c[0].body,'test');assert(!('ipHash' in c[0]));
 assert.equal((await(await api('threads/'+id,gh)).json()).comments.length,0);
 console.log('PASS: sources, filters, dedup, intervals, origins, shared comments, throttling, isolation');
 
 const {decode,edition}=await import('./residents.mjs');
 assert.equal(edition({id:'1797520082545',subject:'Fate/EXTRA Record'},true).count,40);
-assert.equal(db.get('topics-state').recent[0].count,19);
+assert.equal(db.get('topics-state').recent[0].count,30);
 assert.equal(db.get('topics-state').recent[0].residents,undefined);
 assert.throws(()=>decode(response.replace('>>2','>>55'),''),/anchor/);
-assert.equal((await(await api('topics/'+id)).json()).residents.length,18);
+assert.equal((await(await api('topics/'+id)).json()).residents.length,29);
 db.clear();
 for(let i=0;i<5;i++)await grow(storage,[item],t+2*h+i*h,ok,{run:async()=>({response:'wrong'})});
 assert.equal(db.get('editor-budget').used,5);
@@ -77,7 +77,7 @@ await grow(storage,[{...item,published_at:new Date(start+25*h).toISOString()}],s
 assert(db.get('topics-state').checks.includes('daily-stop'));
 console.log('PASS 24 hourly runs, old schedule migration, metering, budget cutoff');
 
-assert.equal(decode('番号|話者|発言\n'+response.replaceAll('|',' : '),'').length,18);
+assert.equal(decode('番号|話者|発言\n'+response.replaceAll('|',' : '),'').length,29);
 assert.throws(()=>decode(response.replace('5|A3','7|A3'),''),/sequence/);
 
 const art=edition({id:'1797534778575',url:'https://game.watch.impress.co.jp/docs/news/2164358.html'}).residents;
@@ -122,3 +122,17 @@ for(const [mode,cost,fail] of [['quiet',101,0],['busy',120,0],['mixed',180,3],['
  assert(b.spent<=7000&&b.published<=72&&b.used<=80);
  console.log('24h',mode,JSON.stringify({attempts:b.used,published:b.published,neurons:b.spent}));
 }
+
+const {sizeFor}=await import('./topics.mjs');
+const trending=run([view('gh','newsEngaged',2,'0'),view('fc','newsEngaged',2,'0')],history);
+const choose=(d,b)=>sizeFor({kind:'game',headline:'ニュース'},'本文',d,b,start+23*h);
+assert.equal(choose(trending,{}).target,100);
+assert.equal(choose(run(),{}).target,50);
+assert.equal(choose(trending,{spent:6900}),null);
+assert(choose(trending,{spent:6100}).target<100);
+assert(choose(run(),{used:12,published:3}).target<50);
+const long=Array.from({length:99},(_,i)=>[i+2,'A'+i%22,(i>2?'>>'+(i+1)+' ':'')+i+'番の感想'].join('|')).join('\n');
+assert.equal(decode(long,'',choose(trending,{})).length,99);
+assert.throws(()=>decode(response,'',choose(trending,{})),/length/);
+assert.throws(()=>decode(long.replace('>>98 ','>>100 '),'',choose(trending,{})),/anchor/);
+console.log('PASS hot across editions, 30-50 and 50-100, depletion, rejection and late anchors');
