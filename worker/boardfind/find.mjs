@@ -6,20 +6,28 @@ export function prepare(docs){
   return {...d,i,t:norm(d.title),tagsText:norm(d.tags.join(' ')),text,full:text.join('\n')};
  });
 }
+// Split Japanese news questions only when every specific part has evidence.
+function newsTerms(input){
+ const parts=norm(input).replace(/(?:について|のニュース|のスレ|って何|の話|を探して)$/,'')
+  .replace(/(\d+周年)/g,' $1 ').split(/[ のをがでと]+/).filter(Boolean);
+ return parts.length>1&&parts.some(p=>p.length>=3)?parts:[];
+}
+const alternatives=new Map([['本',['画集','書籍','ブック','写真集']],['お試し版',['体験版']],['発売日',['発売']],['値段',['価格','円']],['引継ぎ',['引き継ぎ','引き継げ']]]);
 export function find(docs,site,input,category,semantic=[]){
  input=input.normalize('NFKC').replace(/フェイト(?=\s|$|エクストラ)/g,'Fate').replace(/Fateエクストラ/gi,'FateEXTRA').replace(/ポケットモンスター/g,'ポケモン');
  const q=norm(input);
  if(!q)return [];
  const terms=[...new Set(input.split(/[\s　]+/).map(norm).filter(Boolean))].slice(0,6);
- const hits=[];
+ const hits=[],parts=newsTerms(input);
  for(const d of docs){
   if(!d[site]||category&&d.board!==category)continue;
   const title=d.t.includes(q),tags=d.tagsText.includes(q),body=d.full.includes(q);
   const related=semantic[d.i]||0;
   const full=title||tags||body;
   const count=full?terms.length:terms.filter(w=>d.t.includes(w)||d.tagsText.includes(w)||d.full.includes(w)).length;
-  const all=count&&count===terms.length;
-  const newsMatch=d.news&&terms.every(w=>d.t.includes(w)||d.tagsText.includes(w)||d.text[0].includes(w));
+  const loose=d.news&&!full&&parts.length>1&&parts.every(w=>[w,...(alternatives.get(w)||[])].some(v=>d.t.includes(v)||d.tagsText.includes(v)||d.text[0].includes(v)));
+  const all=loose||count&&count===terms.length;
+  const newsMatch=loose||d.news&&terms.every(w=>d.t.includes(w)||d.tagsText.includes(w)||d.text[0].includes(w));
   if(!full&&!all&&(related<0.49||terms.length>1&&count===0||/天気|天候|気温/.test(q)&&!/(天気|予報|天候|気温)/.test(d.t+d.tagsText)))continue;
   let score=(d.t===q?15:title?12:tags?9:body?6:all?7:4+count*.4)+related*4+(newsMatch?6:0);
   hits.push({d,strong:!!(title||tags||newsMatch||all&&terms.length>1||body&&q.length>=8),score,full,all,body,related});

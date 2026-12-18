@@ -55,7 +55,7 @@ export default {async fetch(req,env){
 export class BoardIndex{
  constructor(ctx,env){
   this.ai=env.AI;this.docs=prepare(data);
-  this.sql=ctx.storage.sql;
+  this.storage=ctx.storage;this.sql=ctx.storage.sql;
   this.activity=activity(this.sql);
   this.sql.exec('CREATE TABLE IF NOT EXISTS allowance(id INTEGER PRIMARY KEY,day INTEGER,used INTEGER)');
   this.pause=0;
@@ -67,7 +67,7 @@ export class BoardIndex{
     try{
      const r=await fetch('https://nekojiro-board-posts.conf-uyy.workers.dev/api/topic-index?neko_measure=off',{signal:AbortSignal.timeout(2200)});
      if(!r.ok)return;
-     this.latest=prepare(await r.json()).map(d=>({...d,i:-1}));
+     this.latest=prepare(await r.json()).map((d,i)=>({...d,i:this.docs.length+i}));
      this.expires=Date.now()+90000;
     }catch{} 
    })();
@@ -93,8 +93,20 @@ export class BoardIndex{
   if(used>=500)return send(exact,'limited');
   this.sql.exec('INSERT OR REPLACE INTO allowance VALUES(1,?,?)',day,used+1);
   try{
-   const v=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
-   const scores=cosine(matrix,pack(v.data[0]));
+   // Reuse only public headline vectors. No queries or reader comments are persisted.
+   const news=category?[]:pool.slice(0,pool.length-this.docs.length);
+   const keys=news.map(d=>d.gh+' '+d.title+' '+d.tags.join(' '));
+   const cache=news.length?await this.storage.get('news-bge-v1')||{}:{};
+   const missing=keys.filter(k=>!cache[k]).slice(0,4);
+   const allowance=this.sql.exec("SELECT day,used FROM allowance WHERE id=1").toArray()[0];
+   const charge=allowance.day===day?Math.min(missing.length,500-allowance.used):0;
+   missing.length=charge;
+   if(charge)this.sql.exec('UPDATE allowance SET used=used+? WHERE id=1 AND day=?',charge,day);
+   const v=await this.ai.run('@cf/baai/bge-m3',{text:[q,...missing.map(k=>k.slice(k.indexOf(' ')+1,241))],truncate_inputs:true});
+   const query=pack(v.data[0]),scores=cosine(matrix,query);
+   missing.forEach((k,i)=>{cache[k]=pack(v.data[i+1])});
+   if(charge)await this.storage.put('news-bge-v1',Object.fromEntries(keys.filter(k=>cache[k]).map(k=>[k,cache[k]])));
+   keys.forEach((k,i)=>{if(cache[k])scores[news[i].i]=cosine(cache[k],query)[0]});
    return send(find(pool,site,q,category,scores),'semantic');
   }catch{this.pause=Date.now()+90000;return send(exact,'limited')}
  }
