@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16295271",
+    "title": "[食料品の消費税が1％になったら、買い物はどう変わる？]2027年4月からの減税と家計の損得",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2026-12-19T19:18:12.304Z",
+    "updatedAt": "2026-12-19T19:18:22.635Z",
+    "revision": 3,
+    "publishedAt": "2026-12-19T19:18:22.697Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16295070",
     "title": "【洗濯物は乾いたのに、なぜ冷たく感じる？】水分と温度を勘違いする皮膚",
     "category": "暮らし",
