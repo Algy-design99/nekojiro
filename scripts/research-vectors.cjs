@@ -43,7 +43,7 @@ for(const [file,data] of [['knowledge',docs],['connections',graph]])fs.writeFile
 // Light fallback index for reader browsers: titles/themes/terms only, no excerpts.
 // The full knowledge.json stays server-side (search worker build).
 const light={};
-for(const [id,d] of Object.entries(docs))light[id]={t:d.t,g:d.g,v:d.v};
+for(const [id,d] of Object.entries(docs))light[id]={t:d.t,g:d.g,v:Object.fromEntries(Object.entries(d.v).slice(0,30))};
 fs.writeFileSync('research/knowledge-light.json',JSON.stringify(light)+'\n');
 console.log('Indexed:',Object.keys(docs).length,'With related articles:',Object.keys(graph).length);
 

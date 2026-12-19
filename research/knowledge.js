@@ -80,7 +80,8 @@ const notice=document.createElement('small');
 notice.textContent='質問は検索のためCloudflareのAIに送られます。個人情報は入力しないでください。';
 notice.style.display='block';
 form.after(notice);
-let data,sequence=0,controller,retryAt=0;
+let data,dataPromise,sequence=0,controller,retryAt=0;
+function loadData(){if(!dataPromise)dataPromise=fetch(root+'knowledge-light.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>data=d).catch(e=>{dataPromise=null;throw e});return dataPromise}
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 const measureOff=(()=>{try{return new URLSearchParams(location.search).get('neko_measure')==='off'||localStorage.getItem('nekojiro-measurement-muted')==='1'||sessionStorage.getItem('nekojiro-measurement-muted')==='1'}catch{return false}})();
 function noteFallback(reason){
@@ -154,7 +155,7 @@ function offerPassage(q,results,ticket){
     button.disabled=false;
     button.textContent='本文の読み込みを再試行';
    }
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);clearTimeout(slow)}
  };
 }
 async function ask(){
@@ -167,17 +168,14 @@ async function ask(){
  const timer=setTimeout(()=>active.abort(),2000);
  try{
   let results;
+  const slow=setTimeout(()=>{loadData().catch(()=>{})},600);
   try{results=await search(q,active.signal)}
   catch(e){
    if(ticket!==sequence)return;
    if(['network','timeout','invalid','daily-limit-local'].includes(e?.message))noteFallback(e.message);
-   if(!data){
-    const res=await fetch(root+'knowledge-light.json',{credentials:'omit'});
-    if(!res.ok)throw Error();
-    data=await res.json();
-   }
+   if(!data)await loadData();
    results=find(q,data).slice(0,4).map(x=>({...x,title:data[x.id].t}));
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);clearTimeout(slow)}
   if(ticket!==sequence)return;
   if(!results.length){status.textContent='近い記事が見つかりません。言葉を変えるか、下の記事検索をお試しください。';return}
   status.textContent='「'+q+'」に近い記事から'+results.length+'件を紹介します。';
@@ -194,6 +192,7 @@ async function ask(){
  }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask()});
+input.addEventListener?.('focus',()=>loadData().catch(()=>{}),{once:true});
 for(const b of box.querySelectorAll('button[type=button]'))b.onclick=()=>{input.value=b.textContent;ask()};
 box.hidden=false;
 function reveal(){if(location.hash==='#knowledge'){box.open=true;box.scrollIntoView()}}
