@@ -435,9 +435,17 @@
     articleNavigation();
     if(root&&route==='research/related.html')renderDirectory();
     if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q,ul.article-list-outer') && !document.getElementById('knowledge')) {
-      const script = document.createElement('script');
-      script.src = 'https://algy-design99.github.io/nekojiro/research/knowledge.js?v=4';
-      document.head.append(script);
+      const bar=document.querySelector('#q')?.closest('.toolbar')||document.querySelector('ul.article-list-outer');
+      const btn=document.createElement('button');
+      btn.type='button';btn.textContent='疑問から探す';
+      btn.style.cssText='display:block;margin:12px 0;padding:10px 16px;border:1px solid #ccc;border-radius:999px;background:#fff;cursor:pointer';
+      btn.onclick=()=>{btn.disabled=true;btn.textContent='読み込み中…';
+        const script=document.createElement('script');
+        script.src='https://algy-design99.github.io/nekojiro/research/knowledge.js?v=5';
+        script.onload=()=>{btn.remove();const box=document.getElementById('knowledge');if(box){box.open=true;box.querySelector('input')?.focus();}};
+        script.onerror=()=>{btn.disabled=false;btn.textContent='疑問から探す（再試行）';};
+        document.head.append(script);};
+      bar.before(btn);
     }
     // This shared script also runs in the existing Livedoor theme.
     if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
