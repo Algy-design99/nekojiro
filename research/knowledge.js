@@ -43,7 +43,7 @@ function find(query,docs){
   for(const w of terms)score+=title.includes(w)&&d.v[w]?11:Math.min(5,Number(d.v[w])||0);
   if(!score||(!direct&&concepts.length&&!labels.length&&score<20))continue;
   let best='',high=-Infinity;
-  for(const sentence of d.s){
+  for(const sentence of d.s||[]){
    const t=norm(sentence);
    let n=(t.includes(raw)?10:0)+terms.filter(w=>t.includes(w)).length*4+tags(t).filter(c=>concepts.includes(c)).length*2;
    if(/ため|によって|することで|役割|仕組み|からだ|ことで|による/.test(t))n+=1;
@@ -172,7 +172,7 @@ async function ask(){
    if(ticket!==sequence)return;
    if(['network','timeout','invalid','daily-limit-local'].includes(e?.message))noteFallback(e.message);
    if(!data){
-    const res=await fetch(root+'knowledge.json?v=1',{cache:'no-cache',credentials:'omit'});
+    const res=await fetch(root+'knowledge-light.json',{credentials:'omit'});
     if(!res.ok)throw Error();
     data=await res.json();
    }
