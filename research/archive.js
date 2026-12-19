@@ -51,6 +51,29 @@ const cards = Array.from(document.querySelectorAll(".report-card"), (element) =>
     text: normalizeSearch([mapped?.[1], existing, topicNames[topic], historyNames[group], element.textContent].join(" ")) };
 });
 const batchSize = 12;
+// 初期表示のおすすめ: 巻頭特集の主記事＋旧「おすすめの調査記録」掲載記事を先に置き、新着で補う。
+const recommendedHrefs = [
+  "archives/managed-ld-16182816-r2.html",
+  "archives/15930697.html",
+  "archives/managed-1795726185974.html",
+  "archives/14079816.html",
+  "archives/13568220.html",
+  "archives/14718029.html",
+  "archives/15928596.html",
+  "archives/15896435.html",
+  "archives/15928356.html",
+];
+const cardByHref = new Map(cards.map(card => [card.link?.getAttribute("href"), card]));
+const recommended = [];
+for (const href of recommendedHrefs) {
+  const card = cardByHref.get(href);
+  if (card && !recommended.includes(card)) recommended.push(card);
+}
+for (const card of cards) {
+  if (recommended.length >= batchSize) break;
+  if (!recommended.includes(card)) recommended.push(card);
+}
+const recommendedIndex = new Map(recommended.map((card, index) => [card, index]));
 let visible = batchSize;
 const initialTopic = new URLSearchParams(location.search).get("topic");
 let selectedTopic = topicButtons.some(button => button.dataset.archiveTopic === initialTopic) ? initialTopic : "";
@@ -60,8 +83,17 @@ let matches = [];
 
 function render() {
   const terms = normalizeSearch(search.value).split(/\s+/).filter(Boolean);
+  // 入力もカテゴリ選択も無い間は、同じ領域におすすめを出す。入力・選択が始まれば即座に結果へ入れ替わる。
+  const idle = !terms.length && !selectedTopic && !selectedHistory && !selectedCompany;
   matches = [];
   for (const card of cards) {
+    if (idle) {
+      const index = recommendedIndex.get(card);
+      card.element.style.order = index === undefined ? "" : String(index);
+      card.element.hidden = index === undefined || index >= visible;
+      continue;
+    }
+    card.element.style.order = "";
     const topicMatches = !selectedTopic || card.topic === selectedTopic || (selectedTopic === "tech" && card.topic === "pc");
     const match = topicMatches &&
       (!selectedHistory || card.group === selectedHistory) &&
@@ -70,10 +102,13 @@ function render() {
     card.element.hidden = !match || matches.length >= visible;
     if (match) matches.push(card);
   }
+  if (idle) matches = recommended.slice();
   const label = selectedCompany ? archiveCategories[selectedCompany][1] : selectedHistory ? historyNames[selectedHistory] : topicNames[selectedTopic] || "";
-  count.textContent = (label ? label + " · " : "") + (matches.length
-    ? matches.length + "件中 " + Math.min(visible, matches.length) + "件を表示"
-    : "該当する記事が見つかりませんでした。");
+  count.textContent = idle
+    ? "おすすめ · " + Math.min(visible, matches.length) + "件を表示"
+    : (label ? label + " · " : "") + (matches.length
+      ? matches.length + "件中 " + Math.min(visible, matches.length) + "件を表示"
+      : "該当する記事が見つかりませんでした。");
   more.hidden = matches.length <= visible;
   random.disabled = !matches.length;
   historyOptions.hidden = selectedTopic !== "history";
@@ -113,7 +148,8 @@ more.addEventListener("click", () => {
   firstNew?.link?.focus();
 });
 random.addEventListener("click", () => {
-  const link = matches[Math.floor(Math.random() * matches.length)]?.link;
+  const pool = !search.value.trim() && !selectedTopic ? cards : matches;
+  const link = pool[Math.floor(Math.random() * pool.length)]?.link;
   if (!link) return;
   const url = new URL(link.href);
   if (new URL(location.href).searchParams.get("neko_measure") === "off") url.searchParams.set("neko_measure", "off");
