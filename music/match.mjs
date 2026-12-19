@@ -1,6 +1,19 @@
 import aliases from './aliases.mjs';
 export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
 const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ウタダヒカル':'Hikaru Utada','ウタダ':'Hikaru Utada','utada':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
+export function artistResolve(q){
+ const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+ const bare=key.replace(/(?:ノ曲|ノ歌|ノ楽曲|ノ代表曲|ヲ聴キタイ|ノ曲ヲ聴キタイ)$/u,'');
+ const exact=nick.get(key)||nick.get(bare);
+ if(exact)return {term:exact,exact:true};
+ for(const cand of [bare,key]){
+  if(cand.length<3)continue;
+  const hits=new Set();
+  for(const [alias,artist] of nick)if(alias.startsWith(cand)||alias.includes(cand))hits.add(artist);
+  if(hits.size===1)return {term:[...hits][0],exact:false};
+ }
+ return {term:q,exact:false};
+}
 export function artistTerm(q){
  const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
  const bare=key.replace(/(?:ノ曲|ノ歌|ノ楽曲|ノ代表曲|ヲ聴キタイ|ノ曲ヲ聴キタイ)$/u,'');
@@ -33,21 +46,40 @@ const rules=[
  [/速い|速め|早い|早め|アップテンポ|ハイテンポ/,'速め',{b:155}]
 ];
 const vector=t=>({b:t.bpm,e:t.f[0],v:t.f[1],d:t.f[2],a:t.f[3],i:t.f[4]});
+// 入力の意図判定: 歌手名らしい/曲名らしい/気分らしい/歌詞らしい を分ける。
+// 蓄積が増えるほど広い部分一致は使えなくなるため、意図ごとに順位付けを変える。
+export function searchIntent(input){
+ const q=String(input||'').trim();
+ if(!q)return {kind:'empty'};
+ if(/歌詞|一節|フレーズ/.test(q)||/^[「『"].+[」』"]$/.test(q))return {kind:'lyrics'};
+ const resolved=artistResolve(q);
+ if(resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist',term:resolved.term,exact:true};
+ if(rules.some(([p])=>p.test(norm(q))))return {kind:'mood'};
+ if(!resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist-candidate',term:resolved.term,exact:false};
+ return {kind:'title'};
+}
 export function search(rows,input,seed){
- const q=norm(artistTerm(input));
+ const resolved=artistResolve(input),term=resolved.term,q=norm(term),raw=norm(input);
  rows=rows.filter(t=>!derivative(t));
  if(!q&&!seed)return {type:'empty',items:[]};
  if(!seed){
  const named=rows.filter(t=>norm(t.title)===q||norm(artistTerm(t.artist))===q);
- if(named.length)return {type:'name',items:named};
+ // 歌手の読み・略称に一致した場合は、その歌手の曲を先頭に置き、
+ // 曲名に元の入力を含む曲（例: うただ→うただま編）はその後ろに置く。
+ if(resolved.exact&&norm(term)!==raw){
+  const artist=named.filter(t=>norm(artistTerm(t.artist))===q);
+  const rest=rows.filter(t=>!artist.includes(t)&&(norm(t.title)===q||norm(t.title).includes(raw)||norm(t.artist).includes(raw)));
+  if(artist.length)return {type:'name',items:[...artist,...rest],artist:term,intent:'artist'};
+ }
+ if(named.length)return {type:'name',items:named,...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{})};
  }
  const {hits,target,bpm}=profile(q,seed);
- if(!Object.keys(target).length)return {type:'name',items:rows.filter(t=>norm(t.title+t.artist).includes(q)||norm(t.artist+t.title).includes(q))};
+ if(!Object.keys(target).length)return {type:'name',items:rows.filter(t=>norm(t.title+t.artist).includes(q)||norm(t.artist+t.title).includes(q)),...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{})};
  const dist=t=>Object.entries(target).reduce((sum,[k,v])=>sum+((vector(t)[k]-v)/(k==='b'?90:100))**2,0);
  const items=rows.filter(t=>t.f&&t.id!==seed?.id)
    .filter(t=>seed||((target.b!==155||t.bpm>=120)&&(target.b!==72||t.bpm<=100)&&(target.v!==19||t.f[1]<55)&&(target.v!==88||t.f[1]>=55)))
    .sort((a,b)=>dist(a)-dist(b));
- return {type:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
+ return {type:seed?'similar':'mood',intent:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
 }
 
 export function profile(q,seed){
@@ -64,9 +96,13 @@ export function profile(q,seed){
 // 歌手名・略称で一致したとき、楽曲一覧の上部に出すアーティスト見出し用の判定。
 // 曲名一致や気分検索では null（見出しを出さない）。
 export function artistHeading(items,q){
- const term=artistTerm(q||'');
+ const resolved=artistResolve(q||''),term=resolved.term;
  const key=norm(term);
- if(!key||!items?.length)return null;
- const hit=items.find(t=>norm(artistTerm(t.artist))===key||norm(t.artist)===key);
- return hit?{name:hit.artist,term}:null;
+ if(!key)return null;
+ const hit=(items||[]).find(t=>norm(artistTerm(t.artist))===key||norm(t.artist)===key);
+ if(hit)return {name:hit.artist,term};
+ // 歌手の読み・略称に一致したがカタログにその歌手の曲が無い場合も、
+ // 見出しと外部導線を出す（曲名部分一致だけが先頭に来るのを防ぐ）。
+ if(resolved.exact&&norm(term)!==norm(q))return {name:term,term};
+ return null;
 }
