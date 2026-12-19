@@ -1,4 +1,4 @@
-import {search,artistTerm,artistHeading,artistResolve,norm} from './match.mjs';
+import {search,artistTerm,artistHeading,artistResolve,artistCandidates,norm} from './match.mjs';
 const el=id=>document.getElementById(id),input=el('song-query'),out=el('song-output'),msg=el('song-status'),form=el('song-form');
 const catalog=fetch('./tracks.json').then(r=>r.json()).then(a=>a.filter(t=>/^\d+$/.test(t.id)&&/^[\w]{22}$/.test(t.sp)&&t.f?.length===5)).catch(()=>[]);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -18,12 +18,24 @@ let recent=[];
 let revision=0,controller,observer;
 async function draw(seed){
  controller?.abort();observer?.disconnect();
- const rev=++revision,q=input.value.trim();
+ const rev=++revision;let q=input.value.trim();
  out.replaceChildren();
  if(!seed&&!q){msg.textContent='気分や場面、曲名、歌手名を入れてください。';input.focus();return}
- if(form.elements.kind.value==='lyrics'){
+ const kind=seed?'mood':form.elements.kind.value;
+ if(kind==='lyrics'){
  msg.textContent='リンクを開くと、入力した一節をGoogleで検索します。';
  out.append(link('この一節を含む歌詞を探す',lyrics(JSON.stringify(q))));return;
+ }
+ if(kind==='artist'&&!seed){
+  const rows0=await catalog;if(rev!==revision)return;
+  const cands=artistCandidates(q,[...new Set(rows0.map(t=>t.artist))]);
+  if(cands.length!==1){
+   msg.textContent=cands.length?'歌手候補が'+cands.length+'組あります。選んでください。':'歌手候補が見つかりません。読み仮名で試してください。';
+   for(const c of cands){const b=node('button',c.name+(c.reading!==c.name?'（'+c.reading+'）':''));b.type='button';b.onclick=()=>{input.value=c.name;draw()};out.append(b)}
+   out.append(link('Spotifyでも検索',spotify(q)),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(q)));
+   return;
+  }
+  input.value=cands[0].name;
  }
  const rows=await catalog;
  if(rev!==revision)return;
@@ -55,7 +67,6 @@ async function draw(seed){
  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
- const heading=!seed&&r.type==='name'?artistHeading(r.items,q):null;
  // 部分一致で歌手候補が1組に絞れる場合は断定せず「もしかして」として提示する
  const suggestion=!seed&&!heading&&r.type==='name'?(r.suggestion||offline.suggestion||(()=>{const x=artistResolve(q);return !x.exact&&norm(x.term)!==norm(q)?x.term:null})()):null;
  if(suggestion){
@@ -65,6 +76,8 @@ async function draw(seed){
   actions.append(link('Spotifyで '+suggestion+' を探す',spotify(suggestion)),link('Apple Musicで '+suggestion+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(suggestion)));
   head.append(actions);out.append(head);
  }
+ if(kind==='title'){r.items=r.items.filter(t=>norm(t.title).includes(norm(q)));r.type='name'}
+ const heading=!seed&&kind!=='title'&&r.type==='name'?artistHeading(r.items,q):null;
  if(heading){
   const head=node('section',''),actions=node('div','');
   head.className='artist-heading';
@@ -94,8 +107,9 @@ async function draw(seed){
 }
 form.onsubmit=e=>{e.preventDefault();draw()};
 form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();
- const lyric=e.target.value==='lyrics';input.placeholder=lyric?'覚えている歌詞の一節':'例　切ないけどテンポは速い曲';
- el('song-examples').hidden=lyric;out.replaceChildren();revision++;
+ const lyric=e.target.value==='lyrics';
+ input.placeholder={lyrics:'覚えている歌詞の一節',artist:'歌手名・読み仮名　例　うただ',title:'曲名　例　First Love',mood:'例　切ないけどテンポは速い曲'}[e.target.value]||'';
+ el('song-examples').hidden=e.target.value!=='mood';out.replaceChildren();revision++;
  msg.textContent=lyric?'一節を入力して、外部検索のリンクを表示します。':'';input.focus()
 }};
 for(const button of el('song-examples').querySelectorAll('button'))button.onclick=()=>{input.value=button.textContent;draw()};
