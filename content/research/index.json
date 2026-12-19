@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16295341",
+    "title": "[インフルエンザはなぜ冬に一気に増える？]乾燥・低温とウイルスの生存条件",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-19T19:41:43.070Z",
+    "updatedAt": "2026-12-19T19:41:57.701Z",
+    "revision": 2,
+    "publishedAt": "2026-12-19T19:41:57.756Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16295271-r2",
     "title": "[食料品の消費税が1％になったら、買い物はどう変わる？]2027年4月からの減税と家計の損得",
     "category": "社会・制度",
