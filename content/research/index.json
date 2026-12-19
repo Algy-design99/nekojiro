@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16285533",
+    "title": "【カラオケの採点機は歌のうまさをどう判断している？】第一興商と音程・表現の数値化",
+    "category": "企業特集",
+    "category_name": "企業特集",
+    "status": "published",
+    "createdAt": "2026-12-19T00:09:54.714Z",
+    "updatedAt": "2026-12-19T00:10:26.883Z",
+    "revision": 3,
+    "publishedAt": "2026-12-19T00:10:26.953Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16285014",
     "title": "【驚愕】ウイルスはどうやって動く？現代マルウェアの内部構造をプログラムで解剖してみた",
     "category": "技術の仕組み",
