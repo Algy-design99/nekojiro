@@ -16,9 +16,9 @@ function measure(){
 const events=(ticket,event)=>ticket&&measure()?fetch(api+'event',{method:'POST',body:JSON.stringify({ticket,event}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{}):null;
 let recent=[];
 let revision=0,controller,observer;
-async function draw(seed){
+async function draw(seed,override){
  controller?.abort();observer?.disconnect();
- const rev=++revision;let q=input.value.trim();
+ const rev=++revision;const typed=input.value.trim();let q=override||typed;
  out.replaceChildren();
  if(!seed&&!q){msg.textContent='気分や場面、曲名、歌手名を入れてください。';input.focus();return}
  const kind=seed?'mood':form.elements.kind.value;
@@ -31,11 +31,11 @@ async function draw(seed){
   const cands=artistCandidates(q,[...new Set(rows0.map(t=>t.artist))]);
   if(cands.length!==1){
    msg.textContent=cands.length?'歌手候補が'+cands.length+'組あります。選んでください。':'歌手候補が見つかりません。読み仮名で試してください。';
-   for(const c of cands){const b=node('button',c.name+(c.reading!==c.name?'（'+c.reading+'）':''));b.type='button';b.onclick=()=>{input.value=c.name;draw()};out.append(b)}
+   for(const c of cands){const b=node('button',c.name+(c.reading!==c.name?'（'+c.reading+'）':''));b.type='button';b.onclick=()=>draw(null,c.name);out.append(b)}
    out.append(link('Spotifyでも検索',spotify(q)),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(q)));
    return;
   }
-  input.value=cands[0].name;
+  q=cands[0].name; // 入力欄はユーザーの入力のまま、検索語だけ解決する
  }
  const rows=await catalog;
  if(rev!==revision)return;
@@ -64,10 +64,12 @@ async function draw(seed){
  if(r.type==='similar'||r.type==='mood')recent=r.items.slice(0,5).map(t=>t.sp).filter(Boolean);
  const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?(online.external==='reserve'?'事前取得した候補から':'新たに')+online.added+'曲を追加':online.external==='cached'?'照合済みの曲を表示':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):'通信できないため、この端末で探しました。';
  el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
+ if(kind==='title'){r.items=r.items.filter(t=>norm(t.title).includes(norm(q)));r.type='name'}
  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
  // 部分一致で歌手候補が1組に絞れる場合は断定せず「もしかして」として提示する
+ const heading=!seed&&kind!=='title'&&r.type==='name'?artistHeading(r.items,typed):null;
  const suggestion=!seed&&!heading&&r.type==='name'?(r.suggestion||offline.suggestion||(()=>{const x=artistResolve(q);return !x.exact&&norm(x.term)!==norm(q)?x.term:null})()):null;
  if(suggestion){
   const head=node('section',''),actions=node('div','');
@@ -76,13 +78,12 @@ async function draw(seed){
   actions.append(link('Spotifyで '+suggestion+' を探す',spotify(suggestion)),link('Apple Musicで '+suggestion+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(suggestion)));
   head.append(actions);out.append(head);
  }
- if(kind==='title'){r.items=r.items.filter(t=>norm(t.title).includes(norm(q)));r.type='name'}
- const heading=!seed&&kind!=='title'&&r.type==='name'?artistHeading(r.items,q):null;
  if(heading){
   const head=node('section',''),actions=node('div','');
   head.className='artist-heading';
   head.append(node('h2',heading.name+' の曲を表示中'));
-  if(norm(heading.name)!==norm(q))head.append(node('p','「'+q+'」は '+heading.name+' として探しました。'));
+  if(norm(heading.name)!==norm(typed))head.append(node('p','「'+typed+'」は '+heading.name+' として探しました。'));
+  if(!r.items.some(t=>norm(artistTerm(t.artist))===norm(heading.term)))head.append(node('p','カタログにこの歌手の曲がありません。外部検索で探せます。'));
   actions.append(link('Spotifyで '+heading.name+' を探す',spotify(heading.term)),link('Apple Musicで '+heading.name+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(heading.term)));
   head.append(actions);out.append(head);
  }

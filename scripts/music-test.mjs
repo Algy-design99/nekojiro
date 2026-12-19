@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+
 import {search,artistHeading} from '../music/match.mjs';
 const rows=JSON.parse(readFileSync('music/tracks.json'));
 assert(rows.length>=10);
@@ -78,3 +79,13 @@ assert(artistCandidates('うただ').some(c=>c.name==='Hikaru Utada'));
 assert(artistCandidates('オリヴィ').length>=2);
 assert.equal(artistCandidates('う').length,0);
 console.log('artist candidates ok');
+// 歌手名モード表示回帰: 入力欄を書き換えない／見出し宣言前に参照しない（描画停止防止）
+
+const searchSrc=readFileSync(new URL('../music/search.mjs',import.meta.url),'utf8');
+assert(!/input\.value\s*=\s*cands/.test(searchSrc),'input must not be rewritten to romaji');
+assert(searchSrc.indexOf('const heading=')<searchSrc.indexOf('const suggestion='),'heading must be declared before suggestion');
+assert(searchSrc.includes('カタログにこの歌手の曲がありません'));
+assert.equal(artistHeading([],'うただ')?.name,'Hikaru Utada');
+assert.equal(artistHeading([],'ミスチル')?.name,'Mr.Children');
+assert(artistCandidates('オリヴィ').length>=2);
+console.log('artist display regression ok');
