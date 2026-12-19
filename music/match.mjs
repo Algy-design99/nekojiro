@@ -193,3 +193,43 @@ export function artistCandidates(q,artists=[]){
  }
  return [...found.values()].slice(0,12);
 }
+
+// アキネーター型・即時候補: 1〜2文字の入力途中から、歌手/曲/気分の候補を
+// ローカル辞書＋カタログだけで即時に出す。外部照合ではブロックしない。
+// 少ないキーワードで「もしかしてこれ？」を並べ、タップで絞り込むための入口。
+const kana=s=>norm(s).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const nickIndex=[...nick].map(([alias,artist])=>({alias,artist,key:kana(alias)}));
+const MOODS=['切ない','明るい','夜','雨','朝','ドライブ','踊れる','集中','眠い','懐かしい','元気','しっとり','速い','ゆっくり','失恋','作業','筋トレ','アコースティック'];
+export function suggest(input,rows=[],kind='mood',limit=8){
+ const key=kana(input||'');
+ if(!key)return [];
+ const score=(target)=>target===key?0:target.startsWith(key)?1:key.length>1&&target.includes(key)?2:9; // 1文字は先頭一致のみ（広げすぎない）
+ const artists=new Map();
+ for(const {alias,artist,key:aliasKey} of nickIndex){
+  const s=score(aliasKey);if(s===9)continue;
+  const cur=artists.get(artist);
+  if(!cur||s<cur.s||(s===cur.s&&alias.length<cur.sub.length))artists.set(artist,{type:'artist',label:artist,sub:alias!==artist?alias:'歌手',value:artist,s});
+ }
+ for(const t of rows){
+  const s=score(kana(t.artist));if(s===9)continue;
+  if(!artists.has(t.artist))artists.set(t.artist,{type:'artist',label:t.artist,sub:'歌手',value:t.artist,s});
+ }
+ const titles=new Map();
+ for(const t of rows){
+  const s=score(kana(t.title));if(s===9)continue;
+  const id=t.title+'/'+t.artist;
+  if(!titles.has(id))titles.set(id,{type:'title',label:t.title,sub:t.artist,value:t.title,s});
+ }
+ const moods=MOODS.filter(m=>score(kana(m))<9).map(m=>({type:'mood',label:m,sub:'気分',value:m,s:score(kana(m))}));
+ const byScore=(a,b)=>a.s-b.s||a.sub.length-b.sub.length||a.label.length-b.label.length;
+ const pools={artist:[...artists.values()].sort(byScore),title:[...titles.values()].sort(byScore),mood:moods.sort(byScore)};
+ const order=kind==='artist'?['artist','title','mood']:kind==='title'?['title','artist','mood']:['mood','artist','title'];
+ const out=[];
+ // 入口モードの候補を先に、他は補完として少しだけ混ぜる（定義を広げすぎない）
+ for(const type of order){
+  const cap=type===order[0]?limit:2;
+  out.push(...pools[type].slice(0,cap));
+  if(out.length>=limit)break;
+ }
+ return out.slice(0,limit).map(({s,...rest})=>rest);
+}

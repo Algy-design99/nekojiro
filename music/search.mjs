@@ -1,4 +1,4 @@
-import {search,artistTerm,artistHeading,artistResolve,artistCandidates,norm} from './match.mjs';
+import {search,artistTerm,artistHeading,artistResolve,artistCandidates,suggest,norm} from './match.mjs';
 const el=id=>document.getElementById(id),input=el('song-query'),out=el('song-output'),msg=el('song-status'),form=el('song-form');
 const catalog=fetch('./tracks.json').then(r=>r.json()).then(a=>a.filter(t=>/^\d+$/.test(t.id)&&/^[\w]{22}$/.test(t.sp)&&t.f?.length===5)).catch(()=>[]);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -114,7 +114,37 @@ async function draw(seed,override){
  out.replaceChildren();
  render(online);
 }
-form.onsubmit=e=>{e.preventDefault();draw()};
+
+// アキネーター型・即時候補: 入力途中（1文字から）で候補を即時表示し、タップで絞り込む。
+// ローカル辞書＋カタログのみで出すため外部照合ではブロックせず、体感は即時。
+const suggestBox=node('div','');suggestBox.id='song-suggest';suggestBox.hidden=true;
+form.after(suggestBox);
+let catalogRows=[];
+catalog.then(rows=>{catalogRows=rows});
+function hideSuggest(){suggestBox.hidden=true;suggestBox.replaceChildren()}
+function showSuggest(){
+ const q=input.value.trim(),kind=form.elements.kind.value;
+ if(!q||kind==='lyrics'){hideSuggest();return}
+ const items=suggest(q,catalogRows,kind);
+ if(!items.length){hideSuggest();return}
+ suggestBox.replaceChildren(node('p','もしかして'));
+ for(const item of items){
+  const b=node('button','');b.type='button';b.className='suggest-item';
+  b.append(node('strong',item.label),node('small',item.sub));
+  b.onclick=()=>{
+   hideSuggest();
+   if(item.type==='artist'){form.elements.kind.value='artist';draw(null,item.value)}
+   else if(item.type==='title'){form.elements.kind.value='title';input.value=item.value;draw()}
+   else{form.elements.kind.value='mood';input.value=item.value;draw()}
+  };
+  suggestBox.append(b);
+ }
+ suggestBox.hidden=false;
+}
+input.addEventListener('input',showSuggest);
+input.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggest()});
+document.addEventListener('click',e=>{if(!suggestBox.contains(e.target)&&e.target!==input)hideSuggest()});
+form.onsubmit=e=>{e.preventDefault();hideSuggest();draw()};
 form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();
  const lyric=e.target.value==='lyrics';
  input.placeholder={lyrics:'覚えている歌詞の一節',artist:'歌手名・読み仮名　例　うただ',title:'曲名　例　First Love',mood:'例　切ないけどテンポは速い曲'}[e.target.value]||'';
