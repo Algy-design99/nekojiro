@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16287936",
+    "title": "【雪国の信号機は、なぜ縦に並んでいる？】積雪と視認性から考える信号機の地域差",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-19T04:59:49.411Z",
+    "updatedAt": "2026-12-19T05:00:01.886Z",
+    "revision": 3,
+    "publishedAt": "2026-12-19T05:00:01.945Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16287620",
     "title": "【回転寿司の皿は何周したら引退する？】鮮度管理とICタグの仕組み",
     "category": "企業特集",
