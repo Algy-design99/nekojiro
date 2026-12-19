@@ -105,4 +105,6 @@ for(const q of ['ぐれい','グレイ','GLAY']){
 }
 for(const [q,name] of [['らるく',"L'Arc-en-Ciel"],['すぴっつ','スピッツ'],['ひげだん','Official髭男dism'],['よねづ','米津玄師'],['どりかむ','DREAMS COME TRUE'],['わんおく','ONE OK ROCK']])
  assert.equal(artistResolve(q).term,name,q);
+for(const [q,name] of [['さざん','サザンオールスターズ'],['ゆーみん','松任谷由実'],['ちゅーぶ','TUBE'],['ごすぺらーず','ゴスペラーズ'],['のぎざか','乃木坂46'],['くりーぴー','Creepy Nuts'],['みそら','美空ひばり'],['はつねみく','初音ミク'],['ていらー','Taylor Swift'],['えれかし','エレファントカシマシ'],['ばんぷ','BUMP OF CHICKEN'],['にゅーじーんず','NewJeans']])
+ assert.equal(artistResolve(q).term,name,q);
 console.log('seed artists ok');
