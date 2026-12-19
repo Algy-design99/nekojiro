@@ -89,28 +89,35 @@ if(blog&&!box){
  style.rel='stylesheet';style.href=root+'knowledge.css?v=2';
  document.head.append(style);
  const template=document.createElement('template');
- template.innerHTML="<details hidden class=\"ask-archive\" id=\"knowledge\">\r\n<summary>疑問から探す<span>冬の道路を安全にする仕事って？</span></summary>\r\n<form role=\"search\" aria-label=\"質問から記事を探す\"><input type=\"search\" maxlength=\"120\" required aria-label=\"気になる疑問\" placeholder=\"気になる疑問を入力\"><button type=\"submit\">探す</button></form>\r\n<button type=\"button\">冬の道路を安全にする仕事</button><button type=\"button\">夜の白線はなぜ光る？</button><button type=\"button\">食品工場で異物をどう見つける？</button>\r\n<div role=\"status\">全分野の公開記事から、関連する記事と本文の抜粋を表示します。</div>\r\n<div data-results></div>\r\n</details>";
+ template.innerHTML="<details hidden class=\"ask-archive\" id=\"knowledge\">\r\n<summary>記事検索</summary>\r\n<form role=\"search\" aria-label=\"質問から記事を探す\"><input type=\"search\" maxlength=\"120\" required aria-label=\"気になる疑問\" placeholder=\"例：夜の白線はなぜ光る？／円安、信長など\"><button type=\"submit\">探す</button></form>\r\n\r\n<div role=\"status\"></div>\r\n<div data-results></div>\r\n</details>";
  box=template.content.firstElementChild;
  bar.before(box);
 }
 if(!box||box.dataset.bound)return;
 box.dataset.bound='1';
 const form=box.querySelector('form'),input=form.querySelector('input'),out=box.querySelector('[data-results]'),status=box.querySelector('[role=status]');
-const notice=document.createElement('small');
-notice.textContent='質問は検索のためCloudflareのAIに送られます。個人情報は入力しないでください。';
-notice.style.display='block';
-form.after(notice);
 const suggestBox=document.createElement('div');
 suggestBox.dataset.suggest='';
 form.after(suggestBox);
+let autoTimer;
+const questionLike=q=>/[？?]|なぜ|どう|なに|何|ですか|でしょうか|って/.test(q)||q.length>=12;
 input.addEventListener?.('input',async()=>{
  const q=input.value.trim();
- if(!q){suggestBox.replaceChildren();return}
+ clearTimeout(autoTimer);
+ if(!q){suggestBox.replaceChildren();out.replaceChildren();sequence++;return}
+ if(questionLike(q)){
+  // 送信を待たず、入力が落ち着いたら意味検索を自動実行（結果は到着次第差し替え）
+  autoTimer=setTimeout(()=>{if(input.value.trim()===q)ask()},700);
+ }else{
+  // キーワードは一覧の即時絞り込みが主役。意味検索結果は残さない
+  out.replaceChildren();sequence++;
+  status.textContent='';
+ }
  try{if(!data)await loadData()}catch{return}
  if(input.value.trim()!==q)return;
  suggestBox.replaceChildren();
  for(const s of suggest(q,data)){
-  const b=el('button','もしかして: '+s.label);
+  const b=el('button',s.label);
   b.type='button';b.dataset.suggestKind=s.kind;
   b.onclick=()=>{input.value=s.label;suggestBox.replaceChildren();ask()};
   suggestBox.append(b);
@@ -164,7 +171,7 @@ function offerPassage(q,results,ticket){
    if(ticket!==sequence)return;
    const selected=pick(q,docs);
    if(!selected?.show||selected.id==='14283027.html'){
-    button.replaceWith(el('small','追加の抜粋はありません。下の記事をご覧ください。'));
+    button.replaceWith(el('small','追加の抜粋はありません。下の記事一覧をご覧ください。'));
     return;
    }
    const source=out.children[selected.index].querySelector('a');
@@ -197,8 +204,8 @@ function offerPassage(q,results,ticket){
 function render(q,results,ticket){
   if(ticket!==sequence)return;
   out.replaceChildren();
-  if(!results.length){status.textContent='近い記事が見つかりません。言葉を変えるか、下の記事検索をお試しください。';return}
-  status.textContent='「'+q+'」に近い記事から'+results.length+'件を紹介します。';
+  if(!results.length){status.textContent='近い記事が見つかりません。言葉を変えてお試しください。';return}
+  status.textContent='近い記事 '+results.length+'件';
   for(const {id,title,best,labels} of results){
    const item=el('article',''),a=el('a',title+' →');
    const ld=blog&&id.match(/^(?:managed-ld-)?(\d{8})(?:-r\d+)?\.html$/);
@@ -214,8 +221,8 @@ async function ask(){
  const q=input.value.trim(),ticket=++sequence;
  controller?.abort();
  out.replaceChildren();
- if(!q){status.textContent='気になる言葉や疑問を入力してください。';return}
- status.textContent='記事を探しています…';
+ if(!q){status.textContent='';return}
+ status.textContent='探しています…';
  const active=controller=new AbortController();
  const timer=setTimeout(()=>active.abort(),2000);
  let done=false;
@@ -239,7 +246,7 @@ async function ask(){
   }finally{clearTimeout(timer);clearTimeout(slow)}
   done=true;
   render(q,results,ticket);
- }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
+ }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事一覧の絞り込みは引き続き使えます。'}
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask()});
 input.addEventListener?.('focus',()=>loadData().catch(()=>{}),{once:true});
