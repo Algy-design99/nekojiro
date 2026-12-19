@@ -522,3 +522,100 @@
     renderBoardLinks();
   }
 })();
+
+/* GA4 coverage fallback + generic events.
+   Pages that load site-contact.js but not site-income.js (legacy research
+   articles, related menu, new pages) still get one page_view with the same
+   measurement ID, so future pages are measured automatically. Pages with
+   site-income.js are untouched here to avoid double counting.
+   Search text is never sent; only the fact a search happened. */
+(() => {
+  'use strict';
+  const id = 'G-JJ59JV8FLB';
+  const params = new URLSearchParams(location.search);
+  const key = 'nekojiro-measurement-muted';
+  let muted = params.get('neko_measure') === 'off' || params.get('neko_measure') === 'owner';
+  try {
+    if (params.get('neko_measure') === 'owner') localStorage.setItem(key, '1');
+    if (params.get('neko_measure') === 'off') sessionStorage.setItem(key, '1');
+    if (params.get('neko_measure') === 'on') { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+    if (params.get('neko_measure') !== 'on') {
+      muted = muted || localStorage.getItem(key) === '1' || sessionStorage.getItem(key) === '1';
+    }
+  } catch {}
+  const automated = navigator.webdriver === true || window.top !== window ||
+    /bot\b|crawler|spider|headless/i.test(navigator.userAgent || '');
+  if (muted || automated || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') {
+    window['ga-disable-' + id] = true;
+    return;
+  }
+  const path = location.pathname;
+  const root = location.hostname === 'algy-design99.github.io' && path.startsWith('/nekojiro/');
+  const route = root ? path.slice('/nekojiro/'.length) : '';
+  const section = location.hostname === 'animer0n.blog.jp' ? 'article'
+    : /\.fc2\.(net|com)$/.test(location.hostname) ? 'board'
+    : route.startsWith('research/archives/') ? 'article'
+    : (route.split('/')[0] || 'home').replace(/\.html$/, '') || 'home';
+  const clean = new URL(location.href);
+  const keep = new URLSearchParams();
+  for (const name of ['thread', 'board']) {
+    const value = clean.searchParams.get(name);
+    if (value && /^\d+$/.test(value)) keep.set(name, value);
+  }
+  clean.search = keep.toString(); clean.hash = '';
+  let referrer = '';
+  try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch {}
+  const context = { site_section: section, page_location: clean.href, page_referrer: referrer };
+
+  if (!document.querySelector('script[src*="site-income.js"]') && !window.__nekoGaLoaded) {
+    window.__nekoGaLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    window.gtag('js', new Date());
+    window.gtag('config', id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+    window.gtag('event', 'page_view', context);
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(script);
+  }
+
+  const send = (name, extra) => {
+    if (typeof window.gtag === 'function' && !window['ga-disable-' + id]) {
+      window.gtag('event', name, { ...context, ...extra });
+    }
+  };
+
+  // Search usage, once per page per search box. Query text is never sent.
+  const searched = new Set();
+  document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (!input || !/^(archive-search|board-search|song-query|related-filter)$/.test(input.id || '')) return;
+    if (!input.value || !input.value.trim() || searched.has(input.id)) return;
+    searched.add(input.id);
+    send('site_search', { search_box: input.id });
+  }, true);
+
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest && event.target.closest('a[href]');
+    if (!a) return;
+    let target;
+    try { target = new URL(a.href, location.href); } catch { return; }
+    if (!/^https?:$/.test(target.protocol)) return;
+    if (a.closest('.nj-related, [class*="related"]')) {
+      send('related_article_click', { link_domain: target.hostname });
+      return;
+    }
+    if (a.closest('#neko-a8, .neko-a8, [data-neko-route]')) {
+      send('house_ad_click', { link_domain: target.hostname });
+      return;
+    }
+    // Generic outbound only; affiliate/journey/board-thread clicks are
+    // already counted by site-income.js.
+    if (target.origin !== location.origin && !a.dataset.journeyAction &&
+        !/(^|\.)amazon\.co\.jp$|(^|\.)a8\.net$/.test(target.hostname)) {
+      send('outbound_click', { link_domain: target.hostname });
+    }
+  }, true);
+})();
