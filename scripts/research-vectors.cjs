@@ -40,6 +40,11 @@ for(const [id,d] of Object.entries(docs)){
 const graph=build(docs);
 require('../worker/search/related.cjs').verify(graph,docs);
 for(const [file,data] of [['knowledge',docs],['connections',graph]])fs.writeFileSync('research/'+file+'.json',JSON.stringify(data)+'\n');
+// Light fallback index for reader browsers: titles/themes/terms only, no excerpts.
+// The full knowledge.json stays server-side (search worker build).
+const light={};
+for(const [id,d] of Object.entries(docs))light[id]={t:d.t,g:d.g,v:d.v};
+fs.writeFileSync('research/knowledge-light.json',JSON.stringify(light)+'\n');
 console.log('Indexed:',Object.keys(docs).length,'With related articles:',Object.keys(graph).length);
 
 const index={titles:{},live:{},alias:{},links:{}};

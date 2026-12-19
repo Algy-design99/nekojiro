@@ -42,7 +42,7 @@ for(const mode of ['ok','429','503','offline','timeout','invalid']){
  const input={value:'紙はどうやって作る？'},out=el(),form=el(),status=el();
  form.querySelector=()=>input; const box={...el(),querySelector:k=>({form,input,'[data-results]':out,'[role=status]':status})[k],querySelectorAll:()=>[]};
  const fetch=async(url,opts)=>{
-  if(url.includes('knowledge.json')){downloads++;return Response.json(docs)}
+  if(url.includes('knowledge-light.json')){downloads++;return Response.json(docs)}
   if(++tries===1){
    if(mode==='offline')throw Error();
    if(mode==='timeout')return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(Error())));
