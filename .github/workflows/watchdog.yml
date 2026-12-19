@@ -1,0 +1,33 @@
+name: Daily watchdog
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            worker/music
+            admin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Watchdog tests
+        run: node scripts/watchdog.test.mjs
+      - name: Daily check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watchdog.mjs
