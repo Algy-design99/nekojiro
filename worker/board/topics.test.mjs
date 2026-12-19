@@ -228,3 +228,16 @@ const flaky={run:async(model,{messages})=>{
 const kept=await compose(flaky,'題名','本文',()=>{},{min:30,target:50,hot:false});
 assert.equal(kept.length,29);assert.equal(extCalls,1);
 console.log('PASS failed extension keeps screened base (headline 1 + 29 residents)');
+
+// Real-thread reply-shape model (2026-12-20): prompt carries the model,
+// stats separate the fixtures, flow screening verdicts unchanged.
+const {messages:promptMessages,newsModel,modelStats}=await import('./residents.mjs');
+const sys=promptMessages('見出し','本文',30)[0].content;
+for(const phrase of ['冒頭数レス','15〜35字','アンカーは全体の1/4〜1/3','枝を2〜3本並行','終盤は新しい論点を減らし'])assert(sys.includes(phrase),phrase);
+assert(newsModel.includes('誰にも拾われない独り言'));
+const ds=modelStats(doubutsu),as=modelStats(amsterdam);
+assert(ds.questionRate<as.questionRate);
+assert(ds.anchorRate>0.2&&ds.anchorRate<0.5);
+assert.equal(analyzeFlow(amsterdam).badRuns.length,1);
+assert.equal(analyzeFlow(doubutsu).badRuns.length,0);
+console.log('PASS news reply-shape model in prompt; stats doubutsu',JSON.stringify(ds),'amsterdam questionRate',as.questionRate.toFixed(2));
