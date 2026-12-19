@@ -108,3 +108,19 @@ for(const [q,name] of [['らるく',"L'Arc-en-Ciel"],['すぴっつ','スピッ�
 for(const [q,name] of [['さざん','サザンオールスターズ'],['ゆーみん','松任谷由実'],['ちゅーぶ','TUBE'],['ごすぺらーず','ゴスペラーズ'],['のぎざか','乃木坂46'],['くりーぴー','Creepy Nuts'],['みそら','美空ひばり'],['はつねみく','初音ミク'],['ていらー','Taylor Swift'],['えれかし','エレファントカシマシ'],['ばんぷ','BUMP OF CHICKEN'],['にゅーじーんず','NewJeans']])
  assert.equal(artistResolve(q).term,name,q);
 console.log('seed artists ok');
+// アキネーター型・即時候補（1〜2文字から、ローカルのみ）
+import {suggest} from '../music/match.mjs';
+const catalogRows=JSON.parse(readFileSync(new URL('../music/tracks.json',import.meta.url),'utf8'));
+assert(suggest('うた',catalogRows,'artist').some(x=>x.type==='artist'&&x.label==='Hikaru Utada'),'うた→宇多田候補');
+assert(suggest('ぐ',catalogRows,'artist').some(x=>x.label==='GLAY'),'ぐ→GLAY候補');
+assert(suggest('オリ',catalogRows,'artist').filter(x=>x.label.startsWith('Olivia')).length>=2,'オリ→候補一覧から選ばせる');
+assert(suggest('切',catalogRows,'mood').some(x=>x.type==='mood'),'切→気分候補');
+assert(suggest('クリ',catalogRows,'title').some(x=>x.type==='title'),'クリ→曲名候補');
+assert.equal(suggest('',catalogRows,'artist').length,0);
+assert(suggest('う',catalogRows,'artist').length<=8,'候補は絞って出す');
+assert(searchSrc.includes("addEventListener('input',showSuggest)"),'入力途中で即時候補');
+assert(!searchSrc.includes("fetch(api+'suggest'"),'候補表示は外部照合でブロックしない');
+const t0=performance.now();
+for(let i=0;i<100;i++)suggest('うた',catalogRows,'artist');
+assert(performance.now()-t0<1000,'候補生成は体感即時（100回で1秒未満）');
+console.log('akinator suggest ok');

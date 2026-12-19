@@ -27,3 +27,7 @@
 #song-output .artist-heading h2{font-size:20px;line-height:1.6;margin:0}
 #song-output .artist-heading p{margin:4px 0;color:var(--muted)}
 #song-output .artist-heading div{display:flex;flex-wrap:wrap;gap:8px 18px}
+#song-suggest{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#faf8ff}
+#song-suggest p{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700}
+#song-suggest .suggest-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border-radius:8px;margin:2px 0;background:white}
+#song-suggest .suggest-item small{color:var(--muted);font-size:12px}
