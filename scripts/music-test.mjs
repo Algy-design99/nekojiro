@@ -35,3 +35,10 @@ assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'utada').items.
 assert.equal(search([{title:'HANABI',artist:'Mr.Children'}],'ミスチ').items.length,1);
 assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'うた').items.length,0);
 console.log('reading partial ok');
+
+// 自動補完された読み・略称（生成側 scripts/music-aliases.mjs）
+assert.equal(search([{title:'白日',artist:'King Gnu'}],'キング').items.length,1);
+assert.equal(search([{title:'高嶺の花子さん',artist:'back number'}],'バック').items.length,1);
+assert.equal(search([{title:'Last Night',artist:'Morgan Wallen'}],'モーガン').items.length,1);
+assert.equal(search([{title:'drivers license',artist:'Olivia Rodrigo'},{title:'Man I Need',artist:'Olivia Dean'}],'オリヴィ').items.length,0);
+console.log('alias autofill ok');
