@@ -1,4 +1,4 @@
-import {search,artistTerm} from './match.mjs';
+import {search,artistTerm,artistHeading,norm} from './match.mjs';
 const el=id=>document.getElementById(id),input=el('song-query'),out=el('song-output'),msg=el('song-status'),form=el('song-form');
 const catalog=fetch('./tracks.json').then(r=>r.json()).then(a=>a.filter(t=>/^\d+$/.test(t.id)&&/^[\w]{22}$/.test(t.sp)&&t.f?.length===5)).catch(()=>[]);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -47,6 +47,15 @@ async function draw(seed){
  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
+ const heading=!seed&&r.type==='name'?artistHeading(r.items,q):null;
+ if(heading){
+  const head=node('section',''),actions=node('div','');
+  head.className='artist-heading';
+  head.append(node('h2',heading.name+' の曲を表示中'));
+  if(norm(heading.name)!==norm(q))head.append(node('p','「'+q+'」は '+heading.name+' として探しました。'));
+  actions.append(link('Spotifyで '+heading.name+' を探す',spotify(heading.term)),link('Apple Musicで '+heading.name+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(heading.term)));
+  head.append(actions);out.append(head);
+ }
  let seen;
  const view=()=>{if(r.ticket&&!seen)seen=events(r.ticket,'view')};
  for(const t of r.items.slice(0,5)){

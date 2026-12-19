@@ -50,3 +50,13 @@ export function profile(q,seed){
  if(hits.some(h=>h[1]==='走るリズム')&&hits.some(h=>h[1]==='夜の落ち着き')&&!hits.some(h=>h[1]==='穏やかさ')){target.e=70;target.a=15}
  return {hits,target,bpm};
 }
+
+// 歌手名・略称で一致したとき、楽曲一覧の上部に出すアーティスト見出し用の判定。
+// 曲名一致や気分検索では null（見出しを出さない）。
+export function artistHeading(items,q){
+ const term=artistTerm(q||'');
+ const key=norm(term);
+ if(!key||!items?.length)return null;
+ const hit=items.find(t=>norm(artistTerm(t.artist))===key||norm(t.artist)===key);
+ return hit?{name:hit.artist,term}:null;
+}
