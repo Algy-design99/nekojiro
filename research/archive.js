@@ -55,7 +55,9 @@ const cards = Array.from(document.querySelectorAll(".report-card"), (element) =>
   return { element, link, topic, group, category,
     text: normalizeSearch([mapped?.[1], existing, topicNames[topic], historyNames[group], element.textContent].join(" ")) };
 });
-const batchSize = 12;
+// 初期表示は6件だけにして下の欄（年越しそば等）を引き上げ、残りは「もっと見る」で段階展開する。
+const batchSize = 6;
+const recommendedSize = 12;
 // 初期表示のおすすめ: 巻頭特集の主記事＋旧「おすすめの調査記録」掲載記事を先に置き、新着で補う。
 const recommendedHrefs = [
   "archives/managed-ld-16182816-r2.html",
@@ -75,7 +77,7 @@ for (const href of recommendedHrefs) {
   if (card && !recommended.includes(card)) recommended.push(card);
 }
 for (const card of cards) {
-  if (recommended.length >= batchSize) break;
+  if (recommended.length >= recommendedSize) break;
   if (!recommended.includes(card)) recommended.push(card);
 }
 const recommendedIndex = new Map(recommended.map((card, index) => [card, index]));
