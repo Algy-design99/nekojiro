@@ -117,3 +117,12 @@ body#top .journey-panel p,body#top .journey-panel dd{font-size:16px}
 .nj-reading .nj-related a{display:block;padding:14px 0;border-bottom:1px solid var(--nj-line);font:700 16px/1.7 var(--nj-font);color:var(--nj-ink);text-decoration:none}
 .nj-reading .nj-related a:hover{text-decoration:underline}
 .nj-reading .nj-related small{display:block;color:var(--nj-rust);font-size:13px}
+
+/* curiosity flow: first-screen hook, few choices, tactile cards */
+.nj-hook{margin:.9rem 0 1.1rem;line-height:1.8;opacity:.92}
+.nj-cta{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.nj-cta-sub{padding:.55rem .9rem;border:1px solid currentColor;border-radius:999px;text-decoration:none}
+.site-card,.journey-card-body,.nj-list a{transition:transform .18s ease,box-shadow .18s ease}
+.site-card:hover,.journey-card-body:hover,.nj-list a:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.site-card:focus-visible,.journey-card-body:focus-visible,.nj-list a:focus-visible,.nj-cta a:focus-visible{outline:3px solid #e8b64c;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.site-card,.journey-card-body,.nj-list a{transition:none}.site-card:hover,.journey-card-body:hover,.nj-list a:hover{transform:none}}
