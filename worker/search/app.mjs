@@ -63,7 +63,21 @@ export default {
    }
    return Response.json(rows,{headers});
   }
+  if(req.method==='GET'&&url.pathname==='/health'){
+   try{return await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/health')}catch{return Response.json({ok:false},{status:503,headers:{'Cache-Control':'no-store'}})}
+  }
   const origin=req.headers.get('Origin');
+  if(url.pathname==='/fallback'&&origins.includes(origin)){
+   const headers={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Cache-Control':'no-store'};
+   if(req.method!=='POST')return new Response(null,{status:405,headers});
+   const reason=(await req.text()).trim();
+   if(!['network','timeout','invalid','daily-limit-local','http-429','http-503','http-other'].includes(reason))return new Response(null,{status:400,headers});
+   if(url.searchParams.get('neko_measure')!=='off'){
+    const site=origin===origins[0]?'github':'livedoor';
+    try{await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/fallback?site='+site+'&reason='+reason,{method:'POST'})}catch{}
+   }
+   return new Response(null,{status:204,headers});
+  }
   if(url.pathname==='/reading'&&origins.includes(origin)){
    const reply=status=>new Response(null,{status,headers:{'Access-Control-Allow-Origin':origin,'Cache-Control':'no-store','Vary':'Origin'}});
    if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('text/plain')||
@@ -84,7 +98,9 @@ export default {
   const q=(await req.text()).trim();
   if(!q||q.length>120||!/[\p{L}\p{N}]/u.test(q))return respond([],400);
   try{
-   const res=await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/',{method:'POST',body:q});
+   const site=origin===origins[0]?'github':'livedoor';
+   const measure=url.searchParams.get('neko_measure')==='off'||req.headers.get('DNT')==='1'||req.headers.get('Sec-GPC')==='1'?'off':'on';
+   const res=await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/?site='+site+'&measure='+measure,{method:'POST',body:q});
    return new Response(res.body,{status:res.status,headers:{...headers,'Content-Type':'application/json'}});
   }catch{return respond([],503)}
  }
@@ -94,10 +110,26 @@ export class ResearchSearch {
   this.sql=ctx.storage.sql;
   this.ai=env.AI;
   this.sql.exec('CREATE TABLE IF NOT EXISTS usage (id INTEGER PRIMARY KEY, day TEXT, requests INTEGER)');
+  this.sql.exec('CREATE TABLE IF NOT EXISTS search_stats (day TEXT, site TEXT, outcome TEXT, reason TEXT, n INTEGER, last_at INTEGER, PRIMARY KEY(day,site,outcome,reason))');
   this.cooldown=0;
+ }
+ record(site,outcome,reason){
+  if(!['github','livedoor'].includes(site))return;
+  const day=new Date().toISOString().slice(0,10);
+  this.sql.exec('INSERT INTO search_stats VALUES(?,?,?,?,1,?) ON CONFLICT DO UPDATE SET n=n+1,last_at=excluded.last_at',day,site,outcome,reason,Date.now());
+  this.sql.exec("DELETE FROM search_stats WHERE day < date('now','-14 days')");
  }
  async fetch(req){
   const url=new URL(req.url);
+  if(url.pathname==='/health'){
+   const rows=this.sql.exec("SELECT day,site,outcome,reason,n,last_at FROM search_stats WHERE day>=date('now','-1 day') ORDER BY day,site,outcome,reason").toArray();
+   const usage=this.sql.exec('SELECT day,requests FROM usage WHERE id=1').toArray()[0]||null;
+   return Response.json({ok:true,service:'nekojiro-research-search',usage,cooldownUntil:this.cooldown||0,search:rows},{headers:{'Cache-Control':'no-store'}});
+  }
+  if(url.pathname==='/fallback'){
+   this.record(url.searchParams.get('site'),'fallback',url.searchParams.get('reason'));
+   return new Response(null,{status:204});
+  }
   if(['/order','/report','/reading'].includes(url.pathname)){
    const day=Math.floor((Date.now()+9*3600000)/86400000);
    if(this.readingDay!==day){
@@ -131,16 +163,18 @@ export class ResearchSearch {
    return new Response(null,{status:204});
   }
   const q=await req.text();
-  if(Date.now()<this.cooldown)return new Response('[]',{status:503});
+  const site=url.searchParams.get('site'),measure=url.searchParams.get('measure')!=='off';
+  if(Date.now()<this.cooldown){if(measure)this.record(site,'fallback','cooldown');return new Response('[]',{status:503})}
   const day=new Date().toISOString().slice(0,10);
   const row=this.sql.exec('SELECT day,requests FROM usage WHERE id=1').toArray()[0];
   const used=row?.day===day?row.requests:0;
-  if(used>=10_000)return new Response('[]',{status:429});
+  if(used>=10_000){if(measure)this.record(site,'fallback','daily-limit');return new Response('[]',{status:429})}
   this.sql.exec('INSERT OR REPLACE INTO usage VALUES(1,?,?)',day,used+1);
   try{
    const r=await this.ai.run('@cf/baai/bge-m3',{text:[q],truncate_inputs:true});
    const lexical=find(q,docs);
    const hits=rank(matrix,pack(r.data[0]),ids,lexical[0]?.id);
+   if(measure)this.record(site,'semantic','ok');
    if(hits.score<0.4&&!lexical.length)return Response.json([]);
    return Response.json(hits.ids.map(id=>{
     const item=lexical.find(x=>x.id===id);
@@ -148,6 +182,7 @@ export class ResearchSearch {
    }));
   }catch{
    this.cooldown=Date.now()+60000;
+   if(measure)this.record(site,'fallback','ai-error');
    return new Response('[]',{status:503});
   }
  }

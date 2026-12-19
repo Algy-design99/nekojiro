@@ -1,6 +1,6 @@
 import {ContentAdmin} from './cms.mjs';
 import {consoleResponse} from './console.mjs';
-import {studioNewsResponse, scheduleStudioNews,topicResponse} from './studio-news.mjs';
+import {studioNewsResponse, scheduleStudioNews,topicResponse,boardStatusResponse} from './studio-news.mjs';
 export {ContentAdmin};
 export {StudioNews} from './studio-news.mjs';
 const ORIGIN='https://algy-design99.github.io';
@@ -42,7 +42,10 @@ export default {async fetch(request,env){
  if(url.pathname==='/console'||url.pathname.startsWith('/console/'))return consoleResponse(request,env);
  if(url.pathname.startsWith('/api/admin')||url.pathname.startsWith('/api/content/'))return env.ADMIN.get(env.ADMIN.idFromName('content-admin-v1')).fetch(request);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
- if(url.pathname==='/health')return reply({ok:true,service:'nekojiro-board-posts',cmsReady:(env.CMS_ADMIN_PASSWORD||'').length>=16&&!!env.CMS_GITHUB_TOKEN});
+ if(url.pathname==='/health'){
+  let board=null;try{board=await (await boardStatusResponse(env)).json()}catch{}
+  return reply({ok:true,service:'nekojiro-board-posts',cmsReady:(env.CMS_ADMIN_PASSWORD||'').length>=16&&!!env.CMS_GITHUB_TOKEN,board});
+ }
  if(!match)return reply({error:'Not found'},404);
  const thread=Number(match[1]);if(!Number.isSafeInteger(thread)||thread<1)return reply({error:'スレッドが見つかりません'},404);
  if(!['GET','POST'].includes(request.method))return reply({error:'Method not allowed'},405);

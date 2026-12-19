@@ -18,7 +18,7 @@ function enqueue(id,name,via='catalogue'){
  state.jobs.push({id,name,via,page:0,due:today});
 }
 const save=()=>fs.writeFileSync(file,JSON.stringify(state,null,1)+'\n');
-const stats={calls:0,failures:0,limited:0,linked:0};
+const stats={calls:0,failures:0,limited:0,linked:0,added:0};
 const finish=()=>{if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'paused='+(state.resume>Date.now())+'\n')};
 let next=0;
 async function api(path){
@@ -34,7 +34,10 @@ async function api(path){
  if(!r.ok)throw Error('HTTP '+r.status);
  return r.json();
 }
-if(state.resume>Date.now()||state.day===today){finish();console.log('Expansion already ran or paused');process.exit(0)}
+if(state.resume>Date.now()||state.day===today){
+ const outcome=state.resume>Date.now()?'api-limited':'already-ran';
+ if(state.lastAttempt?.day!==today||outcome==='api-limited')state.lastAttempt={day:today,at:new Date().toISOString(),outcome,added:0,calls:0,failures:0,limited:outcome==='api-limited'?1:0,resume:state.resume||0};
+ save();finish();console.log('Expansion already ran or paused');process.exit(0)}
 for(const ref of Object.values(refs))enqueue(ref.id,ref.name);
 let seeds=[];
 try{
@@ -78,7 +81,7 @@ try{
  for(const a of hit.artists)enqueue(a.href?.split('/').pop(),a.name,'collab');
  const key=norm(t.title)+'/'+norm(t.artist);
  if(names.has(key))continue;
- names.add(key);known.add(t.sp);state.feed.push(t);added++;
+ names.add(key);known.add(t.sp);state.feed.push(t);added++;stats.added++;
  }
  }
  job.visited=true;
@@ -97,6 +100,8 @@ try{
  }
  }
  state.day=today;
-}catch(e){console.warn('Paused, preserving verified additions:',e.message)}
+}catch(e){stats.error=e.message;console.warn('Paused, preserving verified additions:',e.message)}
+const outcome=stats.limited||state.resume>Date.now()?'api-limited':stats.error?'error':stats.added?'added':'exhausted';
+state.lastAttempt={day:today,at:new Date().toISOString(),outcome,...stats,resume:state.resume||0};
 state.last={day:today,...stats};console.log('Discovery HTTP',stats);finish();
 save();

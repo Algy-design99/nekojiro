@@ -82,17 +82,25 @@ notice.style.display='block';
 form.after(notice);
 let data,sequence=0,controller,retryAt=0;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+const measureOff=(()=>{try{return new URLSearchParams(location.search).get('neko_measure')==='off'||localStorage.getItem('nekojiro-measurement-muted')==='1'||sessionStorage.getItem('nekojiro-measurement-muted')==='1'}catch{return false}})();
+function noteFallback(reason){
+ if(measureOff||typeof navigator==='undefined'||!navigator.sendBeacon)return;
+ try{navigator.sendBeacon('https://nekojiro-research-search.conf-uyy.workers.dev/fallback',new Blob([reason],{type:'text/plain'}))}catch{}
+}
 async function search(q,signal){
- if(Date.now()<retryAt)throw Error();
- const r=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/ask',{
-  method:'POST',body:q,credentials:'omit',referrerPolicy:'no-referrer',signal
- });
+ if(Date.now()<retryAt)throw Error('daily-limit-local');
+ let r;
+ try{
+  r=await fetch('https://nekojiro-research-search.conf-uyy.workers.dev/ask'+(measureOff?'?neko_measure=off':''),{
+   method:'POST',body:q,credentials:'omit',referrerPolicy:'no-referrer',signal
+  });
+ }catch(e){throw Error(e?.name==='AbortError'?'timeout':'network')}
  if(!r.ok){
   if(r.status===429)retryAt=new Date().setUTCHours(24,0,0,0);
-  throw Error();
+  throw Error(r.status===429?'http-429':r.status===503?'http-503':'http-other');
  }
- const rows=await r.json();
- if(!Array.isArray(rows)||!rows.length||rows.length>4||rows.some(x=>!x||!/^[-a-zA-Z0-9_]+\.html$/.test(x.id)||!x.title||!Array.isArray(x.labels)))throw Error();
+ const rows=await r.json().catch(()=>null);
+ if(!Array.isArray(rows)||!rows.length||rows.length>4||rows.some(x=>!x||!/^[-a-zA-Z0-9_]+\.html$/.test(x.id)||!x.title||!Array.isArray(x.labels)))throw Error('invalid');
  return rows;
 }
 function offerPassage(q,results,ticket){
@@ -160,8 +168,9 @@ async function ask(){
  try{
   let results;
   try{results=await search(q,active.signal)}
-  catch{
+  catch(e){
    if(ticket!==sequence)return;
+   if(['network','timeout','invalid','daily-limit-local'].includes(e?.message))noteFallback(e.message);
    if(!data){
     const res=await fetch(root+'knowledge.json?v=1',{cache:'no-cache',credentials:'omit'});
     if(!res.ok)throw Error();
