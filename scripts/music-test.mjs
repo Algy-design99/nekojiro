@@ -27,3 +27,11 @@ assert.equal(artistHeading(misuchiru.items,'ミスチル')?.name,'Mr.Children');
 assert.equal(artistHeading(misuchiru.items,'HANABI'),null);
 assert.equal(artistHeading(search(rows,'夜の高速を一人で走る').items,'夜の高速を一人で走る'),null);
 console.log('artist heading ok');
+
+// 読み仮名・部分一致の回帰確認
+assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'うただ').items.length,1);
+assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'ウタダ').items.length,1);
+assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'utada').items.length,1);
+assert.equal(search([{title:'HANABI',artist:'Mr.Children'}],'ミスチ').items.length,1);
+assert.equal(search([{title:'First Love',artist:'Hikaru Utada'}],'うた').items.length,0);
+console.log('reading partial ok');

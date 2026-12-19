@@ -1,10 +1,20 @@
 import aliases from './aliases.mjs';
 export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
-const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
+const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ウタダヒカル':'Hikaru Utada','ウタダ':'Hikaru Utada','utada':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
 export function artistTerm(q){
  const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
  const bare=key.replace(/(?:ノ曲|ノ歌|ノ楽曲|ノ代表曲|ヲ聴キタイ|ノ曲ヲ聴キタイ)$/u,'');
- return nick.get(key)||nick.get(bare)||q;
+ const exact=nick.get(key)||nick.get(bare);
+ if(exact)return exact;
+ // 読み・略称の部分一致: 「うただ」→ウタダヒカル のように、3文字以上の入力が
+ // 既知の読み/略称の先頭または一部に一致し、候補が1組に絞れる場合だけ解決する。
+ for(const cand of [bare,key]){
+  if(cand.length<3)continue;
+  const hits=new Set();
+  for(const [alias,artist] of nick)if(alias.startsWith(cand)||alias.includes(cand))hits.add(artist);
+  if(hits.size===1)return [...hits][0];
+ }
+ return q;
 }
 export const derivative=t=>/が語る[「『]|talks about|audio commentary|カラオケ|原曲歌手|原唱[:：]|オルゴール|karaoke|cover(?:ed)? by|originally (?:by|performed)|tribute to|backing track|\(cover\)|（カバー）/i.test(t.title+' '+t.artist);
 const rules=[
