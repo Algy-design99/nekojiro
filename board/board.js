@@ -163,6 +163,21 @@ async function enablePosting(post){
  $('board-reply-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;
  try{const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.elements.name.value,body:form.elements.body.value,website:form.elements.website.value})});const data=await response.json();if(!response.ok)throw Error(data.error||'投稿できませんでした');window.nekoBoardActivity?.('posted',String(post.id));form.elements.body.value='';$('board-post-status').textContent='投稿しました。';await refresh();}catch(error){$('board-post-status').textContent=error.message;}finally{button.disabled=false;}});
 }
+// アキネーター型即時候補: カタログのスレタイから入力途中で候補を出す（外部取得なし）
+const suggestBox=document.createElement('div');suggestBox.dataset.suggest='';
+$('board-search').after(suggestBox);
+$('board-query').addEventListener('input',event=>{
+ const q=event.target.value.trim().normalize('NFKC').toLocaleLowerCase();
+ suggestBox.replaceChildren();
+ if(!q||!catalog)return;
+ let shown=0;
+ for(const t of catalog.threads){
+  if(shown>=8)break;
+  if(!t.title.normalize('NFKC').toLocaleLowerCase().includes(q))continue;
+  const a=link('もしかして: '+t.title,'./?thread='+t.id);a.style.display='block';
+  suggestBox.append(a);shown++;
+ }
+});
 $('board-search').addEventListener('submit',event=>{event.preventDefault();const next=new URLSearchParams();if(params.has('board'))next.set('board',params.get('board'));const q=$('board-query').value.trim();if(q)next.set('q',q);location.href='./?'+next;});
 getJSON('catalog.json').then(async data=>{catalog=data;await mergeLiveCatalog();if(threadId)await renderThread();else if(params.has('board')||params.has('q')||params.has('archive'))renderList();else renderHome();}).catch(error=>{const target=threadId?$('board-title'):$('board-rows');target.textContent=error.message;target.classList.add('board-error');});
 })();

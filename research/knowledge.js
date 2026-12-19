@@ -57,7 +57,27 @@ function find(query,docs){
  const core=concepts.find(c=>ranked[0]?.labels.includes(c));
  return ranked.filter(x=>x.score>=ranked[0].score*.3 && (!core||x.labels.includes(core)||x.score>=25));
 }
-if(typeof module!=='undefined'){module.exports={words,tags,find,norm};return}
+
+function suggest(query,docs,limit=8){
+ const q=norm(query).trim();
+ if(q.length<1||!docs)return[];
+ const out=[],seen=new Set();
+ const push=(label,kind)=>{if(label&&!seen.has(label)&&out.length<limit){seen.add(label);out.push({label,kind})}};
+ for(const [name] of themes)if(norm(name).includes(q))push(name,'テーマ');
+ for(const d of Object.values(docs)){
+  const m=d.t.match(/^[【\[](.+?)[】\]]/);const title=m?m[1]:d.t;
+  if(norm(title).includes(q))push(title,'記事');
+  if(out.length>=limit)break;
+ }
+ if(out.length<limit){
+  const vocab=new Map();
+  for(const d of Object.values(docs))for(const w of Object.keys(d.v||{}))if(w.length>1&&norm(w).startsWith(q))vocab.set(w,(vocab.get(w)||0)+1);
+  for(const [w] of [...vocab].sort((a,b)=>b[1]-a[1]))push(w,'言葉');
+ }
+ return out;
+}
+
+if(typeof module!=='undefined'){module.exports={words,tags,find,norm,suggest};return}
 
 const root='https://algy-design99.github.io/nekojiro/research/';
 const blog=location.hostname==='animer0n.blog.jp';
@@ -80,6 +100,22 @@ const notice=document.createElement('small');
 notice.textContent='質問は検索のためCloudflareのAIに送られます。個人情報は入力しないでください。';
 notice.style.display='block';
 form.after(notice);
+const suggestBox=document.createElement('div');
+suggestBox.dataset.suggest='';
+form.after(suggestBox);
+input.addEventListener?.('input',async()=>{
+ const q=input.value.trim();
+ if(!q){suggestBox.replaceChildren();return}
+ try{if(!data)await loadData()}catch{return}
+ if(input.value.trim()!==q)return;
+ suggestBox.replaceChildren();
+ for(const s of suggest(q,data)){
+  const b=el('button','もしかして: '+s.label);
+  b.type='button';b.dataset.suggestKind=s.kind;
+  b.onclick=()=>{input.value=s.label;suggestBox.replaceChildren();ask()};
+  suggestBox.append(b);
+ }
+});
 let data,dataPromise,sequence=0,controller,retryAt=0;
 function loadData(){if(!dataPromise)dataPromise=fetch(root+'knowledge-light.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>data=d).catch(e=>{dataPromise=null;throw e});return dataPromise}
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
