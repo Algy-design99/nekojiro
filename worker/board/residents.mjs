@@ -65,6 +65,7 @@ export function messages(headline,excerpt,target=19){
 7|A|>>5 引っ越し前からだから少なくとも15年
 「そうだよ」等の同意から始める癖、交互の質問と回答、宣伝、購入推奨、まとめ、語尾だけのネットスラングは禁止。例の話題は出力しない。
 確認できない日付・金額・仕様や実在者の発言、内部情報、被害、実際に試したかのようなレビューは創作しない。個人攻撃や差別、宣伝、URL禁止。資料にない事実を断定しない。個人の感想と意見を中心に。記事の丸写し不可。
+住人は記事の具体的話題か、他の住人の発言に反応する。前の一言があるから次のレスが生まれる流れを基本にする（例: 誰かが「これだけ欲しい」と言い、別の誰かが「ほかのはどうするの」と返し、本人や第三者がその先を話す）。短い感想、異論、補足、ツッコミ、少し遅れて前の話に戻るレスを自然に混ぜる。記事に出てくる固有名詞や項目を順番に質問へ変えない。質問は、誰かの発言や自分の感想から生まれたものだけにし、未回答の質問を並べない。一つの疑問を複数人で掘るのはよいが、話題を次々に替えて聞き続けるのは禁止。問い返すだけのアンカー、記事の平坦な言い換え、同じ反応の繰り返しで水増ししない。未発売の作品を遊んだ体験や、出典にない仕様は作らない。
 出力形式は1行1人の「レス番号|話者記号|本文」。番号は2から連番。話者記号は英数字1〜4字。最初の行は 2|A| から始め、次は 3|B| 、4|C| と続ける。話者にはA〜Zを使う。前置き、表の見出しは禁止。発言は1行で短く、1番は生成済み。2番から${target}番まで連番で出力。19番までは次の話者順を使う。括弧の指示は本文に出さず、>>番号 は本文の先頭に残す。
 2|A|（記事の中の小さな一点）
 3|B|（別の話）
@@ -85,7 +86,7 @@ export function messages(headline,excerpt,target=19){
 18|M|
 19|F|
 ${target>19?`20番から${target}番も必ず書く。各区間で新しい話者を数人混ぜる。見出しは書かない。
-${Array.from({length:Math.max(1,Math.round((target-19)/10))},(_,i)=>(20+10*i)+'〜'+(i===Math.max(1,Math.round((target-19)/10))-1?target:29+10*i)+'番 '+['昔の類似品や当時の記憶、今の手持ちとの違い','実際に使う場面を想像して不便な点や小さな工夫','記事で説明されていない細部への疑問','身近な人の視点や習慣の違い','少し前の書き込みへの異論や別の解釈','似た選択肢で迷う理由','見落とされていた記事中の小さな点','前半の話者のその後','短い独り言'][i]).join('\n')}
+${Array.from({length:Math.max(1,Math.round((target-19)/10))},(_,i)=>(20+10*i)+'〜'+(i===Math.max(1,Math.round((target-19)/10))-1?target:29+10*i)+'番 '+['昔の類似品や当時の記憶、今の手持ちとの違い','実際に使う場面を想像して不便な点や小さな工夫','前の発言への異論や、少し遅れて前の話に戻るレス','身近な人の視点や習慣の違い','少し前の書き込みへの異論や別の解釈','似た選択肢で迷う理由','見落とされていた記事中の小さな点','前半の話者のその後','短い独り言'][i]).join('\n')}
 3〜4件に1件は別人に>>番号で返す。「そう」「確かに」から始まる相槌はゼロ。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。既出の疑問や感想、数値の説明を繰り返さない。最後は${target}番。`:""}全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
  {role:'user',content:JSON.stringify({headline,excerpt})}];
 }
@@ -113,11 +114,93 @@ function draft(text){
  }
  return out.join('\n');
 }
+
+// Conversation-flow screening. Question/anchor rates are clues, not verdicts:
+// a run is stopped only when topic-changing questions pile up unanswered,
+// while several residents digging into one shared question pass.
+const bareOf=b=>b.replace(/^(?:>>\d+\s*)+/,'').trim();
+export function isQuestion(body){
+ const s=bareOf(body).replace(/[。!！]+$/,'');
+ if(/[?？]/.test(s))return true;
+ if(/(どうなった|どうした|どういう|いくら)/.test(s))return true;
+ if(/(か|かな|かね|だろう|だろ|のか|するの|できるの|あるの|いるの|なの|って何|とは)$/.test(s))return true;
+ return /(何|なぜ|どう|どれ|いつ|どこ|誰|いくら|どんな|どれくらい)/.test(s)&&/(の|味|シーン|期間|理由|意味|感じ)$/.test(s);
+}
+const tokensOf=b=>new Set(bareOf(b).match(/[\p{Script=Katakana}ー]{2,}|[\p{Script=Han}]{2,}|[A-Za-z][A-Za-z0-9]+/gu)||[]);
+export function analyzeFlow(bodies){
+ const q=bodies.map(isQuestion);
+ const anchors=bodies.map(b=>[...b.matchAll(/>>(\d+)/g)].map(m=>+m[1]));
+ const badRuns=[];
+ for(let i=0;i+6<=bodies.length;i++){
+  const win=[...Array(6).keys()].map(j=>i+j);
+  const qs=win.filter(j=>q[j]);
+  if(qs.length<5)continue;
+  const answered=win.some(j=>!q[j]); // any statement in the window breaks the pile-up
+  const anchoredQ=qs.filter(j=>anchors[j].some(a=>a>1)).length;
+  let shared=0;
+  for(let a=0;a<qs.length;a++)for(let b=a+1;b<qs.length;b++){
+   const ta=tokensOf(bodies[qs[a]]);
+   if([...tokensOf(bodies[qs[b]])].some(t=>ta.has(t)))shared++;
+  }
+  // One shared question being dug into: anchored follow-ups or shared topic words.
+  if(answered||anchoredQ>=2||shared>=2)continue;
+  const from=i+2,to=i+7,last=badRuns[badRuns.length-1];
+  if(last&&from<=last.to+1)last.to=Math.max(last.to,to);
+  else badRuns.push({from,to,reason:'unanswered topic-changing questions'});
+ }
+ // Padding: three or more long, near-identical reactions.
+ const grams=b=>{const s=bareOf(b).replace(/[\s。、!?！？]/g,'');return new Set([...Array(Math.max(0,s.length-1))].map((_,i)=>s.slice(i,i+2)))};
+ const long=bodies.map((b,i)=>[i,b]).filter(([,b])=>bareOf(b).length>=10);
+ const parent=long.map((_,i)=>i);
+ const find=x=>parent[x]===x?x:parent[x]=find(parent[x]);
+ for(let a=0;a<long.length;a++)for(let b=a+1;b<long.length;b++){
+  const ga=grams(long[a][1]),gb=grams(long[b][1]);
+  const inter=[...ga].filter(g=>gb.has(g)).length,union=new Set([...ga,...gb]).size;
+  if(union&&inter/union>=0.55)parent[find(a)]=find(b);
+ }
+ const clusters=new Map();
+ long.forEach(([i],k)=>{const r=find(k);clusters.set(r,[...(clusters.get(r)||[]),i+2])});
+ const padding=[...clusters.values()].filter(c=>c.length>=3).map(c=>({from:c[0],to:c[c.length-1],reason:'repeated similar reactions'}));
+ return {questions:q.filter(Boolean).length,badRuns,padding};
+}
+function pruneFlow(text){
+ const lines=draft(text).split('\n').filter(Boolean);
+ const parsed=lines.map(l=>l.match(/^(\d+)\s*\|\s*([A-Za-z0-9]{1,8})\s*\|\s*(.+)$/)).filter(Boolean);
+ if(parsed.length!==lines.length)return null;
+ const flow=analyzeFlow(parsed.map(p=>p[3]));
+ if(!flow.badRuns.length)return null;
+ const drop=new Set();
+ for(const run of flow.badRuns){
+  // Keep the first two questions of the run; drop the rest of the pile-up.
+  const qs=parsed.filter(p=>+p[1]>=run.from&&+p[1]<=run.to&&isQuestion(p[3]));
+  qs.slice(2).forEach(p=>drop.add(+p[1]));
+ }
+ // Drop replies anchored to removed posts, transitively.
+ let changed=true;
+ while(changed){changed=false;
+  for(const p of parsed){
+   if(drop.has(+p[1]))continue;
+   if([...p[3].matchAll(/>>(\d+)/g)].some(m=>drop.has(+m[1]))){drop.add(+p[1]);changed=true}
+  }
+ }
+ const keep=parsed.filter(p=>!drop.has(+p[1]));
+ const map=new Map([[1,1]]);keep.forEach((p,i)=>map.set(+p[1],i+2));
+ return keep.map((p,i)=>[i+2,p[2],p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+map.get(+n))].join('|')).join('\n');
+}
+
 // Truncate only at complete reply boundaries. Do not
 // change the tier minimum. Earlier replies cannot point into a removed tail.
 export function screened(text,excerpt,range){
  if(!range)return decode(text,excerpt);
  text=draft(text);
+ try{return decode(text,excerpt,range)}catch(e){
+  if(e.message==='dialogue-question-run'||e.message==='dialogue-padding'){
+   const pruned=pruneFlow(text);
+   const count=pruned?pruned.split('\n').filter(Boolean).length:0;
+   if(count+1>=range.min)return decode(pruned,excerpt,{...range,target:Math.min(range.target,count+1)});
+   throw e;
+  }
+ }
  let rejection;
  for(let end=range.target;end>=range.min;end--){
   try{return decode(text,excerpt,{...range,target:end})}
@@ -165,65 +248,92 @@ export function decode(text,excerpt,range){
  if(ids.size<5)throw Error('dialogue-speakers');
  if(range&&ids.size<Math.ceil(rows.length/6))throw Error('dialogue-speakers');
  if(refs<Math.max(2,Math.floor(rows.length/7)))throw Error('dialogue-refs');
+ const flow=analyzeFlow(rows.map(r=>r[1]));
+ if(flow.badRuns.length)throw Error('dialogue-question-run');
+ if(flow.padding.length)throw Error('dialogue-padding');
  return rows;
 }
-const requested=r=>r?Math.min(r.hot?100:50,r.target+Math.min(6,Math.ceil(r.target/8))):19;
-const outputLimit=target=>target===19?1100:Math.max(850,34*target);
-const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
-function batches(goal,hot){
- if(!hot)return [goal===19?19:requested({target:goal,hot})];
- const n=goal>78?4:3;
- return Array(n).fill(Math.ceil((goal-1)/n)+10);
+// Staged growth: secure a screened base conversation first (tier minimum),
+// then add short continuations only while material remains. A failed
+// extension keeps the already-screened part. Counts are total posts
+// (headline 1 + residents), matching sizeFor: normal 30-50, hot 50-100.
+const chunkSize=hot=>hot?12:8;
+function stages(goal,hot){
+ if(goal===19)return[19];
+ const min=hot?50:30,out=[min];
+ while(out[out.length-1]<goal)out.push(Math.min(goal,out[out.length-1]+chunkSize(hot)));
+ return out;
 }
-function prompt(headline,excerpt,target,i,hot){
- const m=messages(headline,excerpt,target);
- if(i===3)m[0].content+="\n古い道具と比較する層や、初めて知った人の素朴な疑問を中心に。";
- else if(i)m[0].content+='\n別の話者グループによる続き。番号は仮番号2から開始。ニュースの再紹介は不要。'+(i===1?'生活の中で実際にどんな時に使うか、昔との違い、少数派の疑問に集中。':'見落としやすい細部、使わない理由、別の趣味から見た感想に集中。');
- if(hot){
-  const rest=Array.from({length:target-19},(_,j)=>{
-   const n=j+20;
-   const ref=j%4===2?'>>'+(n-2)+' ':'';
-   return n+'|'+String.fromCharCode(65+(j+13+i*4)%26)+'|'+ref;
-  });
-  m[0].content+='\n20番以降も各行に本文を入れる。各行の冒頭は次の通り。\n'+rest.join('\n');
- }
- return m;
+const outputLimit=n=>Math.max(450,28*n);
+const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
+function prompt(headline,excerpt,start,end,prior){
+ if(start<=2)return messages(headline,excerpt,end);
+ return [{role:'system',content:`日本語の匿名掲示板の架空ニューススレの続き。${start}番から${end}番だけを書く。直前の会話(previous)を読み、拾われていない論点、返す意味のある発言、少し遅れて戻る話題から続ける。前の一言から次が生まれる流れにし、短い感想・異論・補足・ツッコミを混ぜる。記事の固有名詞を順に質問にしない。未回答の質問を並べない。問い返すだけのアンカー、記事の平坦な言い換え、同じ反応の繰り返し禁止。未発売作品を遊んだ体験や出典にない仕様は作らない。資料にない事実を断定しない。同意開始・宣伝・まとめ・URL禁止。出力は1行1人の「レス番号|話者記号|本文」、番号は${start}から連番、アンカーは実際のレス番号を本文先頭に。話者はpreviousの再登場は同じ記号、新しい人は未使用の記号。`},
+ {role:'user',content:JSON.stringify({headline,excerpt,previous:prior,writeFrom:start,writeTo:end})}];
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
- return batches(goal,hot).reduce((sum,target,i)=>sum+cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,target,i,hot))).length+200,outputLimit(target)),0);
+ const base=cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,2,goal,[]))).length+200,outputLimit(goal-1));
+ if(goal===19)return base;
+ // Worst case: base plus short continuations to top up a pruned/short base.
+ const ext=cost(1600,outputLimit(chunkSize(hot)));
+ return base+3*ext;
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
- const chunks=batches(range?.target||19,range?.hot);
- const lines=[];
- let spent=0,inputs=0,outputs=0;
- try{
-  for(const [i,target] of chunks.entries()){
-   const msg=prompt(headline,excerpt,target,i,range?.hot);
-   const hold=cost(new TextEncoder().encode(JSON.stringify(msg)).length+200,outputLimit(target));
-   spent+=hold;
-   const result=await ai.run(model,{messages:msg,max_tokens:outputLimit(target),temperature:0.75});
-   const u=result?.usage;
-   const input=u?.prompt_tokens??u?.input_tokens,output=u?.completion_tokens??u?.output_tokens;
-   if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0){
-    spent+=cost(input,output)-hold;inputs+=input;outputs+=output;
-   }
-   const text=result?.choices?.[0]?.message?.content??result?.response;
-   if(!text)throw Error('empty');
-   if(!range?.hot)return screened(text,excerpt,range);
-   const offset=lines.length;
-   let num=1;
-   for(const line of text.normalize('NFKC').split(/\r?\n/)){
-    const p=line.trim().match(/^(\d+)\s*\|\s*([a-zA-Z0-9]{1,6})\s*\|\s*(.+)$/);
-    if(!p)continue;
-    if(+p[1]!==++num||num>target)break;
-    if([...p[3].matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=num))break;
-    const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:offset+Number(n)));
-    lines.push([num+offset,'G'+i+p[2],body].join('|'));
-   }
-   if(lines.length>=range.target-1){
-    try{const valid=screened(lines.join('\n'),excerpt,range);if(valid.length>=range.target-1||i===chunks.length-1)return valid}catch(e){if(i===chunks.length-1)throw e}
-   }
+ const target=range?.target||19,min=range?.min||19,hot=!!range?.hot;
+ let spent=0,inputs=0,outputs=0,accepted=null;
+ const callAI=async(start,end,prior)=>{
+  const msg=prompt(headline,excerpt,start,end,prior);
+  const hold=cost(new TextEncoder().encode(JSON.stringify(msg)).length+200,outputLimit(end-start+1));
+  spent+=hold;
+  const result=await ai.run(model,{messages:msg,max_tokens:outputLimit(end-start+1),temperature:0.75});
+  const u=result?.usage;
+  const input=u?.prompt_tokens??u?.input_tokens,output=u?.completion_tokens??u?.output_tokens;
+  if(Number.isInteger(input)&&input>0&&Number.isInteger(output)&&output>0){
+   spent+=cost(input,output)-hold;inputs+=input;outputs+=output;
   }
-  return screened(lines.join('\n'),excerpt,range);
+  const text=result?.choices?.[0]?.message?.content??result?.response;
+  if(!text)throw Error('empty');
+  const out=[];let expected=start,offset=0;
+  for(const line of text.normalize('NFKC').split(/\r?\n/)){
+   const p=line.trim().match(/^(\d+)\s*\|\s*([a-zA-Z0-9]{1,6})\s*\|\s*(.+)$/);
+   if(!p)continue;
+   if(+p[1]===2&&expected>2&&offset===0)offset=expected-2;
+   if(+p[1]+offset!==expected||expected>end)break;
+   const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1||+n<start?+n:+n+offset));
+   if([...body.matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=expected))break;
+   out.push([expected,p[2],body].join('|'));expected++;
+  }
+  return out;
+ };
+ const priorOf=rows=>rows.slice(-20).map((r,i)=>[rows.length-Math.min(20,rows.length)+i+2,'名無し',r[1]].join('|'));
+ try{
+  const baseLines=await callAI(2,target,[]);
+  if(baseLines.length<min-1&&target>min){
+   // Short base: top up with continuations before screening.
+   const lines=[...baseLines];
+   for(let i=0;i<4&&lines.length<target-1;i++){
+    const start=lines.length+2,end=Math.min(target,start+chunkSize(hot)+20);
+    const more=await callAI(start,end,lines.slice(-20));
+    if(!more.length)break;
+    lines.push(...more);
+   }
+   return screened(lines.join('\n'),excerpt,range);
+  }
+  accepted=screened(baseLines.join('\n'),excerpt,range);
+  // Top up a pruned/truncated base with short continuations; a failed
+  // extension keeps the already-screened conversation.
+  for(let i=0;i<1&&accepted.length<target-1;i++){
+   const start=accepted.length+2,end=Math.min(target,start+chunkSize(hot)-1);
+   let more;
+   try{more=await callAI(start,end,priorOf(accepted))}catch{break}
+   if(!more.length)break;
+   const candidate=[...accepted.map((r,j)=>[j+2,'A'+j%26,r[1]].join('|')),...more];
+   try{
+    const grown=screened(candidate.join('\n'),excerpt,{min,target:end,hot});
+    if(grown.length<=accepted.length)break;
+    accepted=grown;
+   }catch{break}
+  }
+  return accepted;
  }finally{if(spent)charge(spent,inputs,outputs)}
 }

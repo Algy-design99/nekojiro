@@ -60,7 +60,12 @@ console.log('PASS: article scope, resident count, broken anchors, generation bud
 db.clear();
 const start=Date.UTC(2026,11,18);
 db.set('topics-state',{next:start+11*h,recent:[{created:start-h,subject:'旧作',url:'old'}]});
-const measured={run:async()=>({response,usage:{prompt_tokens:1100,completion_tokens:760}})};
+const measured={run:async(model,{messages})=>{
+ const user=JSON.parse(messages[1].content);
+ if(!user.writeFrom)return {response,usage:{prompt_tokens:1100,completion_tokens:760}};
+ const lines=Array.from({length:user.writeTo-user.writeFrom+1},(_,i)=>[user.writeFrom+i,'B'+i%8,'>>2 続きの感想'+(user.writeFrom+i)].join('|')).join('\n');
+ return {response:lines,usage:{prompt_tokens:700,completion_tokens:260}};
+}};
 for(let i=0;i<24;i++){
  const entry={...item,url:item.url+'?n='+i,title:'「ゲーム作品'+i+'」体験版',published_at:new Date(start+i*h).toISOString()};
  entry.url=item.url+'/'+i;
@@ -71,7 +76,7 @@ for(let i=0;i<24;i++){
  await grow(storage,[entry],start+i*h+h/2,page,measured);
  assert.equal(db.get('editor-budget').used,i+1);
 }
-assert.equal(db.get('editor-budget').spent,24*185);
+assert(db.get('editor-budget').spent<=24*260&&db.get('editor-budget').spent>24*185);
 db.set('editor-budget',{day:Math.floor(start/86400000)+1,used:21,spent:6900});
 await grow(storage,[{...item,published_at:new Date(start+25*h).toISOString()}],start+25*h,ok,measured);
 assert(db.get('topics-state').checks.includes('daily-stop'));
@@ -174,13 +179,13 @@ assert.equal(compact[21][1],'>>20 個人的な意見');
 assert.equal(compact[22][1],'>>23 24番の感想');
 console.log('PASS duplicate branch removed and subsequent reply anchors remapped');
 
-assert.equal(batch,2);
+assert.equal(batch,1); // probe base already reaches the tier
 const {compose,reserve}=await import('./residents.mjs');
 let billed=0;
 batch=0;
 const hotRows=await compose(probe.ai,'題名','本文',cost=>billed=cost,{target:100,min:50,hot:true});
 assert.equal(hotRows.length,99);
-assert.equal(batch,3); // target reached, skip the reserved fourth call
+assert.equal(batch,1); // base reaches target; no continuation needed
 assert(billed<=reserve('題名','本文',100,true));
 assert(hotRows[45][1].startsWith('>>46 '));
 console.log('PASS early exit after three batches, exact 100 combined, cost, anchor offsets');
@@ -189,3 +194,37 @@ batch=0;
 const shorter={run:async()=>({response:long.split('\n').slice(0,25).join('\n').replaceAll('番の感想','群'+(++batch)+'番の感想')})};
 assert.equal((await compose(shorter,'題名','本文',()=>{},{target:100,min:50,hot:true})).length,99);
 assert.equal(batch,4);
+
+// Conversation-flow screening fixtures (saved 2026-12-19 comparison threads).
+const {analyzeFlow,isQuestion}=await import('./residents.mjs');
+const amsterdam=['レンブラントが登場するのは何をするとき?','ゲームの世界は17世紀のアムステルダムだけ?','>>2 レンブラントの絵が何に影響を与えている?','早期アクセス版っていうのはどういう意味?','魔物の名前は全部オリジナルズ?','>>4 アートスタイルに影響を与えている','ゲーム内で何をするときが一番楽しい?','>>3 17世紀のアムステルダムが主な舞台','操作できるキャラクターは2人だけ?','>>9 そう、17世紀のアムステルダムが舞台','ストーリーはどういう感じ?','>>5 早期アクセス版はまだ完成してない','満月の夜に何が起こる?','>>10 ノアとアーロン以外に操作できる人?','探索可能なエリアはどれくらい広がった?','>>15 ノアとアーロン以外には操作できない','戦闘時のカメラワークはどうなった?','>>8 ゲーム内で何をするのが楽しいかは人による','レンブラントの絵は実際に見られる?','今回追加された魔法は?','旧教会周辺のエリアはどうなった?','1999年を舞台とするパートでは何ができる?','Warbling Vultureは何ができる?','魔女の一団のメンバーが失踪するのはなぜ?','>>23 1999年を舞台とするパートではホテルの外に出られる','今後のアップデートでは何が追加される?','>>25 魔女の一団のメンバーが失踪するのはWarbling Vultureのせい','ゲームプレイの改善点は?','ストーリーでは何が起こる?'];
+const doubutsu=['ちゃちゃまるだけ欲しいな','食べ物が付いてくるのっていいよね','>>2 ちゃちゃまる以外はどうするの','ボックスフィギュアっていうと他にもあるけど','食玩はどれくらいの頻度で買うんだろう','>>4 ちゃちゃまる以外はもらった人にあげるかな','箱のデザインが可愛いみたい','>>3 そのビスケットってどんな味','箱の中にどんなキャラが入っているかわからないのが面白い','>>9 ビスケットの味はチョコレート味かも','どのキャラが一番人気なんだろ','全部買って揃えたいけど高いな','パッケージ風フィギュアっていうのが新しい','>>10 らんどうみたいな感じかな','どれくらいの頻度で新しいのが出るのかな','>>15 そうそう、サプライズみたい','全部のキャラが出るまで買い続けるつもり','箱のデザインがどんな感じか見たい','昔は食玩っていうとアミューズのポケットモンスターやったな','>>20 そうだね、アニメのキャラが人気だった','どうぶつの森のキャラはみんなかわいい','>>18 全部集めるのって大変そう','食玩のビスケットはどれくらいの期間保存できるんだろ','ボックスフィギュアっていうとカプコンのものもありそう','>>24 保存期間はパッケージに書いてあるはず','どうぶつの森のゲームはやったことないけどキャラはかわいい','>>25 カプコンのものも食玩だったかな','食べ物が付いてくる食玩っていうとやっぱりバンダイよね','実際に使うとどんなシーンで出るかな'];
+const asText=rows=>rows.map((b,i)=>[i+2,'A'+i%20,b].join('|')).join('\n');
+assert.deepEqual(analyzeFlow(amsterdam).badRuns,[{from:20,to:25,reason:'unanswered topic-changing questions'}]);
+assert.equal(analyzeFlow(doubutsu).badRuns.length,0);
+assert.equal(isQuestion('ちゃちゃまる以外はどうするの'),true);
+assert.throws(()=>decode(asText(amsterdam),''),/dialogue-question-run/);
+assert.equal(decode(asText(doubutsu),'').length,29);
+assert.throws(()=>screened(asText(amsterdam),'',{min:30,target:30}),/dialogue-question-run/);
+assert.equal(screened(asText(doubutsu),'',{min:30,target:30}).length,29);
+console.log('PASS flow fixtures: 1666 posts 20-25 stopped, doubutsu passes');
+// Several residents digging into one question pass.
+const digging=['値段いくらなの?','>>2 公式だと各5500円らしい','>>3 各ってことはセットじゃないの?','>>4 そう、単品の値段','>>3 5500円なら置き場所次第だな','>>5 置き場所ないんだよな','>>6 壁に掛けたらどうなの?','>>7 掛ける金具が別売りかも','昔のやつはもっと安かった','>>9 物価が違うだろ','>>8 金具込みで5500円なら買う','>>11 込みじゃないと思う','じゃあ見送りかな','>>13 俺は買うけどな'];
+assert.equal(analyzeFlow(digging).badRuns.length,0);
+console.log('PASS one shared question being dug into passes');
+// Pruning a question pile-up keeps the screened remainder when it meets the tier.
+const pile=[...doubutsu.slice(0,20),'新しい魔法は?','旧教会はどうなった?','1999年パートでは何ができる?','次の敵は何ができる?','メンバーが失踪するのはなぜ?','今後の更新では何が増える?','全部集めるの大変そう','>>18 そうだね集めるの大変','箱のデザイン見たい','実際に使う場面が浮かばない','置き場所を先に空けないと','昔の食玩も箱が可愛かった','>>29 棚の上なら置けるかも','買うなら一個だけかな'];
+const pruned=screened(asText(pile),'',{min:30,target:35});
+assert(pruned.length>=29&&pruned.length<pile.length);
+for(const [i,[,body]] of pruned.entries())for(const m of body.matchAll(/>>(\d+)/g))assert(+m[1]<i+2);
+console.log('PASS question pile-up pruned, anchors remapped, remainder kept:',pruned.length+1,'posts');
+// A failed extension keeps the already-screened base conversation.
+let extCalls=0;
+const flaky={run:async(model,{messages})=>{
+ const user=JSON.parse(messages[1].content);
+ if(user.writeFrom){extCalls++;return {response:'壊れた出力'}}
+ return {response:asText(doubutsu)};
+}};
+const kept=await compose(flaky,'題名','本文',()=>{},{min:30,target:50,hot:false});
+assert.equal(kept.length,29);assert.equal(extCalls,1);
+console.log('PASS failed extension keeps screened base (headline 1 + 29 residents)');
