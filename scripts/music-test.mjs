@@ -72,3 +72,9 @@ assert.equal(searchIntent('夜の高速を一人で走る').kind,'mood');
 assert.equal(searchIntent('「覚えている歌詞の一節」').kind,'lyrics');
 assert.equal(searchIntent('First Love').kind,'title');
 console.log('intent ok');
+// デンモク型・歌手候補
+import {artistCandidates} from '../music/match.mjs';
+assert(artistCandidates('うただ').some(c=>c.name==='Hikaru Utada'));
+assert(artistCandidates('オリヴィ').length>=2);
+assert.equal(artistCandidates('う').length,0);
+console.log('artist candidates ok');

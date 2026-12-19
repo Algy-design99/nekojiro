@@ -106,3 +106,20 @@ export function artistHeading(items,q){
  if(resolved.exact&&norm(term)!==norm(q))return {name:term,term};
  return null;
 }
+
+// デンモク型・歌手モード: 読み仮名・略称の入力で歌手候補を絞る。
+// 曖昧な場合は候補一覧から選ばせるため、複数候補をそのまま返す。
+export function artistCandidates(q,artists=[]){
+ const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+ if(key.length<2)return [];
+ const found=new Map();
+ for(const [alias,artist] of nick){
+  const a=norm(alias).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+  if(a.startsWith(key)||a.includes(key))if(!found.has(artist))found.set(artist,{name:artist,reading:alias});
+ }
+ for(const name of artists){
+  const a=norm(name).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+  if((a.startsWith(key)||a.includes(key))&&!found.has(name))found.set(name,{name,reading:name});
+ }
+ return [...found.values()].slice(0,12);
+}
