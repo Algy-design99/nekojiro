@@ -212,3 +212,12 @@ p{line-height:1.85}
 .pick-keyword{border-style:dashed;color:var(--nj-rust);background:transparent}
 .pick-keyword[aria-pressed="true"]{background:var(--nj-rust);border-color:var(--nj-rust);color:#fff}
 @media(max-width:719px){.search-row{top:56px}.front-spread #latest{scroll-margin-top:140px}}
+
+/* Research top: 年越しそば欄（.read-series）が上のカード列より広く溢れて見える問題。
+   原因は .wrap の二重入れ子（front-spread.wrap > main#latest.wrap）で、
+   おすすめ領域だけ calc(100% - 40px) が二重に引かれ、下の .wrap 直下の
+   年越しそば欄・テーマ欄・ABOUTより40px狭くなっていた。幅を揃える。 */
+.front-spread #latest{width:100%}
+.read-series{max-width:100%;overflow-wrap:anywhere}
+.read-series .read-list>*{min-width:0}
+@media(max-width:719px){.front-spread .front-layout{grid-template-columns:minmax(0,1fr)}}
