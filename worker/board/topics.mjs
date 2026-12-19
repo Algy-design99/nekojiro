@@ -100,7 +100,8 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
  const due=Math.max(latest+(redo?60:minutes)*60000,retryAt);
  const retry=stopped?reset:due;
  if(now<retry){
-  await storage.put('topics-state',{...state,cadence,next:retry});return;
+  const decision={at:now,outcome:stopped?'budget-wait':'waiting',reason:reasons.join(','),next:retry};
+  await storage.put('topics-state',{...state,cadence,next:retry,decision});return;
  }
  const checks=[];
  let selected,attempted;
@@ -146,6 +147,8 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
   const failures=selected?0:Math.min(4,(state.failures??(state.checks?.includes('matched')&&state.retry?1:0))+Number(!!attempted));
   const backoff=checks.includes('daily-stop')?reset:selected?0:now+(attempted?[0,5,15,30,60][failures]*60000:hour/4);
   const next=backoff||now+minutes*60000;
-  await tx.put('topics-state',{version:4,failures,redone:!!redo&&!selected,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,skipped:[...[...skip].filter(u=>!skipped.includes(u)),...skipped].slice(-12)});
+  const outcome=selected?'published':checks.includes('daily-stop')?'budget-wait':checks.includes('generation-failed')?'error':'screened-out';
+  const decision={at:now,outcome,reason:checks.join(',')||(selected?'ok':'no-candidates'),next};
+  await tx.put('topics-state',{version:4,failures,redone:!!redo&&!selected,cadence,recent,history:history.slice(0,72),checked:now,checks,next,retry:backoff,decision,skipped:[...[...skip].filter(u=>!skipped.includes(u)),...skipped].slice(-12)});
  });
 }

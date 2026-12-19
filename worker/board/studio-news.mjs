@@ -135,6 +135,10 @@ const publicHeaders = {'Access-Control-Allow-Origin':'*','Cache-Control':'no-sto
 export async function topicResponse(env,id,preview=false){
   return stub(env).fetch('https://studio-news.internal/topics/'+id,{headers:{'X-Resident-Preview':preview?'1':'0'}});
 }
+export async function boardStatusResponse(env) {
+  const res = await stub(env).fetch('https://studio-news.internal/status');
+  return new Response(res.body,{status:res.status,headers:{...publicHeaders,'Content-Type':'application/json; charset=utf-8'}});
+}
 export async function studioNewsResponse(request, env) {
   if (request.method !== 'GET') return new Response(null,{status:405,headers:{...publicHeaders,Allow:'GET'}});
   const stored = await stub(env).fetch('https://studio-news.internal/latest');
@@ -187,6 +191,13 @@ export class StudioNews {
   async fetch(request) {
     if (request.method === 'GET') {
       const path=new URL(request.url).pathname;
+      if(path==='/status'){
+        const state=await this.storage.get('topics-state');
+        const budget=await this.storage.get('editor-budget');
+        const decision=state?.decision||(state?.checked?{at:state.checked,outcome:'screened-out',reason:(state.checks||[]).join(',')||'unknown',next:state.next||0}:null);
+        return Response.json({decision,next:state?.next||0,cadence:state?.cadence||null,
+          budget:budget?{day:budget.day,used:budget.used||0,published:budget.published||0,spent:budget.spent||0}:null});
+      }
       if(path==='/topics/index'){
         const state=await this.storage.get('topics-state');
         const ids=(state?.recent||[]).map(t=>'topic:'+t.id);
