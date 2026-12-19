@@ -441,7 +441,7 @@
       btn.style.cssText='display:block;margin:12px 0;padding:10px 16px;border:1px solid #ccc;border-radius:999px;background:#fff;cursor:pointer';
       btn.onclick=()=>{btn.disabled=true;btn.textContent='読み込み中…';
         const script=document.createElement('script');
-        script.src='https://algy-design99.github.io/nekojiro/research/knowledge.js?v=5';
+        script.src='https://algy-design99.github.io/nekojiro/research/knowledge.js?v=6';
         script.onload=()=>{btn.remove();const box=document.getElementById('knowledge');if(box){box.open=true;box.querySelector('input')?.focus();}};
         script.onerror=()=>{btn.disabled=false;btn.textContent='疑問から探す（再試行）';};
         document.head.append(script);};
