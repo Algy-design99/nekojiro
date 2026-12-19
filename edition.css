@@ -198,3 +198,17 @@ p{line-height:1.85}
    search input, category chips and article cards are the main body. */
 .front-spread .front-masthead h1{font-size:clamp(28px,3.6vw,48px)}
 .front-spread #latest .arc-head{margin-top:26px}
+
+/* Research top: おすすめ（巻頭特集＋おすすめの調査記録）が主体。
+   検索バーはおすすめの直下に置き、スクロール中も届くよう固定する。
+   おすすめのキーワード（#付き）から検索へ絡める。 */
+.front-spread .front-layout{margin-top:18px}
+.front-spread #latest{scroll-margin-top:150px;padding-top:8px}
+.front-spread #latest .arc-head{margin-top:34px}
+.search-row{display:flex;align-items:end;gap:.75rem 1rem;flex-wrap:wrap;position:sticky;top:64px;z-index:40;background:var(--nj-paper);padding-block:10px}
+.search-row[hidden]{display:none}
+.search-row .search{flex:1 1 15rem}
+.pick-keywords{margin-top:.5rem}
+.pick-keyword{border-style:dashed;color:var(--nj-rust);background:transparent}
+.pick-keyword[aria-pressed="true"]{background:var(--nj-rust);border-color:var(--nj-rust);color:#fff}
+@media(max-width:719px){.search-row{top:56px}.front-spread #latest{scroll-margin-top:140px}}
