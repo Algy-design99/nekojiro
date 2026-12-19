@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T02:38:57.098797Z",
+  "updated_at": "2026-12-19T02:44:57.609693Z",
   "max_age_hours": 36,
   "counts": {
     "jp": 40,
@@ -7,10 +7,24 @@
   },
   "items": [
     {
+      "title": "【交通影響】JR花咲線・釧網線 始発から運転見合わせ",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261219de94141",
+      "source": "NHK",
+      "published_at": "2026-12-19T02:38:24Z",
+      "region": "jp"
+    },
+    {
       "title": "【地震情報】福井県大野市で震度3 津波の心配なし",
       "url": "https://news.web.nhk/newsweb/na/nd-20261219de94100",
       "source": "NHK",
       "published_at": "2026-12-19T02:35:23Z",
+      "region": "jp"
+    },
+    {
+      "title": "Apple WatchでChatGPTの「dot」と音声で対話 iPhoneを家に置いたままでOK - CNET Japan",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBVeEZrU09HbUhSQ1hURktmazFHSTJxOWxQUzBXZlV3WWpZZUFYalF1bW5ZZDlhR25WcEMyWDk3V1h2WklXQWt6WjRUSm43OHZ3QWc?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-19T02:30:00Z",
       "region": "jp"
     },
     {
@@ -21,17 +35,24 @@
       "region": "jp"
     },
     {
+      "title": "トランプ氏、韓国大統領に駐留経費の負担増迫る「合意達しなければ米軍は撤退しなければいけなくなる」 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1yaVNrS2xsMXdsdWwtOS1sd2VBUnZ0RjhGV0NiaDdCZDFsVHdjbDEyblFqbEhmVXVMM3ZtRlRzVFVsMTBBd0JLcV9sRk5FSkp1OUVERG12SzI0aWdqZUtZbHVB?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-19T02:00:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "永野猛蔵騎手が２年２カ月ぶりＪＲＡ参戦で見事にＶ 中山２Ｒで鮮やか逃げ切り スマホ不正使用で引退→１２月に佐賀で再デビュー（デイリースポーツ） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4tTlZwR1RLRS0tSllWUVdEVVIyRHR6M3VXVW1wdThZd2lobHFjRmhYOTZ0SEVhem1qS1ZRMXgxTEg5ZGNycllzcGdNYzdXWDlXXzZad0x2Y0FsUnNKd0pic2tMSFlwTS1JX3ltVzNvZWVZbWU1cTdsWmlGdDVFM0U?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-19T01:46:45Z",
+      "region": "jp"
+    },
+    {
       "title": "来年に米朝首脳会談 米大統領意欲",
       "url": "https://news.yahoo.co.jp/pickup/6606783?source=rss",
       "source": "Yahoo!ニュース",
       "published_at": "2026-12-19T01:38:56Z",
-      "region": "jp"
-    },
-    {
-      "title": "トランプ大統領 キム総書記と来年中の米朝首脳会談に期待",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261219de94165",
-      "source": "NHK",
-      "published_at": "2026-12-19T01:24:10Z",
       "region": "jp"
     },
     {
@@ -63,6 +84,13 @@
       "region": "jp"
     },
     {
+      "title": "【DeNA】度会隆輝が織田翔希へ謙虚なエール「僕ごときが何も言えない」巨人入りを祝福（日刊スポーツ） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB2SDJhVy1JN2FmNUxFTUdUZ09ROC0zU1FqMnp0Sy1EX3hKaEtGQ250azhGWlZlWlg3QTFMT0piZkREeENsQmxBTVQwaElVMl93N3VzenpyZ1VpTFVIZ190dTV5cENiMnI1Q2Z4c0tnb3Q0VTJwWmN0N1h2WWRBejA?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-19T01:00:01Z",
+      "region": "jp"
+    },
+    {
       "title": "政府閣議決定 安保3文書の内容は",
       "url": "https://news.yahoo.co.jp/pickup/6606776?source=rss",
       "source": "Yahoo!ニュース",
@@ -81,20 +109,6 @@
       "url": "https://news.yahoo.co.jp/pickup/6606775?source=rss",
       "source": "Yahoo!ニュース",
       "published_at": "2026-12-19T00:54:31Z",
-      "region": "jp"
-    },
-    {
-      "title": "トランプ氏、貿易赤字解決なければ「在韓米軍撤退」駐留経費増も要求 韓国大統領と会談 - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZTlzVHpvZXVLekdWN21pajRXNzUzU1hUdnRFYzBDQVhyRVpaYkxsUTNNcDRXVGEtZW9RYW1fTzhpYXRpTUsyMEFOWlE2VHNlcERkamdyT1piU1VOZ0JHS0E2SWFSUlpJREMwVGVkTWxVbmxLd0tiZFVWQllUbV95ZVhXNkpIUG5xSFZhNw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-19T00:37:38Z",
-      "region": "jp"
-    },
-    {
-      "title": "福岡県議会の前事務局長、蔵内氏ら「５人衆」の影響力は絶大で「反感買えば議会運営に支障が出ると…」 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1WeDlrNDNQNmxQVUcwZmYzRG5keXhINEJOcnFoX1M3cDdIbWlkYkxSZkxLR2lJSFJrbklGTTUyNjJEMlh5TGstMUdUQ1dka3BzQmswYWltVE0wb2ZEUlI0Q2VJUTIyZw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-19T00:30:00Z",
       "region": "jp"
     },
     {
@@ -119,17 +133,17 @@
       "region": "jp"
     },
     {
-      "title": "遊び心あふれる機構が面白い！ 〈リシャール・ミル〉の常識を覆す新作ウォッチ - safarilounge.jp",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8weEZiVUVSV3JSZ003aGpPTFVvMFc1Ym5tUmxZSGV2UjVOZVdHbXAwWVRNNzF1MzBrUF9tVGJkdk14OGdkS0JmenhRblNvcHNyQWt2WUs1ZUR2cDdFSHRwZElvTi1BZ244eVE?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-19T00:01:59Z",
-      "region": "jp"
-    },
-    {
       "title": "【速報中】北海道・別海町で震度5強 気象庁が「北海道・三陸沖 後発地震注意情報」発表 「特別な注意」は25日まで - テレ朝NEWS",
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBxbmZOUUdXTk9DcUtMMUZGam9kNEJielVLTmVGNUxyckhZQU1iRlV5eHpMeFlkVlIwMGtnWXM0UTEtTGhjQkZZVEwycmJCUzA1Z0VLdi14dTZkY3lWenFiamVqTlhlNDVvQTBRLWhhUTRXZw?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-19T00:00:43Z",
+      "region": "jp"
+    },
+    {
+      "title": "福岡県議会のドンの「側近」とされた前法務監、海外視察の立案や公費精算の是非判断に「忖度はない」 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1OWXRhaW9xQXRmU1Mwdm5nZ0hmbXExa1RnTm5SYVF4cWsyVnFtUWpyX1JwRy1oNWhSUDA5UHFXcGpkNm85VEY2QWlPcDN5RjNFXzNad2xLTnA0ZGVCamZQekp2b2dPdw?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-19T00:00:00Z",
       "region": "jp"
     },
     {
@@ -168,24 +182,10 @@
       "region": "jp"
     },
     {
-      "title": "米国防総省当局者「日本の戦略文書は正しい」と評価 高市首相の「侵略抑止」取り組み支持（産経新聞） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4yZnVCUU5XUXZHSy1kRXRIdXBhQ09LenNXV29wU2k1RXZ5b1M1ODRTVXNMQmJXbDF5OUdiMnRfbWJuTF91SV9mUmJ1MThCXy1Jb3AzQVVONERNREdQdUlHOU8xaU91ZWZ6UnJYdjZPQ0NfQmxCMzdOb0s0VndHTFU?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-18T22:54:38Z",
-      "region": "jp"
-    },
-    {
       "title": "テレビ東京 河合郁人出演の「バス旅」放送見送り発表…２６日は過去の「バス旅」や別番組に差し替えへ - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9FcnpwWGN2VkRYd1BOOVloVHM1VXhLaUR6SlJsbmtFRXl4YTNOM0lOX3lzSkd5d3RVTHJQRjBwbFE4N3AzTDkyQ1N6T1BEb2N2?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-18T22:36:39Z",
-      "region": "jp"
-    },
-    {
-      "title": "バイエルン、ブレーメン下して公式戦3試合ぶり白星…伊藤洋輝は終盤に途中出場（サッカーキング） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5VTjF5ejBJYUpvajlFdGt4dnhoRmZJUjVrdGF2OW40ODRzZURsMDVhY1dSOGM4UktNYUpUdVZHTTBKaVR3a2VFV1h0YVB3aWR4QjZfWEpTSklyZDBoZ2hQSG54X3dNYS1DTGNwRjhxWXRFcDJZVUhUR0R3WmRrVzg?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-18T22:16:38Z",
       "region": "jp"
     },
     {
@@ -210,16 +210,16 @@
       "region": "jp"
     },
     {
-      "title": "陸自隊員死亡 スタンガン押しつける動画 警察が押収",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261219de94142",
-      "source": "NHK",
+      "title": "陸自隊員死亡 スタンガン押しつける動画 警察が押収 - NHKニュース",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1FOGx5dHZ0TGtuVDhnVVh4NVFhcXk1YUt0S09KU2hiZEhXamZyZEVqUEtyNnlPVmNnbTRsemNKWFZVZHFYa1p2cGgyc29Hc0pSZk9vSVo1R2RvLVRxa0hV?oc=5",
+      "source": "Google国内",
       "published_at": "2026-12-18T21:45:00Z",
       "region": "jp"
     },
     {
-      "title": "陸自隊員死亡 スタンガン押しつける動画 警察が押収 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1FOGx5dHZ0TGtuVDhnVVh4NVFhcXk1YUt0S09KU2hiZEhXamZyZEVqUEtyNnlPVmNnbTRsemNKWFZVZHFYa1p2cGgyc29Hc0pSZk9vSVo1R2RvLVRxa0hV?oc=5",
-      "source": "Google国内",
+      "title": "陸自隊員死亡 スタンガン押しつける動画 警察が押収",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261219de94142",
+      "source": "NHK",
       "published_at": "2026-12-18T21:45:00Z",
       "region": "jp"
     },
@@ -231,10 +231,17 @@
       "region": "jp"
     },
     {
-      "title": "「工藤が目指しているのは箱根駅伝ではない」早大・花田勝彦監督が明かした“山の名探偵”への意外な指導法…16年ぶり箱根路Vへ「打倒・青学」の勝算は…（Number Web） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9nMGpLN2VHRUcxejI4c2x6LUdyNTN1WGo5Y1lHaXdYWms2YnpSNVR1czJCNS11cUhMUDl5YnFwakZTb1Ezd1M0bWhpVFhGb3RXdDVsSm5keDduNURIcmIxUzhvRUsxbWZqMG1ZUjBIeVdvY1FJMGtYdWpVeUxCWkk?oc=5",
+      "title": "北朝鮮の権力闘争にも影響した、将軍様の「乱れた女性遍歴」（金賢） - エキスパート - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNZnZfZVFBZ2YzdWxsdktPMWJQUVM5RjlnMGR0eTRIWWJ6TVlKWmRTbHBPRURBS29hVnZhWWo5RTdrUjNiWHJhNFNhcGJBZVBTT2U4TV9uQnpOakx2cTIwVW03V1Y5dlcwQnktZi1UczhDbS1CaEpqbTk0aHU5a0poaVdxeFlrTV9z?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-18T21:07:41Z",
+      "published_at": "2026-12-18T21:09:45Z",
+      "region": "jp"
+    },
+    {
+      "title": "早大1年生トリオ「令和の三羽烏」が箱根駅伝に宣戦布告「プレッシャーに弱い？」「今は勝てない」規格外ルーキーが対談で明かした本音「エースになるのは僕だ」（Number Web） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOYWxRbjJCZFFHbVk3QVZtckdpWkhsQ3E0cU4wLWN0bUdJUU9YSU1QUW03eW14SVBTTUhTU1A4eEp5d0JmcV9lTUpSUVdFRzczS1ZEclZZQWhnaXlnZElpYWs0d1FDVXh1Rk55bi16V0k0VHhiWTk2aVgwa0k4aVRJRkZnbnoyUzdG?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-18T21:05:26Z",
       "region": "jp"
     },
     {
@@ -242,13 +249,6 @@
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE52OXBTOG9CSDhocUhpX3RNUHplckRRQ0xobGVTYkhaSktmUTVvZTliREFkcXhvWkZRa205QzR0d3lnelhGenczMExJLThDbjgzVlFEQTR4WUp1UVpPTE8wY3Y3anRUVEJGNEo5NnBaanZaUQ?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-18T21:00:40Z",
-      "region": "jp"
-    },
-    {
-      "title": "横浜・織田 翻意の理由 大きかった“超異例”ポスティング容認 大谷＆佐々木はNPB5年からMLB挑戦（スポニチアネックス） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBMLWQxdG1yQXBQQWRyTXY4M2E0QzlucHVUTzk5YjBIQWxkN0N4WjRLRS16MEM3d3ZpaW5PSlJ2SW5zQ2xXTElpQUJMYUphQXVmdWIwVVNsdW85cDJTQ1lrS2d1Mk9NNERTV3I5VUx1ZlJJVTlRdmtxbWxrZXZ2UFU?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-18T20:41:41Z",
       "region": "jp"
     },
     {
@@ -273,6 +273,13 @@
       "region": "jp"
     },
     {
+      "title": "【実際の投稿】石橋静河、髪バッサリ！外ハネボブ＆桜柄着物の弾ける笑顔ショット - 中日新聞Web",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1qWWtmUDRJb3RyaDdCMDVjZjc1ZThsOVZIYUZRdV9ZVC1TaHg2eEVQQlZ1NkNaZVk0VkYzbjRLWmczRXU2VVpvRkJXdW1HeTZxaWdDTg?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-18T14:02:53Z",
+      "region": "jp"
+    },
+    {
       "title": "安保３文書を閣議決定、原潜導入「２７年度中に結論」・「新しい戦い方」対応・非核三原則「例外」明記見送り - 読売新聞",
       "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBSVnRHc1JrZ3NJbEJYa1BJNE1uSVFtWVJnajFQb1lyUmpES3JHZW52NExGTG5HcHh6WnJ3ZGM1OFNUcHoxeDQ3ckZZcHJPbXFSNkN5cmtpbmlWMHRFNEdlaEpGdVJJdw?oc=5",
       "source": "Google国内",
@@ -280,11 +287,11 @@
       "region": "jp"
     },
     {
-      "title": "ブラッサム＞第60回「注目度」 珠が髪をバッサリ 俊子と田島の恋バナ 急展開する中、視聴者をクギヅケにしたのは？ ピークは午前8時13分の72.1％（MANTANWEB） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB3djhqVmhZaGNuQWdGWFlYSTRjVFVHMlVuT3RubjlFOVM3VENhQzBYa3o3WWdXaFhuZnR1UC1xTEd3TU1RU1BLamNmTV9aZkRxa1NYV05JTmU2SlRZQjdURjVQMVhZSXlSMGdwX1BVZ2czTXptQVp5ejBjUzdxREU?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-18T12:57:00Z",
-      "region": "jp"
+      "title": "トランプ氏、韓国大統領に駐留経費の負担増迫る「合意達しなければ米軍は撤退しなければいけなくなる」 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1yaVNrS2xsMXdsdWwtOS1sd2VBUnZ0RjhGV0NiaDdCZDFsVHdjbDEyblFqbEhmVXVMM3ZtRlRzVFVsMTBBd0JLcV9sRk5FSkp1OUVERG12SzI0aWdqZUtZbHVB?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-19T02:00:00Z",
+      "region": "world"
     },
     {
       "title": "トランプ氏、司法長官らとの電話で怒りぶちまけ 政敵への捜査難航で説明要求 CNN EXCLUSIVE（CNN.co.jp） - Yahoo!ニュース",
@@ -336,23 +343,16 @@
       "region": "world"
     },
     {
-      "title": "トランプ氏、貿易赤字解決なければ「在韓米軍撤退」駐留経費増も要求 韓国大統領と会談 - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZTlzVHpvZXVLekdWN21pajRXNzUzU1hUdnRFYzBDQVhyRVpaYkxsUTNNcDRXVGEtZW9RYW1fTzhpYXRpTUsyMEFOWlE2VHNlcERkamdyT1piU1VOZ0JHS0E2SWFSUlpJREMwVGVkTWxVbmxLd0tiZFVWQllUbV95ZVhXNkpIUG5xSFZhNw?oc=5",
+      "title": "NYで道路大規模陥没 老朽化課題 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBtYjBVc1VtVmVPNTR3bmt2QUZVVkVBaS1fWGxRcmVGTHJOSkdodXd3NVFnZ1oxTEhiZTNySnN4M1BFSzgxWDVYbTNlMU5FYzNo?oc=5",
       "source": "Google国際",
-      "published_at": "2026-12-19T00:37:38Z",
+      "published_at": "2026-12-19T00:21:57Z",
       "region": "world"
     },
     {
       "title": "NYで道路大規模陥没 老朽化課題",
       "url": "https://news.yahoo.co.jp/pickup/6606773?source=rss",
       "source": "Yahoo!国際",
-      "published_at": "2026-12-19T00:21:57Z",
-      "region": "world"
-    },
-    {
-      "title": "NYで道路大規模陥没 老朽化課題 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBtYjBVc1VtVmVPNTR3bmt2QUZVVkVBaS1fWGxRcmVGTHJOSkdodXd3NVFnZ1oxTEhiZTNySnN4M1BFSzgxWDVYbTNlMU5FYzNo?oc=5",
-      "source": "Google国際",
       "published_at": "2026-12-19T00:21:57Z",
       "region": "world"
     },
@@ -417,6 +417,13 @@
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9pbXJkOEhqMzJmaTA5SlRVc3gwTV9KaXlFNW5RZ3FxMHRpS0lDNG5nUVF1ZndxUFMwT2Y5bjRxVnJkWUR4YnpFZTdNakt3MHgzNEdBZUJBLUNLeHZqWkljdlBVSzBqQVctQXlZbEFoQzhnZWdGcUtJZGhYdVp5YTg?oc=5",
       "source": "Google国際",
       "published_at": "2026-12-18T21:46:11Z",
+      "region": "world"
+    },
+    {
+      "title": "北朝鮮の権力闘争にも影響した、将軍様の「乱れた女性遍歴」（金賢） - エキスパート - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNZnZfZVFBZ2YzdWxsdktPMWJQUVM5RjlnMGR0eTRIWWJ6TVlKWmRTbHBPRURBS29hVnZhWWo5RTdrUjNiWHJhNFNhcGJBZVBTT2U4TV9uQnpOakx2cTIwVW03V1Y5dlcwQnktZi1UczhDbS1CaEpqbTk0aHU5a0poaVdxeFlrTV9z?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-18T21:09:45Z",
       "region": "world"
     },
     {
@@ -522,13 +529,6 @@
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBWQzU2ME93c0dOWEtrbGxmTExGVnJsQmEyNU9SVjBtZHFQdVYwUzNPczZpQWtBZE02NmlWWV9EYktYQ2xGeVlLeTUzY2UzT0FqcFF1UmxpbUJ1QUNyaW9mcUk5TEt5YTlIM1pYQUFrTWdlVnlwekZFWmNCekdUck0?oc=5",
       "source": "Google国際",
       "published_at": "2026-12-18T11:24:23Z",
-      "region": "world"
-    },
-    {
-      "title": "バーナム英首相、貴族院廃止の考え「国を代表するものではない」…公選制の新たな上院への移行目指す - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5tRllZRDFfaENiU1RzVXFqYW1zRTNOZ2tqTTRGeTFIcDBWRkJRTmpfRGpOd2FJU2plY2J5OUdrYmttWW9PbTV5bUxLdkdKaFUtRlF1c2RhSlc1aHBfcXVGTnBn?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-18T10:50:00Z",
       "region": "world"
     },
     {
