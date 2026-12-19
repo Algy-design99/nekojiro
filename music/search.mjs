@@ -42,69 +42,75 @@ async function draw(seed,override){
  const all=new Map(rows.map(t=>[t.id,t]));
  for(const t of window.jpChart||[])if(/^\d+$/.test(t.id)&&!all.has(t.id))all.set(t.id,t);
  const offline=search([...all.values()],q,seed);
- msg.textContent='保存済みの曲と外部の候補を照合中…';
+ const render=(online,preliminary)=>{
+  const r=online?.items?.length?online:offline;
+  if(online&&offline.type==='name'&&offline.items.length&&online.type==='mood')Object.assign(r,{type:'name',items:offline.items,ticket:null});
+  // 歌手の読み・略称に一致した場合は、その歌手の曲を先頭にし、
+  // オンライン側の曲名部分一致は後ろに回す（例: うただ→宇多田ヒカル優先）。
+  if(online&&offline.artist){
+   const head=offline.items.filter(t=>norm(artistTerm(t.artist))===norm(offline.artist));
+   const seen=new Set(head.map(t=>t.id+'/'+t.sp));
+   const tail=[...offline.items,...online.items].filter(t=>!seen.has(t.id+'/'+t.sp)&&seen.add(t.id+'/'+t.sp));
+   Object.assign(r,{type:'name',items:[...head,...tail],ticket:null});
+  }
+  if(r.type==='similar'||r.type==='mood')recent=r.items.slice(0,5).map(t=>t.sp).filter(Boolean);
+  const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?(online.external==='reserve'?'事前取得した候補から':'新たに')+online.added+'曲を追加':online.external==='cached'?'照合済みの曲を表示':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):preliminary?'保存曲から先に表示しています。':'通信できないため、この端末で探しました。';
+  el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
+  if(kind==='title'){r.items=r.items.filter(t=>norm(t.title).includes(norm(q)));r.type='name'}
+  const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
+  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
+  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
+  // 部分一致で歌手候補が1組に絞れる場合は断定せず「もしかして」として提示する
+  const heading=!seed&&kind!=='title'&&r.type==='name'?artistHeading(r.items,typed):null;
+  const suggestion=!seed&&!heading&&r.type==='name'?(r.suggestion||offline.suggestion||(()=>{const x=artistResolve(q);return !x.exact&&norm(x.term)!==norm(q)?x.term:null})()):null;
+  if(suggestion){
+   const head=node('section',''),actions=node('div','');
+   head.className='artist-heading';
+   head.append(node('h2','もしかして '+suggestion+' ？'));
+   actions.append(link('Spotifyで '+suggestion+' を探す',spotify(suggestion)),link('Apple Musicで '+suggestion+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(suggestion)));
+   head.append(actions);out.append(head);
+  }
+  if(heading){
+   const head=node('section',''),actions=node('div','');
+   head.className='artist-heading';
+   head.append(node('h2',heading.name+' の曲を表示中'));
+   if(norm(heading.name)!==norm(typed))head.append(node('p','「'+typed+'」は '+heading.name+' として探しました。'));
+   if(!r.items.some(t=>norm(artistTerm(t.artist))===norm(heading.term)))head.append(node('p','カタログにこの歌手の曲がありません。外部検索で探せます。'));
+   actions.append(link('Spotifyで '+heading.name+' を探す',spotify(heading.term)),link('Apple Musicで '+heading.name+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(heading.term)));
+   head.append(actions);out.append(head);
+  }
+  let seen;
+  const view=()=>{if(r.ticket&&!seen)seen=events(r.ticket,'view')};
+  for(const t of r.items.slice(0,5)){
+  const card=node('article',''),body=node('div',''),actions=node('div','');
+  body.append(node('h3',t.title),node('p',t.artist));
+  if(!t.f)body.append(node('small','曲名・歌手名の一致（音響指標なし）'));
+  if(t.f)body.append(node('small',t.bpm+' BPM ・ '+(t.f[0]>=75?'力強い':t.f[0]<50?'穏やか':'ほどよい強さ')+' ・ '+(t.f[1]>=55?'明るめ':'陰りのある響き')+(t.f[2]>=65?' ・ 踊りやすい':'')));
+  const term=t.title+' '+t.artist;
+  actions.append(link('Spotify',t.sp?'https://open.spotify.com/track/'+t.sp:spotify(term)),link('Apple Music',/^\d+$/.test(t.id)?'https://music.apple.com/jp/song/'+t.id:'https://music.apple.com/jp/search?term='+encodeURIComponent(term)),link('歌詞',lyrics(term)));
+  if(r.ticket)for(const a of [...actions.children].slice(0,2))a.addEventListener('click',()=>{view();Promise.resolve(seen).then(()=>events(r.ticket,t.sp))},{once:true});
+  if(t.f){const b=node('button','似た曲へ');b.type='button';b.onclick=()=>{draw(t);msg.focus()};actions.append(b)}
+  card.append(body,actions);out.append(card);
+  }
+  if(r.ticket&&'IntersectionObserver' in window){
+  observer=new IntersectionObserver(([entry])=>{if(rev===revision&&entry.isIntersecting&&document.visibilityState==='visible'){view();observer.disconnect()}});
+  observer.observe(out);
+  }
+  if(!seed&&q)out.append(link('Spotifyでも検索',spotify(artistTerm(q))),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(artistTerm(q))));
+ };
+ // 外部照合を待たず、保存曲の候補を先に表示する（体感速度対策）
+ if(offline.items.length||offline.artist){render(null,true);msg.append(node('small','外部の候補も照合中…'))}
+ else msg.textContent='保存済みの曲と外部の候補を照合中…';
  controller=new AbortController();
  const signal=controller.signal;
  let online;
  try{
- const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(13500)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,recent:measure()?recent:[],measure:measure()})});
+ const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,recent:measure()?recent:[],measure:measure()})});
  if(response.ok)online=await response.json();
  }catch{}
  if(rev!==revision||signal.aborted)return;
- const r=online?.items?.length?online:offline;
- if(online&&offline.type==='name'&&offline.items.length&&online.type==='mood')Object.assign(r,{type:'name',items:offline.items,ticket:null});
- // 歌手の読み・略称に一致した場合は、その歌手の曲を先頭にし、
- // オンライン側の曲名部分一致は後ろに回す（例: うただ→宇多田ヒカル優先）。
- if(online&&offline.artist){
-  const head=offline.items.filter(t=>norm(artistTerm(t.artist))===norm(offline.artist));
-  const seen=new Set(head.map(t=>t.id+'/'+t.sp));
-  const tail=[...offline.items,...online.items].filter(t=>!seen.has(t.id+'/'+t.sp)&&seen.add(t.id+'/'+t.sp));
-  Object.assign(r,{type:'name',items:[...head,...tail],ticket:null});
- }
- if(r.type==='similar'||r.type==='mood')recent=r.items.slice(0,5).map(t=>t.sp).filter(Boolean);
- const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?(online.external==='reserve'?'事前取得した候補から':'新たに')+online.added+'曲を追加':online.external==='cached'?'照合済みの曲を表示':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):'通信できないため、この端末で探しました。';
- el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
- if(kind==='title'){r.items=r.items.filter(t=>norm(t.title).includes(norm(q)));r.type='name'}
- const info=r.type==='similar'?'「'+seed.title+'」に音の特徴が近い曲':r.type==='mood'?r.labels.join(' ＋ '):'曲名・歌手名の一致';
- msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
- msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
- // 部分一致で歌手候補が1組に絞れる場合は断定せず「もしかして」として提示する
- const heading=!seed&&kind!=='title'&&r.type==='name'?artistHeading(r.items,typed):null;
- const suggestion=!seed&&!heading&&r.type==='name'?(r.suggestion||offline.suggestion||(()=>{const x=artistResolve(q);return !x.exact&&norm(x.term)!==norm(q)?x.term:null})()):null;
- if(suggestion){
-  const head=node('section',''),actions=node('div','');
-  head.className='artist-heading';
-  head.append(node('h2','もしかして '+suggestion+' ？'));
-  actions.append(link('Spotifyで '+suggestion+' を探す',spotify(suggestion)),link('Apple Musicで '+suggestion+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(suggestion)));
-  head.append(actions);out.append(head);
- }
- if(heading){
-  const head=node('section',''),actions=node('div','');
-  head.className='artist-heading';
-  head.append(node('h2',heading.name+' の曲を表示中'));
-  if(norm(heading.name)!==norm(typed))head.append(node('p','「'+typed+'」は '+heading.name+' として探しました。'));
-  if(!r.items.some(t=>norm(artistTerm(t.artist))===norm(heading.term)))head.append(node('p','カタログにこの歌手の曲がありません。外部検索で探せます。'));
-  actions.append(link('Spotifyで '+heading.name+' を探す',spotify(heading.term)),link('Apple Musicで '+heading.name+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(heading.term)));
-  head.append(actions);out.append(head);
- }
- let seen;
- const view=()=>{if(r.ticket&&!seen)seen=events(r.ticket,'view')};
- for(const t of r.items.slice(0,5)){
- const card=node('article',''),body=node('div',''),actions=node('div','');
- body.append(node('h3',t.title),node('p',t.artist));
- if(!t.f)body.append(node('small','曲名・歌手名の一致（音響指標なし）'));
- if(t.f)body.append(node('small',t.bpm+' BPM ・ '+(t.f[0]>=75?'力強い':t.f[0]<50?'穏やか':'ほどよい強さ')+' ・ '+(t.f[1]>=55?'明るめ':'陰りのある響き')+(t.f[2]>=65?' ・ 踊りやすい':'')));
- const term=t.title+' '+t.artist;
- actions.append(link('Spotify',t.sp?'https://open.spotify.com/track/'+t.sp:spotify(term)),link('Apple Music',/^\d+$/.test(t.id)?'https://music.apple.com/jp/song/'+t.id:'https://music.apple.com/jp/search?term='+encodeURIComponent(term)),link('歌詞',lyrics(term)));
- if(r.ticket)for(const a of [...actions.children].slice(0,2))a.addEventListener('click',()=>{view();Promise.resolve(seen).then(()=>events(r.ticket,t.sp))},{once:true});
- if(t.f){const b=node('button','似た曲へ');b.type='button';b.onclick=()=>{draw(t);msg.focus()};actions.append(b)}
- card.append(body,actions);out.append(card);
- }
- if(r.ticket&&'IntersectionObserver' in window){
- observer=new IntersectionObserver(([entry])=>{if(rev===revision&&entry.isIntersecting&&document.visibilityState==='visible'){view();observer.disconnect()}});
- observer.observe(out);
- }
- if(!seed&&q)out.append(link('Spotifyでも検索',spotify(artistTerm(q))),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(artistTerm(q))));
+ out.replaceChildren();
+ render(online);
 }
 form.onsubmit=e=>{e.preventDefault();draw()};
 form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();
