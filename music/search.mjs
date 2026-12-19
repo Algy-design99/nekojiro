@@ -1,4 +1,4 @@
-import {search,artistTerm,artistHeading,norm} from './match.mjs';
+import {search,artistTerm,artistHeading,artistResolve,norm} from './match.mjs';
 const el=id=>document.getElementById(id),input=el('song-query'),out=el('song-output'),msg=el('song-status'),form=el('song-form');
 const catalog=fetch('./tracks.json').then(r=>r.json()).then(a=>a.filter(t=>/^\d+$/.test(t.id)&&/^[\w]{22}$/.test(t.sp)&&t.f?.length===5)).catch(()=>[]);
 const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -41,6 +41,14 @@ async function draw(seed){
  if(rev!==revision||signal.aborted)return;
  const r=online?.items?.length?online:offline;
  if(online&&offline.type==='name'&&offline.items.length&&online.type==='mood')Object.assign(r,{type:'name',items:offline.items,ticket:null});
+ // 歌手の読み・略称に一致した場合は、その歌手の曲を先頭にし、
+ // オンライン側の曲名部分一致は後ろに回す（例: うただ→宇多田ヒカル優先）。
+ if(online&&offline.artist){
+  const head=offline.items.filter(t=>norm(artistTerm(t.artist))===norm(offline.artist));
+  const seen=new Set(head.map(t=>t.id+'/'+t.sp));
+  const tail=[...offline.items,...online.items].filter(t=>!seen.has(t.id+'/'+t.sp)&&seen.add(t.id+'/'+t.sp));
+  Object.assign(r,{type:'name',items:[...head,...tail],ticket:null});
+ }
  if(r.type==='similar'||r.type==='mood')recent=r.items.slice(0,5).map(t=>t.sp).filter(Boolean);
  const note=online?('登録 '+online.total+'曲　'+(online.pending?'音響確認待ちに'+online.pending+'曲を追加':online.added?(online.external==='reserve'?'事前取得した候補から':'新たに')+online.added+'曲を追加':online.external==='cached'?'照合済みの曲を表示':online.external==='ok'?'外部照合済み':online.external==='daily'?'本日の外部検索は上限に達しました':'外部検索を一時休止中')):'通信できないため、この端末で探しました。';
  el('song-count').textContent=online?'登録 '+online.total+'曲。音響確認待ち '+online.waiting+'曲。気分検索には音響指標を確認できた曲を使います。':'外部検索を利用できないため、配信済みの曲から探します。';
@@ -48,6 +56,15 @@ async function draw(seed){
  msg.textContent=r.items.length?info+'　'+Math.min(5,r.items.length)+ '曲':!rows.length?'音のデータを読み込めません。ランキングと外部検索は利用できます。':online?.deferred?'外部検索が混雑しています。時間をおいて再照合を試みます。':'一致する候補がありません。別の言葉でも試せます。';
  msg.append(node('small',note+(online&&!['ok','cached','reserve'].includes(online.external)&&!online.pending&&r.items.length?'。保存曲から選曲しました。':'')));
  const heading=!seed&&r.type==='name'?artistHeading(r.items,q):null;
+ // 部分一致で歌手候補が1組に絞れる場合は断定せず「もしかして」として提示する
+ const suggestion=!seed&&!heading&&r.type==='name'?(r.suggestion||offline.suggestion||(()=>{const x=artistResolve(q);return !x.exact&&norm(x.term)!==norm(q)?x.term:null})()):null;
+ if(suggestion){
+  const head=node('section',''),actions=node('div','');
+  head.className='artist-heading';
+  head.append(node('h2','もしかして '+suggestion+' ？'));
+  actions.append(link('Spotifyで '+suggestion+' を探す',spotify(suggestion)),link('Apple Musicで '+suggestion+' を探す','https://music.apple.com/jp/search?term='+encodeURIComponent(suggestion)));
+  head.append(actions);out.append(head);
+ }
  if(heading){
   const head=node('section',''),actions=node('div','');
   head.className='artist-heading';

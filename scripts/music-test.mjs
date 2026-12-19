@@ -42,3 +42,25 @@ assert.equal(search([{title:'高嶺の花子さん',artist:'back number'}],'バ�
 assert.equal(search([{title:'Last Night',artist:'Morgan Wallen'}],'モーガン').items.length,1);
 assert.equal(search([{title:'drivers license',artist:'Olivia Rodrigo'},{title:'Man I Need',artist:'Olivia Dean'}],'オリヴィ').items.length,0);
 console.log('alias autofill ok');
+
+// 歌手読み一致が曲名部分一致より先に来ること（うただ→宇多田ヒカル優先）
+const utadaRows=[{title:'toi toi toi !! - うただま編 -',artist:'H.E. DEMON KAKKA'},{title:'First Love',artist:'Hikaru Utada'},{title:'求子歌出 (もとめごのうただし)',artist:'東京楽所'}];
+for(const q of ['うただ','ウタダ','utada']){
+ const r=search(utadaRows,q);
+ assert.equal(r.items[0].artist,'Hikaru Utada',q);
+ assert.equal(r.artist,'Hikaru Utada',q);
+ assert.equal(artistHeading(r.items,q)?.name,'Hikaru Utada',q);
+}
+// カタログに歌手の曲が無くても見出しは出る
+const noUtada=search(utadaRows.filter(t=>t.artist!=='Hikaru Utada'),'うただ');
+assert.equal(artistHeading(noUtada.items,'うただ')?.name,'Hikaru Utada');
+const misuchiru2=search([{title:'ミスチル特集',artist:'Various'},{title:'HANABI',artist:'Mr.Children'}],'ミスチル');
+assert.equal(misuchiru2.items[0].artist,'Mr.Children');
+console.log('artist priority ok');
+// 部分一致は断定せず「もしかして」候補、完全一致の読みは優先
+import {artistResolve} from '../music/match.mjs';
+assert.deepEqual(artistResolve('うただ'),{term:'Hikaru Utada',exact:true});
+assert.equal(artistResolve('ミスチ').exact,false);
+assert.equal(search([{title:'YOU',artist:'Someone'}],'YOU').suggestion,'YoungBoy Never Broke Again');
+assert.equal(artistHeading([{title:'YOU',artist:'Someone'}],'YOU'),null);
+console.log('suggestion ok');
