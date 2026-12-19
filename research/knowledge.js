@@ -158,25 +158,9 @@ function offerPassage(q,results,ticket){
   }finally{clearTimeout(timer);clearTimeout(slow)}
  };
 }
-async function ask(){
- const q=input.value.trim(),ticket=++sequence;
- controller?.abort();
- out.replaceChildren();
- if(!q){status.textContent='気になる言葉や疑問を入力してください。';return}
- status.textContent='記事を探しています…';
- const active=controller=new AbortController();
- const timer=setTimeout(()=>active.abort(),2000);
- try{
-  let results;
-  const slow=setTimeout(()=>{loadData().catch(()=>{})},600);
-  try{results=await search(q,active.signal)}
-  catch(e){
-   if(ticket!==sequence)return;
-   if(['network','timeout','invalid','daily-limit-local'].includes(e?.message))noteFallback(e.message);
-   if(!data)await loadData();
-   results=find(q,data).slice(0,4).map(x=>({...x,title:data[x.id].t}));
-  }finally{clearTimeout(timer);clearTimeout(slow)}
+function render(q,results,ticket){
   if(ticket!==sequence)return;
+  out.replaceChildren();
   if(!results.length){status.textContent='近い記事が見つかりません。言葉を変えるか、下の記事検索をお試しください。';return}
   status.textContent='「'+q+'」に近い記事から'+results.length+'件を紹介します。';
   for(const {id,title,best,labels} of results){
@@ -189,6 +173,36 @@ async function ask(){
    out.append(item);
   }
   offerPassage(q,results,ticket);
+}
+async function ask(){
+ const q=input.value.trim(),ticket=++sequence;
+ controller?.abort();
+ out.replaceChildren();
+ if(!q){status.textContent='気になる言葉や疑問を入力してください。';return}
+ status.textContent='記事を探しています…';
+ const active=controller=new AbortController();
+ const timer=setTimeout(()=>active.abort(),2000);
+ let done=false;
+ // Workerが600msを超えたら、手元の軽量インデックスで先に候補を表示する（Worker結果が来たら差し替え）
+ const slow=setTimeout(async()=>{
+  try{
+   if(!data)await loadData();
+   if(done||ticket!==sequence)return;
+   const local=find(q,data).slice(0,4).map(x=>({...x,title:data[x.id].t}));
+   if(local.length)render(q,local,ticket);
+  }catch{}
+ },600);
+ try{
+  let results;
+  try{results=await search(q,active.signal)}
+  catch(e){
+   if(ticket!==sequence)return;
+   if(['network','timeout','invalid','daily-limit-local'].includes(e?.message))noteFallback(e.message);
+   if(!data)await loadData();
+   results=find(q,data).slice(0,4).map(x=>({...x,title:data[x.id].t}));
+  }finally{clearTimeout(timer);clearTimeout(slow)}
+  done=true;
+  render(q,results,ticket);
  }catch{if(ticket===sequence)status.textContent='読み込めませんでした。下の記事検索は引き続き使えます。'}
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask()});
