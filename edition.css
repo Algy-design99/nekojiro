@@ -193,12 +193,8 @@ p{line-height:1.85}
 @media(max-width:719px){.arc-hero{padding-top:28px}.arc-search .ask-archive input{font-size:16px}#latest .report-info p{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;font-size:13.5px;line-height:1.65}}
 @media (prefers-reduced-motion:reduce){.arc-themes a{transition:none}.arc-themes a:hover{transform:none}}
 
-/* Search-first layout: the tool each site exists for leads the first screen.
-   Research search: 1-char suggestions come from the light index preloaded on
-   focus, so the box must be visible/focusable immediately; semantic Worker
-   results (max 4) and passage extraction render inside this panel. */
+/* Research top: the original article-search area (Latest Files) leads.
+   No separate ask panel on this page; the masthead stays compact so the
+   search input, category chips and article cards are the main body. */
 .front-spread .front-masthead h1{font-size:clamp(28px,3.6vw,48px)}
-.arc-search-hero{margin:18px 0 26px;border:2px solid var(--nj-accent,#994d33)}
-.arc-search-hero .ask-archive summary{font-size:20px;font-weight:800}
-.arc-search-hero .ask-archive input{font-size:18px;min-height:58px}
-.arc-search-hero .ask-archive form button[type=submit]{min-height:58px;font-size:17px}
+.front-spread #latest .arc-head{margin-top:26px}
