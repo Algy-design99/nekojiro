@@ -126,3 +126,36 @@ body#top .journey-panel p,body#top .journey-panel dd{font-size:16px}
 .site-card:hover,.journey-card-body:hover,.nj-list a:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
 .site-card:focus-visible,.journey-card-body:focus-visible,.nj-list a:focus-visible,.nj-cta a:focus-visible{outline:3px solid #e8b64c;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.site-card,.journey-card-body,.nj-list a{transition:none}.site-card:hover,.journey-card-body:hover,.nj-list a:hover{transform:none}}
+
+/* ===== professional design layer: typography, spacing, restraint ===== */
+:root{--nj-paper:#f7f5f0;--nj-surface:#ffffff;--nj-ink:#17211c;--nj-muted:#5b665f;--nj-line:#e2e0d8;--nj-accent:#14532d;--nj-rust:#9a3b26;--nj-radius:14px;--nj-shadow:0 1px 2px rgba(23,33,28,.05),0 8px 24px rgba(23,33,28,.06)}
+body:has(.nj-bar):not(:has(#bbs)){background:var(--nj-paper);color:var(--nj-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body .nj-bar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--nj-line);position:sticky;top:0;z-index:50}
+.nj-bar .nj-inner{width:min(1200px,calc(100% - 40px));min-height:64px}
+body .nj-bar .nj-logo{font-size:19px;letter-spacing:.02em;font-weight:800}
+.nj-logo img{width:30px;height:30px;border-radius:8px}
+body .nj-bar nav{gap:clamp(14px,2.4vw,34px);font-size:14px;font-weight:600}
+body .nj-bar nav a{color:var(--nj-muted);transition:color .15s ease}
+body .nj-bar nav a:hover,body .nj-bar nav a[aria-current]{color:var(--nj-ink);box-shadow:inset 0 -2px var(--nj-accent)}
+.wrap{width:min(1200px,calc(100% - 40px))}
+h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+p{line-height:1.85}
+.site-card,.journey-card-body,.journey-panel,.nj-cover{border-radius:var(--nj-radius)}
+.site-card{background:var(--nj-surface);border:1px solid var(--nj-line);box-shadow:none;padding:22px;gap:8px}
+.site-card strong{font-size:16px;font-weight:750;text-decoration:none;color:var(--nj-ink)}
+.site-card span{color:var(--nj-muted);font-size:14px;line-height:1.7}
+.site-card:hover,.journey-card-body:hover{transform:translateY(-2px);box-shadow:var(--nj-shadow);border-color:#cfd4c9}
+.section h2,.journey-panel h2{font-size:clamp(20px,2.4vw,26px);font-weight:800;color:var(--nj-ink);margin-bottom:18px}
+.site-grid{gap:14px}
+.journey-panel{background:var(--nj-surface);border:1px solid var(--nj-line);box-shadow:none}
+.journey-card-body{border:1px solid var(--nj-line);background:#fbfaf7;padding:20px}
+.nj-cta a,.button,.journey-button{border-radius:999px;font-weight:700;transition:background .15s ease,transform .15s ease}
+.nj-cover{box-shadow:var(--nj-shadow)}
+.nj-list{border-top:2px solid var(--nj-ink)}
+.nj-list a{border-top:1px solid var(--nj-line);padding:16px 4px}
+.nj-list a:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.55)}
+.site-footer{background:#132019;color:#dfe7df;padding:36px 0;margin-top:64px}
+.site-footer a{color:#dfe7df;font-size:14px}
+.page-intro{padding-block:48px 8px}
+.page-intro h1{font-size:clamp(30px,4vw,44px);font-weight:850}
+@media(max-width:719px){.wrap{width:calc(100% - 28px)}.nj-bar .nj-inner{width:calc(100% - 28px);min-height:56px}.page-intro{padding-block:32px 4px}.site-card{padding:18px}}

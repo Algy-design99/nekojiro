@@ -31,3 +31,13 @@
 #song-suggest p{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:700}
 #song-suggest .suggest-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border-radius:8px;margin:2px 0;background:white}
 #song-suggest .suggest-item small{color:var(--muted);font-size:12px}
+
+/* professional polish */
+.finder{border-radius:20px;box-shadow:0 1px 2px rgba(35,35,58,.05),0 12px 32px rgba(35,35,58,.07);padding:clamp(22px,3.4vw,40px)}
+.finder h2{letter-spacing:-.01em;font-weight:800}
+.finder .query input{border-radius:12px;padding:13px 16px;border-color:#cfc9e2}
+.finder .query input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(102,82,170,.14)}
+.finder .query button{border-radius:12px;padding:13px clamp(18px,4vw,42px)}
+.finder button{transition:background .15s ease,transform .15s ease}
+.finder button:hover{transform:translateY(-1px)}
+#song-output article{padding:18px 2px}
