@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16295070",
+    "title": "【洗濯物は乾いたのに、なぜ冷たく感じる？】水分と温度を勘違いする皮膚",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-19T18:49:36.298Z",
+    "updatedAt": "2026-12-19T18:49:44.473Z",
+    "revision": 3,
+    "publishedAt": "2026-12-19T18:49:44.525Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16294042",
     "title": "【人間は自分の鼻を一日中見ているのに、なぜ気にならない？】視覚情報と脳の取捨選択",
     "category": "暮らし",
