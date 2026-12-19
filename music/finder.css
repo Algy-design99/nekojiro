@@ -22,3 +22,8 @@
 #song-output small{font-size:13px;color:var(--muted)}
 @media(max-width:560px){.finder .modes{gap:0 8px}.finder .modes label,#song-examples button{font-size:13px}#song-examples button{padding:6px 10px}.finder .query input{padding-inline:8px}.finder .query input::placeholder{font-size:12px}}
 #song-status small{display:block;font-size:13px;font-weight:400;margin:4px 0 12px}
+
+#song-output .artist-heading{border-top:1px solid var(--line);padding:15px 0 5px}
+#song-output .artist-heading h2{font-size:20px;line-height:1.6;margin:0}
+#song-output .artist-heading p{margin:4px 0;color:var(--muted)}
+#song-output .artist-heading div{display:flex;flex-wrap:wrap;gap:8px 18px}

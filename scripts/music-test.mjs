@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {search} from '../music/match.mjs';
+import {search,artistHeading} from '../music/match.mjs';
 const rows=JSON.parse(readFileSync('music/tracks.json'));
 assert(rows.length>=10);
 for(const key of ['sp','id'])assert.equal(new Set(rows.map(t=>t[key])).size,rows.length);
@@ -21,3 +21,9 @@ assert(!search(rows,'帰りの電車で昔の友人を思い出したときに�
 const artistCheck=search([{title:'光（原曲歌手：宇多田ヒカル）',artist:'karaoke'},{title:'First Love',artist:'Hikaru Utada'}],'宇多田ヒカル');
 assert.deepEqual(artistCheck.items.map(t=>t.artist),['Hikaru Utada']);
 assert.equal(search([{title:'Hikaru Utada talks about Time',artist:'Hikaru Utada'}],'宇多田ヒカル').items.length,0);
+
+const misuchiru=search([{title:'HANABI',artist:'Mr.Children'},{title:'足音 ～Be Strong',artist:'Mr.Children'}],'ミスチル');
+assert.equal(artistHeading(misuchiru.items,'ミスチル')?.name,'Mr.Children');
+assert.equal(artistHeading(misuchiru.items,'HANABI'),null);
+assert.equal(artistHeading(search(rows,'夜の高速を一人で走る').items,'夜の高速を一人で走る'),null);
+console.log('artist heading ok');
