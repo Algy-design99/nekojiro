@@ -95,3 +95,14 @@ assert(searchSrc.indexOf('render(null,true)')<searchSrc.indexOf("fetch(api+'sear
 assert(searchSrc.includes('AbortSignal.timeout(1500)'));
 assert(searchSrc.includes("kind==='artist'||kind==='title'")); // 歌手名・曲名で保存曲一致時は外部照合を省略して即確定
 console.log('preliminary render ok');
+// 未登録の主要アーティスト読み（ぐれい→GLAY等）
+for(const q of ['ぐれい','グレイ','GLAY']){
+ assert.deepEqual(artistResolve(q),{term:'GLAY',exact:true},q);
+ assert(artistCandidates(q).some(c=>c.name==='GLAY'),q);
+ // カタログにGLAYの曲が無くても見出しは出る（外部導線用）
+ assert.equal(artistHeading(search([{title:'グレイの空',artist:'Someone'}],q).items,q)?.name,'GLAY',q);
+ assert.equal(search([{title:'HOWEVER',artist:'GLAY'}],q).items[0].artist,'GLAY',q);
+}
+for(const [q,name] of [['らるく',"L'Arc-en-Ciel"],['すぴっつ','スピッツ'],['ひげだん','Official髭男dism'],['よねづ','米津玄師'],['どりかむ','DREAMS COME TRUE'],['わんおく','ONE OK ROCK']])
+ assert.equal(artistResolve(q).term,name,q);
+console.log('seed artists ok');

@@ -1,6 +1,24 @@
 import aliases from './aliases.mjs';
 export const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
-const nick=new Map(Object.entries({...aliases,'宇多田ヒカル':'Hikaru Utada','ウタダヒカル':'Hikaru Utada','ウタダ':'Hikaru Utada','utada':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
+// カタログ未登録でも読みで着くべき主要アーティスト（デンモク型・歌手入口の種辞書）。
+// 登録歌手の読みは生成側（scripts/music-aliases.mjs）が自動補完するが、
+// 未登録の有名アーティストはここで補い、カタログに曲が無くても見出しと外部導線を出す。
+const SEED={
+'グレイ':'GLAY','glay':'GLAY','ラルク':'L\'Arc-en-Ciel','ラルクアンシエル':'L\'Arc-en-Ciel',
+'ビーズ':'B\'z','スピッツ':'スピッツ','ユズ':'ゆず','アイミョン':'あいみょん',
+'ヨネヅ':'米津玄師','ヨネヅケンシ':'米津玄師','ホシノゲン':'星野源','フクヤマ':'福山雅治','フクヤママサハル':'福山雅治',
+'アムロ':'安室奈美恵','アムロナミエ':'安室奈美恵','ハマダ':'浜田省吾','クワタ':'桑田佳祐','クワタケイスケ':'桑田佳祐',
+'オフィシャルヒゲダン':'Official髭男dism','ヒゲダン':'Official髭男dism','ズットマヨ':'ずっと真夜中でいいのに。','ズトマヨ':'ずっと真夜中でいいのに。',
+'アイコ':'aiko','シーナ':'椎名林檎','シーナリンゴ':'椎名林檎','トーキョージへン':'東京事変','東京事変':'東京事変',
+'ドリカム':'DREAMS COME TRUE','ラッド':'RADWIMPS','ラッドウィンプス':'RADWIMPS','ゲス':'ゲスの極み乙女','セカイノオワリ':'SEKAI NO OWARI','セカオワ':'SEKAI NO OWARI',
+'アジカン':'ASIAN KUNG-FU GENERATION','エルレ':'ELLEGARDEN','ワンオク':'ONE OK ROCK','ワンオクロック':'ONE OK ROCK',
+'マンウィズ':'MAN WITH A MISSION','サカナ':'サカナクション','サカナクション':'サカナクション','フジイカゼ':'藤井風',
+'リサ':'LiSA','ユーリ':'優里','キャリー':'きゃりーぱみゅぱみゅ','パフューム':'Perfume','モモクロ':'ももいろクローバーZ',
+'アラシ':'嵐','スノーマン':'Snow Man','キンプリ':'King & Prince','スマップ':'SMAP','トーキオ':'TOKIO',
+'ビーファースト':'BE:FIRST','イニ':'INI','ジョーワン':'JO1','セブチ':'SEVENTEEN','トゥワイス':'TWICE',
+'ブラックピンク':'BLACKPINK','ビーティーエス':'BTS','バンタン':'BTS'
+};
+const nick=new Map(Object.entries({...aliases,...SEED,'宇多田ヒカル':'Hikaru Utada','ウタダヒカル':'Hikaru Utada','ウタダ':'Hikaru Utada','utada':'Hikaru Utada','ミセス':'Mrs. GREEN APPLE','ミスチル':'Mr.Children','ミスターチルドレン':'Mr.Children','サザン':'サザンオールスターズ'}));
 export function artistResolve(q){
  const key=norm(q).replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
  const bare=key.replace(/(?:ノ曲|ノ歌|ノ楽曲|ノ代表曲|ヲ聴キタイ|ノ曲ヲ聴キタイ)$/u,'');
@@ -103,7 +121,7 @@ export function artistHeading(items,q){
  if(hit)return {name:hit.artist,term};
  // 歌手の読み・略称に一致したがカタログにその歌手の曲が無い場合も、
  // 見出しと外部導線を出す（曲名部分一致だけが先頭に来るのを防ぐ）。
- if(resolved.exact&&norm(term)!==norm(q))return {name:term,term};
+ if(resolved.exact)return {name:term,term}; // GLAY等、正式名そのものの入力でも見出しを出す
  return null;
 }
 
