@@ -89,3 +89,8 @@ assert.equal(artistHeading([],'うただ')?.name,'Hikaru Utada');
 assert.equal(artistHeading([],'ミスチル')?.name,'Mr.Children');
 assert(artistCandidates('オリヴィ').length>=2);
 console.log('artist display regression ok');
+// 速度: 外部照合を待たず保存曲を先行表示し、タイムアウトは8秒
+assert(searchSrc.includes('render(null,true)'),'preliminary local render required');
+assert(searchSrc.indexOf('render(null,true)')<searchSrc.indexOf("fetch(api+'search'"),'preliminary render must precede worker fetch');
+assert(searchSrc.includes('AbortSignal.timeout(8000)'));
+console.log('preliminary render ok');
