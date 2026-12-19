@@ -16,7 +16,7 @@ const ask=(a,q,measure=false)=>run(a,'search',{q,measure});
 const first=await ask(app,'test123');assert.equal(first.added,1);assert.equal(first.items[0].bpm,128);
 assert.equal((await ask(app,'test123')).added,0);
 const second=new MusicLibrary(ctx,env);second.apple=async()=>0;second.remote=async()=>{throw Error('offline')};
-const t=await ask(second,'test123');assert(t.stored&&t.items.length===1&&t.external.startsWith('unavailable'));
+const t=await ask(second,'test123');assert(t.stored&&t.items.length===1&&t.external==='cached'); // 完全一致は外部照合を省略して即答
 const mood=await ask(second,'夜のドライブ');assert(mood.semantic&&!mood.ticket);
 const {ticket,items}=await ask(second,'踊れる',true);assert(ticket);
 const event=e=>run(second,'event',{ticket,event:e}).then(x=>x.recorded);

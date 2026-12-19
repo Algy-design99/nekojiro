@@ -98,14 +98,16 @@ async function draw(seed,override){
   }
   if(!seed&&q)out.append(link('Spotifyでも検索',spotify(artistTerm(q))),link('Apple Musicでも検索','https://music.apple.com/jp/search?term='+encodeURIComponent(artistTerm(q))));
  };
- // 外部照合を待たず、保存曲の候補を先に表示する（体感速度対策）
+ // 歌手名・曲名で保存曲に一致がある場合は外部照合を省略し、即時に結果を確定する。
+ // 知りたい人は待てないため、外部取得は表示をブロックしない（上限1.5秒で打ち切り）。
+ if(!seed&&(kind==='artist'||kind==='title')&&(offline.items.length||offline.artist)){render(null);return}
  if(offline.items.length||offline.artist){render(null,true);msg.append(node('small','外部の候補も照合中…'))}
  else msg.textContent='保存済みの曲と外部の候補を照合中…';
  controller=new AbortController();
  const signal=controller.signal;
  let online;
  try{
- const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,recent:measure()?recent:[],measure:measure()})});
+ const response=await fetch(api+'search'+(measure()?'':'?neko_measure=off'),{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(1500)]),body:JSON.stringify({q:seed?'':q,seed:seed?.sp,recent:measure()?recent:[],measure:measure()})});
  if(response.ok)online=await response.json();
  }catch{}
  if(rev!==revision||signal.aborted)return;
