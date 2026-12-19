@@ -78,8 +78,10 @@
   if (measurement === 'on') sessionStorage.removeItem(key);
   if (measurement !== 'on') muteMeasurement ||= sessionStorage.getItem(key) === '1';
  } catch {}
+ if (navigator.webdriver === true || window.top !== window || /bot\b|crawler|spider|headless/i.test(navigator.userAgent || '')) muteMeasurement = true;
  if (muteMeasurement) window['ga-disable-' + id] = true;
- if (!muteMeasurement && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
+ if (!muteMeasurement && !window.__nekoGaLoaded && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
+  window.__nekoGaLoaded = true;
   window.dataLayer = window.dataLayer || [];
   const tag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag = tag;
