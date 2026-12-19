@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16294042",
+    "title": "【人間は自分の鼻を一日中見ているのに、なぜ気にならない？】視覚情報と脳の取捨選択",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-19T16:27:47.862Z",
+    "updatedAt": "2026-12-19T16:27:55.201Z",
+    "revision": 2,
+    "publishedAt": "2026-12-19T16:27:55.263Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16287936",
     "title": "【雪国の信号機は、なぜ縦に並んでいる？】積雪と視認性から考える信号機の地域差",
     "category": "暮らし",
