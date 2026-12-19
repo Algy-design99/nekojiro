@@ -64,3 +64,11 @@ assert.equal(artistResolve('ミスチ').exact,false);
 assert.equal(search([{title:'YOU',artist:'Someone'}],'YOU').suggestion,'YoungBoy Never Broke Again');
 assert.equal(artistHeading([{title:'YOU',artist:'Someone'}],'YOU'),null);
 console.log('suggestion ok');
+// 意図判定
+import {searchIntent} from '../music/match.mjs';
+assert.equal(searchIntent('うただ').kind,'artist');
+assert.equal(searchIntent('ミスチ').kind,'artist-candidate');
+assert.equal(searchIntent('夜の高速を一人で走る').kind,'mood');
+assert.equal(searchIntent('「覚えている歌詞の一節」').kind,'lyrics');
+assert.equal(searchIntent('First Love').kind,'title');
+console.log('intent ok');

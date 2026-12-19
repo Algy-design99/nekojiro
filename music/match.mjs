@@ -46,6 +46,18 @@ const rules=[
  [/速い|速め|早い|早め|アップテンポ|ハイテンポ/,'速め',{b:155}]
 ];
 const vector=t=>({b:t.bpm,e:t.f[0],v:t.f[1],d:t.f[2],a:t.f[3],i:t.f[4]});
+// 入力の意図判定: 歌手名らしい/曲名らしい/気分らしい/歌詞らしい を分ける。
+// 蓄積が増えるほど広い部分一致は使えなくなるため、意図ごとに順位付けを変える。
+export function searchIntent(input){
+ const q=String(input||'').trim();
+ if(!q)return {kind:'empty'};
+ if(/歌詞|一節|フレーズ/.test(q)||/^[「『"].+[」』"]$/.test(q))return {kind:'lyrics'};
+ const resolved=artistResolve(q);
+ if(resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist',term:resolved.term,exact:true};
+ if(rules.some(([p])=>p.test(norm(q))))return {kind:'mood'};
+ if(!resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist-candidate',term:resolved.term,exact:false};
+ return {kind:'title'};
+}
 export function search(rows,input,seed){
  const resolved=artistResolve(input),term=resolved.term,q=norm(term),raw=norm(input);
  rows=rows.filter(t=>!derivative(t));
@@ -57,7 +69,7 @@ export function search(rows,input,seed){
  if(resolved.exact&&norm(term)!==raw){
   const artist=named.filter(t=>norm(artistTerm(t.artist))===q);
   const rest=rows.filter(t=>!artist.includes(t)&&(norm(t.title)===q||norm(t.title).includes(raw)||norm(t.artist).includes(raw)));
-  if(artist.length)return {type:'name',items:[...artist,...rest],artist:term};
+  if(artist.length)return {type:'name',items:[...artist,...rest],artist:term,intent:'artist'};
  }
  if(named.length)return {type:'name',items:named,...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{})};
  }
@@ -67,7 +79,7 @@ export function search(rows,input,seed){
  const items=rows.filter(t=>t.f&&t.id!==seed?.id)
    .filter(t=>seed||((target.b!==155||t.bpm>=120)&&(target.b!==72||t.bpm<=100)&&(target.v!==19||t.f[1]<55)&&(target.v!==88||t.f[1]>=55)))
    .sort((a,b)=>dist(a)-dist(b));
- return {type:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
+ return {type:seed?'similar':'mood',intent:seed?'similar':'mood',items,labels:hits.map(h=>h[1]).concat(bpm&&!seed?[target.b+' BPM']:[])};
 }
 
 export function profile(q,seed){
