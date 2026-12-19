@@ -11,6 +11,10 @@ const base = {
     {site: 'livedoor', outcome: 'semantic', reason: 'ok', n: 3},
     {site: 'livedoor', outcome: 'fallback', reason: 'ai-error', n: 1},
   ]},
+  musicSearch: {ok: true, used: 10, limit: 1000},
+  boardSearch: {ok: true, used: 5, limit: 500},
+  pages: [{slug: 'top', name: 'トップ', url: 'https://example.invalid/', status: 200}],
+  news: [{slug: 'latest', name: '速報', updatedAt: iso(now - 600000)}],
   related: {swapActive: false},
   tokens: [{name: 'EXAMPLE_TOKEN', expiresAt: null}],
 };
@@ -42,6 +46,7 @@ const base = {
   const input = structuredClone(base);
   input.music.lastAttempt = {at: iso(now - 96 * 3600000), outcome: 'api-limited', added: 0, resume: now - 48 * 3600000};
   input.board.board.decision = {at: now + 86400000 - 600000, outcome: 'waiting', reason: 'quiet', next: now + 86400000 + 3600000};
+  input.news = [{slug: 'latest', name: '速報', updatedAt: iso(now + 86400000 - 600000)}];
   const r = evaluate(input, now + 86400000);
   const existing = [{number: 42, state: 'open', body: `${marker('music-exploration')}\nold`}];
   const plan = issuePlan(existing, r.incidents, now + 86400000);
@@ -69,4 +74,32 @@ const base = {
   assert.ok(keys.includes('search-fallback-github'));
   assert.ok(keys.includes('token-expiry-EXAMPLE_TOKEN'));
   console.log('PASS search fallback and token expiry');
+}
+
+// Extra: worker health, free-tier headroom, page liveness, news freshness.
+{
+  const input = structuredClone(base);
+  input.musicSearch = {ok: false, error: 'HTTP 503'};
+  input.boardSearch = {ok: true, used: 450, limit: 500};
+  input.search.usage = {requests: 8500};
+  input.board.board.budget = {spent: 6000};
+  input.pages = [{slug: 'music', name: '音楽', url: 'https://example.invalid/music/', status: 404}];
+  input.news = [{slug: 'latest', name: '速報', updatedAt: iso(now - 3 * 3600000)}];
+  const keys = evaluate(input, now).incidents.map(i => i.key);
+  for (const key of ['music-search-health', 'quota-board-search', 'quota-search',
+    'quota-board-neurons', 'page-music', 'news-latest']) {
+    assert.ok(keys.includes(key), key);
+  }
+  console.log('PASS health, quota, page and news incidents');
+}
+
+// Extra: just under every threshold stays quiet.
+{
+  const input = structuredClone(base);
+  input.musicSearch = {ok: true, used: 800, limit: 1000};
+  input.search.usage = {requests: 8000};
+  input.board.board.budget = {spent: 5600};
+  input.news = [{slug: 'latest', name: '速報', updatedAt: iso(now - 2 * 3600000)}];
+  assert.deepEqual(evaluate(input, now).incidents, []);
+  console.log('PASS thresholds stay quiet at the boundary');
 }

@@ -33,7 +33,7 @@ export {validate} from './validate.mjs';
 import {retryAt,install,supply,recover,alarm} from './supply.mjs';
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
- if(['/catalog','/status','/seeds'].includes(path)&&req.method==='GET'){
+ if(['/catalog','/status','/seeds','/health'].includes(path)&&req.method==='GET'){
  const stub=env.MUSIC.get(env.MUSIC.idFromName('collection-v1'));
  return stub.fetch('https://music.local'+path);
  }
@@ -225,6 +225,11 @@ export class MusicLibrary{
  this.seeds={day:day(),values:this.rows.load(ids).map(t=>t.sp).sort()};
  }
  return Response.json(this.seeds.values,{headers:{'Cache-Control':'public,max-age=3600'}});
+ }
+ if(new URL(req.url).pathname==='/health'){
+ // Read-only status for the watchdog. No query text is stored or returned.
+ const used=Number(this.get('day'))===day()?Number(this.get('used')||0):0;
+ return Response.json({ok:true,service:'nekojiro-music-search',used,limit,tracks:this.rows.size,pending:this.pending.size},{headers:{'Cache-Control':'no-store'}});
  }
  if(new URL(req.url).pathname==='/status')return report.call(this);
  if(new URL(req.url).pathname==='/catalog')return Response.json([...this.pending.keys()].sort(),{headers:{'Cache-Control':'public,max-age=3600'}});
