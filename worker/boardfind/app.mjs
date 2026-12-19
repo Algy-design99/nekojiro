@@ -12,6 +12,10 @@ const matrix=new Int8Array(binary);
 export default {async fetch(req,env){
  const origin=req.headers.get('origin'),site=origins.get(origin);
  const url=new URL(req.url);
+ if(url.pathname==='/health'&&req.method==='GET'){
+  try{return await env.FIND.get(env.FIND.idFromName('board-v1')).fetch('https://internal/health')}
+  catch{return Response.json({ok:false},{status:503,headers:{'Cache-Control':'no-store'}})}
+ }
  if(site&&url.pathname==='/rediscover'&&req.method==='GET'){
   const now=Date.now(),day=jstDay(now);
   const ttl=Math.min(900,Math.floor(((day+1)*86400000-32400000-now)/1000));
@@ -76,6 +80,13 @@ export class BoardIndex{
   return this.latest||[];
  }
  async fetch(req){
+  if(new URL(req.url).pathname==='/health'){
+   // Read-only status for the watchdog. No query text is stored or returned.
+   const day=Math.floor(Date.now()/86400000);
+   const row=this.sql.exec('SELECT day,used FROM allowance WHERE id=1').toArray()[0];
+   return Response.json({ok:true,service:'nekojiro-board-find',docs:this.docs.length,
+    used:row?.day===day?row.used:0,limit:500},{headers:{'Cache-Control':'no-store'}});
+  }
   if(new URL(req.url).pathname==='/cadence')return this.activity('summary');
   if(new URL(req.url).pathname==='/report')return this.activity();
   if(new URL(req.url).pathname==='/activity'){

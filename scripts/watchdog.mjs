@@ -62,6 +62,53 @@ export function evaluate(input, now = Date.now()) {
     }
   }
 
+  // Free-tier headroom: warn before a daily cap silently degrades a service.
+  const quota = (key, label, used, limit) => {
+    if (!Number.isFinite(used) || !Number.isFinite(limit) || limit <= 0) return;
+    notes.push(`${label}: ${used}/${limit}（${Math.round(used / limit * 100)}%）`);
+    if (used > limit * 0.8) {
+      add(key, `${label}が無料枠上限の80%を超えています`,
+        `${used}/${limit}。上限に達すると当日の検索・生成が止まります。`);
+    }
+  };
+  quota('quota-search', '調査室検索の利用', s.usage?.requests, 10000);
+  quota('quota-board-neurons', '掲示板生成のneurons消費', b.budget?.spent, 7000);
+
+  // Music / board search Workers: health was previously unmonitored.
+  for (const [field, key, label, quotaKey] of [
+    ['musicSearch', 'music-search-health', '音楽検索', 'quota-music-search'],
+    ['boardSearch', 'board-search-health', '掲示板検索', 'quota-board-search'],
+  ]) {
+    const h = input[field];
+    if (h === undefined) continue;
+    if (h?.ok === false || h?.ok !== true) {
+      add(key, `${label}の状態取得に失敗しています`, h?.error || 'health check failed');
+    } else {
+      notes.push(`${label}: 正常`);
+      quota(quotaKey, `${label}の利用`, h.used, h.limit);
+    }
+  }
+
+  // Public pages: a dead page is a reader-facing outage even if Workers are up.
+  for (const p of input.pages || []) {
+    if (p.status === 200) { notes.push(`公開ページ ${p.name}: 200`); continue; }
+    add(`page-${p.slug}`, `公開ページ ${p.name} が開けません`,
+      `${p.url} が ${p.status ? `HTTP ${p.status}` : '取得失敗'} でした。`);
+  }
+
+  // News feeds refresh every 5-10 minutes; 2 hours stale means the pipeline stopped.
+  for (const n of input.news || []) {
+    const at = Date.parse(n.updatedAt || '');
+    if (!Number.isFinite(at)) {
+      add(`news-${n.slug}`, `ニュース ${n.name} の更新時刻が取得できません`, n.error || 'updated_at が読めません。');
+    } else if (now - at > 2 * HOUR) {
+      add(`news-${n.slug}`, `ニュース ${n.name} の更新が止まっています`,
+        `最終更新 ${n.updatedAt}。5〜10分間隔の更新が2時間以上止まっています。`);
+    } else {
+      notes.push(`ニュース ${n.name}: 最終更新 ${n.updatedAt}`);
+    }
+  }
+
   // Related articles: keeping the editorial order for lack of data is normal.
   notes.push(`関連記事: 順位変更 ${input.related?.swapActive ? '有効な組あり' : 'なし（データ不足で従来順位を維持中は正常）'}`);
 
@@ -114,15 +161,45 @@ async function getJson(url) {
   return r.json();
 }
 
+const PAGES = [
+  ['top', 'トップ', 'https://algy-design99.github.io/nekojiro/?neko_measure=off'],
+  ['research', '調査室', 'https://algy-design99.github.io/nekojiro/research/?neko_measure=off'],
+  ['board', '掲示板', 'https://algy-design99.github.io/nekojiro/board/?neko_measure=off'],
+  ['music', '音楽', 'https://algy-design99.github.io/nekojiro/music/?neko_measure=off'],
+  ['livedoor', 'ライブドア', 'https://animer0n.blog.jp/?neko_measure=off'],
+];
+const NEWS = [
+  ['latest', '速報'],
+  ['signal', 'シグナル'],
+  ['economy', '経済'],
+];
+
 async function collect() {
   const branches = JSON.parse(fs.readFileSync('worker/music/branches.json', 'utf8'));
   const tokens = JSON.parse(fs.readFileSync('admin/token-expiry.json', 'utf8')).tokens;
-  const [board, search] = await Promise.all([
-    getJson('https://nekojiro-board-posts.conf-uyy.workers.dev/health?neko_measure=off').catch(e => ({ok: false, error: e.message})),
-    getJson('https://nekojiro-research-search.conf-uyy.workers.dev/health?neko_measure=off').catch(e => ({ok: false, error: e.message})),
+  const health = url => getJson(url).catch(e => ({ok: false, error: e.message}));
+  const [board, search, musicSearch, boardSearch, pages, news] = await Promise.all([
+    health('https://nekojiro-board-posts.conf-uyy.workers.dev/health?neko_measure=off'),
+    health('https://nekojiro-research-search.conf-uyy.workers.dev/health?neko_measure=off'),
+    health('https://nekojiro-music-search.conf-uyy.workers.dev/health?neko_measure=off'),
+    health('https://nekojiro-board-find.conf-uyy.workers.dev/health?neko_measure=off'),
+    Promise.all(PAGES.map(async ([slug, name, url]) => {
+      try {
+        const r = await fetch(url, {signal: AbortSignal.timeout(10000), headers: {'User-Agent': 'NekojiroWatchdog/1.0'}});
+        await r.body?.cancel().catch(() => {});
+        return {slug, name, url, status: r.status};
+      } catch { return {slug, name, url, status: 0}; }
+    })),
+    Promise.all(NEWS.map(async ([slug, name]) => {
+      try {
+        const d = await getJson(`https://raw.githubusercontent.com/Algy-design99/nekojiro/main/news/${slug}.json`);
+        return {slug, name, updatedAt: d.updated_at};
+      } catch (e) { return {slug, name, error: e.message}; }
+    })),
   ]);
   if (board.ok === false) board.board = {decision: null};
-  return {music: {lastAttempt: branches.lastAttempt, resume: branches.resume}, board, search, related: {swapActive: false}, tokens};
+  return {music: {lastAttempt: branches.lastAttempt, resume: branches.resume}, board, search,
+    musicSearch, boardSearch, pages, news, related: {swapActive: false}, tokens};
 }
 
 async function github(path, options = {}) {
