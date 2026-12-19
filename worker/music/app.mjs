@@ -260,7 +260,7 @@ export class MusicLibrary{
  const before=query===q?local:find(query,seed);
  const mode=before.type;
  const lead=seed||(mode==='mood'?before.items[this.used%Math.min(4,before.items.length)]:null);
- if(preview)external='preview';else if(allowed){
+ if(preview)external='preview';else if(allowed&&exact&&before.items.length)external='cached';else if(allowed){
  for(const [k,expiry] of this.recent)if(expiry<Date.now())this.recent.delete(k);
  const cacheKey=seed?.sp||norm(query);
  if(this.recent.get(cacheKey)>Date.now())external='cached';

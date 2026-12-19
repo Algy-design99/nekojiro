@@ -92,5 +92,6 @@ console.log('artist display regression ok');
 // 速度: 外部照合を待たず保存曲を先行表示し、タイムアウトは8秒
 assert(searchSrc.includes('render(null,true)'),'preliminary local render required');
 assert(searchSrc.indexOf('render(null,true)')<searchSrc.indexOf("fetch(api+'search'"),'preliminary render must precede worker fetch');
-assert(searchSrc.includes('AbortSignal.timeout(8000)'));
+assert(searchSrc.includes('AbortSignal.timeout(1500)'));
+assert(searchSrc.includes("kind==='artist'||kind==='title'")); // 歌手名・曲名で保存曲一致時は外部照合を省略して即確定
 console.log('preliminary render ok');
