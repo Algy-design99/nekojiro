@@ -307,3 +307,13 @@ footer .in{font-size:14px;line-height:1.7}
   -webkit-text-stroke:.03em rgba(31,18,4,.5);
   text-shadow:0 1px 0 rgba(255,246,220,.95),0 0 7px rgba(255,240,205,.75),0 2px 5px rgba(46,31,13,.35)}
 }
+
+/* スマホ（iPhone）のみ: ロゴとキャッチを両方1.5下へ。
+   キャッチ改行は「知れば、世界は／もっとおもしろい。」 */
+@media(max-width:760px){
+ .stage .logo{top:19.5%}
+ .stage .walkcat{top:13%}
+ .stage .paw{top:25%}
+ .stage .catch{left:4%;top:39.5%;width:40%}
+ .stage .catch .catch-line{display:block;white-space:nowrap}
+}
