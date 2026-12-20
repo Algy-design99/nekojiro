@@ -456,6 +456,13 @@
       income.dataset.eventsOnly = '';
       document.head.append(income);
     }
+    if ((root || history) && !document.querySelector('link[rel~="icon"]')) {
+      const icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.type = 'image/svg+xml';
+      icon.href = 'https://algy-design99.github.io/nekojiro/neko-mark.svg';
+      document.head.append(icon);
+    }
     if (!document.querySelector('link[data-neko-public-controls]')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
