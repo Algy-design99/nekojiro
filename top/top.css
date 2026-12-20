@@ -315,5 +315,12 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .walkcat{top:13%}
  .stage .paw{top:25%}
  .stage .catch{left:4%;top:39.5%;width:40%}
- .stage .catch .catch-line{display:block;white-space:nowrap}
+ .stage .catch .catch-line{display:inline;white-space:nowrap}
+}
+
+/* キャッチ改行の確実化: PCは一行のまま、スマホだけ改行要素を有効化 */
+.stage .catch .catch-br{display:none}
+@media(max-width:760px){
+ .stage .catch .catch-br{display:block}
+ .stage .catch .catch-line{display:inline;white-space:nowrap}
 }
