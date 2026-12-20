@@ -42,12 +42,12 @@ function loadB64(path){
       return URL.createObjectURL(new Blob([arr],{type:path.includes('.png')?'image/png':'image/webp'}));});
   return b64cache[path];
 }
-const src="top/assets/"+img+(mobile?"-mobile":"")+".webp.b64.txt";
+const src="top/assets/"+img+(mobile?"-mobile":"-wide")+".webp.b64.txt";
 function mkImg(cls,alt){const i=document.createElement("img");i.className=cls;i.alt=alt||"";i.decoding="async";stage.appendChild(i);loadB64(src).then(u=>{i.src=u;}).catch(()=>{});return i;}
 const base=mkImg("base","札幌の空とつながる、猫じろうの書斎（"+seasonJa+"の"+phaseJa+"）");
 base.fetchPriority="high";
 const tint=document.createElement("div");tint.className="tint";
-tint.style.clipPath="polygon(56.5% 0,98.6% 0,98.6% 62%,82% 62%,80.5% 66%,78% 63%,76% 58%,72% 55%,68% 50%,65% 47%,63.5% 50%,61% 56%,59% 60%,56.5% 60%)";
+tint.style.clipPath="polygon(50.5% 1%,97.5% 1%,97.5% 52%,50.5% 55%)";
 tint.style.background={morning:"linear-gradient(180deg,rgba(255,214,150,.20),rgba(255,190,120,.05))",
 day:"transparent",evening:"linear-gradient(180deg,rgba(255,140,60,.26),rgba(200,80,40,.10))",
 night:"linear-gradient(180deg,rgba(10,18,48,.42),rgba(16,24,60,.28))"}[phase];
@@ -61,12 +61,12 @@ const feather="radial-gradient(ellipse 62% 62% at 50% 50%,#000 58%,transparent 9
 const patch=(cx,cy,rx,ry,mask,ox,oy)=>{const p=mkImg("patch");
 if(mask){p.style.webkitMaskImage=mask;p.style.maskImage=mask;}
 patchSpecs.push({el:p,cx,cy,rx,ry,ox:ox??cx,oy:oy??cy});return p;};
-earL=patch(.642,.55,.046,.09,null,.642,.62);
-earR=patch(.756,.665,.048,.075,null,.725,.70);
-torso=patch(.49,.78,.13,.15,feather,.49,.90);
-tail=patch(.33,.86,.05,.06,feather,.37,.88);
-eyeL=patch(.636,.656,.019,.034);
-eyeR=patch(.696,.716,.019,.032);
+earL=patch(.630,.52,.030,.10,null,.630,.60);
+earR=patch(.715,.58,.032,.09,null,.695,.66);
+torso=patch(.545,.82,.075,.16,feather,.545,.95);
+tail=patch(.415,.88,.030,.09,feather,.445,.90);
+eyeL=patch(.635,.660,.013,.040);
+eyeR=patch(.685,.685,.013,.038);
 }
 const lantern=document.createElement("div");lantern.className="lantern";stage.appendChild(lantern);
 const steams=[0,1].map(i=>{const s=document.createElement("div");s.className="steam";
@@ -83,12 +83,12 @@ let W=0,H=0;const size=()=>{const r=stage.getBoundingClientRect();W=cv.width=Mat
 size();
 /* 横長クロップ (object-fit:cover, object-position 50% 40%) に合わせ、
    画像座標で定義した猫レイヤー・窓クリップ・湯気をステージ座標へ写像する */
-const windowPoly=[[.565,0],[.986,0],[.986,.62],[.82,.62],[.805,.66],[.78,.63],[.76,.58],[.72,.55],[.68,.50],[.65,.47],[.635,.50],[.61,.56],[.59,.60],[.565,.60]];
+const windowPoly=[[.505,.01],[.975,.01],[.975,.50],[.90,.55],[.82,.57],[.76,.51],[.72,.45],[.66,.43],[.60,.49],[.54,.55],[.505,.54]];
 function layoutStage(){
 if(mobile)return;
 const Wd=stage.clientWidth,Hd=stage.clientHeight;if(!Wd||!Hd)return;
-const scale=Math.max(Wd/1280,Hd/640),dw=1280*scale,dh=640*scale;
-const ox=(Wd-dw)/2,oy=(Hd-dh)*.40;
+const scale=Math.max(Wd/2048,Hd/512),dw=2048*scale,dh=512*scale;
+const ox=(Wd-dw)/2,oy=(Hd-dh)/2;
 const mx=x=>(ox+x*dw)/Wd*100,my=y=>(oy+y*dh)/Hd*100;
 for(const q of patchSpecs){
 q.el.style.clipPath=`ellipse(${(q.rx*dw/Wd*100).toFixed(2)}% ${(q.ry*dh/Hd*100).toFixed(2)}% at ${mx(q.cx).toFixed(2)}% ${my(q.cy).toFixed(2)}%)`;
@@ -96,12 +96,7 @@ q.el.style.transformOrigin=`${mx(q.ox).toFixed(2)}% ${my(q.oy).toFixed(2)}%`;
 }
 const poly="polygon("+windowPoly.map(([x,y])=>mx(x).toFixed(2)+"% "+my(y).toFixed(2)+"%").join(",")+")";
 cv.style.clipPath=poly;tint.style.clipPath=poly;
-steams.forEach((st,i)=>{st.style.left=mx(.186+i*.011)+"%";st.style.top=my(.66)+"%";});
-/* 看板ロゴ一式も背景画像座標で固定し、解像度が変わっても木製看板との位置関係を保つ */
-const place=(el,x,y,w)=>{el.style.left=mx(x)+"%";el.style.top=my(y)+"%";el.style.width=(w*dw/Wd*100)+"%";};
-place(logo,.165,.255,.250);place(walk,.365,.205,.045);place(paw,.425,.290,.038);
-catchEl.style.left=mx(.170)+"%";catchEl.style.top=my(.485)+"%";
-catchEl.style.fontSize=Math.max(16,Math.min(34,dw*.0225))+"px";
+steams.forEach((st,i)=>{st.style.left=mx(.115+i*.008)+"%";st.style.top=my(.68)+"%";});
 }
 layoutStage();
 addEventListener("resize",()=>{size();layoutStage();});
@@ -128,9 +123,9 @@ heavysnow:{n:320,wind:.5},blizzard:{n:440,wind:2.6}}[weather.condition]||{n:0,wi
 const windMs=weather.wind||0;
 conf.wind=conf.wind+Math.min(2.2,windMs*.12)*(weather.windDir!=null&&weather.windDir>180&&weather.windDir<360?-1:1);
 const density=Math.round(conf.n*(mobile?.45:1)*(lowEnd?.4:1));
-parts=Array.from({length:density},()=>({x:.55+Math.random()*.45,y:Math.random(),z:.35+Math.random()*.65,ph:Math.random()*6.28}));
+parts=Array.from({length:density},()=>({x:.50+Math.random()*.48,y:Math.random(),z:.35+Math.random()*.65,ph:Math.random()*6.28}));
 drops=(weather.condition==="rain"||weather.condition==="heavyrain")
-?Array.from({length:mobile?16:34},()=>({x:.58+Math.random()*.4,y:Math.random()*.55,r:1+Math.random()*2.2,s:.008+Math.random()*.02})):[];
+?Array.from({length:mobile?16:34},()=>({x:.52+Math.random()*.44,y:Math.random()*.55,r:1+Math.random()*2.2,s:.008+Math.random()*.02})):[];
 weather._conf=conf;
 }
 buildParticles();
@@ -149,20 +144,20 @@ const wind=conf.wind*(1+.35*Math.sin(t*.37)),rain=weather.condition.includes("ra
 if(rain){
 ctx.strokeStyle="rgba(200,220,240,.5)";ctx.lineWidth=Math.max(1,W/900);ctx.beginPath();
 for(const p of parts){p.y+=dt*(.55+.5*p.z);p.x+=dt*wind*.03;
-if(p.y>1){p.y=-.02;p.x=.55+Math.random()*.45;}
+if(p.y>1){p.y=-.02;p.x=.50+Math.random()*.48;}
 const x=p.x*W,y=p.y*H,l=(10+16*p.z)*(H/640);ctx.moveTo(x,y);ctx.lineTo(x-wind*2,y+l);}
 ctx.stroke();
-for(const d of drops){d.y+=dt*d.s;if(d.y>.58){d.y=Math.random()*.1;d.x=.58+Math.random()*.4;}
+for(const d of drops){d.y+=dt*d.s;if(d.y>.58){d.y=Math.random()*.1;d.x=.52+Math.random()*.44;}
 ctx.fillStyle="rgba(220,235,250,.55)";ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r*(W/1280+.4),0,6.29);ctx.fill();}
 }else{
 for(const p of parts){p.y+=dt*(.028+.05*p.z)*(weather.condition==="blizzard"?1.7:1);
 p.x+=dt*(wind*.035*p.z)+Math.sin(t*1.3+p.ph)*dt*.006;
-if(p.y>1){p.y=-.02;p.x=.5+Math.random()*.55;}if(p.x>1.02)p.x=.55;if(p.x<.5)p.x=.98;
+if(p.y>1){p.y=-.02;p.x=.48+Math.random()*.52;}if(p.x>1.02)p.x=.52;if(p.x<.46)p.x=.97;
 const r=(.5+1.7*p.z)*(W/1280+.3);
 ctx.fillStyle=`rgba(255,255,255,${.35+.55*p.z})`;
 ctx.beginPath();ctx.arc(p.x*W,p.y*H,r,0,6.29);ctx.fill();}
 }
-if(weather.condition==="fog"){ctx.fillStyle="rgba(230,235,238,.18)";ctx.fillRect(W*.55,0,W*.45,H*.62);}
+if(weather.condition==="fog"){ctx.fillStyle="rgba(230,235,238,.18)";ctx.fillRect(W*.50,0,W*.48,H*.58);}
 }
 function drawCat(t){
 if(mobile)return;
