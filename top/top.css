@@ -274,3 +274,15 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .paw{left:47%}
  .stage .catch{left:5.7%}
 }
+
+/* 看板マーク調整: 歩く猫と肉球も、ロゴの傾きに合わせてあえてずらす */
+.stage .walkcat{left:43.4%;top:10.2%;transform:rotate(-7deg) translateY(-2%)}
+.stage .paw{left:49.2%;top:25.5%;transform:rotate(22deg)}
+@media(min-width:761px){
+ .stage[data-season="spring"] .walkcat{left:35.7%;top:10.2%}
+ .stage[data-season="spring"] .paw{left:42%;top:25.5%}
+}
+@media(max-width:760px){
+ .stage .walkcat{left:28.5%;top:3.8%;transform:rotate(-7deg)}
+ .stage .paw{left:43%;top:24.5%;transform:rotate(20deg)}
+}
