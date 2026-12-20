@@ -286,3 +286,12 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .walkcat{left:28.5%;top:3.8%;transform:rotate(-7deg)}
  .stage .paw{left:43%;top:24.5%;transform:rotate(20deg)}
 }
+
+/* スマホ看板の整え直し: 右へ寄り過ぎたロゴと看板からはみ出すキャッチを、
+   看板（左半分）の中央へ戻す。傾きの遊びは残し、崩れに見えるずれだけ解消 */
+@media(max-width:760px){
+ .stage .logo{left:5.5%;top:13.5%;width:36.5%}
+ .stage .walkcat{left:29.5%;top:7.5%;width:9%}
+ .stage .paw{left:42.8%;top:19.5%;width:4.8%}
+ .stage .catch{left:5%;top:35.5%;font-size:2.92cqw;letter-spacing:0}
+}
