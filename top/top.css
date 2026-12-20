@@ -324,3 +324,9 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch .catch-br{display:block}
  .stage .catch .catch-line{display:inline;white-space:nowrap}
 }
+
+/* スマホ（iPhone）のみ: キャッチ「知れば、世界はもっとおもしろい」だけ1大きく。
+   ロゴとPC表示は変更しない。改行位置は維持し、看板内に収める */
+@media(max-width:760px){
+ .stage .catch{left:3%;width:42%;font-size:3.9cqw}
+}
