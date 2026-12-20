@@ -7,7 +7,8 @@ const stage=$("#stage"); if(!stage)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const saveData=!!(navigator.connection&&navigator.connection.saveData);
 const lowEnd=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2;
-const mobile=innerWidth<=760;
+const compact=matchMedia("(max-width:760px)");
+let mobile=compact.matches;
 
 /* --- 札幌の季節・時間帯 (JST, 日の出入りは札幌の近似計算) --- */
 function jstNow(){return new Date(Date.now()+9*3600e3+new Date().getTimezoneOffset()*60e3);}
@@ -42,6 +43,7 @@ function loadB64(path){
       return URL.createObjectURL(new Blob([arr],{type:path.includes('.png')?'image/png':'image/webp'}));});
   return b64cache[path];
 }
+stage.classList.toggle("upright",img==="spring-morning-awake");
 const src="top/assets/"+img+(mobile?"-mobile":"-wide")+".webp.b64.txt";
 function mkImg(cls,alt){const i=document.createElement("img");i.className=cls;i.alt=alt||"";i.decoding="async";stage.appendChild(i);loadB64(src).then(u=>{i.src=u;}).catch(()=>{});return i;}
 const base=mkImg("base","札幌の空とつながる、猫じろうの書斎（"+seasonJa+"の"+phaseJa+"）");
@@ -56,7 +58,7 @@ stage.appendChild(tint);
 /* --- 猫の部分レイヤー (PC構図のみ。スマホは素材構図が異なるため静止画+気象のみ) --- */
 let earL,earR,torso,tail,eyeL,eyeR;
 const patchSpecs=[];
-if(!mobile){
+{
 const feather="radial-gradient(ellipse 62% 62% at 50% 50%,#000 58%,transparent 98%)";
 const patch=(cx,cy,rx,ry,mask,ox,oy)=>{const p=mkImg("patch");
 if(mask){p.style.webkitMaskImage=mask;p.style.maskImage=mask;}
@@ -84,7 +86,7 @@ const r1=maj?41:44.5,r2=47;
 ticks+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+r2*Math.sin(a)}" y2="${50-r2*Math.cos(a)}" stroke="#5a4020" stroke-width="${maj?2.2:1}"/>`;}
 boardClock.innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="札幌の現在時刻">
 <defs><radialGradient id="nj-face" cx="42%" cy="38%"><stop offset="0%" stop-color="#fff8e2"/><stop offset="78%" stop-color="#f3e3bc"/><stop offset="100%" stop-color="#e2c98f"/></radialGradient>
-<linearGradient id="nj-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d9b36a"/><stop offset="45%" stop-color="#9a7434"/><stop offset="100%" stop-color="#c9a254"/></linearGradient></defs>
+<linearGradient id="nj-brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#563114"/><stop offset=".21" stop-color="#ffe299"/><stop offset=".46" stop-color="#92632d"/><stop offset=".72" stop-color="#e4ba68"/><stop offset="1" stop-color="#513013"/></linearGradient></defs>
 <circle cx="50" cy="50" r="49" fill="url(#nj-brass)"/>
 <circle cx="50" cy="50" r="45" fill="none" stroke="#6e5226" stroke-width="1.4"/>
 <circle cx="50" cy="50" r="43.5" fill="url(#nj-face)"/>${ticks}
@@ -123,9 +125,9 @@ let W=0,H=0;const size=()=>{const r=stage.getBoundingClientRect();W=cv.width=Mat
 size();
 /* 横長クロップ (object-fit:cover, object-position 50% 40%) に合わせ、
    画像座標で定義した猫レイヤー・窓クリップ・湯気をステージ座標へ写像する */
-const windowPoly=[[.505,.01],[.875,.01],[.875,.50],[.82,.60],[.72,.58],[.65,.50],[.63,.40],[.57,.37],[.52,.46],[.505,.52]];
+const windowPoly=[[.515,0],[.865,0],[.865,.48],[.81,.57],[.69,.57],[.64,.53],[.59,.48],[.55,.41],[.515,.42]];
 function layoutStage(){
-if(mobile)return;
+if(mobile){cv.style.clipPath=tint.style.clipPath="polygon(59% 0,100% 0,100% 44%,77% 44%,67% 39%,59% 42%)";return;}
 const Wd=stage.clientWidth,Hd=stage.clientHeight;if(!Wd||!Hd)return;
 const scale=Math.max(Wd/2048,Hd/512),dw=2048*scale,dh=512*scale;
 const ox=(Wd-dw)/2,oy=(Hd-dh)/2;
@@ -139,6 +141,15 @@ cv.style.clipPath=poly;tint.style.clipPath=poly;
 steams.forEach((st,i)=>{st.style.left=mx(.148+i*.008)+"%";st.style.top=my(.70)+"%";});
 }
 layoutStage();
+compact.addEventListener("change",async e=>{
+ mobile=e.matches;
+ size();layoutStage();buildParticles();
+ const path="top/assets/"+img+(mobile?"-mobile":"-wide")+".webp.b64.txt";
+ try{
+   const u=await loadB64(path);
+   if(mobile===e.matches) base.src=u;
+ }catch{}
+});
 addEventListener("resize",()=>{size();layoutStage();});
 
 /* --- 気象 (Worker共有キャッシュ経由。失敗時は季節・時間帯のみ) --- */
@@ -201,15 +212,15 @@ for(const p of parts){p.y+=dt*(.024+.052*p.z)*(weather.condition==="blizzard"?1.
 p.x+=dt*(wind*.032*p.z)+Math.sin(t*1.15+p.ph)*dt*(.004+.008*p.z);
 if(p.y>.64){p.y=-.02;p.x=.505+Math.random()*.365;}
 if(p.x>.885)p.x=.51;if(p.x<.495)p.x=.87;
-const s=(3.5+11*p.z)*(W/1600+.25);
-ctx.globalAlpha=.28+.62*p.z;
+const s=(2+7*p.z*p.z)*Math.min(1.35,W/1600+.32);
+ctx.globalAlpha=.23+.53*p.z;
 ctx.drawImage(flake,p.x*W-s/2,p.y*H-s/2,s,s);}
 ctx.globalAlpha=1;
 }
 if(weather.condition==="fog"){ctx.fillStyle="rgba(230,235,238,.16)";ctx.fillRect(W*.505,0,W*.37,H*.60);}
 }
 function drawCat(t){
-if(mobile)return;
+if(mobile||img==="spring-morning-awake")return;
 const sleep=pose==="sleep";
 const period=sleep?4.6:3.6,br=Math.sin((t-t0)/period*6.283);
 torso.style.transform=`translateY(${(-br*(sleep?2.6:1.7)).toFixed(2)}px) scaleY(${(1+br*.012).toFixed(4)})`;
@@ -234,7 +245,7 @@ function loop(){
 requestAnimationFrame(loop);
 const t=performance.now()/1000,dt=Math.min(.05,(performance.now()-last)/1000);last=performance.now();
 if(!(enabled&&visible&&inView))return;
-drawWeather(t,dt);drawCat(t);drawClock();
+drawWeather(t,dt);drawCat(t);if(!mobile)drawClock();
 }
 requestAnimationFrame(loop);
 new IntersectionObserver(e=>{inView=e[0].isIntersecting;},{threshold:.05}).observe(stage);
