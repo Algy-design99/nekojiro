@@ -203,3 +203,19 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch{font-size:3.55cqw;letter-spacing:-.01em}
  .stage .board-meta{background:rgba(30,24,16,.62);box-shadow:none}
 }
+
+/* 看板文字の意図的なずらし: 手描き看板の遊びとして、ロゴをわずかに傾け、
+   歩く猫・肉球・キャッチ・時計・温度計も同じ流れでずらす */
+.stage .logo{transform:rotate(-1.5deg);transform-origin:50% 55%}
+.stage .walkcat{transform:rotate(-4deg) translateY(-2%);transform-origin:50% 90%}
+.stage .paw{transform:rotate(14deg)}
+.stage .catch{transform:rotate(-.7deg);transform-origin:0 50%}
+.stage .board-clock{transform:rotate(1.8deg);transform-origin:50% 8%}
+.stage .board-meta{transform:rotate(-1.1deg)}
+@media(max-width:760px){
+ .stage .logo{transform:rotate(-1.2deg)}
+ .stage .walkcat{transform:rotate(-4deg)}
+ .stage .paw{transform:rotate(12deg)}
+ .stage .catch{transform:rotate(-.6deg)}
+ .stage .board-clock{transform:rotate(-1deg)}
+}
