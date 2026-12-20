@@ -81,14 +81,14 @@ const cv=document.createElement("canvas");cv.id="weather";cv.setAttribute("aria-
 const ctx=cv.getContext("2d");
 let W=0,H=0;const size=()=>{const r=stage.getBoundingClientRect();W=cv.width=Math.round(r.width);H=cv.height=Math.round(r.height);};
 size();
-/* 横長クロップ (object-fit:cover, object-position 50% 62%) に合わせ、
+/* 横長クロップ (object-fit:cover, object-position 50% 50%) に合わせ、
    画像座標で定義した猫レイヤー・窓クリップ・湯気をステージ座標へ写像する */
 const windowPoly=[[.565,0],[.986,0],[.986,.62],[.82,.62],[.805,.66],[.78,.63],[.76,.58],[.72,.55],[.68,.50],[.65,.47],[.635,.50],[.61,.56],[.59,.60],[.565,.60]];
 function layoutStage(){
 if(mobile)return;
 const Wd=stage.clientWidth,Hd=stage.clientHeight;if(!Wd||!Hd)return;
 const scale=Math.max(Wd/1280,Hd/640),dw=1280*scale,dh=640*scale;
-const ox=(Wd-dw)/2,oy=(Hd-dh)*.62;
+const ox=(Wd-dw)/2,oy=(Hd-dh)*.5;
 const mx=x=>(ox+x*dw)/Wd*100,my=y=>(oy+y*dh)/Hd*100;
 for(const q of patchSpecs){
 q.el.style.clipPath=`ellipse(${(q.rx*dw/Wd*100).toFixed(2)}% ${(q.ry*dh/Hd*100).toFixed(2)}% at ${mx(q.cx).toFixed(2)}% ${my(q.cy).toFixed(2)}%)`;
@@ -99,9 +99,9 @@ cv.style.clipPath=poly;tint.style.clipPath=poly;
 steams.forEach((st,i)=>{st.style.left=mx(.186+i*.011)+"%";st.style.top=my(.66)+"%";});
 /* 看板ロゴ一式も背景画像座標で固定し、解像度が変わっても木製看板との位置関係を保つ */
 const place=(el,x,y,w)=>{el.style.left=mx(x)+"%";el.style.top=my(y)+"%";el.style.width=(w*dw/Wd*100)+"%";};
-place(logo,.165,.355,.245);place(walk,.352,.285,.052);place(paw,.428,.395,.038);
-catchEl.style.left=mx(.172)+"%";catchEl.style.top=my(.635)+"%";
-catchEl.style.fontSize=Math.max(13,Math.min(27,dw*.0175))+"px";
+place(logo,.185,.315,.210);place(walk,.340,.265,.040);place(paw,.405,.345,.034);
+catchEl.style.left=mx(.190)+"%";catchEl.style.top=my(.540)+"%";
+catchEl.style.fontSize=Math.max(14,Math.min(28,dw*.0185))+"px";
 }
 layoutStage();
 addEventListener("resize",()=>{size();layoutStage();});
