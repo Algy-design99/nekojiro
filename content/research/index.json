@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16298200",
+    "title": "【洗濯物は乾いたのに、なぜ冷たく感じる？】水分と温度を勘違いする皮膚",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-20T03:09:23.007Z",
+    "updatedAt": "2026-12-20T03:09:29.466Z",
+    "revision": 2,
+    "publishedAt": "2026-12-20T03:09:29.529Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16297723-r2",
     "title": "【食料品の消費税が1％になったら、買い物はどう変わる？】2027年4月からの減税と家計の損得",
     "category": "暮らし",
