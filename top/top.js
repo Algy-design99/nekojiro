@@ -54,22 +54,19 @@ night:"linear-gradient(180deg,rgba(10,18,48,.42),rgba(16,24,60,.28))"}[phase];
 stage.appendChild(tint);
 
 /* --- 猫の部分レイヤー (PC構図のみ。スマホは素材構図が異なるため静止画+気象のみ) --- */
-let earL,earR,torso,tail,eyeL,eyeR,lidL,lidR;
+let earL,earR,torso,tail,eyeL,eyeR;
+const patchSpecs=[];
 if(!mobile){
 const feather="radial-gradient(ellipse 62% 62% at 50% 50%,#000 58%,transparent 98%)";
-const patch=(clip,mask,origin)=>{const p=mkImg("patch");p.style.clipPath=clip;
+const patch=(cx,cy,rx,ry,mask,ox,oy)=>{const p=mkImg("patch");
 if(mask){p.style.webkitMaskImage=mask;p.style.maskImage=mask;}
-if(origin)p.style.transformOrigin=origin;return p;};
-earL=patch("ellipse(4.6% 9% at 64.2% 55%)",null,"64.2% 62%");
-earR=patch("ellipse(4.8% 7.5% at 75.6% 66.5%)",null,"72.5% 70%");
-torso=patch("ellipse(13% 15% at 49% 78%)",feather,"49% 90%");
-tail=patch("ellipse(5.5% 6% at 33% 86%)",feather,"37% 88%");
-eyeL=patch("ellipse(1.9% 3.4% at 63.6% 65.6%)");
-eyeR=patch("ellipse(1.9% 3.2% at 69.6% 71.6%)");
-const lid=(x,y,w,h,rot)=>{const d=document.createElement("div");d.className="lid";
-d.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%;transform:rotate(${rot}deg) scaleY(0)`;
-stage.appendChild(d);return d;};
-lidL=lid(61.9,62.9,3.4,5.4,-14);lidR=lid(67.9,68.9,3.4,5.4,16);
+patchSpecs.push({el:p,cx,cy,rx,ry,ox:ox??cx,oy:oy??cy});return p;};
+earL=patch(.642,.55,.046,.09,null,.642,.62);
+earR=patch(.756,.665,.048,.075,null,.725,.70);
+torso=patch(.49,.78,.13,.15,feather,.49,.90);
+tail=patch(.33,.86,.05,.06,feather,.37,.88);
+eyeL=patch(.636,.656,.019,.034);
+eyeR=patch(.696,.716,.019,.032);
 }
 const lantern=document.createElement("div");lantern.className="lantern";stage.appendChild(lantern);
 const steams=[0,1].map(i=>{const s=document.createElement("div");s.className="steam";
@@ -82,7 +79,26 @@ skyNote.textContent="札幌は"+seasonJa+"の"+phaseJa;stage.appendChild(skyNote
 const cv=document.createElement("canvas");cv.id="weather";cv.setAttribute("aria-hidden","true");stage.appendChild(cv);
 const ctx=cv.getContext("2d");
 let W=0,H=0;const size=()=>{const r=stage.getBoundingClientRect();W=cv.width=Math.round(r.width);H=cv.height=Math.round(r.height);};
-size();addEventListener("resize",size);
+size();
+/* 横長クロップ (object-fit:cover, object-position 50% 62%) に合わせ、
+   画像座標で定義した猫レイヤー・窓クリップ・湯気をステージ座標へ写像する */
+const windowPoly=[[.565,0],[.986,0],[.986,.62],[.82,.62],[.805,.66],[.78,.63],[.76,.58],[.72,.55],[.68,.50],[.65,.47],[.635,.50],[.61,.56],[.59,.60],[.565,.60]];
+function layoutStage(){
+if(mobile)return;
+const Wd=stage.clientWidth,Hd=stage.clientHeight;if(!Wd||!Hd)return;
+const scale=Math.max(Wd/1280,Hd/640),dw=1280*scale,dh=640*scale;
+const ox=(Wd-dw)/2,oy=(Hd-dh)*.62;
+const mx=x=>(ox+x*dw)/Wd*100,my=y=>(oy+y*dh)/Hd*100;
+for(const q of patchSpecs){
+q.el.style.clipPath=`ellipse(${(q.rx*dw/Wd*100).toFixed(2)}% ${(q.ry*dh/Hd*100).toFixed(2)}% at ${mx(q.cx).toFixed(2)}% ${my(q.cy).toFixed(2)}%)`;
+q.el.style.transformOrigin=`${mx(q.ox).toFixed(2)}% ${my(q.oy).toFixed(2)}%`;
+}
+const poly="polygon("+windowPoly.map(([x,y])=>mx(x).toFixed(2)+"% "+my(y).toFixed(2)+"%").join(",")+")";
+cv.style.clipPath=poly;tint.style.clipPath=poly;
+steams.forEach((st,i)=>{st.style.left=mx(.186+i*.011)+"%";st.style.top=my(.66)+"%";});
+}
+layoutStage();
+addEventListener("resize",()=>{size();layoutStage();});
 
 /* --- 気象 (Worker共有キャッシュ経由。失敗時は季節・時間帯のみ) --- */
 let weather={condition:"none",wind:0};
@@ -115,13 +131,11 @@ buildParticles();
 
 /* --- 動作スケジュール (自然な不規則間隔) --- */
 const t0=performance.now()/1000;
-let blinkAt=t0+5+Math.random()*10,blinkDur=.19,blinkStart=-9;
 let earAt=t0+18+Math.random()*30,earStart=-9,earSide=0;
 let gazeAt=t0+12+Math.random()*18,gazeStart=-9;
 let tailAt=t0+25+Math.random()*35,tailStart=-9;
 let enabled=!reduced&&!saveData,visible=true,inView=true;
 const pulse=(t,s,d)=>{const u=(t-s)/d;return u<0||u>1?0:Math.sin(u*Math.PI);};
-const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 function drawWeather(t,dt){
 ctx.clearRect(0,0,W,H);
 const conf=weather._conf;if(!conf||!conf.n)return;
@@ -149,15 +163,6 @@ if(mobile)return;
 const sleep=pose==="sleep";
 const period=sleep?4.6:3.6,br=Math.sin((t-t0)/period*6.283);
 torso.style.transform=`translateY(${(-br*(sleep?2.6:1.7)).toFixed(2)}px) scaleY(${(1+br*.012).toFixed(4)})`;
-let close=0;
-if(pose==="doze")close=ease((t-t0-10)/40)*.92;
-if(pose==="relax")close=.35+.2*Math.sin((t-t0)/9);
-if(!sleep&&t>=blinkAt){blinkStart=t;blinkDur=Math.random()<.3?.95:.19;blinkAt=t+5+Math.random()*15;}
-close=Math.max(close,Math.pow(pulse(t,blinkStart,blinkDur),.7));
-if(sleep)close=0; // 睡眠素材は閉眼済み
-lidL.style.transform=`rotate(-14deg) scaleY(${close.toFixed(3)})`;
-lidR.style.transform=`rotate(16deg) scaleY(${close.toFixed(3)})`;
-lidL.style.opacity=lidR.style.opacity=close>.02?Math.min(1,close*1.6):0;
 if(t>=earAt){earStart=t;earSide=Math.random()<.5?0:1;
 earAt=t+(weather.condition==="blizzard"?10+Math.random()*20:20+Math.random()*40);}
 const ep=pulse(t,earStart,.42);
@@ -188,8 +193,6 @@ const btn=$("#motion-toggle");
 function syncBtn(){if(!btn)return;btn.textContent=enabled?"動きを止める":"動きを再開する";btn.setAttribute("aria-pressed",String(!enabled));}
 if(btn)btn.addEventListener("click",()=>{enabled=!enabled;syncBtn();});
 syncBtn();
-const cap=$("#sky-caption");
-if(cap)cap.textContent="札幌は"+seasonJa+"の"+phaseJa+"。季節・時間帯・天気で書斎の景色が変わります。";
 
 /* --- 季節の巻頭 (実在記事) --- */
 const covers={
