@@ -73,6 +73,7 @@ const steams=[0,1].map(i=>{const s=document.createElement("div");s.className="st
 s.style.left=(18.6+i*1.1)+"%";s.style.top="66%";stage.appendChild(s);return s;});
 const logo=document.createElement("img");logo.className="logo";loadB64("top/assets/logo-nekojiro-alpha.png.b64.txt").then(u=>{logo.src=u;}).catch(()=>{});logo.alt="猫じろう";stage.appendChild(logo);
 const walk=document.createElement("img");walk.className="walkcat";loadB64("top/assets/logo-walking-cat-alpha.png.b64.txt").then(u=>{walk.src=u;}).catch(()=>{});walk.alt="";stage.appendChild(walk);
+const paw=document.createElement("img");paw.className="paw";loadB64("top/assets/logo-paw-alpha.png.b64.txt").then(u=>{paw.src=u;}).catch(()=>{});paw.alt="";stage.appendChild(paw);
 const catchEl=document.createElement("p");catchEl.className="catch";catchEl.textContent="知れば、世界はもっとおもしろい。";stage.appendChild(catchEl);
 const skyNote=document.createElement("p");skyNote.className="sky-note";
 skyNote.textContent="札幌は"+seasonJa+"の"+phaseJa;stage.appendChild(skyNote);
@@ -96,6 +97,11 @@ q.el.style.transformOrigin=`${mx(q.ox).toFixed(2)}% ${my(q.oy).toFixed(2)}%`;
 const poly="polygon("+windowPoly.map(([x,y])=>mx(x).toFixed(2)+"% "+my(y).toFixed(2)+"%").join(",")+")";
 cv.style.clipPath=poly;tint.style.clipPath=poly;
 steams.forEach((st,i)=>{st.style.left=mx(.186+i*.011)+"%";st.style.top=my(.66)+"%";});
+/* 看板ロゴ一式も背景画像座標で固定し、解像度が変わっても木製看板との位置関係を保つ */
+const place=(el,x,y,w)=>{el.style.left=mx(x)+"%";el.style.top=my(y)+"%";el.style.width=(w*dw/Wd*100)+"%";};
+place(logo,.165,.355,.245);place(walk,.352,.285,.052);place(paw,.428,.395,.038);
+catchEl.style.left=mx(.172)+"%";catchEl.style.top=my(.635)+"%";
+catchEl.style.fontSize=Math.max(13,Math.min(27,dw*.0175))+"px";
 }
 layoutStage();
 addEventListener("resize",()=>{size();layoutStage();});
@@ -213,24 +219,58 @@ coverEl.querySelector("p.desc").textContent=cover.desc;
 coverEl.querySelector("a.go").href=cover.href;
 }
 
-/* --- 各サイトの自動更新連携 (失敗時は静的表示のまま) --- */
+/* --- 各サイトの自動更新連携 (失敗時は静的表示のまま) ---
+   掲示板は固定カタログにライブAPIの公開スレを重ねる(掲示板本体と同じ方式)。
+   音楽はWorkerの気分推薦(登録全曲が対象)を使い、曲へ直接リンクする。
+   季節巻頭と天候推薦は記事の題名・語彙・テーマで採点して選ぶ。 */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cleanTitle=t=>t.replace(/^【([^】]*)】/,"$1").replace(/^\[([^\]]*)\]/,"$1");
-let latestArticle=null,latestThread=null,latestTrack=null,allArticles=null;
+let latestArticle=null,latestThread=null,latestTrack=null,allArticles=null,coverHref=cover.href;
+const trackHref=t=>t.sp?"https://open.spotify.com/track/"+t.sp:"music/";
 function renderUpdates(){
 const ul=$("#recent-updates");if(!ul)return;
 const rows=[];
 if(latestArticle)rows.push(["調査室",latestArticle.href,cleanTitle(latestArticle.title),""]);
-if(latestThread)rows.push(["掲示板","board/",latestThread.title,(latestThread.date||"")+"・"+latestThread.responses+"レス"]);
-if(latestTrack)rows.push(["TSUKASA MUSIC","music/",latestTrack.title+"／"+latestTrack.artist,""]);
+if(latestThread)rows.push(["掲示板","board/?thread="+latestThread.id,latestThread.title,
+  (latestThread.date||"")+(latestThread.responses!=null?"・"+latestThread.responses+"レス":"")]);
+if(latestTrack)rows.push(["TSUKASA MUSIC",trackHref(latestTrack),latestTrack.title+"／"+latestTrack.artist,""]);
 if(rows.length)ul.innerHTML=rows.map(r=>
 `<li><span class="src">${esc(r[0])}</span><a href="${esc(r[1])}">${esc(r[2])}</a>${r[3]?`<span class="when">${esc(r[3])}</span>`:""}</li>`).join("");
 }
+const seasonKw={spring:["春","桜","雪解け","新生活","卒業","入学","花粉","ゴールデンウィーク"],
+summer:["夏","暑","氷","海","祭","花火","冷","熱中症","梅雨","七夕"],
+autumn:["秋","紅葉","読書","月","収穫","文化祭","ハロウィン","栗","芋"],
+winter:["冬","雪","除雪","クリスマス","年末","正月","年越し","寒","暖房","こたつ"]};
+function articleScore(a,kws){
+let sc=0;const title=a.title||"";
+for(const kw of kws){if(title.includes(kw))sc+=6;
+  for(const g of a.g||[])if(g.includes(kw))sc+=4;
+  for(const [w,v] of Object.entries(a.v||{}))if(w.includes(kw))sc+=Math.min(3,v);}
+return sc;
+}
+function pickSeasonCover(){
+if(!coverEl||!allArticles)return;
+const pool=allArticles.map(a=>({a,sc:articleScore(a,seasonKw[season])}))
+  .filter(x=>x.sc>0&&x.a.href!==latestArticle?.href)
+  .sort((x,y)=>y.sc-x.sc).slice(0,8);
+if(!pool.length)return;
+/* 週替わりで回し、同じ記事が季節中ずっと固定されないようにする */
+const week=Math.floor(Date.now()/(7*864e5));
+const hit=pool[week%pool.length].a;
+coverHref=hit.href;
+const a=coverEl.querySelector("h3 a");a.href=hit.href;a.textContent=cleanTitle(hit.title);
+const terms=Object.keys(hit.v||{}).slice(0,4).join("・");
+coverEl.querySelector("p.desc").textContent=(hit.g?.length?hit.g.join("／")+"。":"")+(terms?terms+"をめぐる調査記録。":"");
+coverEl.querySelector("a.go").href=hit.href;
+}
 function recommend(cond){
 const el=$("#weather-pick");if(!el||!allArticles)return;
-const kw={snow:"雪",heavysnow:"雪",blizzard:"雪",rain:"雨",heavyrain:"雨",fog:"霧",clear:"空",sunny:"空"}[cond];
+const kw={snow:["雪","除雪","冬"],heavysnow:["雪","除雪","冬"],blizzard:["雪","吹雪","冬"],
+rain:["雨","傘","梅雨"],heavyrain:["雨","傘","洪水"],fog:["霧","視界"],clear:["空","星"],sunny:["空","太陽"]}[cond];
 if(!kw)return;
-const hit=allArticles.find(a=>a.title.includes(kw)&&a.href!==cover.href);
+const hit=allArticles.map(a=>({a,sc:articleScore(a,kw)}))
+  .filter(x=>x.sc>0&&x.a.href!==coverHref&&x.a.href!==latestArticle?.href)
+  .sort((x,y)=>y.sc-x.sc)[0]?.a;
 if(!hit)return;
 el.hidden=false;
 el.innerHTML=`<span class="src">いまの札幌に</span><a href="${esc(hit.href)}">${esc(cleanTitle(hit.title))}</a>`;
@@ -243,27 +283,61 @@ lazyImgs.forEach(i=>io.observe(i));
 const idle=window.requestIdleCallback||(f=>setTimeout(f,600));
 idle(()=>{
 fetch("research/knowledge-light.json").then(r=>r.json()).then(d=>{
-allArticles=Object.entries(d).map(([k,v])=>({href:"research/archives/"+k,title:v.t}));
+allArticles=Object.entries(d).map(([k,v])=>({href:"research/archives/"+k,title:v.t,g:v.g||[],v:v.v||{}}));
 latestArticle=allArticles[0];
 const ul=$("#new-articles");
 if(ul)ul.innerHTML=allArticles.slice(0,5).map(a=>
 `<li><a href="${esc(a.href)}">${esc(cleanTitle(a.title))}</a></li>`).join("");
-renderUpdates();recommend(weather.condition);
+pickSeasonCover();renderUpdates();recommend(weather.condition);
 }).catch(()=>{});
-fetch("board/catalog.json").then(r=>r.json()).then(d=>{
-latestThread=d.threads[0];
+Promise.allSettled([
+fetch("board/catalog.json").then(r=>r.json()),
+fetch("board/posting.json",{cache:"no-store"}).then(r=>r.json())
+  .then(c=>fetch(c.api+"/api/content/list?site=board",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"}))
+  .then(r=>r.ok?r.json():null)
+]).then(([cat,live])=>{
+const map=new Map();
+if(cat.status==="fulfilled")for(const t of cat.value.threads)map.set(String(t.id),t);
+if(live.status==="fulfilled"&&live.value)for(const d of live.value.articles){
+  if(d.status!=="published"){map.delete(String(d.id));continue;}
+  const old=map.get(String(d.id))||{};
+  map.set(String(d.id),{...old,id:Number(d.id),title:d.title,category:d.category,
+    category_name:d.category_name,publishedAt:d.publishedAt,
+    date:(d.publishedAt||"").slice(5,10).replace("-","/")});
+}
+const threads=[...map.values()]
+  .sort((a,b)=>(b.publishedAt||"").localeCompare(a.publishedAt||"")||b.id-a.id);
+if(!threads.length)return;
+latestThread=threads[0];
 const ul=$("#board-latest");
-if(ul)ul.innerHTML=d.threads.slice(0,5).map(t=>
-`<li><a href="board/">${esc(t.title)}</a><span class="meta">${esc(t.category_name)}・${esc(t.date)}・${t.responses}レス</span></li>`).join("");
+if(ul)ul.innerHTML=threads.slice(0,5).map(t=>
+`<li><a href="board/?thread=${t.id}">${esc(t.title)}</a><span class="meta">${esc(t.category_name||"")}・${esc(t.date||"")}${t.responses!=null?"・"+t.responses+"レス":""}</span></li>`).join("");
 renderUpdates();
 }).catch(()=>{});
-fetch("music/tracks.json").then(r=>r.json()).then(d=>{
-const winter=d.find(t=>/クリスマス|冬|雪/.test(t.title));
-latestTrack=(season==="winter"&&winter)||d[0];
+const mood={spring:"春の朝に爽やかに聴く曲",summer:"夏の昼に爽やかに聴く曲",
+autumn:"秋の夕暮れにしっとり聴く曲",winter:"雪の夜に静かに聴く曲"}[season];
+const weatherMood={rain:"雨の日にカフェで聴く曲",heavyrain:"雨の夜に静かに聴く曲",
+snow:"雪の日に静かに聴く曲",heavysnow:"雪の夜に静かに聴く曲",blizzard:"吹雪の夜に暖かい部屋で聴く曲"}[weather.condition];
+fetch("https://nekojiro-music-search.conf-uyy.workers.dev/search?neko_measure=off",
+{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({q:weatherMood||mood,measure:false})})
+.then(r=>r.ok?r.json():null).then(d=>{
+const items=(d?.items||[]).filter(t=>t.title&&t.artist);
+if(!items.length)throw 0;
+latestTrack=items[0];
 const ul=$("#music-picks");
-if(ul)ul.innerHTML=[latestTrack,...d.filter(t=>t!==latestTrack).slice(0,4)].map(t=>
-`<li><a href="music/">${esc(t.title)}</a><span class="meta">${esc(t.artist)}</span></li>`).join("");
+if(ul)ul.innerHTML=items.slice(0,5).map(t=>
+`<li><a href="${esc(trackHref(t))}">${esc(t.title)}</a><span class="meta">${esc(t.artist)}</span></li>`).join("");
+renderUpdates();
+}).catch(()=>{
+fetch("music/tracks.json").then(r=>r.json()).then(d=>{
+latestTrack=d[0];
+const ul=$("#music-picks");
+if(ul)ul.innerHTML=d.slice(0,5).map(t=>
+`<li><a href="${esc(trackHref(t))}">${esc(t.title)}</a><span class="meta">${esc(t.artist)}</span></li>`).join("");
 renderUpdates();
 }).catch(()=>{});
+});
 });
 })();
