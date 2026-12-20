@@ -256,3 +256,21 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .paw{left:46%}
  .stage .catch{left:5.2%}
 }
+
+/* 看板調整3: 同じ量でもう一度右へ（ロゴ+1、キャッチ+0.5、歩く猫・肉球も追随） */
+.stage .logo{left:33.2%}
+.stage .walkcat{left:42.2%}
+.stage .paw{left:48.4%}
+.stage .catch{left:32.1%}
+@media(min-width:761px){
+ .stage[data-season="spring"] .logo{left:24.5%}
+ .stage[data-season="spring"] .walkcat{left:34.5%}
+ .stage[data-season="spring"] .paw{left:40.8%}
+ .stage[data-season="spring"] .catch{left:23.4%}
+}
+@media(max-width:760px){
+ .stage .logo{left:7%}
+ .stage .walkcat{left:30%}
+ .stage .paw{left:47%}
+ .stage .catch{left:5.7%}
+}

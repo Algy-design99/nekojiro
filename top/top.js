@@ -2,6 +2,8 @@
 失敗時は静止画と静的コンテンツのまま表示される。検索原文は保存・送信しない。 */
 (function(){
 "use strict";
+/* 確認用パラメータは計測除外の記録後（共通スクリプト実行後）にアドレスバーから消す */
+try{const u=new URL(location.href);if(u.searchParams.has("neko_measure")||u.searchParams.has("neko_owner")){u.searchParams.delete("neko_measure");u.searchParams.delete("neko_owner");history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}
 const $=s=>document.querySelector(s);
 const stage=$("#stage"); if(!stage)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
