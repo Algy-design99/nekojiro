@@ -48,7 +48,7 @@ function loadSelectedAds(x){
  var template=x.querySelector('template[data-a8-code]');
  if(template){
   var fragment=template.content.cloneNode(true);
-  var banner=fragment.querySelector('a');if(banner)banner.classList.add('neko-a8-banner-link');
+  var banner=fragment.querySelector('a');if(banner){banner.classList.add('neko-a8-banner-link');if(!banner.getAttribute('aria-label'))banner.setAttribute('aria-label','PR・'+(x.dataset.label||'広告'));}
   template.replaceWith(fragment);
  }
  // 選択された枠だけA8バナーと計測画像を読み込む。

@@ -201,6 +201,7 @@ def render_research():
   content=f'<div class="reading-label">{category}</div><header class="reading-header"><time datetime="{timestamp}">{date}</time><h1 itemprop="headline">{title}</h1><div class="reading-rule"></div></header><div class="reading-body" itemprop="articleBody">{body}</div>'
   page=parts.replace(sheet,content).replace('<!-- research-sidebar -->',research_sidebar(filename,recent,available),1)
   page=page.replace('href="../reading.css"', f'href="../reading.css?v={stylesheet_hash}"', 1)
+  if 'rel="icon"' not in page: page=page.replace('</head>','<link rel="icon" href="../../neko-mark.svg" type="image/svg+xml"></head>',1)
   page=re.sub(r'<title>[^<]*</title>',lambda _:f'<title>{title}｜猫じろう調査室</title>',page,count=1)
   if title_image and image:
    url=f'https://algy-design99.github.io/nekojiro/research/archives/{filename}'
