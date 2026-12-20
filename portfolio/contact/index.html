@@ -6,16 +6,17 @@
 <meta name="referrer" content="no-referrer">
 <title>お問い合わせ | 猫じろう</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#1d392e;font:16px/1.65 system-ui,sans-serif}header,main,footer{width:min(100% - 32px,790px);margin:auto}header{padding-top:26px}h1{margin:12px 0 0;font-size:clamp(1.6rem,4vw,2.35rem)}a{color:#1f684b;text-underline-offset:3px}p{margin:10px 0}iframe{display:block;width:100%;height:975px;border:1px solid #d3ddd5;border-radius:12px;background:white;margin:20px 0}footer{padding-bottom:28px}.from{font-size:.88em;overflow-wrap:anywhere}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#1d392e;font:16px/1.65 system-ui,sans-serif}header,main,footer{width:min(100% - 32px,790px);margin:auto}header{padding-top:26px}h1{margin:12px 0 0;font-size:clamp(1.6rem,4vw,2.35rem)}a{color:#1f684b;text-underline-offset:3px}p{margin:10px 0}iframe{display:block;width:100%;height:975px;border:1px solid #d3ddd5;border-radius:12px;background:white;margin:0;opacity:0;transition:opacity .3s}iframe.loaded{opacity:1}.open-form-btn{display:inline-block;background:#1f684b;color:#fff;font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:1.05rem}.open-form-btn:hover,.open-form-btn:focus{background:#18573e}.form-wrap{position:relative;margin:20px 0}.form-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#eef2ec;border:1px solid #d3ddd5;border-radius:12px;padding:24px}.form-fallback p{margin:0;max-width:34em}.form-wrap.failed iframe{display:none}.form-wrap.failed .form-fallback{position:static;min-height:0;padding:28px 24px}footer{padding-bottom:28px}.from{font-size:.88em;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="../../journey.css"><script defer data-site="contact" src="../../site-income.js?v=7"></script><link rel="stylesheet" href="../../edition.css?v=3"></head>
 <body><div class="nj-bar"><div class="nj-inner"><a class="nj-logo" href="../../"><img width="36" height="36" alt="" src="../../neko-mark.svg">猫じろう</a><nav aria-label="猫じろうの各サイト"><a href="../../research/">調査室</a><a href="../../board/">掲示板</a><a href="../../sites/">サイト一覧</a><a aria-current="true" href="../../portfolio/">制作実績</a></nav></div></div>
 <header class="nj-contact"><h1>お問い合わせ</h1></header>
 <main>
-<div class="nj-brief"><p id="request-type" hidden></p><p>制作のご相談は、テーマだけでも構いません。</p><p>記事の訂正や情報提供もこちらで承ります。</p></div>
+<div class="nj-brief"><p id="request-type" hidden></p><p>制作のご相談は、テーマだけでも構いません。</p>
+<p id="consult-hint" hidden>予算・仕様が未定でも大丈夫です。たとえば「記事が増えて探しにくい。既存サイトに検索を足したい。予算は未定で、まずは目安を知りたい」のように、今の困りごとだけ書いてください。素材や商品データが手元にあるかどうかも添えていただけると、見積りの条件が早めに分かります。</p><p>記事の訂正や情報提供もこちらで承ります。</p></div>
 <p class="from" id="from" hidden></p>
-<p><a id="open-form" data-journey-action="contact_form_open" href="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform">フォームを別画面で開く ↗</a></p>
-<iframe id="contact-form" title="猫じろう お問い合わせフォーム" src="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform?embedded=true"></iframe>
+<p><a class="open-form-btn" id="open-form" target="_blank" rel="noopener" data-journey-action="contact_form_open" href="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform">相談フォームを別画面で開く ↗</a></p><p>下の埋め込みフォームが表示されない場合は、上のボタンから別画面で開いてください。選択した相談内容はフォームに引き継がれます。</p>
+<div class="form-wrap"><div class="form-fallback" id="form-fallback"><p>フォームを読み込んでいます。表示されない場合は、別画面で開いてください。</p><a class="open-form-btn" id="open-form-fallback" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform">相談フォームを別画面で開く ↗</a></div><iframe id="contact-form" title="猫じろう お問い合わせフォーム" src="https://docs.google.com/forms/d/e/1FAIpQLSdDaItvDSQzbC4sZyBnMD5RltNlk8GThpKxR6W6iIKxNlN_YA/viewform?embedded=true"></iframe></div>
 </main>
 <footer><a href="../../sites/">猫じろう サイト一覧</a></footer>
 <script>
@@ -24,10 +25,14 @@
   const frame = document.getElementById('contact-form');
   const params = new URLSearchParams(location.search);
   const form = new URL(formLink.href);
-  const request = new Map([['article','企業・製品の紹介記事'],['site','既存サイトや記事の整理'],['tool','小さなWebツールの制作']]).get(params.get('request'));
+  const serviceNames = new Map([['article','記事執筆'],['lp','LP制作'],['shop-site','個人店舗サイト'],['corporate-site','企業サイト'],['interactive','独自機能・演出'],['web-tool','Webツール・業務自動化'],['portal','ポータル・独自システム'],['fix','既存サイト修正'],['maintenance','保守'],['search','検索機能の追加']]);
+  const service = serviceNames.get(params.get('service'));
+  const exampleNames = new Map([['top','総合トップ｜札幌の天候連動'],['research','猫じろう調査室｜検索システム'],['board','猫じろう掲示板'],['music','TSUKASA MUSIC｜検索システム'],['os','猫じろうOS｜業務効率化']]);
+  const example = exampleNames.get(params.get('example'));
+  const request = service || new Map([['article','企業・製品の紹介記事'],['site','既存サイトや記事の整理'],['tool','小さなWebツールの制作']]).get(params.get('request'));
   if (request) {
     const label = document.getElementById('request-type');
-    label.textContent = 'ご相談内容：' + request;
+    label.textContent = 'ご相談内容：' + request + (example ? '（制作例：' + example + '）' : '');
     label.hidden = false;
   }
   const page = params.get('from');
@@ -42,6 +47,10 @@
           if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) safe.searchParams.set(key,value);
         }
         if (/^#[a-zA-Z0-9_-]{1,90}$/.test(source.hash)) safe.hash = source.hash;
+        // 元URL指定時も依頼種別・制作例を落とさない
+        if (service) safe.searchParams.set('service', params.get('service'));
+        if (example) safe.searchParams.set('example', params.get('example'));
+        if (!service && params.get('request')) safe.searchParams.set('request', params.get('request'));
         form.searchParams.set('entry.1372829563', safe.href);
         const label = document.getElementById('from');
         label.textContent = '対象ページ：' + safe.href;
@@ -49,9 +58,42 @@
       }
     } catch {}
   }
-  if (params.get('topic') === '制作') form.searchParams.set('entry.523451698','仕事・制作の相談');
+  if (params.get('topic') === '制作' || service) { form.searchParams.set('entry.523451698','仕事・制作の相談'); document.getElementById('consult-hint').hidden = false; }
+  if (!form.searchParams.has('entry.1372829563') && (example || service || params.get('request'))) {
+    // 関連URLのクエリに依頼種別と制作例の両方を保持する
+    const related = new URL('https://algy-design99.github.io/nekojiro/portfolio/');
+    if (service) related.searchParams.set('service', params.get('service'));
+    if (example) related.searchParams.set('example', params.get('example'));
+    if (!service && params.get('request')) related.searchParams.set('request', params.get('request'));
+    related.hash = example ? 'example-' + params.get('example') : (service ? 'price-' + params.get('service') : '');
+    form.searchParams.set('entry.1372829563', related.href);
+  }
   if (form.search) form.searchParams.set('usp','pp_url');
   formLink.href = form.href;
+  document.getElementById('open-form-fallback').href = form.href;
+  const wrap = frame.closest('.form-wrap');
+  const fallback = document.getElementById('form-fallback');
+  // iframeはエラー画面でもloadが発火するため、到達可否を別途確認してから表示する。
+  // 確認できない場合は空の枠を畳み、案内と別画面ボタンを残す。
+  let frameLoaded = false;
+  let probeOk = false;
+  const showFrame = () => {
+    if (!frameLoaded || !probeOk) return;
+    frame.classList.add('loaded');
+    fallback.hidden = true;
+  };
+  const failFrame = () => {
+    wrap.classList.add('failed');
+    frame.classList.remove('loaded');
+    fallback.hidden = false;
+    fallback.querySelector('p').textContent = '埋め込みフォームを読み込めませんでした。下のボタンから別画面で開いてください。選択した相談内容はフォームに引き継がれます。';
+  };
+  frame.addEventListener('load', () => { frameLoaded = true; showFrame(); });
+  const probeController = new AbortController();
+  const probeTimer = setTimeout(() => probeController.abort(), 10000);
+  fetch(form.href, { mode: 'no-cors', credentials: 'omit', signal: probeController.signal })
+    .then(() => { clearTimeout(probeTimer); probeOk = true; showFrame(); })
+    .catch(() => { clearTimeout(probeTimer); failFrame(); });
   form.searchParams.set('embedded','true');
   if (frame.src !== form.href) frame.src = form.href;
 })();
