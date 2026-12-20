@@ -85,7 +85,7 @@ s.style.left=(18.6+i*1.1)+"%";s.style.top="66%";stage.appendChild(s);return s;})
 const logo=document.createElement("img");logo.className="logo";loadB64("top/assets/logo-nekojiro-alpha.png.b64.txt").then(u=>{logo.src=u;}).catch(()=>{});logo.alt="猫じろう";stage.appendChild(logo);
 const walk=document.createElement("img");walk.className="walkcat";loadB64("top/assets/logo-walking-cat-alpha.png.b64.txt").then(u=>{walk.src=u;}).catch(()=>{});walk.alt="";stage.appendChild(walk);
 const paw=document.createElement("img");paw.className="paw";loadB64("top/assets/logo-paw-alpha.png.b64.txt").then(u=>{paw.src=u;}).catch(()=>{});paw.alt="";stage.appendChild(paw);
-const catchEl=document.createElement("p");catchEl.className="catch";catchEl.innerHTML='<span class="catch-line">知れば、世界は</span><span class="catch-line">もっとおもしろい。</span>';stage.appendChild(catchEl);
+const catchEl=document.createElement("p");catchEl.className="catch";catchEl.innerHTML='<span class="catch-line">知れば、世界は</span><br class="catch-br"><span class="catch-line">もっとおもしろい。</span>';stage.appendChild(catchEl);
 /* 看板右側の空白に、アンティーク時計と札幌の日付・天候・気温を置く。
    気象は既存の取得データを再利用し、追加のAPI消費は発生しない。 */
 const boardClock=document.createElement("div");boardClock.className="board-clock";
