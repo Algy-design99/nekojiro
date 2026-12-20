@@ -321,3 +321,14 @@ footer .in{font-size:14px;line-height:1.7}
 @media(max-width:760px){
  .stage .catch{left:3.4%;top:38%;width:42%}
 }
+
+/* 追加調整: ロゴを0.5下へ、キャッチは2割縮めて看板内に収める */
+.stage .logo{top:25.5%}
+.stage .catch{left:30.5%;width:15%;font-size:1.56cqw}
+@media(min-width:761px){
+ .stage[data-season="spring"] .catch{left:21.8%}
+}
+@media(max-width:760px){
+ .stage .logo{top:18%}
+ .stage .catch{left:7%;width:34%;font-size:3.5cqw}
+}
