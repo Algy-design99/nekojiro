@@ -219,3 +219,22 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch{transform:rotate(-.6deg)}
  .stage .board-clock{transform:rotate(-1deg)}
 }
+
+/* 看板調整: ロゴを右へ1、キャッチを右へ0.5。時計・温度計・日付天候は一旦非表示（戻せるよう要素と処理は残す） */
+.stage .logo{left:31.2%}
+.stage .walkcat{left:40.2%}
+.stage .paw{left:46.4%}
+.stage .catch{left:31.1%}
+.stage .board-clock,.stage .sky-note{display:none}
+@media(min-width:761px){
+ .stage[data-season="spring"] .logo{left:22.5%}
+ .stage[data-season="spring"] .walkcat{left:32.5%}
+ .stage[data-season="spring"] .paw{left:38.8%}
+ .stage[data-season="spring"] .catch{left:22.4%}
+}
+@media(max-width:760px){
+ .stage .logo{left:5%}
+ .stage .walkcat{left:28%}
+ .stage .paw{left:45%}
+ .stage .catch{left:4.7%}
+}
