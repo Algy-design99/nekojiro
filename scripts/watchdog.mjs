@@ -109,6 +109,19 @@ export function evaluate(input, now = Date.now()) {
     }
   }
 
+  // Top page weather (Sapporo study): stale or missing weather only loses
+  // the sky演出; the page itself must still render as a still image.
+  if (input.weather !== undefined) {
+    const w = input.weather, at = Date.parse(w?.at || '');
+    if (!w?.condition || w.condition === 'none') {
+      add('top-weather', 'トップの気象情報が取得できていません', w?.error || 'weather endpoint returned no condition');
+    } else if (Number.isFinite(at) && now - at > 12 * HOUR) {
+      add('top-weather', 'トップの気象情報が古いままです', `最終発表 ${w.at}（${w.condition}）。`);
+    } else {
+      notes.push(`トップ気象: ${w.condition} / 発表 ${w.at || '不明'}`);
+    }
+  }
+
   // Related articles: keeping the editorial order for lack of data is normal.
   notes.push(`関連記事: 順位変更 ${input.related?.swapActive ? '有効な組あり' : 'なし（データ不足で従来順位を維持中は正常）'}`);
 
@@ -178,7 +191,7 @@ async function collect() {
   const branches = JSON.parse(fs.readFileSync('worker/music/branches.json', 'utf8'));
   const tokens = JSON.parse(fs.readFileSync('admin/token-expiry.json', 'utf8')).tokens;
   const health = url => getJson(url).catch(e => ({ok: false, error: e.message}));
-  const [board, search, musicSearch, boardSearch, pages, news] = await Promise.all([
+  const [board, search, musicSearch, boardSearch, pages, weather, news] = await Promise.all([
     health('https://nekojiro-board-posts.conf-uyy.workers.dev/health?neko_measure=off'),
     health('https://nekojiro-research-search.conf-uyy.workers.dev/health?neko_measure=off'),
     health('https://nekojiro-music-search.conf-uyy.workers.dev/health?neko_measure=off'),
@@ -190,6 +203,7 @@ async function collect() {
         return {slug, name, url, status: r.status};
       } catch { return {slug, name, url, status: 0}; }
     })),
+    health('https://nekojiro-research-search.conf-uyy.workers.dev/weather'),
     Promise.all(NEWS.map(async ([slug, name]) => {
       try {
         const d = await getJson(`https://raw.githubusercontent.com/Algy-design99/nekojiro/main/news/${slug}.json`);
@@ -199,7 +213,7 @@ async function collect() {
   ]);
   if (board.ok === false) board.board = {decision: null};
   return {music: {lastAttempt: branches.lastAttempt, resume: branches.resume}, board, search,
-    musicSearch, boardSearch, pages, news, related: {swapActive: false}, tokens};
+    musicSearch, boardSearch, pages, news, weather, related: {swapActive: false}, tokens};
 }
 
 async function github(path, options = {}) {

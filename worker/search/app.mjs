@@ -12,6 +12,34 @@ for(const k of ids){
  articleKeys.set(k,k);
  if(docs[k].ld)articleKeys.set(docs[k].ld,k);
 }
+
+// Sapporo weather for the top page study. Source: JMA forecast JSON (Ishikari).
+// Shared Cache API entry (15 min) so upstream fetches do not scale with readers.
+async function sapporoWeather(){
+ const cacheKey=new Request('https://internal/weather-sapporo');
+ try{const hit=await caches.default.match(cacheKey);if(hit)return hit;}catch{}
+ const res=await fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/016000.json',
+  {headers:{'User-Agent':'nekojiro-top-weather/1.0'},cf:{cacheTtl:900,cacheEverything:true}});
+ if(!res.ok)throw new Error('jma '+res.status);
+ const data=await res.json();
+ const area=data[0].timeSeries[0].areas.find(a=>a.area.code==='016010')||data[0].timeSeries[0].areas[0];
+ const text=(area.weathers?.[0]||'').replace(/\u3000/g,' ');
+ const windText=(area.winds?.[0]||'').replace(/\u3000/g,' ');
+ const tempArea=data[0].timeSeries[2]?.areas.find(a=>a.area.name==='札幌');
+ const temp=tempArea?Number(tempArea.temps[0]):null;
+ const condition=/ふぶく|吹雪/.test(text)?'blizzard':/大雪/.test(text)?'heavysnow':/雪/.test(text)?'snow'
+  :/大雨|激しく/.test(text)?'heavyrain':/雨/.test(text)?'rain':/霧/.test(text)?'fog'
+  :/晴れ/.test(text)?(/くもり|曇/.test(text)?'sunny':'clear'):'cloudy';
+ const wind=/強く/.test(windText)&&!/やや強く/.test(windText)?12:/やや強く/.test(windText)?8:3;
+ const dirs={'北':0,'北東':45,'東':90,'南東':135,'南':180,'南西':225,'西':270,'北西':315};
+ const dm=windText.match(/(北東|南東|南西|北西|北|東|南|西)の風/);
+ const body=JSON.stringify({condition,temp:Number.isFinite(temp)?temp:null,wind,
+  windDir:dm?dirs[dm[1]]:null,text,at:data[0].reportDatetime,source:'気象庁'});
+ const out=new Response(body,{headers:{'Content-Type':'application/json',
+  'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=900'}});
+ try{await caches.default.put(cacheKey,out.clone());}catch{}
+ return out;
+}
 function eventRows(payload,origin){
  const {site,from,event,items}=payload||{};
  if(!(origin===origins[0]?['github','menu']:['livedoor']).includes(site))return;
@@ -65,6 +93,9 @@ export default {
   }
   if(req.method==='GET'&&url.pathname==='/health'){
    try{return await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/health')}catch{return Response.json({ok:false},{status:503,headers:{'Cache-Control':'no-store'}})}
+  }
+  if(req.method==='GET'&&url.pathname==='/weather'){
+   try{return await sapporoWeather()}catch{return Response.json({condition:'none'},{status:503,headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})}
   }
   const origin=req.headers.get('Origin');
   if(url.pathname==='/fallback'&&origins.includes(origin)){
