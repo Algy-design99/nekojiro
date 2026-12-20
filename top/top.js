@@ -99,9 +99,9 @@ cv.style.clipPath=poly;tint.style.clipPath=poly;
 steams.forEach((st,i)=>{st.style.left=mx(.186+i*.011)+"%";st.style.top=my(.66)+"%";});
 /* 看板ロゴ一式も背景画像座標で固定し、解像度が変わっても木製看板との位置関係を保つ */
 const place=(el,x,y,w)=>{el.style.left=mx(x)+"%";el.style.top=my(y)+"%";el.style.width=(w*dw/Wd*100)+"%";};
-place(logo,.185,.270,.210);place(walk,.340,.220,.040);place(paw,.405,.300,.034);
-catchEl.style.left=mx(.190)+"%";catchEl.style.top=my(.480)+"%";
-catchEl.style.fontSize=Math.max(15,Math.min(32,dw*.021))+"px";
+place(logo,.165,.255,.250);place(walk,.365,.205,.045);place(paw,.425,.290,.038);
+catchEl.style.left=mx(.170)+"%";catchEl.style.top=my(.485)+"%";
+catchEl.style.fontSize=Math.max(16,Math.min(34,dw*.0225))+"px";
 }
 layoutStage();
 addEventListener("resize",()=>{size();layoutStage();});
