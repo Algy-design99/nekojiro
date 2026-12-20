@@ -312,3 +312,12 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .paw{top:23.5%}
  .stage .catch{left:3.8%;top:39.5%;width:auto;white-space:nowrap;font-size:4.38cqw;letter-spacing:-.02em}
 }
+
+/* キャッチはみ出し修正: 1.5倍の大きさを保ったまま二行に折り、看板の中に収める */
+.stage .catch{left:28.8%;top:54%;width:18.5%;white-space:normal;text-align:center;line-height:1.35}
+@media(min-width:761px){
+ .stage[data-season="spring"] .catch{left:20%}
+}
+@media(max-width:760px){
+ .stage .catch{left:3.4%;top:38%;width:42%}
+}
