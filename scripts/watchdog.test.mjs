@@ -103,3 +103,16 @@ const base = {
   assert.deepEqual(evaluate(input, now).incidents, []);
   console.log('PASS thresholds stay quiet at the boundary');
 }
+
+// Extra: top-page weather missing/stale is an incident, fresh is quiet.
+{
+  const bad = structuredClone(base); bad.weather = {condition: 'none'};
+  assert.ok(evaluate(bad, now).incidents.some(i => i.key === 'top-weather'));
+  const stale = structuredClone(base);
+  stale.weather = {condition: 'snow', at: iso(now - 13 * 3600000)};
+  assert.ok(evaluate(stale, now).incidents.some(i => i.key === 'top-weather'));
+  const ok = structuredClone(base);
+  ok.weather = {condition: 'snow', at: iso(now - 3600000)};
+  assert.deepEqual(evaluate(ok, now).incidents, []);
+  console.log('PASS top weather incidents');
+}
