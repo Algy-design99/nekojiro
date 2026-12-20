@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16296907",
+    "title": "【二次会はなぜカラオケに行きがちなのか？】夜の街の商売と集団行動の心理",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-20T00:22:32.796Z",
+    "updatedAt": "2026-12-20T00:53:24.954Z",
+    "revision": 4,
+    "publishedAt": "2026-12-20T00:53:25.038Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16297023",
     "title": "【忘年会はいつから始まった？】江戸時代の年忘れと会社の飲み会文化",
     "category": "歴史・人物",
@@ -10,18 +22,6 @@
     "updatedAt": "2026-12-20T00:47:46.652Z",
     "revision": 2,
     "publishedAt": "2026-12-20T00:47:46.712Z"
-  },
-  {
-    "site": "research",
-    "id": "ld-16296907",
-    "title": "【二次会はなぜカラオケに行きがちなのか？】夜の街の商売と集団行動の心理",
-    "category": "暮らし",
-    "category_name": "暮らし",
-    "status": "published",
-    "createdAt": "2026-12-20T00:22:32.796Z",
-    "updatedAt": "2026-12-20T00:22:41.798Z",
-    "revision": 2,
-    "publishedAt": "2026-12-20T00:22:41.881Z"
   },
   {
     "site": "research",
