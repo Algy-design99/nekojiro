@@ -16,3 +16,8 @@ footer .neko-public-contact,#footer .neko-public-contact,#bbs-footer .neko-publi
 .neko-purchase-shortcut a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid #617e6d;border-radius:6px;color:#174438;background:#f8fbf8;font-weight:700}
 .neko-purchase-shortcut a:focus-visible{outline:3px solid #9c691d;outline-offset:3px}
 #neko-product-options{display:block;scroll-margin-top:28px}
+.nj-reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 4px;padding:14px 16px;border:1px solid #aabbb7;border-radius:10px;background:#f4f8f6;color:#203b32;font:15px/1.6 system-ui,sans-serif;clear:both}
+.nj-reader strong{flex-basis:100%;font-size:15px}
+.nj-reader a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid #617e6d;border-radius:999px;background:#fff;color:#164d67;font-weight:700;text-decoration:none}
+.nj-reader a:hover{text-decoration:underline}
+.nj-reader a:focus-visible{outline:3px solid #9c691d;outline-offset:3px}

@@ -296,11 +296,12 @@
   if(footerEl)footerEl.before(share);else document.body.append(share);
  }
  const routes = {
-  article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing']],
+  article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   rekishiita:[['定期預金6.08％の背景を調査室で読む','research/archives/14981596.html'],['調査記事・記事制作のご相談','portfolio/#writing']],
-  music:[['配信・録画機材の選び方','research/buying-guide.html#capture'],['音楽サイトの制作事例','portfolio/case-studies.html#music']],
+  music:[['配信・録画機材の選び方','research/buying-guide.html#capture'],['音楽サイトの制作事例','portfolio/case-studies.html#music'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
+  board:[['買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   portfolio:[['制作の依頼・相談','https://coconala.com/services/4528114'],['猫じろう調査室の比較ガイド','research/buying-guide.html']],
-  research:[['用途から探す・買う前の比較ガイド','research/buying-guide.html']],
+  research:[['用途から探す・買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   work:[['制作事例を見る','portfolio/'],['制作の依頼・相談','https://coconala.com/services/4528114']],
   food:[['手作り豆腐の仕組みと道具','research/archives/managed-1795609330614.html'],['お茶の歴史を読む','research/archives/15930697.html']],
   living:[['通販の価格と販売店を比較する','research/buying-guide.html#shopping']],
@@ -320,7 +321,7 @@
  const heading = document.createElement('h2');
  heading.textContent = '関連記事・制作実績';
  const list = document.createElement('ul');
- for (const [label,path] of routes[site]) {
+ for (const [label,path,action] of routes[site]) {
   const url = new URL(path,base);
   if (boardSource && path === 'research/buying-guide.html') {
    url.searchParams.set('ref',boardSource);
@@ -330,6 +331,11 @@
   const item = document.createElement('li');
   a.href = url.href;
   a.textContent = label;
+  if (action) {
+   a.dataset.journeyAction = action;
+   a.target = '_blank';
+   a.rel = 'noopener noreferrer';
+  }
   if (url.hostname === 'coconala.com') a.textContent += '（外部サービス）';
   item.append(a);
   list.append(item);
@@ -468,10 +474,20 @@
    section.style.cssText+=';max-width:none;margin:12px auto;width:min(96%,1280px)';
    list.style.cssText='display:flex;gap:8px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 4px';
    main.before(section);
+   // Same routes again under the search results, where a listener who
+   // just found a song actually reaches the end of the page flow.
+   const output = document.getElementById('song-output');
+   if (output && !document.querySelector('[data-neko-route-after]')) {
+    const after = section.cloneNode(true);
+    after.dataset.nekoRouteAfter = '';
+    after.style.cssText += ';width:auto;margin:16px 0';
+    output.after(after);
+   }
    return;
   }
  }
- const footer = [...document.querySelectorAll('footer')].find(e=>e.parentElement===document.body || e.getAttribute('role')==='contentinfo');
+ const footer = document.querySelector('.board-footer') ||
+  [...document.querySelectorAll('footer')].find(e=>e.parentElement===document.body || e.getAttribute('role')==='contentinfo');
  if (footer) footer.before(section);
  else document.body.append(section);
 })();
