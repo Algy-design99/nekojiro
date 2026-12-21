@@ -241,3 +241,38 @@ assert(ds.anchorRate>0.2&&ds.anchorRate<0.5);
 assert.equal(analyzeFlow(amsterdam).badRuns.length,1);
 assert.equal(analyzeFlow(doubutsu).badRuns.length,0);
 console.log('PASS news reply-shape model in prompt; stats doubutsu',JSON.stringify(ds),'amsterdam questionRate',as.questionRate.toFixed(2));
+
+// Board content review (2026-12-22): cast continuity, topic patterns,
+// blandness screening, talkability ordering.
+const {castFor,residentId,patternFor,blandStats}=await import('./residents.mjs');
+assert.equal(castFor('見出し').length,10);
+assert.deepEqual(castFor('見出し'),castFor('見出し'));
+assert.equal(residentId('A'),residentId('A'));
+assert.notEqual(residentId('A'),residentId('B'));
+assert.equal(residentId('Z9'),null);
+assert.equal(patternFor('「作品」体験版を配信開始').type,'release');
+assert.equal(patternFor('大型アップデートを実施').type,'update');
+assert.equal(patternFor('累計300万本を突破').type,'price');
+const blandBodies=['ヨッシーが可愛い','これ欲しいな','肩に乗せるのが面白い','マグネット付いてるの便利','お土産にいいかも','ピンクと水色は意外','自宅で飾るのもいいね','これは子どもに喜ばれるかな','USJに行ったら買おう','散策中に写真とったら面白い'];
+assert(blandStats(blandBodies).positive>=3&&blandStats(blandBodies).negative===0);
+assert.throws(()=>decode(asText([...blandBodies,...blandBodies.map(b=>b+'2'),...blandBodies.map(b=>b+'3')].slice(0,29)),''),/dialogue-bland/);
+const sys2=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
+for(const phrase of ['住人キャスト','話題タイプの型（release）','全員が好意的に褒めるスレは禁止','話者順は固定しない'])assert(sys2.includes(phrase),phrase);
+const {talkScore,candidates}=await import('./topics.mjs');
+assert(talkScore('「作品」リメイクが8,910円で発売')>talkScore('「作品」が新発売'));
+const nowMs=Date.now();
+const cand=candidates([
+ {title:'「地味な新製品」が新発売',url:'https://gigazine.net/news/1/',source:'GIGAZINE',published_at:new Date(nowMs).toISOString()},
+ {title:'「懐かしの名作」リメイクが8,910円で発売決定',url:'https://gigazine.net/news/2/',source:'GIGAZINE',published_at:new Date(nowMs).toISOString()},
+],[],nowMs);
+assert.equal(cand[0].subject,'懐かしの名作');
+// Bland base gets one hotter retry in compose.
+let blandCalls=0;
+const blandThenGood={run:async()=>{
+ blandCalls++;
+ if(blandCalls===1)return {response:asText([...blandBodies,...blandBodies.map(b=>b+'2'),...blandBodies.map(b=>b+'3')].slice(0,29))};
+ return {response:asText(doubutsu)};
+}};
+const retried=await compose(blandThenGood,'題名','本文',()=>{},{min:30,target:30,hot:false});
+assert.equal(blandCalls,2);assert.equal(retried.length,29);
+console.log('PASS cast continuity, topic patterns, bland screening + retry, talkability ordering');
