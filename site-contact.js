@@ -416,7 +416,7 @@
         reader.className = 'nj-reader';
         reader.setAttribute('aria-label','猫じろうをフォローする');
         reader.innerHTML = '<strong>この話のつづきを、受け取る</strong>'
-          + '<a href="https://note.com/anim3r0n" target="_blank" rel="noopener noreferrer" data-journey-action="note_membership">noteメンバーシップ「猫じろう調査室｜疑問のつづき」（noteプロフィールから）</a>'
+          + '<a href="https://note.com/anim3r0n/membership" target="_blank" rel="noopener noreferrer" data-journey-action="note_membership">noteメンバーシップ「猫じろう調査室｜疑問のつづき」</a>'
           + '<a href="https://www.youtube.com/@njirogame" target="_blank" rel="noopener noreferrer" data-journey-action="youtube_subscribe">YouTube「猫じろう調査室」を登録</a>'
           + '<a href="https://x.com/an1m3r0" target="_blank" rel="noopener noreferrer" data-journey-action="x_follow">X @an1m3r0 をフォロー</a>';
         next.after(reader);
