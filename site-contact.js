@@ -535,7 +535,11 @@
    articles, related menu, new pages) still get one page_view with the same
    measurement ID, so future pages are measured automatically. Pages with
    site-income.js are untouched here to avoid double counting.
-   Search text is never sent; only the fact a search happened. */
+   Search text is never sent; only the fact a search happened.
+   GA4 enhanced measurement "Page views" (page loads + history changes)
+   must stay OFF in the GA4 admin data-stream settings: while it is on,
+   gtag.js sends a second, parameter-less page_view ignoring
+   send_page_view:false (verified on the wire 2026-12-22). */
 (() => {
   'use strict';
   const id = 'G-JJ59JV8FLB';

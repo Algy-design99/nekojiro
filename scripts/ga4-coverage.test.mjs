@@ -1,10 +1,28 @@
 // GA4 fallback coverage test: page_view once, muted/automated zero,
 // no fallback when site-income.js is present, search text never sent.
+// Also guards the single-page_view contract in both senders: config
+// automatic page_view off, exactly one explicit page_view. (The GA4
+// admin enhanced-measurement "Page views" toggle must stay off too;
+// while on, gtag.js adds a parameter-less duplicate that code cannot
+// suppress -- verified on the wire 2026-12-22.)
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert';
 
 const src = fs.readFileSync(new URL('../site-contact.js', import.meta.url), 'utf8');
+const income = fs.readFileSync(new URL('../site-income.js', import.meta.url), 'utf8');
+assert.ok(income.includes("tag('config',id,{send_page_view:false,"),
+  'site-income config automatic page_view is off for every variant');
+assert.ok(!income.includes('send_page_view:analyticsOnly'),
+  'analytics-only must not re-enable the automatic page_view');
+assert.equal(income.split("tag('event','page_view'").length - 1, 1,
+  'site-income sends exactly one explicit page_view');
+assert.ok(income.includes("if (!eventsOnly) tag('event','page_view',context);"),
+  'explicit page_view covers analytics-only too, events-only excluded');
+assert.equal(src.split("gtag('event', 'page_view'").length - 1, 1,
+  'site-contact fallback sends exactly one explicit page_view');
+assert.ok(src.includes("gtag('config', id, { send_page_view: false,"),
+  'site-contact fallback config automatic page_view is off');
 const block = src.slice(src.indexOf('/* GA4 coverage fallback'));
 assert.ok(block.length > 500, 'fallback block exists');
 
@@ -77,6 +95,7 @@ assert.equal(ev.filter(e => e[1] === 'site_search').length, 1);
 assert.ok(!JSON.stringify(ev).includes('秘密'));
 // Cross-domain linker + content group are configured.
 const cfg = ev.find(e => e[0] === 'config');
+assert.equal(cfg[2].send_page_view, false);
 assert.ok(cfg[2].linker.domains.includes('animer0n.blog.jp'));
 assert.ok(cfg[2].linker.domains.includes('jig0u.fc2.net'));
 assert.equal(cfg[2].content_group, 'board');
