@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '24'
       - run: python3 worker/graph/run.py "$RUNNER_TEMP/reading-graph"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: reading-graph
           path: ${{ runner.temp }}/reading-graph
@@ -67,7 +67,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: mkdir -p cache && node build.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: hashFiles('worker/search/report.json') != ''
         with:
           name: search-report

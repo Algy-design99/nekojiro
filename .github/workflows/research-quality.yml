@@ -43,7 +43,7 @@ jobs:
           trap 'if [ -f report/report.md ]; then cat report/report.md >> "$GITHUB_STEP_SUMMARY"; fi' EXIT
           node scripts/research-quality.cjs report previous/snapshot.json
           python3 scripts/research-editorial.py report previous/editorial.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: research-quality
