@@ -203,10 +203,9 @@ def render_research():
   page=page.replace('href="../reading.css"', f'href="../reading.css?v={stylesheet_hash}"', 1)
   if 'rel="icon"' not in page: page=page.replace('</head>','<link rel="icon" href="../../neko-mark.svg" type="image/svg+xml"></head>',1)
   page=re.sub(r'<title>[^<]*</title>',lambda _:f'<title>{title}｜猫じろう調査室</title>',page,count=1)
-  if title_image and image:
-   url=f'https://algy-design99.github.io/nekojiro/research/archives/{filename}'
-   image_url=html.escape(urljoin(url,image[0] if not image[0].startswith('archives/') else '../'+image[0]),quote=True)
-   page=page.replace('</head>',f'<link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta name="twitter:card" content="summary_large_image"></head>',1)
+  url=f'https://algy-design99.github.io/nekojiro/research/archives/{filename}'
+  image_url=html.escape(urljoin(url,image[0] if not image[0].startswith('archives/') else '../'+image[0]),quote=True) if image else 'https://algy-design99.github.io/nekojiro/nekojiro-banner.webp'
+  page=page.replace('</head>',f'<meta name="description" content="{excerpt}"><link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta property="og:site_name" content="猫じろう調査室"><meta name="twitter:card" content="summary_large_image"></head>',1)
   (archives/filename).write_text(page,encoding='utf-8')
  live={'managed-'+d['id']+'.html' for d in articles}
  for p in archives.glob('managed-*.html'):

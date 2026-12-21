@@ -265,6 +265,23 @@
    link.href = target.href;
   }
  }
+
+ // Share + next-question circulation (buzz-ready): X share and research/board/music cross-links.
+ if (['article','research','board','music','portfolio','home','sites'].includes(site) && !document.querySelector('[data-neko-share]')) {
+  const share=document.createElement('nav');share.dataset.nekoShare='';share.setAttribute('aria-label','シェアと次の一問');
+  const clean=new URL(location.href);clean.searchParams.delete('neko_measure');
+  const x=document.createElement('a');
+  x.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(clean.href);
+  x.target='_blank';x.rel='noopener noreferrer';x.textContent='Xでシェア';x.dataset.journeyAction='share_x';
+  const next=document.createElement('a');next.href=new URL('research/',base).href;next.textContent='次の一問を探す';next.dataset.journeyAction='next_question';
+  const board=document.createElement('a');board.href=new URL('board/',base).href;board.textContent='掲示板をのぞく';board.dataset.journeyAction='circulation_board';
+  const music=document.createElement('a');music.href=new URL('music/',base).href;music.textContent='気分で曲を探す';music.dataset.journeyAction='circulation_music';
+  share.append(x,next,board,music);
+  share.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:1000px;margin:20px auto;padding:12px 16px;font:15px/1.6 system-ui,sans-serif';
+  share.querySelectorAll('a').forEach(a=>a.style.cssText='padding:6px 14px;border:1px solid #aabbb7;border-radius:999px;color:#164d67;text-decoration:none;background:#f4f8f6');
+  const footerEl=[...document.querySelectorAll('footer')].find(e=>e.parentElement===document.body);
+  if(footerEl)footerEl.before(share);else document.body.append(share);
+ }
  const routes = {
   article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing']],
   rekishiita:[['定期預金6.08％の背景を調査室で読む','research/archives/14981596.html'],['調査記事・記事制作のご相談','portfolio/#writing']],
