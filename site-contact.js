@@ -625,7 +625,7 @@
     // Generic outbound only; affiliate/journey/board-thread clicks are
     // already counted by site-income.js.
     if (target.origin !== location.origin && !a.dataset.journeyAction &&
-        !/(^|\.)amazon\.co\.jp$|(^|\.)a8\.net$/.test(target.hostname)) {
+        !/(^|\.)amazon\.co\.jp$|(^|\.)a8\.net$|(^|\.)moshimo\.com$/.test(target.hostname)) {
       send('outbound_click', { link_domain: target.hostname });
     }
   }, true);

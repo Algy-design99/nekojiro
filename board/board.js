@@ -159,8 +159,14 @@ async function enablePosting(post){
  async function refresh(){const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw Error('閲覧者レスを取得できませんでした');const data=await r.json();const box=$('board-live-comments');box.replaceChildren();for(const comment of data.comments){const item=document.createElement('article');item.className='board-live-reply';item.id='reader-'+comment.id;const meta=document.createElement('div');meta.className='meta';meta.textContent=comment.name+'　'+new Date(comment.createdAt).toLocaleString('ja-JP');const body=document.createElement('p');body.textContent=comment.body;item.append(meta,body);box.append(item);}}
  try{await refresh();}catch(e){$('board-post-status').textContent=e.message;return;}
  $('board-post-status').textContent='名前を省略して投稿できます。';$('board-reply-form').hidden=false;
+ // Cloudflare Turnstile (free): widget is created only when posting opens,
+ // so readers who never post load no extra script.
+ const turnstileBox=document.createElement('div');turnstileBox.className='cf-turnstile';
+ turnstileBox.dataset.sitekey='0x4AAAAAAG6vyVR6HY0qK3AH';turnstileBox.dataset.action='board-reply';
+ const replyForm=$('board-reply-form');replyForm.insertBefore(turnstileBox,replyForm.querySelector('button'));
+ const turnstileScript=document.createElement('script');turnstileScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js';turnstileScript.async=true;turnstileScript.defer=true;document.head.append(turnstileScript);
  $('board-reply-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;
- try{const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.elements.name.value,body:form.elements.body.value,website:form.elements.website.value})});const data=await response.json();if(!response.ok)throw Error(data.error||'投稿できませんでした');window.nekoBoardActivity?.('posted',String(post.id));form.elements.body.value='';$('board-post-status').textContent='投稿しました。';await refresh();}catch(error){$('board-post-status').textContent=error.message;}finally{button.disabled=false;}});
+ try{const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.elements.name.value,body:form.elements.body.value,website:form.elements.website.value,'cf-turnstile-response':form.querySelector('[name="cf-turnstile-response"]')?.value||''})});const data=await response.json();if(!response.ok)throw Error(data.error||'投稿できませんでした');window.nekoBoardActivity?.('posted',String(post.id));form.elements.body.value='';window.turnstile?.reset();$('board-post-status').textContent='投稿しました。';await refresh();}catch(error){$('board-post-status').textContent=error.message;}finally{button.disabled=false;}});
 }
 // アキネーター型即時候補: カタログのスレタイから入力途中で候補を出す（外部取得なし）
 const suggestBox=document.createElement('div');suggestBox.dataset.suggest='';

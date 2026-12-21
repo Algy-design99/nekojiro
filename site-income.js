@@ -43,7 +43,8 @@
  const comparison = Boolean(comparisonId);
  function affiliatePartner(host) {
   return /(^|\.)amazon\.co\.jp$|^(?:amzn\.to|amzn\.asia|link\.amazon)$/.test(host) ? 'amazon'
-    : /(^|\.)a8\.net$/.test(host) ? 'a8' : host === 'coconala.com' ? 'coconala' : '';
+    : /(^|\.)a8\.net$/.test(host) ? 'a8' : /(^|\.)moshimo\.com$/.test(host) ? 'moshimo'
+      : host === 'coconala.com' ? 'coconala' : '';
  }
  const productCards = '.amazon,.nekojiro-amazon-card,.neko-ssd-product,#buying-options';
  const article = comparison ? document.querySelector('.reading-body > article,.article-body-inner,.entry-body,.reading-body') : null;
