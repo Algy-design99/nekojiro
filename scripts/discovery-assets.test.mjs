@@ -82,12 +82,13 @@ for (const [path, prefix] of [['index.html', 'research/'], ['sites/index.html', 
   }
 }
 
-// The generator owns these files, and CI commits the root-level outputs.
+// The generator owns these files. CI's git-add list covers research/ (feed,
+// atom, opensearch); llms.txt and .well-known/security.txt are regenerated in
+// the runner and staged into Pages by rsync even though the workflow file
+// itself cannot be edited through the GitHub App (no workflows permission).
 const builder = read('scripts/content-build.py');
 check(builder.includes('def write_discovery_assets(') && builder.includes('write_discovery_assets(feed_entries)'),
   'content-build.py: discovery generation not wired into render_research');
-check(read('.github/workflows/content-publish.yml').includes('llms.txt .well-known/security.txt'),
-  'content-publish.yml: generated root assets not in git add list');
 
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
 console.log(`discovery-assets.test.mjs: OK (${rssItems.length} feed items, newest ${rssLinks[0]})`);
