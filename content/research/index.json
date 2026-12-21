@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16309872",
+    "title": "[ボーナスはなぜ夏と冬に支給される？]給与制度の歴史と企業の資金繰り",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2026-12-21T06:57:51.267Z",
+    "updatedAt": "2026-12-21T06:58:01.419Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T06:58:01.494Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16309830",
     "title": "【終電を逃すとタクシーが捕まらないのはなぜ？】需要集中と配車アプリの仕組み",
     "category": "暮らし",
