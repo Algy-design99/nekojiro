@@ -81,6 +81,34 @@
  } catch {}
  if (navigator.webdriver === true || window.top !== window || /bot\b|crawler|spider|headless/i.test(navigator.userAgent || '')) muteMeasurement = true;
  if (muteMeasurement) window['ga-disable-' + id] = true;
+ // Microsoft Clarity (free) on major GitHub pages only. Same mute rules as
+ // GA4: review access (?neko_measure=off/owner, stored mute), automated
+ // browsers, GPC/DNT never load it. Board post bodies, comments and form
+ // fields are masked before the tag loads and as they are added.
+ if (!muteMeasurement && !window.__nekoClarityLoaded &&
+     location.hostname === 'algy-design99.github.io' &&
+     ['home','research','board','music','portfolio','sites'].includes(site) &&
+     navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
+  window.__nekoClarityLoaded = true;
+  const mask = root => {
+   root.querySelectorAll?.('#neko-original-posts,#neko-comment-list,#board-live-comments,.board-thread-content,form,input,textarea,select,[contenteditable="true"]')
+    .forEach(el => el.setAttribute('data-clarity-mask','true'));
+  };
+  mask(document);
+  if (site === 'board' && window.MutationObserver) {
+   new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
+    if (n.nodeType === 1) { mask(n); if (n.matches?.('form,input,textarea,select')) n.setAttribute('data-clarity-mask','true'); }
+   }))).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  window.clarity = window.clarity || function () {
+   (window.clarity.q = window.clarity.q || []).push(arguments);
+  };
+  window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'});
+  const clarityScript = document.createElement('script');
+  clarityScript.async = true;
+  clarityScript.src = 'https://www.clarity.ms/tag/zwlv70wlu1';
+  document.head.append(clarityScript);
+ }
  if (!muteMeasurement && !window.__nekoGaLoaded && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
   window.__nekoGaLoaded = true;
   window.dataLayer = window.dataLayer || [];
