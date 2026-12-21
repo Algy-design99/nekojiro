@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16307175",
+    "title": "[スマホ決済が次々に終わるのはなぜ？]ゆうちょPay終了とキャッシュレスの淘汰",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-21T00:36:11.115Z",
+    "updatedAt": "2026-12-21T00:36:35.034Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T00:36:35.095Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16307115",
     "title": "[消費税がなかった時代、税金はどう集めた？]江戸時代の年貢と明治の地租改正",
     "category": "歴史・人物",
