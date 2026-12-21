@@ -324,12 +324,12 @@
   if(footerEl)footerEl.before(share);else document.body.append(share);
  }
  const routes = {
-  article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
+  article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing'],['noteメンバーシップ「疑問のつづき」','https://note.com/anim3r0n/membership','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   rekishiita:[['定期預金6.08％の背景を調査室で読む','research/archives/14981596.html'],['調査記事・記事制作のご相談','portfolio/#writing']],
-  music:[['配信・録画機材の選び方','research/buying-guide.html#capture'],['音楽サイトの制作事例','portfolio/case-studies.html#music'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
-  board:[['買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
+  music:[['配信・録画機材の選び方','research/buying-guide.html#capture'],['音楽サイトの制作事例','portfolio/case-studies.html#music'],['noteメンバーシップ「疑問のつづき」','https://note.com/anim3r0n/membership','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
+  board:[['買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」','https://note.com/anim3r0n/membership','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   portfolio:[['制作の依頼・相談','https://coconala.com/services/4528114'],['猫じろう調査室の比較ガイド','research/buying-guide.html']],
-  research:[['用途から探す・買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」（noteプロフィールから）','https://note.com/anim3r0n','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
+  research:[['用途から探す・買う前の比較ガイド','research/buying-guide.html'],['noteメンバーシップ「疑問のつづき」','https://note.com/anim3r0n/membership','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
   work:[['制作事例を見る','portfolio/'],['制作の依頼・相談','https://coconala.com/services/4528114']],
   food:[['手作り豆腐の仕組みと道具','research/archives/managed-1795609330614.html'],['お茶の歴史を読む','research/archives/15930697.html']],
   living:[['通販の価格と販売店を比較する','research/buying-guide.html#shopping']],
