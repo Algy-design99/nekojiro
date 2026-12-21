@@ -17,10 +17,9 @@ function link(text,url){const a=document.createElement('a');a.textContent=text;a
 function setCanonical(id){
  const url=new URL('./',location.href);
  if(id)url.searchParams.set('thread',String(id));
- const canonical=document.createElement('link');
- canonical.rel='canonical';
+ let canonical=document.querySelector('link[rel="canonical"]');
+ if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical);}
  canonical.href=url.href;
- document.head.append(canonical);
 }
 function renderHome(){
 setCanonical();
