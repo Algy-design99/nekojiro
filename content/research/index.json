@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16316588",
+    "title": "【日が短くなると気分が落ち込むのはなぜ？】季節性感情障害と光・セロトニン",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-21T20:22:42.944Z",
+    "updatedAt": "2026-12-21T20:22:50.037Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T20:22:50.098Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16316410",
     "title": "【冬に太りやすいのは本当？】基礎代謝・食欲・日照時間と体重の関係",
     "category": "暮らし",
