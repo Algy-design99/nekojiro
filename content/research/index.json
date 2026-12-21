@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16309370",
+    "title": "【鏡餅はなぜ丸くて二段なのか？】餅の形に込められた意味と神様への供え物の歴史",
+    "category": "歴史・人物",
+    "category_name": "歴史・人物",
+    "status": "published",
+    "createdAt": "2026-12-21T05:57:12.922Z",
+    "updatedAt": "2026-12-21T05:57:22.001Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T05:57:22.061Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16309259",
     "title": "【おせち料理はなぜ日持ちする味付けなのか？】保存食の知恵と砂糖・塩・酢の科学",
     "category": "暮らし",
