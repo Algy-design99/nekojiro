@@ -286,3 +286,12 @@ assert(segmentScore(doubutsu.slice(0,10))>segmentScore(blandBodies.slice(0,10)))
 const sys3=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
 assert(sys3.includes('言い回しの材料')&&sys3.includes('口の悪さ'));
 console.log('PASS internal voice index selection criteria');
+
+// Kuronuma setting transplant: one unresolved mystery per thread.
+const {settingFor}=await import('./residents.mjs');
+assert(settingFor('「作品」体験版を配信開始').mystery.includes('値段'));
+assert(settingFor('大型アップデートを実施').type==='update');
+const sys4=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
+for(const phrase of ['スレの設定','未解決の疑問','モチーフにして','決着させずに'])assert(sys4.includes(phrase),phrase);
+assert(voiceIndex.some(v=>v.includes('営業じゃねえか')));
+console.log('PASS kuronuma setting transplant');
