@@ -90,7 +90,9 @@
   let pageReferrer = '';
   try { if (document.referrer) pageReferrer = new URL(document.referrer).origin; } catch {}
   tag('config',id,{send_page_view:analyticsOnly&&!eventsOnly,allow_google_signals:false,allow_ad_personalization_signals:false,
-   ...(analyticsOnly ? {content_group:site,page_location:currentPage.url,page_referrer:pageReferrer} : {}),
+   content_group:site,
+   linker:{domains:['algy-design99.github.io','animer0n.blog.jp','jig0u.fc2.net']},
+   ...(analyticsOnly ? {page_location:currentPage.url,page_referrer:pageReferrer} : {}),
    ...(social ? {campaign_source:sourceName,campaign_medium:medium,campaign_name:campaign} : {})});
   const context = {site_section:site,entry_source:social ? 'x-'+campaign : origin,entry_route:via,page_location:currentPage.url,page_referrer:pageReferrer,
    ...(site === 'board' && currentPage.threadId ? {source_thread_id:currentPage.threadId} : {})};

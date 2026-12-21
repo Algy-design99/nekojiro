@@ -580,7 +580,7 @@
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     window.gtag('js', new Date());
-    window.gtag('config', id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+    window.gtag('config', id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, content_group: section, linker: { domains: ['algy-design99.github.io', 'animer0n.blog.jp', 'jig0u.fc2.net'] } });
     window.gtag('event', 'page_view', context);
     const script = document.createElement('script');
     script.async = true;
@@ -598,7 +598,7 @@
   const searched = new Set();
   document.addEventListener('input', (event) => {
     const input = event.target;
-    if (!input || !/^(archive-search|board-search|song-query|related-filter)$/.test(input.id || '')) return;
+    if (!input || !/^(archive-search|board-search|board-query|song-query|related-filter)$/.test(input.id || '')) return;
     if (!input.value || !input.value.trim() || searched.has(input.id)) return;
     searched.add(input.id);
     send('site_search', { search_box: input.id });
@@ -624,5 +624,22 @@
         !/(^|\.)amazon\.co\.jp$|(^|\.)a8\.net$/.test(target.hostname)) {
       send('outbound_click', { link_domain: target.hostname });
     }
+  }, true);
+
+  // Share actions (method only; shared text/URL are never sent).
+  document.addEventListener('click', (event) => {
+    const el = event.target.closest && event.target.closest('.neko-public-share button, .neko-public-share a[href]');
+    if (!el) return;
+    const label = (el.textContent || '').trim();
+    const method = label.startsWith('X') ? 'x' : label.startsWith('LINE') ? 'line'
+      : label.includes('投稿文') ? 'copy_post' : label.includes('リンクをコピー') ? 'copy_link'
+      : label.includes('アプリで共有') ? 'native' : label === '共有' ? 'open' : '';
+    if (method) send('share_click', { method });
+  }, true);
+
+  // Board reply submission on the GitHub edition (FC2 already sends
+  // bbs_post_submit from its template; same name aggregates both editions).
+  document.addEventListener('submit', (event) => {
+    if (event.target && event.target.id === 'board-reply-form') send('bbs_post_submit', {});
   }, true);
 })();
