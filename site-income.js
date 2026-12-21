@@ -89,7 +89,17 @@
   tag('js',new Date());
   let pageReferrer = '';
   try { if (document.referrer) pageReferrer = new URL(document.referrer).origin; } catch {}
-  tag('config',id,{send_page_view:analyticsOnly&&!eventsOnly,allow_google_signals:false,allow_ad_personalization_signals:false,
+  // Exactly one page_view per page: the explicit event below (with
+  // site_section/entry_source and a query-free page_location). The config
+  // automatic page_view stays off for every variant, analytics-only
+  // included. NOTE: GA4 enhanced measurement "Page views" (page loads +
+  // history changes) must also be OFF in the GA4 admin data-stream
+  // settings; while it is on, gtag.js embeds an __ccd_em_page_view tag
+  // that sends a second, parameter-less page_view (live dl, query string
+  // included) ignoring send_page_view:false. Verified on the wire
+  // 2026-12-22: config-only with send_page_view:false still emitted one
+  // ep-less page_view (gtm fragment za208 vs za200 for explicit events).
+  tag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
    content_group:site,
    linker:{domains:['algy-design99.github.io','animer0n.blog.jp','jig0u.fc2.net']},
    ...(analyticsOnly ? {page_location:currentPage.url,page_referrer:pageReferrer} : {}),
@@ -104,7 +114,7 @@
     tag('event','thread_link_click',saved.event);
    }
   } catch {}
-  if (!analyticsOnly && !eventsOnly) tag('event','page_view',context);
+  if (!eventsOnly) tag('event','page_view',context);
   const stage = comparison ? 'comparison_article_view' : ({
    portfolio:'service_page_view', contact:'contact_page_view', 'buying-guide':'comparison_guide_view',
   })[site];
