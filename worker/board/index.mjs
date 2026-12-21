@@ -57,6 +57,16 @@ export default {async fetch(request,env){
  const id=env.BOARD.idFromName('nekojiro-board-v1');return env.BOARD.get(id).fetch(request);
 }, async scheduled(event,env){await scheduleStudioNews(event,env);}};
 
+async function verifyTurnstile(env,token,ip){
+ if(!env.TURNSTILE_SECRET)return true;
+ if(!token||typeof token!=='string'||token.length>2048)return false;
+ try{
+  const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:ip})});
+  const data=await res.json();
+  return data.success===true&&['algy-design99.github.io','jig0u.fc2.net'].includes(data.hostname);
+ }catch{return false;}
+}
+
 export class BoardRoom {
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.ready=ctx.blockConcurrencyWhile(async()=>{let salt=await ctx.storage.get('salt');if(!salt){salt=crypto.randomUUID();await ctx.storage.put('salt',salt);}this.salt=salt;});}
  async fetch(request){
@@ -71,6 +81,15 @@ export class BoardRoom {
   let data;try{const text=await request.text();if(text.length>12000)return reply({error:'本文が長すぎます'},413);data=JSON.parse(text);}catch{return reply({error:'入力を確認してください'},400);}
   if(!data||typeof data!=='object'||Array.isArray(data))return reply({error:'入力を確認してください'},400);
   if(data.website)return reply({error:'投稿を受け付けられませんでした'},400);
+  // Turnstile: required on the GitHub board endpoint. The shared topics
+  // endpoint also serves the FC2 board, whose template does not send a
+  // token yet, so there a token is verified when present and required
+  // only after the FC2 form ships the widget.
+  const turnstileToken=data['cf-turnstile-response'];
+  if(path[2]!=='topics'||turnstileToken){
+   const ok=await verifyTurnstile(this.env,turnstileToken,request.headers.get('CF-Connecting-IP')||'');
+   if(!ok)return reply({error:'投稿確認に失敗しました。ページを再読み込みして再度お試しください'},403);
+  }
   const name=String(data.name||'名無しさん').trim().slice(0,40)||'名無しさん',body=String(data.body||'').trim();
   if(!body||body.length>3000)return reply({error:'本文は1〜3000文字で入力してください'},400);
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';
