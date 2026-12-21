@@ -35,7 +35,9 @@ Singapore等の自動アクセスは人間流入の分母から切り分けて�
 ## 3. 自動化の棚卸し（GitHub Actions）
 
 - 記事公開: `content-publish.yml`（main pushで生成→Pages配信。配信物から
-  `admin/` `scripts/` `content/` `worker/` `_admin-ui/` を除外）
+  `worker/` `_admin-ui/` を除外済み。`admin/` `scripts/` `content/` も
+  公開ページからは参照されていないため除外が望ましいが、workflow変更は
+  管理者作業として分離している。rsyncのexcludeへ3つ足すだけ）
 - 検索更新: `semantic-check.yml`（公開完了後に検索Workerを再デプロイ）
 - 音楽探索・音楽検索・掲示板検索索引・掲示板投稿デプロイ: 各workflow
 - ニュース更新: 速報/シグナル/経済を5〜10分間隔で更新
