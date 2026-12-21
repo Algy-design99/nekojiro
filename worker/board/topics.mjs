@@ -16,6 +16,22 @@ const rules=[
  [/ドッ[クキ]|ドッキングステーション/],
  [/イヤホン|ヘッドホン/]
 ];
+
+// Talkability: topics with a price, a memory hook, a conflict or a
+// concrete number give residents something to disagree about. Plain
+// product announcements score low and sink in the ordering.
+export function talkScore(title){
+ let score=0;
+ if(/\d[\d,]*円|値上|値下|無料|半額/.test(title))score+=3;
+ if(/復活|リメイク|移植|懐かし|周年|終了|最後|復刻/.test(title))score+=3;
+ if(/なぜ|意外|実は|まさか|ついに|やっと/.test(title))score+=2;
+ if(/\d+(万本|万人|年ぶり|倍|％|%)/.test(title))score+=2;
+ if(/対決|vs|VS|比較|どっち/.test(title))score+=2;
+ if(/新発売|発売決定|配信決定|正式発表/.test(title)&&!/\d/.test(title))score-=2;
+ if(title.length>70)score-=1;
+ return score;
+}
+
 const key=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const hour=3600000;
 export function candidates(items,recent,now){
@@ -31,10 +47,10 @@ export function candidates(items,recent,now){
   if(!subject||key(subject).length<3||/[！？?。]|^新型$/.test(subject))continue;
   const kind=rule[0].source;
   if(recent.some(t=>t.url===link.href||key(t.subject)===key(subject)))continue;
-  out.push({subject,headline:title,kind,source,url:link.href,published_at});
+  out.push({subject,headline:title,kind,source,url:link.href,published_at,talk:talkScore(title)});
  }
  const penalty=x=>recent.slice(0,4).reduce((n,t,i)=>n+(4-i)*((x.source===t.source?1:0)+(x.kind===t.kind?1:0)),0);
- return out.sort((a,b)=>penalty(a)-penalty(b));
+ return out.sort((a,b)=>(penalty(a)-a.talk)-(penalty(b)-b.talk));
 }
 export async function checkSource(item,get=fetch,report=()=>{}){
  try{
@@ -126,7 +142,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
    if(!allowed){checks.push('daily-stop');break}
    attempted={...range};
    try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}),range)};attempted.count=selected.residents.length+1}
-   catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','dialogue-question-run','dialogue-padding','empty'].includes(e.message)?e.message:'generation-failed')}
+   catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','dialogue-question-run','dialogue-padding','dialogue-bland','empty'].includes(e.message)?e.message:'generation-failed')}
    break;
   }
 
