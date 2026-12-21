@@ -10,12 +10,19 @@ const base = {
     {site: 'github', outcome: 'semantic', reason: 'ok', n: 5},
     {site: 'livedoor', outcome: 'semantic', reason: 'ok', n: 3},
     {site: 'livedoor', outcome: 'fallback', reason: 'ai-error', n: 1},
-  ]},
+  ], search28: [
+    {site: 'github', outcome: 'semantic', n: 120, days: 20},
+    {site: 'github', outcome: 'fallback', n: 4, days: 3},
+  ], related: {windowDays: 28, activeSources: 12, totals: [
+    {site: 'github', event: 'view', n: 200},
+    {site: 'github', event: 'click', n: 20},
+    {site: 'github', event: 'arrival', n: 18},
+    {site: 'github', event: 'read', n: 9},
+  ]}},
   musicSearch: {ok: true, used: 10, limit: 1000},
   boardSearch: {ok: true, used: 5, limit: 500},
   pages: [{slug: 'top', name: 'トップ', url: 'https://example.invalid/', status: 200}],
   news: [{slug: 'latest', name: '速報', updatedAt: iso(now - 600000)}],
-  related: {swapActive: false},
   tokens: [{name: 'EXAMPLE_TOKEN', expiresAt: null}],
 };
 
@@ -25,6 +32,10 @@ const base = {
   assert.deepEqual(r.incidents, []);
   assert.deepEqual(issuePlan([], r.incidents, now), []);
   assert.ok(r.notes.some(n => n.includes('未確認')));
+  // Real denominators, not a hardcoded "no data" flag.
+  assert.ok(r.notes.some(n => n.includes('調査室検索28日(github): 意味検索 120件 / 切替 4件')));
+  assert.ok(r.notes.some(n => n.includes('関連記事28日: 表示 200件 / クリック率 10%（20/200）')));
+  assert.ok(r.notes.some(n => n.includes('読了率 50%（9/18）')));
   console.log('PASS normal skip does not notify');
 }
 
@@ -115,4 +126,16 @@ const base = {
   ok.weather = {condition: 'snow', at: iso(now - 3600000)};
   assert.deepEqual(evaluate(ok, now).incidents, []);
   console.log('PASS top weather incidents');
+}
+
+// Extra: missing related aggregate is reported as unconfirmed, not as
+// "no data", and never becomes an incident by itself.
+{
+  const input = structuredClone(base);
+  delete input.search.related;
+  delete input.search.search28;
+  const r = evaluate(input, now);
+  assert.deepEqual(r.incidents, []);
+  assert.ok(r.notes.some(n => n.includes('関連記事: 学習集計 未確認')));
+  console.log('PASS missing aggregate is unconfirmed, not silent');
 }

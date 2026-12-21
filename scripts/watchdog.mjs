@@ -60,6 +60,15 @@ export function evaluate(input, now = Date.now()) {
           `意味検索 0件 / 切替 ${fb}件（${fallback.map(r => `${r.reason}:${r.n}`).join(', ')}）`);
       }
     }
+    // 28-day totals: the denominator for weekly search decisions.
+    for (const site of ['github', 'livedoor']) {
+      const rows = (s.search28 || []).filter(r => r.site === site);
+      if (!rows.length) continue;
+      const sem = rows.filter(r => r.outcome === 'semantic').reduce((n, r) => n + r.n, 0);
+      const fb = rows.filter(r => r.outcome === 'fallback').reduce((n, r) => n + r.n, 0);
+      const days = Math.max(...rows.map(r => r.days || 0));
+      notes.push(`調査室検索28日(${site}): 意味検索 ${sem}件 / 切替 ${fb}件 / 記録日数 ${days}日`);
+    }
   }
 
   // Free-tier headroom: warn before a daily cap silently degrades a service.
@@ -122,8 +131,18 @@ export function evaluate(input, now = Date.now()) {
     }
   }
 
-  // Related articles: keeping the editorial order for lack of data is normal.
-  notes.push(`関連記事: 順位変更 ${input.related?.swapActive ? '有効な組あり' : 'なし（データ不足で従来順位を維持中は正常）'}`);
+  // Related articles: report the real 28-day learning totals with
+  // denominators. Keeping the editorial order for lack of data is normal,
+  // but "no data" must come from the totals, not from a hardcoded flag.
+  const rel = input.search?.related || input.related;
+  if (!rel || !Array.isArray(rel.totals)) {
+    notes.push('関連記事: 学習集計 未確認（healthに集計がありません）');
+  } else {
+    const sum = event => rel.totals.filter(r => r.event === event).reduce((n, r) => n + r.n, 0);
+    const view = sum('view'), click = sum('click'), arrival = sum('arrival'), read = sum('read');
+    const rate = (a, b) => b ? `${Math.round(a / b * 1000) / 10}%（${a}/${b}）` : '分母なし';
+    notes.push(`関連記事28日: 表示 ${view}件 / クリック率 ${rate(click, view)} / 到達 ${arrival}件 / 読了率 ${rate(read, arrival)} / 対象記事 ${rel.activeSources ?? 0}組`);
+  }
 
   // Tokens: warn with margin; unknown expiry is displayed, not an incident.
   for (const t of input.tokens || []) {
@@ -213,7 +232,7 @@ async function collect() {
   ]);
   if (board.ok === false) board.board = {decision: null};
   return {music: {lastAttempt: branches.lastAttempt, resume: branches.resume}, board, search,
-    musicSearch, boardSearch, pages, news, weather, related: {swapActive: false}, tokens};
+    musicSearch, boardSearch, pages, news, weather, tokens};
 }
 
 async function github(path, options = {}) {
