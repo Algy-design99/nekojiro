@@ -407,6 +407,20 @@
       next.className = 'nj-next';
       next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
       body.append(next);
+      // Reader-asset strip (both GitHub and Livedoor editions share this
+      // script). The note link goes to the profile page, which is where
+      // the membership is joined from; swap in a dedicated membership
+      // URL here once one is confirmed.
+      if (!body.querySelector('.nj-reader')) {
+        const reader = document.createElement('nav');
+        reader.className = 'nj-reader';
+        reader.setAttribute('aria-label','猫じろうをフォローする');
+        reader.innerHTML = '<strong>この話のつづきを、受け取る</strong>'
+          + '<a href="https://note.com/anim3r0n" target="_blank" rel="noopener noreferrer" data-journey-action="note_membership">noteメンバーシップ「猫じろう調査室｜疑問のつづき」（noteプロフィールから）</a>'
+          + '<a href="https://www.youtube.com/@njirogame" target="_blank" rel="noopener noreferrer" data-journey-action="youtube_subscribe">YouTube「猫じろう調査室」を登録</a>'
+          + '<a href="https://x.com/an1m3r0" target="_blank" rel="noopener noreferrer" data-journey-action="x_follow">X @an1m3r0 をフォロー</a>';
+        next.after(reader);
+      }
       const page = live ? /^\/archives\/(\d{8})\.html$/.exec(path)?.[1] : route.split('/').pop();
       if (page) {
         const load = async () => {
