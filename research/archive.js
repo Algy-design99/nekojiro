@@ -141,7 +141,16 @@ function selectTopic(topic, resetSearch = false) {
 }
 toolbar.hidden = false;
 if (searchRow) searchRow.hidden = false;
-search.addEventListener("input", () => { visible = batchSize; render(); });
+let searchEventTimer;
+search.addEventListener("input", () => { visible = batchSize; render();
+  clearTimeout(searchEventTimer);
+  searchEventTimer = setTimeout(() => {
+    if (search.value.trim() && typeof window.gtag === "function") {
+      // Count search use only; never send the query text.
+      window.gtag("event", "site_search", { site_section: "research", search_term_length: search.value.trim().length });
+    }
+  }, 1200);
+});
 // おすすめのキーワードをタップすると検索欄に入り、関連記事へ即時入れ替わる。
 for (const button of keywordButtons) button.addEventListener("click", () => {
   search.value = button.dataset.keyword;
