@@ -21,6 +21,33 @@ class Parts(HTMLParser):
  def find(self,name,value):return min((x for x in self.nodes if value in x['attrs'].get(name,'').split()),key=lambda x:x['start'])
  def inside(self,node):return self.s[node['inner']:node['endinner']]
  def replace(self,node,value):return self.s[:node['inner']]+value+self.s[node['endinner']:]
+
+BASE='https://algy-design99.github.io/nekojiro/'
+def strip_seo_meta(page):
+ # Templates are copied from real articles; their description/canonical/OGP
+ # must never leak into generated pages (duplicate canonical pointing at the
+ # template article would let search engines fold every article into it).
+ page=re.sub(r'<meta\s+(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>','',page)
+ page=re.sub(r'<link\s+rel="canonical"[^>]*>','',page)
+ page=re.sub(r'<script type="application/ld\+json" data-seo-jsonld>[\s\S]*?</script>','',page)
+ return page
+def jsonld_script(graph):
+ data=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+ return f'<script type="application/ld+json" data-seo-jsonld>{data}</script>'
+def article_jsonld(url,title,description,image,section,site_name,site_url,published=None,modified=None):
+ article={'@type':'Article','@id':url+'#article','headline':title,'description':description,
+  'image':[image],'inLanguage':'ja','mainEntityOfPage':{'@type':'WebPage','@id':url},
+  'author':{'@type':'Person','name':'猫じろう','url':BASE},
+  'publisher':{'@type':'Organization','name':site_name,'url':site_url,
+   'logo':{'@type':'ImageObject','url':BASE+'nekojiro-banner.webp'}}}
+ if section:article['articleSection']=section
+ if published:article['datePublished']=published
+ if modified:article['dateModified']=modified
+ crumbs={'@type':'BreadcrumbList','itemListElement':[
+  {'@type':'ListItem','position':1,'name':'猫じろう','item':BASE},
+  {'@type':'ListItem','position':2,'name':site_name,'item':site_url},
+  {'@type':'ListItem','position':3,'name':title,'item':url}]}
+ return jsonld_script([article,crumbs])
 def save(path,data):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
 def plain(s):return html.unescape(re.sub('<[^>]*>','',s))
@@ -170,7 +197,7 @@ def render_research():
  if alias:
   articles=[a for a in articles if str(a['id'])!=previous]
  save(ROOT/'content/research/index.json',[summary(d) for d in articles])
- template=(archives/'15930697.html').read_text(encoding='utf-8')
+ template=strip_seo_meta((archives/'15930697.html').read_text(encoding='utf-8'))
  recent=[('managed-'+d['id']+'.html',d['title']) for d in articles[:5]]
  available={'managed-'+d['id']+'.html' for d in articles} | {p.name for p in archives.glob('*.html') if p.stem.isdecimal()}
  template,n=re.subn(r'<aside class="side"[^>]*>.*?</aside>','<!-- research-sidebar -->',template,count=1,flags=re.S)
@@ -194,7 +221,10 @@ def render_research():
   cover=body_parts.inside(title_image or covers[0]) if title_image or covers else ''
   image=FirstImage(cover).image or FirstImage(body).image
   picture=(f'<img src="{html.escape(image[0],quote=True)}" alt="{html.escape(image[1],quote=True)}" loading="lazy" width="800" height="500">' if image else '<span class="no-image" aria-hidden="true">◈</span>')
-  excerpt_source=' '.join(plain(body_parts.inside(node)) for node in sorted(body_parts.nodes,key=lambda node:node['start']) if node['tag']=='p') if title_image else plain(body)
+  excerpt_body=re.sub(r'<details class="research-toc"[\s\S]*?</details>','',body)
+  paras=[re.sub(r'\s+',' ',plain(body_parts.inside(node))).strip() for node in sorted(body_parts.nodes,key=lambda node:node['start']) if node['tag']=='p']
+  paras=[text for text in paras if len(text)>=30 and not text.startswith('目次') and '📜' not in text[:12]]
+  excerpt_source=' '.join(paras) if paras else plain(excerpt_body)
   excerpt=html.escape(re.sub(r'\s+',' ',excerpt_source).strip()[:140])
   image_class='report-image report-image--title' if title_image else 'report-image'
   cards.append(f'<article class="report-card" data-managed="research" data-topic="{category}"><div class="{image_class}">{picture}</div><div class="report-info"><time datetime="{timestamp}">{date}</time><h3><a href="archives/{filename}">{title}</a></h3><p>{excerpt}</p></div></article>')
@@ -205,7 +235,8 @@ def render_research():
   page=re.sub(r'<title>[^<]*</title>',lambda _:f'<title>{title}｜猫じろう調査室</title>',page,count=1)
   url=f'https://algy-design99.github.io/nekojiro/research/archives/{filename}'
   image_url=html.escape(urljoin(url,image[0] if not image[0].startswith('archives/') else '../'+image[0]),quote=True) if image else 'https://algy-design99.github.io/nekojiro/nekojiro-banner.webp'
-  page=page.replace('</head>',f'<meta name="description" content="{excerpt}"><link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta property="og:site_name" content="猫じろう調査室"><meta name="twitter:card" content="summary_large_image"></head>',1)
+  ld=article_jsonld(url,d['title'],html.unescape(excerpt),html.unescape(image_url),str(d['category']),'猫じろう調査室',BASE+'research/',d.get('publishedAt') or d.get('createdAt'),d.get('updatedAt'))
+  page=page.replace('</head>',f'<meta name="description" content="{excerpt}"><link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta property="og:site_name" content="猫じろう調査室"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">{ld}</head>',1)
   (archives/filename).write_text(page,encoding='utf-8')
  live={'managed-'+d['id']+'.html' for d in articles}
  for p in archives.glob('managed-*.html'):
@@ -241,9 +272,14 @@ def render_research():
   except (OSError,subprocess.SubprocessError) as error:
    print('::warning::Research passages unavailable:',error)
  archive_pages=sorted(p.name for p in archives.glob('*.html') if p.stem.isdecimal() or p.name in live)
- research_url='https://algy-design99.github.io/nekojiro/research/'
- urls=[research_url]+[research_url+'archives/'+name for name in archive_pages]
- entries=''.join('  <url><loc>'+html.escape(url)+'</loc></url>\n' for url in urls)
+ research_url=BASE+'research/'
+ managed_dates={'managed-'+d['id']+'.html':(d.get('updatedAt') or d.get('publishedAt') or '')[:10] for d in articles}
+ def lastmod(name):
+  if managed_dates.get(name):return managed_dates[name]
+  m=re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})',(archives/name).read_text(encoding='utf-8',errors='ignore'))
+  return m[1] if m else ''
+ entries='  <url><loc>'+research_url+'</loc></url>\n'
+ entries+=''.join('  <url><loc>'+html.escape(research_url+'archives/'+name)+'</loc>'+(f'<lastmod>{lastmod(name)}</lastmod>' if lastmod(name) else '')+'</url>\n' for name in archive_pages)
  (research/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries+'</urlset>\n',encoding='utf-8')
 
 def fill_board_home(source, rows):
@@ -273,7 +309,37 @@ def write_board_sitemap(base, rows):
  (ROOT/'board/sitemap.xml').write_text(sitemap, encoding='utf-8')
 
 
+def legacy_seo_backfill():
+ # Legacy numeric research articles are static files; keep their SEO meta and
+ # JSON-LD correct on every build instead of relying on one-off edits.
+ archives=ROOT/'research/archives'
+ for path in sorted(archives.glob('*.html')):
+  if not path.stem.isdecimal():continue
+  page=path.read_text(encoding='utf-8',errors='ignore')
+  if '</head>' not in page:continue
+  url=f'{BASE}research/archives/{path.name}'
+  title_m=re.search(r'<title>([^<]*)</title>',page)
+  title=html.unescape(title_m[1]).replace('｜猫じろう調査室','') if title_m else '猫じろう調査室'
+  desc_m=re.search(r'<meta name="description" content="([^"]*)"',page)
+  desc=html.unescape(desc_m[1]) if desc_m else title
+  img_m=re.search(r'<meta property="og:image" content="([^"]*)"',page)
+  image=html.unescape(img_m[1]) if img_m else BASE+'nekojiro-banner.webp'
+  date_m=re.search(r'<time datetime="([^"]+)"',page)
+  section_m=re.search(r'<div class="reading-label">([^<]*)</div>',page)
+  ld=article_jsonld(url,title,desc,image,section_m[1].strip() if section_m else '','猫じろう調査室',BASE+'research/',date_m[1] if date_m else None)
+  new=re.sub(r'<script type="application/ld\+json" data-seo-jsonld>[\s\S]*?</script>','',page)
+  new=new.replace('</head>',ld+'</head>',1)
+  if new!=page:path.write_text(new,encoding='utf-8')
+
+ROOT_SITEMAP_STATIC=['','board/','research/','research/buying-guide.html','research/company-feature.html','sites/','portfolio/','portfolio/case-studies.html','portfolio/case-article-maintenance.html','portfolio/contact/','portfolio/market/','portfolio/music/','portfolio/news/','signal/','economy/','music/','kuronuma/','dougubako/','work/','living/','food/','travel/','craft/']
+def write_root_sitemap(article_urls):
+ urls=[BASE+path for path in ROOT_SITEMAP_STATIC]+sorted(article_urls)
+ entries=''.join('  <url><loc>'+html.escape(url)+'</loc></url>\n' for url in urls)
+ (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries+'</urlset>\n',encoding='utf-8')
+ index=''.join(f'  <sitemap><loc>{BASE}{name}</loc></sitemap>\n' for name in ['sitemap.xml','research/sitemap.xml','board/sitemap.xml'])
+ (ROOT/'sitemap-index.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+index+'</sitemapindex>\n',encoding='utf-8')
 def render():
+ root_sitemap_urls=[]
  board=docs('board');categories=json.loads((ROOT/'content/board-categories.json').read_text(encoding='utf-8'));counts={}
  for d in board:counts[d['category']]=counts.get(d['category'],0)+1
  for c in categories:c['count']=counts.get(c['id'],0)
@@ -297,9 +363,11 @@ def render():
   articles=docs(site);save(ROOT/'content'/site/'index.json',[summary(d)for d in articles]);template=(ROOT/'content/templates'/(site+'-index.html')).read_text(encoding='utf-8');parts=Parts(template);node=parts.find('class','record-list');cards=[]
   for d in articles:
    title=html.escape(d['title']);category=html.escape(str(d['category']));excerpt=html.escape(plain(d['body'])[:160]);url='./'+d['id']+'.html';cards.append(f'<article class="record-card" data-topic="{category}"><div class="record-meta"><a href="./?tag={quote(str(d["category"]))}#records">{category}</a></div><h2><a href="{url}">{title}</a></h2><p>{excerpt}</p><a class="text-link" href="{url}">読み物をひらく →</a></article>')
-   page=(ROOT/'content/templates'/(site+'-article.html')).read_text(encoding='utf-8');pageparts=Parts(page);main=pageparts.find('id','records');body=f'<div class="reading-head"><a href="./#records">← 読み物の一覧へ</a></div><div class="record-list"><article class="article"><div class="record-meta">{category}</div><h1>{title}</h1><div class="article-body">{d["body"]}</div></article></div>';page=pageparts.replace(main,body);page=re.sub(r'<title>[\s\S]*?</title>',lambda m:f'<title>{title}｜{name}</title>',page,count=1)
-   desc_m=re.search(r'<meta name="description" content="([^"]*)"',page);desc=desc_m[1] if desc_m else name;page_url=f'https://algy-design99.github.io/nekojiro/{site}/{d["id"]}.html'
-   if 'property="og:title"' not in page:page=page.replace('</head>',f'<link rel="canonical" href="{page_url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}｜{name}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{page_url}"><meta property="og:image" content="https://algy-design99.github.io/nekojiro/nekojiro-banner.webp"><meta property="og:site_name" content="猫じろう"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP"></head>',1)
+   page=strip_seo_meta((ROOT/'content/templates'/(site+'-article.html')).read_text(encoding='utf-8'));pageparts=Parts(page);main=pageparts.find('id','records');body=f'<div class="reading-head"><a href="./#records">← 読み物の一覧へ</a></div><div class="record-list"><article class="article"><div class="record-meta">{category}</div><h1>{title}</h1><div class="article-body">{d["body"]}</div></article></div>';page=pageparts.replace(main,body);page=re.sub(r'<title>[\s\S]*?</title>',lambda m:f'<title>{title}｜{name}</title>',page,count=1)
+   desc=html.escape(re.sub(r'\s+',' ',plain(d['body'])).strip()[:140],quote=True);page_url=f'{BASE}{site}/{d["id"]}.html'
+   ld=article_jsonld(page_url,d['title'],html.unescape(desc),BASE+'nekojiro-banner.webp',str(d['category']),name,f'{BASE}{site}/',d.get('publishedAt') or d.get('createdAt'),d.get('updatedAt'))
+   page=page.replace('</head>',f'<meta name="description" content="{desc}"><link rel="canonical" href="{page_url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}｜{name}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{page_url}"><meta property="og:image" content="{BASE}nekojiro-banner.webp"><meta property="og:site_name" content="猫じろう"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ja_JP">{ld}</head>',1)
+   root_sitemap_urls.append(page_url)
    (ROOT/site/(d['id']+'.html')).write_text(page,encoding='utf-8')
   (ROOT/site/'index.html').write_text(parts.replace(node,''.join(cards)),encoding='utf-8')
   live={d['id']+'.html'for d in articles}
@@ -309,6 +377,8 @@ def render():
    if d['status']!='published':
     old=ROOT/site/(d['id']+'.html')
     if old.exists():old.unlink()
+ write_root_sitemap(root_sitemap_urls)
  render_research()
+ legacy_seo_backfill()
  save(ROOT/'content/version.json',{'builtAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'boardArticles':len(board),'themeArticles':sum(len(docs(s))for s in SITES)})
 if __name__=='__main__':bootstrap();render();print('Published content indexes and static pages rebuilt')
