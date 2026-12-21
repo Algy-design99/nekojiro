@@ -2,6 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import quote, urljoin
 import json,gzip,re,html,datetime,hashlib
+from email.utils import format_datetime
 
 ROOT=Path('.')
 SITES={'work':'しごとの整理室','living':'間と日々','food':'匙とひと息','travel':'まちの余白','craft':'手のあと'}
@@ -48,6 +49,126 @@ def article_jsonld(url,title,description,image,section,site_name,site_url,publis
   {'@type':'ListItem','position':2,'name':site_name,'item':site_url},
   {'@type':'ListItem','position':3,'name':title,'item':url}]}
  return jsonld_script([article,crumbs])
+# --- Discovery assets (RSS/Atom, llms.txt, OpenSearch, security.txt) ---
+# Generated here so every article publish refreshes them; never hand-edit the
+# outputs. Contact stays the public contact page: no personal email anywhere.
+CONTACT_URL=BASE+'portfolio/contact/'
+RESEARCH_URL=BASE+'research/'
+FEED_LIMIT=50
+def parse_instant(value):
+ if not value:return None
+ try:
+  parsed=datetime.datetime.fromisoformat(str(value).replace('Z','+00:00'))
+ except ValueError:
+  return None
+ if parsed.tzinfo is None:parsed=parsed.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=9)))
+ return parsed
+def xml_text(value):
+ return html.escape(re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]','',str(value or '')),quote=False)
+def write_discovery_assets(entries):
+ seen=set();unique=[]
+ for entry in sorted(entries,key=lambda e:e['published'],reverse=True):
+  if entry['url'] in seen:continue
+  seen.add(entry['url']);unique.append(entry)
+ latest=unique[:FEED_LIMIT]
+ updated=latest[0]['published'] if latest else datetime.datetime.now(datetime.timezone.utc)
+ channel_title='猫じろう調査室'
+ channel_desc='歴史・企業・テクノロジー・社会の疑問を調べた調査記録の新着記事。'
+ rss_items=''.join(
+  '<item><title>'+xml_text(e['title'])+'</title>'
+  '<link>'+xml_text(e['url'])+'</link>'
+  '<guid isPermaLink="true">'+xml_text(e['url'])+'</guid>'
+  '<pubDate>'+format_datetime(e['published'])+'</pubDate>'
+  +('<category>'+xml_text(e['category'])+'</category>' if e.get('category') else '')
+  +'<description>'+xml_text(e['description'])+'</description></item>\n'
+  for e in latest)
+ rss=('<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+  '<title>'+channel_title+'</title><link>'+RESEARCH_URL+'</link>'
+  '<description>'+channel_desc+'</description><language>ja</language>'
+  '<lastBuildDate>'+format_datetime(updated)+'</lastBuildDate>'
+  '<atom:link href="'+RESEARCH_URL+'feed.xml" rel="self" type="application/rss+xml"/>'
+  +rss_items+'</channel></rss>\n')
+ (ROOT/'research/feed.xml').write_text(rss,encoding='utf-8')
+ atom_entries=''.join(
+  '<entry><title>'+xml_text(e['title'])+'</title>'
+  '<link href="'+html.escape(e['url'],quote=True)+'"/>'
+  '<id>'+xml_text(e['url'])+'</id>'
+  '<published>'+e['published'].isoformat()+'</published>'
+  '<updated>'+(e.get('updated') or e['published']).isoformat()+'</updated>'
+  +('<category term="'+html.escape(str(e['category']),quote=True)+'"/>' if e.get('category') else '')
+  +'<summary>'+xml_text(e['description'])+'</summary></entry>\n'
+  for e in latest)
+ atom=('<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<feed xmlns="http://www.w3.org/2005/Atom">'
+  '<title>'+channel_title+'</title>'
+  '<subtitle>'+channel_desc+'</subtitle>'
+  '<link href="'+RESEARCH_URL+'"/>'
+  '<link href="'+RESEARCH_URL+'atom.xml" rel="self" type="application/atom+xml"/>'
+  '<id>'+RESEARCH_URL+'</id><updated>'+updated.isoformat()+'</updated>'
+  '<author><name>猫じろう</name><uri>'+BASE+'</uri></author>'
+  +atom_entries+'</feed>\n')
+ (ROOT/'research/atom.xml').write_text(atom,encoding='utf-8')
+ opensearch=('<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">'
+  '<ShortName>猫じろう調査室</ShortName>'
+  '<Description>猫じろう調査室の記事をキーワードで検索</Description>'
+  '<InputEncoding>UTF-8</InputEncoding><OutputEncoding>UTF-8</OutputEncoding>'
+  '<Image width="16" height="16" type="image/svg+xml">'+BASE+'neko-mark.svg</Image>'
+  '<Url type="text/html" method="get" template="'+RESEARCH_URL+'?q={searchTerms}"/>'
+  '</OpenSearchDescription>\n')
+ (ROOT/'research/opensearch.xml').write_text(opensearch,encoding='utf-8')
+ def md_link(title,url,note=''):
+  text=re.sub(r'([\[\]])',r'\\\1',re.sub(r'\s+',' ',str(title)).strip())
+  return f'- [{text}]({url})'+(f': {note}' if note else '')
+ llms_lines=[
+  '# 猫じろう',
+  '',
+  '> 札幌の空とつながる、猫じろうの書斎。歴史・企業・技術・身近な疑問を調べる「猫じろう調査室」を中心に、掲示板、TSUKASA MUSIC、制作実績を公開している。',
+  '',
+  '## 調査室',
+  '',
+  md_link('猫じろう調査室',RESEARCH_URL,'調査記事の一覧とキーワード検索（?q=キーワード）'),
+  md_link('調査室 RSS',RESEARCH_URL+'feed.xml','新着記事フィード（RSS 2.0）'),
+  md_link('調査室 Atom',RESEARCH_URL+'atom.xml','新着記事フィード（Atom）'),
+  md_link('サイトマップ',BASE+'sitemap-index.xml','公開ページと記事URLの一覧'),
+  '',
+  '## 新着の調査記事',
+  '',
+ ]+[md_link(e['title'],e['url']) for e in latest[:10]]+[
+  '',
+  '## その他のサイト',
+  '',
+  md_link('猫じろう トップ',BASE,'総合玄関'),
+  md_link('サイト一覧',BASE+'sites/','公開サイトを目的から選ぶ'),
+  md_link('猫じろう掲示板',BASE+'board/','住人の掛け合いを読む創作掲示板'),
+  md_link('TSUKASA MUSIC',BASE+'music/','気分・情景・略称から曲を探す'),
+  md_link('お問い合わせ',CONTACT_URL,'連絡先はこのページのみ'),
+  '',
+ ]
+ (ROOT/'llms.txt').write_text('\n'.join(llms_lines),encoding='utf-8')
+ expires=(updated+datetime.timedelta(days=365)).astimezone(datetime.timezone.utc)
+ security=(
+  '# 猫じろう (https://algy-design99.github.io/nekojiro/) security contact.\n'
+  '# GitHub Pages project site: this file lives under the project path,\n'
+  '# not the github.io domain root.\n'
+  f'Contact: {CONTACT_URL}\n'
+  f'Expires: {expires.strftime("%Y-%m-%dT%H:%M:%SZ")}\n'
+  'Preferred-Languages: ja\n'
+  f'Canonical: {BASE}.well-known/security.txt\n')
+ security_path=ROOT/'.well-known/security.txt'
+ security_path.parent.mkdir(parents=True,exist_ok=True)
+ security_path.write_text(security,encoding='utf-8')
+ return latest
+DISCOVERY_LINKS=(
+ '<link rel="alternate" type="application/rss+xml" title="猫じろう調査室 RSS" href="feed.xml">'
+ '<link rel="alternate" type="application/atom+xml" title="猫じろう調査室 Atom" href="atom.xml">'
+ '<link rel="search" type="application/opensearchdescription+xml" title="猫じろう調査室" href="opensearch.xml">')
+def ensure_research_discovery(index):
+ # Autodiscovery lives on the research top page only; article pages are
+ # single-line generated files, so touching all of them is avoided on purpose.
+ if 'opensearch.xml' in index:return index
+ return index.replace('</head>',DISCOVERY_LINKS+'</head>',1)
 def save(path,data):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
 def plain(s):return html.unescape(re.sub('<[^>]*>','',s))
@@ -205,7 +326,7 @@ def render_research():
  stylesheet_hash=hashlib.sha256((research/'reading.css').read_bytes()).hexdigest()[:12]
  parts=Parts(template)
  sheet=parts.find('class','reading-sheet')
- cards=[]
+ cards=[];feed_entries=[]
  for d in articles:
   title=html.escape(d['title']);category=html.escape(str(d['category']))
   timestamp=html.escape(d.get('publishedAt') or d.get('createdAt') or '',quote=True)
@@ -238,6 +359,11 @@ def render_research():
   ld=article_jsonld(url,d['title'],html.unescape(excerpt),html.unescape(image_url),str(d['category']),'猫じろう調査室',BASE+'research/',d.get('publishedAt') or d.get('createdAt'),d.get('updatedAt'))
   page=page.replace('</head>',f'<meta name="description" content="{excerpt}"><link rel="canonical" href="{url}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image_url}"><meta property="og:site_name" content="猫じろう調査室"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">{ld}</head>',1)
   (archives/filename).write_text(page,encoding='utf-8')
+  published=parse_instant(d.get('publishedAt') or d.get('createdAt'))
+  if published:
+   feed_entries.append({'title':d['title'],'url':url,'published':published,
+    'updated':parse_instant(d.get('updatedAt')),'category':str(d['category']),
+    'description':html.unescape(excerpt)})
  live={'managed-'+d['id']+'.html' for d in articles}
  for p in archives.glob('managed-*.html'):
   if p.name not in live:
@@ -257,7 +383,7 @@ def render_research():
  marker='<div class="report-grid">'
  assert marker in index
  index=index.replace(marker,marker+'<!-- managed research:start -->'+''.join(cards)+'<!-- managed research:end -->',1)
- path.write_text(index,encoding='utf-8')
+ path.write_text(ensure_research_discovery(index),encoding='utf-8')
  # A search-index failure must never prevent a new article from going live.
  import subprocess,sys
  try:
@@ -281,6 +407,22 @@ def render_research():
  entries='  <url><loc>'+research_url+'</loc></url>\n'
  entries+=''.join('  <url><loc>'+html.escape(research_url+'archives/'+name)+'</loc>'+(f'<lastmod>{lastmod(name)}</lastmod>' if lastmod(name) else '')+'</url>\n' for name in archive_pages)
  (research/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries+'</urlset>\n',encoding='utf-8')
+ # Legacy numeric articles join the same feed, newest first.
+ for name in archive_pages:
+  if not name[:-5].isdecimal():continue
+  page=(archives/name).read_text(encoding='utf-8',errors='ignore')
+  date_m=re.search(r'<time datetime="([^"]+)"',page)
+  published=parse_instant(date_m[1]) if date_m else None
+  if not published:continue
+  title_m=re.search(r'<title>([^<]*)</title>',page)
+  desc_m=re.search(r'<meta name="description" content="([^"]*)"',page)
+  section_m=re.search(r'<div class="reading-label">([^<]*)</div>',page)
+  feed_entries.append({
+   'title':html.unescape(title_m[1]).replace('｜猫じろう調査室','') if title_m else '猫じろう調査室',
+   'url':research_url+'archives/'+name,'published':published,'updated':None,
+   'category':html.unescape(section_m[1]).strip() if section_m else '',
+   'description':html.unescape(desc_m[1]) if desc_m else ''})
+ write_discovery_assets(feed_entries)
 
 def fill_board_home(source, rows):
  for section, items in [('home-recent-rows', rows[:5]), ('home-more-rows', rows[5:10])]:
