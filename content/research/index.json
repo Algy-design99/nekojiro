@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16307115",
+    "title": "[消費税がなかった時代、税金はどう集めた？]江戸時代の年貢と明治の地租改正",
+    "category": "歴史・人物",
+    "category_name": "歴史・人物",
+    "status": "published",
+    "createdAt": "2026-12-21T00:27:31.029Z",
+    "updatedAt": "2026-12-21T00:27:43.857Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T00:27:43.916Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16307094",
     "title": "【宅配便が13.8％値上がりしたら、送料無料は消える？】佐川急便の運賃改定とネット通販の仕組み",
     "category": "社会・制度",
