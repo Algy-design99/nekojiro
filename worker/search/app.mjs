@@ -92,7 +92,18 @@ export default {
    return Response.json(rows,{headers});
   }
   if(req.method==='GET'&&url.pathname==='/health'){
-   try{return await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/health')}catch{return Response.json({ok:false},{status:503,headers:{'Cache-Control':'no-store'}})}
+   // Aggregate counts only (no query text, no article ids): search volume
+   // and related-article learning totals, so weekly decisions and the
+   // watchdog read real denominators instead of assuming "no data".
+   try{
+    const res=await env.SEARCH.get(env.SEARCH.idFromName('daily')).fetch('https://internal/health');
+    const body=await res.json();
+    try{
+     const agg=await store().fetch('https://internal/aggregate');
+     if(agg.ok)body.related=await agg.json();
+    }catch{}
+    return Response.json(body,{status:res.status,headers:{'Cache-Control':'no-store'}});
+   }catch{return Response.json({ok:false},{status:503,headers:{'Cache-Control':'no-store'}})}
   }
   if(req.method==='GET'&&url.pathname==='/weather'){
    try{return await sapporoWeather()}catch{return Response.json({condition:'none'},{status:503,headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})}
@@ -148,18 +159,31 @@ export class ResearchSearch {
   if(!['github','livedoor'].includes(site))return;
   const day=new Date().toISOString().slice(0,10);
   this.sql.exec('INSERT INTO search_stats VALUES(?,?,?,?,1,?) ON CONFLICT DO UPDATE SET n=n+1,last_at=excluded.last_at',day,site,outcome,reason,Date.now());
-  this.sql.exec("DELETE FROM search_stats WHERE day < date('now','-14 days')");
+  // Keep ~13 months of daily aggregates (a few rows per day) so weekly and
+  // monthly comparisons survive; 14 days evaporated before decisions.
+  this.sql.exec("DELETE FROM search_stats WHERE day < date('now','-400 days')");
  }
  async fetch(req){
   const url=new URL(req.url);
   if(url.pathname==='/health'){
    const rows=this.sql.exec("SELECT day,site,outcome,reason,n,last_at FROM search_stats WHERE day>=date('now','-1 day') ORDER BY day,site,outcome,reason").toArray();
+   const search28=this.sql.exec("SELECT site,outcome,sum(n) AS n,count(DISTINCT day) AS days FROM search_stats WHERE day>=date('now','-28 days') GROUP BY site,outcome ORDER BY site,outcome").toArray();
    const usage=this.sql.exec('SELECT day,requests FROM usage WHERE id=1').toArray()[0]||null;
-   return Response.json({ok:true,service:'nekojiro-research-search',usage,cooldownUntil:this.cooldown||0,search:rows},{headers:{'Cache-Control':'no-store'}});
+   return Response.json({ok:true,service:'nekojiro-research-search',usage,cooldownUntil:this.cooldown||0,search:rows,search28},{headers:{'Cache-Control':'no-store'}});
   }
   if(url.pathname==='/fallback'){
    this.record(url.searchParams.get('site'),'fallback',url.searchParams.get('reason'));
    return new Response(null,{status:204});
+  }
+  if(url.pathname==='/aggregate'){
+   // Totals only: no source/target ids leave the Worker on this route.
+   // The per-article report stays behind the signed /reading-report.
+   prepare(this.sql);
+   const day=Math.floor((Date.now()+9*3600000)/86400000);
+   const start=(day-28)*86400,end=day*86400;
+   const totals=this.sql.exec("SELECT site,event,sum(total) AS n FROM reading WHERE site IN ('github','livedoor','menu') AND day>=date(?,'unixepoch') AND day<date(?,'unixepoch') GROUP BY site,event ORDER BY site,event",start,end).toArray();
+   const active=this.sql.exec("SELECT count(DISTINCT site||':'||source) AS n FROM reading WHERE site IN ('github','livedoor','menu') AND event='view' AND day>=date(?,'unixepoch') AND day<date(?,'unixepoch')",start,end).toArray()[0];
+   return Response.json({windowDays:28,activeSources:active?.n||0,totals},{headers:{'Cache-Control':'no-store'}});
   }
   if(['/order','/report','/reading'].includes(url.pathname)){
    const day=Math.floor((Date.now()+9*3600000)/86400000);
