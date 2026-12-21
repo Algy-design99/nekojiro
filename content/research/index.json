@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16309830",
+    "title": "【終電を逃すとタクシーが捕まらないのはなぜ？】需要集中と配車アプリの仕組み",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-21T06:45:50.095Z",
+    "updatedAt": "2026-12-21T06:45:57.970Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T06:45:58.072Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16309746",
     "title": "【サウナで整うとは何が起きている？】自律神経と血流・水風呂の生理学",
     "category": "暮らし",
