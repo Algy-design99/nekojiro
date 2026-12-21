@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16309746",
+    "title": "【サウナで整うとは何が起きている？】自律神経と血流・水風呂の生理学",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-21T06:30:13.156Z",
+    "updatedAt": "2026-12-21T06:30:38.919Z",
+    "revision": 3,
+    "publishedAt": "2026-12-21T06:30:38.994Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16309633",
     "title": "【加湿器は本当に風邪予防になる？】湿度とウイルスの関係・研究の限界",
     "category": "暮らし",
