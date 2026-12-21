@@ -276,3 +276,13 @@ const blandThenGood={run:async()=>{
 const retried=await compose(blandThenGood,'題名','本文',()=>{},{min:30,target:30,hot:false});
 assert.equal(blandCalls,2);assert.equal(retried.length,29);
 console.log('PASS cast continuity, topic patterns, bland screening + retry, talkability ordering');
+
+// Internal voice index: only good segments qualify as material.
+const {voiceIndex,segmentScore,qualifiesAsMaterial}=await import('./residents.mjs');
+assert(voiceIndex.length>=20);
+assert(qualifiesAsMaterial(['まだ出てなかったのかよ','値段たけーよ','>>2 昔のやつはもっと安かった','>>3 物価が違うだろ','置く場所がない','>>5 壁に掛けたらどうなの']));
+assert(!qualifiesAsMaterial(blandBodies.slice(0,6)));
+assert(segmentScore(doubutsu.slice(0,10))>segmentScore(blandBodies.slice(0,10)));
+const sys3=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
+assert(sys3.includes('言い回しの材料')&&sys3.includes('口の悪さ'));
+console.log('PASS internal voice index selection criteria');
