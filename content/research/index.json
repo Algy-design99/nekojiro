@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16316410",
+    "title": "【冬に太りやすいのは本当？】基礎代謝・食欲・日照時間と体重の関係",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-21T19:49:39.808Z",
+    "updatedAt": "2026-12-21T19:49:46.791Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T19:49:46.850Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16316333",
     "title": "【電気毛布はエアコンより本当に安い？】暖房の消費電力と部分暖房の損得",
     "category": "暮らし",
