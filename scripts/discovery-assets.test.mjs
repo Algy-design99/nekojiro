@@ -61,14 +61,19 @@ for (const url of [`${BASE}research/`, `${BASE}research/feed.xml`, `${BASE}sitem
 check((llms.match(/\]\(https:\/\/algy-design99\.github\.io\/nekojiro\/research\/archives\//g) || []).length >= 5,
   'llms.txt: latest-article links missing');
 
-// security.txt: contact page only, never a personal email.
-const security = read('.well-known/security.txt');
-check(security.includes(`Contact: ${BASE}portfolio/contact/`), 'security.txt: Contact must be the contact page');
-check(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(security),
-  'security.txt: email address must not be exposed');
-const expires = Date.parse(security.match(/^Expires: (.+)$/m)?.[1] || '');
-check(Number.isFinite(expires) && expires > Date.now(),
-  'security.txt: Expires missing or past (rebuild with content-build.py)');
+// security.txt: contact page only, never a personal email. Both the RFC 9116
+// .well-known location and the /security.txt fallback are generated, because
+// the Pages artifact upload drops hidden files (verified 404 in production).
+for (const path of ['.well-known/security.txt', 'security.txt']) {
+  const security = read(path);
+  check(security.includes(`Contact: ${BASE}portfolio/contact/`), `${path}: Contact must be the contact page`);
+  check(security.includes(`Canonical: ${BASE}${path}`), `${path}: Canonical must be its own URL`);
+  check(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(security),
+    `${path}: email address must not be exposed`);
+  const expires = Date.parse(security.match(/^Expires: (.+)$/m)?.[1] || '');
+  check(Number.isFinite(expires) && expires > Date.now(),
+    `${path}: Expires missing or past (rebuild with content-build.py)`);
+}
 
 // Autodiscovery on the three entrance pages (article pages stay untouched).
 for (const [path, prefix] of [['index.html', 'research/'], ['sites/index.html', '../research/'],
