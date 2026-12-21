@@ -82,7 +82,11 @@ for (const card of cards) {
 }
 const recommendedIndex = new Map(recommended.map((card, index) => [card, index]));
 let visible = batchSize;
-const initialTopic = new URLSearchParams(location.search).get("topic");
+const initialParams = new URLSearchParams(location.search);
+const initialTopic = initialParams.get("topic");
+// OpenSearch (research/opensearch.xml) lands here as ?q={searchTerms}.
+const initialQuery = initialParams.get("q");
+if (initialQuery) search.value = initialQuery;
 let selectedTopic = topicButtons.some(button => button.dataset.archiveTopic === initialTopic) ? initialTopic : "";
 let selectedHistory = "";
 let selectedCompany = "";
