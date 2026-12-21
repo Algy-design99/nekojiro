@@ -68,7 +68,7 @@ jobs:
           else
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: steps.release.outputs.deploy == 'true'
       - name: Stage public site without administrative source
         if: steps.release.outputs.deploy == 'true'
