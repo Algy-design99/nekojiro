@@ -148,17 +148,21 @@ def write_discovery_assets(entries):
  ]
  (ROOT/'llms.txt').write_text('\n'.join(llms_lines),encoding='utf-8')
  expires=(updated+datetime.timedelta(days=365)).astimezone(datetime.timezone.utc)
- security=(
-  '# 猫じろう (https://algy-design99.github.io/nekojiro/) security contact.\n'
-  '# GitHub Pages project site: this file lives under the project path,\n'
-  '# not the github.io domain root.\n'
-  f'Contact: {CONTACT_URL}\n'
-  f'Expires: {expires.strftime("%Y-%m-%dT%H:%M:%SZ")}\n'
-  'Preferred-Languages: ja\n'
-  f'Canonical: {BASE}.well-known/security.txt\n')
- security_path=ROOT/'.well-known/security.txt'
- security_path.parent.mkdir(parents=True,exist_ok=True)
- security_path.write_text(security,encoding='utf-8')
+ # RFC 9116 location is /.well-known/security.txt, but the Pages artifact
+ # upload drops hidden files, so the same content is also generated at the
+ # RFC's fallback /security.txt (here: the project path). Keep both.
+ for relative in ['.well-known/security.txt','security.txt']:
+  security=(
+   '# 猫じろう (https://algy-design99.github.io/nekojiro/) security contact.\n'
+   '# GitHub Pages project site: this file lives under the project path,\n'
+   '# not the github.io domain root.\n'
+   f'Contact: {CONTACT_URL}\n'
+   f'Expires: {expires.strftime("%Y-%m-%dT%H:%M:%SZ")}\n'
+   'Preferred-Languages: ja\n'
+   f'Canonical: {BASE}{relative}\n')
+  security_path=ROOT/relative
+  security_path.parent.mkdir(parents=True,exist_ok=True)
+  security_path.write_text(security,encoding='utf-8')
  return latest
 DISCOVERY_LINKS=(
  '<link rel="alternate" type="application/rss+xml" title="猫じろう調査室 RSS" href="feed.xml">'
