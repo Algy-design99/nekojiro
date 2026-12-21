@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16307404",
+    "title": "【スクイーズを触ると落ち着くことがあるのはなぜ？】触覚の科学とストレス解消グッズの流行",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-21T01:16:19.900Z",
+    "updatedAt": "2026-12-21T01:16:39.461Z",
+    "revision": 2,
+    "publishedAt": "2026-12-21T01:16:39.567Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16307175",
     "title": "[スマホ決済が次々に終わるのはなぜ？]ゆうちょPay終了とキャッシュレスの淘汰",
     "category": "暮らし",
