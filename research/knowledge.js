@@ -89,7 +89,7 @@ if(blog&&!box){
  style.rel='stylesheet';style.href=root+'knowledge.css?v=2';
  document.head.append(style);
  const template=document.createElement('template');
- template.innerHTML="<details hidden class=\"ask-archive\" id=\"knowledge\">\r\n<summary>疑問から探す<span>冬の道路を安全にする仕事って？</span></summary>\r\n<form role=\"search\" aria-label=\"質問から記事を探す\"><input type=\"search\" maxlength=\"120\" required aria-label=\"気になる疑問\" placeholder=\"気になる疑問を入力\"><button type=\"submit\">探す</button></form>\r\n<button type=\"button\">冬の道路を安全にする仕事</button><button type=\"button\">夜の白線はなぜ光る？</button><button type=\"button\">食品工場で異物をどう見つける？</button>\r\n<div role=\"status\">全分野の公開記事から、関連する記事と本文の抜粋を表示します。</div>\r\n<div data-results></div>\r\n</details>";
+ template.innerHTML="<details hidden class=\"ask-archive\" id=\"knowledge\">\r\n<summary>疑問から探す<span>冬の道路を安全にする仕事って？</span></summary>\r\n<form role=\"search\" aria-label=\"質問から記事を探す\"><input id=\"knowledge-query\" type=\"search\" maxlength=\"120\" required aria-label=\"気になる疑問\" placeholder=\"気になる疑問を入力\"><button type=\"submit\">探す</button></form>\r\n<button type=\"button\">冬の道路を安全にする仕事</button><button type=\"button\">夜の白線はなぜ光る？</button><button type=\"button\">食品工場で異物をどう見つける？</button>\r\n<div role=\"status\">全分野の公開記事から、関連する記事と本文の抜粋を表示します。</div>\r\n<div data-results></div>\r\n</details>";
  box=template.content.firstElementChild;
  bar.before(box);
 }

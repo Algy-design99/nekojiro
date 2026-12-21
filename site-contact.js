@@ -598,7 +598,7 @@
   const searched = new Set();
   document.addEventListener('input', (event) => {
     const input = event.target;
-    if (!input || !/^(archive-search|board-search|board-query|song-query|related-filter)$/.test(input.id || '')) return;
+    if (!input || !/^(archive-search|board-query|board-find-query|knowledge-query|song-query|related-filter)$/.test(input.id || '')) return;
     if (!input.value || !input.value.trim() || searched.has(input.id)) return;
     searched.add(input.id);
     send('site_search', { search_box: input.id });

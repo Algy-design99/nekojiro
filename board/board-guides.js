@@ -229,7 +229,7 @@ var nekoBoardActivity=(()=>{
  `);
  document.head.append(style);
  const box=node('div'),form=node('form'),input=node('input'),submit=node('button','検索'),panel=node('section');
- box.id='neko-find';form.setAttribute('role','search');input.type='search';input.maxLength=100;input.required=true;
+ box.id='neko-find';form.setAttribute('role','search');input.type='search';input.id='board-find-query';input.maxLength=100;input.required=true;
  input.placeholder='スレタイ・レス・覚えている話から探す';input.setAttribute('aria-label',input.placeholder);
  panel.hidden=true;panel.setAttribute('aria-live','polite');form.append(input,submit);box.append(form,panel);header.after(box);
  let current;
