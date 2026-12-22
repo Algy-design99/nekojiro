@@ -364,3 +364,45 @@ console.log('PASS manual trigger force + token auth');
  assert(rows.length>=89,'restart-numbered continuations reach length: '+rows.length);
  console.log('PASS continuation numbering restart tolerated',rows.length+1);
 }
+
+// Prototype-roulette: base_state=100, fixed learner + 9 drawn voices,
+// essence returns phrasing/viewpoints only (never facts), drift from
+// the prototype is measurable, continuations use the small model.
+{
+ const proto=await import('./prototype.mjs');
+ assert.equal(proto.baseState,100);
+ const r=proto.roulette('「作品」体験版を配信開始','release');
+ assert.equal(r.learner.symbol,'L');
+ assert.equal(r.voices.length,9);
+ assert.equal(new Set(r.voices.map(v=>v[0])).size,9);
+ const core=proto.coreFacts('「作品」8,910円で発売','価格は8,910円です。');
+ assert(core.numbers.some(n=>n.includes('8,910')));
+ const ess=proto.extractEssence(['置き場所がないんだよな','価格は8,910円らしい','実家の棚に昔のやつがある','>>2 雪の日は通勤が大変']);
+ assert(ess.memo.length>=2&&ess.memo.every(m=>!/\d/.test(m)),JSON.stringify(ess));
+ const bland=Array.from({length:30},(_,i)=>'これは便利って面白いよね'+i);
+ const lively=Array.from({length:30},(_,i)=>(i%3?'>>2 ':'')+['値段が高いだろ','置き場所がない','昔のやつで十分','見送りかな','実家に残ってる'][i%5]+i);
+ assert(proto.drift(bland,core).distance>proto.drift(lively,core).distance);
+ assert(proto.drift(['>>2 99,999円は高い'],core).invented>=1);
+ const sysP=promptMessages('「作品」体験版を配信開始','本文',51,ess)[0].content;
+ for(const phrase of ['原型（基準100）','学習者役Lは固定','対立軸','学習者の前回メモ'])assert(sysP.includes(phrase),phrase);
+ // Cost shape: base on 70B, continuations on 8B, reserve bounded.
+ const {rates}=await import('./residents.mjs');
+ assert(rates.cont.output<rates.base.output/5);
+ const hold=reserve('「作品」体験版を配信開始','本文'.repeat(400),100,false);
+ assert(hold>300&&hold<800,'reserve '+hold);
+ let models=[];
+ const frags=['値段が上がったのは痛い','電池の持ちが気になる','画面は見やすそう','音がうるさいと困る','重いと持ち歩けない','色は地味な方がいい','発売日は仕事だ','在庫あるかな','特典はいらない','容量は足りる','操作が難しそう','画質は十分','充電が速いのは助かる','ケースも買うと高い','保証は付けたい','配送は遅れそう','店舗で触りたい','予約は様子見','前の型と比較したい','感想待ちだ','置き場所がない','家族が欲しがってる','仕事で使えるか','趣味には合う','懐かしい感じがする','子どもの頃を思い出す','値下げを待つ','実物を見てから','評判は悪くない','買う理由が弱い'];
+ const staged={run:async(model,{messages})=>{
+  models.push(model);
+  const user=JSON.parse(messages[1].content);
+  const from=user.writeFrom||2,to=user.writeTo||51;
+  const lines=Array.from({length:to-from+1},(_,i)=>[from+i,'C'+(from+i)%22,((from+i)%3?'>>2 ':'')+frags[(from+i*7)%30]+['、朝見た','、夜に考えた','、店で聞いた','、友達も言ってた','、前もそうだった','、今年は違う','、家では無理','、職場で話題','、週末に見る','、給料日まで待つ','、雨の日は困る','、雪国では大事'][(from+i*5)%12]+['だ','ね','か','よ','な',''][i%6]].join('|')).join('\n');
+  return {response:lines,usage:{prompt_tokens:from<=2?1500:600,completion_tokens:(to-from+1)*24}};
+ }};
+ let billed=0;
+ const rows=await compose(staged,'「作品」体験版を配信開始','作品の体験版の内容です。'.repeat(4),c=>billed=c,{target:100,min:90,hot:false,essence:ess});
+ assert(rows.length>=89);
+ assert(models[0].includes('70b')&&models.slice(1).every(m=>m.includes('8b')),models.join(','));
+ assert(billed<600,'billed '+billed);
+ console.log('PASS prototype-roulette base100, essence facts excluded, drift, staged cost',billed,'neurons reserve',hold);
+}

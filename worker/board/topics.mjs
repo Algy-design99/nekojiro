@@ -1,5 +1,5 @@
 import {plan,rank,limits} from './cadence.mjs';
-import {compose,edition,reserve} from './residents.mjs';
+import {compose,edition,reserve,extractEssence} from './residents.mjs';
 const hosts=new Map(Object.entries({
  'GAME Watch':'game.watch.impress.co.jp','PC Watch':'pc.watch.impress.co.jp',
  '4Gamer':'www.4gamer.net','ITmedia NEWS':'www.itmedia.co.jp','GIGAZINE':'gigazine.net',
@@ -150,7 +150,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null,force=fals
     await tx.put('editor-budget',{...b,used:b.used+1,spent:(b.spent||0)+hold});return true;
    });
    if(!allowed){checks.push('daily-stop');break}
-   attempted={...range};
+   attempted={...range};range.essence=await storage.get('learner-essence')||null;
    try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}),range)};attempted.count=selected.residents.length+1}
    catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','dialogue-question-run','dialogue-padding','dialogue-bland','empty'].includes(e.message)||/^length-\d+$/.test(e.message)?e.message:'generation-failed:'+String(e.name||'Error').slice(0,30)+':'+String(e.message||'').replace(/[^\w .:-]/g,'').slice(0,60))}
    break;
