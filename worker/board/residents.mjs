@@ -432,17 +432,30 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
   const text=result?.choices?.[0]?.message?.content??result?.response;
   if(!text)throw Error('empty');
   const out=[];let expected=start,offset=null;
-  for(const line of text.normalize('NFKC').split(/\r?\n/)){
+  const symbolOf=name=>{
+   if(/^[a-zA-Z0-9]{1,6}$/.test(name))return name;
+   let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;
+   return 'S'+(h%1296).toString(36).toUpperCase();
+  };
+  for(const raw of text.normalize('NFKC').split(/\r?\n/)){
    if(expected>end)break;
-   const p=line.trim().match(/^(\d+)\s*\|\s*([a-zA-Z0-9]{1,6})\s*\|\s*(.+)$/);
-   if(!p)continue;
-   // Models often restart numbering in continuations. Trust line order,
-   // not the stated number: derive one offset from the first line and
-   // renumber sequentially instead of discarding the whole batch.
-   if(offset===null)offset=expected-+p[1];
-   const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:+n+offset));
-   if([...body.matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=expected))continue;
-   out.push([expected,p[2],body].join('|'));expected++;
+   const line=raw.trim().replace(/^[-*]\s+/,'');
+   // Accept the requested format plus common drift: Japanese speaker
+   // names, missing number, or "12. body". Trust line order, not the
+   // stated number (continuations often restart numbering).
+   let p=line.match(/^(\d+)\s*[|:]\s*([^|]{1,12})\s*[|:]\s*(.+)$/);
+   let num,speaker,body0;
+   if(p){num=+p[1];speaker=p[2].trim();body0=p[3]}
+   else if((p=line.match(/^([^|]{1,12})\s*[|:]\s*(.+)$/))&&!/^https?:$/.test(p[1])){num=null;speaker=p[1].trim();body0=p[2]}
+   else if((p=line.match(/^(\d+)[.)]\s*(.+)$/))){num=+p[1];speaker='A'+(expected%22);body0=p[2]}
+   else continue;
+   if(!body0||body0.length>200)continue;
+   if(offset===null)offset=num===null?0:expected-num;
+   let body=body0.replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:+n+offset));
+   // Drop impossible anchors instead of discarding the whole reply.
+   body=body.replace(/>>(\d+)\s*/g,(m,n)=>(+n>=1&&+n<expected)?m:'').trim();
+   if(!body)continue;
+   out.push([expected,symbolOf(speaker),body].join('|'));expected++;
   }
   return out;
  };
@@ -458,7 +471,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
     if(!more.length)break;
     lines.push(...more);
    }
-   try{return screened(lines.join('\n'),excerpt,range)}catch(e){
+   try{return screened(lines.join('\n'),excerpt,range)}catch(e){if(e.message==='length')e.message='length-'+lines.length;
     if(/dialogue-(bland|question-run|padding|refs)/.test(e.message)){
      retryHot=true;
      let retry=await callAI(2,51,[]);
