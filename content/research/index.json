@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16328477",
+    "title": "【レアアースはなぜ海の底から掘る時代になった？】南鳥島沖の揚泥試験と資源安全保障",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-22T05:31:25.705Z",
+    "updatedAt": "2026-12-22T05:32:00.441Z",
+    "revision": 3,
+    "publishedAt": "2026-12-22T05:32:00.500Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16327973",
     "title": "【初詣の行列はなぜ元日に集中する？】神社の参拝と都市の人口・交通の仕組み",
     "category": "暮らし",
