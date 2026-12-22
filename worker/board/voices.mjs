@@ -102,3 +102,26 @@ export function drawVoices(seedText,count=10,topicType='general'){
  }
  return out;
 }
+
+// In-thread learning: residents learn from each other's text (they do not
+// know each other's attributes; only the writing carries it). Normally
+// quiet: a resident's tone/viewpoint drifts slightly toward, or reacts
+// against, someone they replied to. Rare staged events, by ratio:
+// impersonation exposed by writing habits (~1 in 8 threads) and an
+// admin "aboon" deletion notice (~1 in 12 threads).
+export function threadEvents(seedText){
+ const h=hashOf(seedText);
+ return {
+  influence:true,
+  impersonation:h%8===0,
+  adminAboon:h%12===0,
+ };
+}
+export const learning=`学習は掲示板内で閉じる。住人は互いの職業・属性を知らないが、文字から伝わる口調・視点に影響を受ける。誰かに返した住人は、その後のレスで相手の言い回しや見方に少し寄るか、反発して逆に振れる。通常は静かに学び合う程度で、馴れ合いにはならない。`;
+export function eventDirection(seedText){
+ const e=threadEvents(seedText);
+ let out=learning;
+ if(e.impersonation)out+=' このスレでは稀な事件として、ある住人が別人のふりをして自演し、他の住人に文体の癖（語尾・改行・言い回し）でバラされる流れを1回だけ入れる。バラす側は断定せず指摘に留める。';
+ if(e.adminAboon)out+=' このスレの終盤に稀な演出として、管理人が出てきて問題のあるレスをあぼーん（削除）した旨の短い告知を1回だけ入れる。本文は「あぼーん」表記で、削除理由は短く。';
+ return out;
+}
