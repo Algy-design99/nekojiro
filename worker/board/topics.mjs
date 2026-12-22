@@ -97,7 +97,7 @@ export function sizeFor(item,excerpt,decision,b,now){
  }
  return null;
 }
-export async function grow(storage,items,now,get=fetch,ai,report=null){
+export async function grow(storage,items,now,get=fetch,ai,report=null,force=false){
  const state=await storage.get('topics-state')||{recent:[],next:0};
  const day=Math.floor(now/86400000);
  const latest=state.recent[0]?.created||0;
@@ -116,9 +116,12 @@ export async function grow(storage,items,now,get=fetch,ai,report=null){
    &&!state.redone&&balance?.day===day&&balance.spent<limits.neurons/2
    &&balance.published/Math.max(1,balance.used)>=.3&&reasons.includes('pace')&&!reasons.some(r=>['unread','conversation','reserve','no-data'].includes(r))
    &&now-latest>=hour;
+ // force=true is the authenticated manual trigger: it skips only the
+ // cadence wait. Daily budget/attempt limits below still apply, and the
+ // next scheduled slot is recomputed from this run as usual.
  const due=Math.max(latest+(redo?60:minutes)*60000,retryAt);
  const retry=stopped?reset:due;
- if(now<retry){
+ if(now<retry&&!force){
   const decision={at:now,outcome:stopped?'budget-wait':'waiting',reason:reasons.join(','),next:retry};
   await storage.put('topics-state',{...state,cadence,next:retry,decision});return;
  }

@@ -1,6 +1,6 @@
 import {ContentAdmin} from './cms.mjs';
 import {consoleResponse} from './console.mjs';
-import {studioNewsResponse, scheduleStudioNews,topicResponse,boardStatusResponse} from './studio-news.mjs';
+import {studioNewsResponse, scheduleStudioNews,topicResponse,boardStatusResponse,manualGenerateTopic} from './studio-news.mjs';
 export {ContentAdmin};
 export {StudioNews} from './studio-news.mjs';
 const ORIGIN='https://algy-design99.github.io';
@@ -39,6 +39,16 @@ export default {async fetch(request,env){
   return new Response(res.body,{status:res.status,headers:cors});
  }
  if(url.pathname==='/api/studio-news')return studioNewsResponse(request,env);
+ if(url.pathname==='/api/manual-generate-topic'){
+  if(request.method!=='POST')return reply({error:'Method not allowed'},405);
+  const expected=env.MANUAL_GENERATE_TOKEN||'',given=request.headers.get('X-Manual-Token')||'';
+  if(expected.length<32||given.length!==expected.length)return reply({error:'Unauthorized'},401);
+  const enc=new TextEncoder();
+  const [a,b]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(given)),crypto.subtle.digest('SHA-256',enc.encode(expected))]);
+  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+  if(diff)return reply({error:'Unauthorized'},401);
+  return manualGenerateTopic(env);
+ }
  if(url.pathname==='/console'||url.pathname.startsWith('/console/'))return consoleResponse(request,env);
  if(url.pathname.startsWith('/api/admin')||url.pathname.startsWith('/api/content/'))return env.ADMIN.get(env.ADMIN.idFromName('content-admin-v1')).fetch(request);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
