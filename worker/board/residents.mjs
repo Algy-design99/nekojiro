@@ -309,7 +309,11 @@ function pruneFlow(text){
 // change the tier minimum. Earlier replies cannot point into a removed tail.
 export function screened(text,excerpt,range){
  if(!range)return decode(text,excerpt);
- text=draft(text);
+ const drafted=draft(text);
+ // Draft pruning can drop half a real thread (repeated openings).
+ // If it falls below the tier minimum, screen the unpruned text instead;
+ // decode() still enforces duplicates, anchors and dialogue checks.
+ if(drafted.split('\n').filter(Boolean).length>=range.min-1)text=drafted;
  try{return decode(text,excerpt,range)}catch(e){
   if(e.message==='dialogue-question-run'||e.message==='dialogue-padding'){
    const pruned=pruneFlow(text);
@@ -413,7 +417,7 @@ export function reserve(headline,excerpt,goal=19,hot=false){
  // Staged continuations plus one hotter retry of the whole thread.
  const ext=cost(900,outputLimit(25));
  const chunks=Math.max(0,Math.ceil((goal+40-51)/25));
- return Math.ceil((base+chunks*ext)*1.5);
+ return Math.ceil((base+chunks*ext)*1.2);
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
  const target=range?.target||19,min=range?.min||19,hot=!!range?.hot;
