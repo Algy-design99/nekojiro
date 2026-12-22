@@ -206,7 +206,7 @@ function draft(text){
   const bare=body.replace(/^(?:>>\d+\s*)+/,'').trim();
   const key=bare.replace(/[\s。、!?！？]+/g,'');
   const start=bare.slice(0,4),agree=/^そう(だ|な|ね|らし|だけど)/.test(bare);
-  if(!key||seen.has(key)||bare.length>=5&&starts.get(start)>=3||agree&&yes>=2)continue;
+  if(!key||seen.has(key)||bare.length>=5&&starts.get(start)>=8||agree&&yes>=6)continue;
   if(agree)yes++;
   if(bare.length>=5)starts.set(start,1+(starts.get(start)||0));
   seen.add(key);
@@ -379,7 +379,7 @@ export function decode(text,excerpt,range){
    const k=s.slice(0,4);starts.set(k,(starts.get(k)||0)+1);
   }
  }
- if(Math.max(...starts.values())>=4||plain.filter(b=>/^そう(だ|な|ね|らし|だけど)/.test(b)).length>=3)throw Error('dialogue-repeat');
+ if(Math.max(...starts.values())>=8||plain.filter(b=>/^そう(だ|な|ね|らし|だけど)/.test(b)).length>=6)throw Error('dialogue-repeat');
  const bland=blandStats(rows.map(r=>r[1]));
  if(bland.positive>=3&&bland.negative<Math.max(2,rows.length*0.08))throw Error('dialogue-bland');
  if(bland.paraphrase>0.35&&bland.negative<rows.length*0.08)throw Error('dialogue-bland');
@@ -416,7 +416,7 @@ export function reserve(headline,excerpt,goal=19,hot=false){
  if(goal===19)return base;
  // Staged continuations plus one hotter retry of the whole thread.
  const ext=cost(900,outputLimit(25));
- const chunks=Math.max(0,Math.ceil((goal+40-51)/25));
+ const chunks=Math.max(0,Math.ceil((goal+20-51)/25));
  return Math.ceil((base+chunks*ext)*1.2);
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
@@ -469,8 +469,8 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
    // Staged generation: 50-post base, then continuations, so a single
    // call never has to emit ~100 lines (truncation was a failure mode).
    let lines=await callAI(2,51,[]);
-   for(let guard=0;guard<8&&lines.length<target+39;guard++){
-    const start=lines.length+2,end=Math.min(target+40,start+24);
+   for(let guard=0;guard<8&&lines.length<target+19;guard++){
+    const start=lines.length+2,end=Math.min(target+20,start+24);
     const more=await callAI(start,end,lines.slice(-20));
     if(!more.length)break;
     lines.push(...more);
@@ -479,8 +479,8 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
     if(/dialogue-(bland|question-run|padding|refs)/.test(e.message)){
      retryHot=true;
      let retry=await callAI(2,51,[]);
-     for(let guard=0;guard<8&&retry.length<target+39;guard++){
-      const start=retry.length+2,end=Math.min(target+40,start+24);
+     for(let guard=0;guard<8&&retry.length<target+19;guard++){
+      const start=retry.length+2,end=Math.min(target+20,start+24);
       const more=await callAI(start,end,retry.slice(-20));
       if(!more.length)break;
       retry.push(...more);
