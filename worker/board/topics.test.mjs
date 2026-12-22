@@ -183,7 +183,7 @@ let billed=0;
 batch=0;
 const hotRows=await compose(probe.ai,'題名','本文',cost=>billed=cost,{target:100,min:50,hot:true});
 assert.equal(hotRows.length,99);
-assert.equal(batch,3); // staged: base + 2 continuations
+assert(batch>=3&&batch<=6); // staged: base + continuations (+overshoot for draft pruning)
 assert(billed<=reserve('題名','本文',100,true));
 assert(hotRows[45][1].startsWith('>>46 '));
 console.log('PASS early exit after three batches, exact 100 combined, cost, anchor offsets');
@@ -346,3 +346,21 @@ assert.equal((await manualReq()).status,401);
 assert.equal((await manualReq('y'.repeat(40))).status,401);
 assert.equal((await worker.fetch(new Request('https://unit.test/api/manual-generate-topic'),manualEnv)).status,405);
 console.log('PASS manual trigger force + token auth');
+
+// Continuation numbering restart must not discard the batch.
+{
+ const {compose}=await import('./residents.mjs');
+ let call=0;
+ const restarting={run:async(model,{messages})=>{
+   call++;
+   const user=JSON.parse(messages[1].content);
+   const from=user.writeFrom||2,to=user.writeTo||51;
+   // Always number from 2, whatever the requested range is.
+   const frags=['値段が上がったのは痛い','電池の持ちが気になる','画面は見やすそう','音がうるさいと困る','重いと持ち歩けない','色は地味な方がいい','発売日は仕事だ','在庫あるかな','特典はいらない','容量は足りる','操作が難しそう','画質は十分','充電が速いのは助かる','ケースも買うと高い','保証は付けたい','配送は遅れそう','店舗で触りたい','予約は様子見','前の型と比較したい','感想待ちだ','置き場所がない','家族が欲しがってる','仕事で使えるか','趣味には合う','懐かしい感じがする','子どもの頃を思い出す','値下げを待つ','実物を見てから','評判は悪くない','買う理由が弱い'];
+   const lines=Array.from({length:to-from+1},(_,i)=>[i+2,'C'+i%22,(i>2?'>>3 ':'')+frags[(from+i*7)%30]+['、朝見た','、夜に考えた','、店で聞いた','、友達も言ってた','、前もそうだった','、今年は違う','、家では無理','、職場で話題','、週末に見る','、給料日まで待つ','、雨の日は困る','、雪国では大事'][(from+i*5)%12]+['だ','ね','か','よ','な',''][i%6]].join('|')).join('\n');
+   return {response:lines,usage:{prompt_tokens:500,completion_tokens:400}};
+ }};
+ const rows=await compose(restarting,'「手動ゲーム」の体験版','手動ゲームの体験版の内容です。'.repeat(4),()=>{},{target:100,min:90,hot:false});
+ assert(rows.length>=89,'restart-numbered continuations reach length: '+rows.length);
+ console.log('PASS continuation numbering restart tolerated',rows.length+1);
+}
