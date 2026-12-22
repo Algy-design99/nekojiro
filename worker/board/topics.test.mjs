@@ -306,9 +306,14 @@ console.log('PASS distribution ratios in prompt, uniform-ending screening');
 
 // Voice archetypes: many internal labels, weighted random draw per topic.
 const {voices,drawVoices}=await import('./residents.mjs');
-assert(voices.length>=30);
+assert(voices.length>=60);
 assert.deepEqual(drawVoices('見出し'),drawVoices('見出し'));
 assert.equal(new Set(drawVoices('見出し').map(v=>v[0])).size,10);
 const sys6=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
 for(const phrase of ['声の区分け','名乗らない','知り合えない匿名','馴れ合いは最小限'])assert(sys6.includes(phrase),phrase);
 console.log('PASS voice archetypes weighted draw, anonymity rules');
+const voiceLib=await import('./voices.mjs');
+assert(voiceLib.voices.length>=60);
+assert.equal(voiceLib.drawVoices('黒沼',10,'kuronuma').length,10);
+assert(voiceLib.anonymity.includes('名乗らない'));
+console.log('PASS reusable voice library',voiceLib.voices.length,'archetypes');
