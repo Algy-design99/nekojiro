@@ -326,3 +326,8 @@ for(let i=0;i<96;i++){const e=threadEvents('見出し'+i);if(e.impersonation)imp
 assert(imp>=4&&imp<=24&&ab>=3&&ab<=20);
 assert(eventDirection('見出し').includes('学び合う'));
 console.log('PASS in-thread learning, rare events imp',imp,'/96 aboon',ab,'/96');
+assert(eventDirection('x'.repeat(1)).length>0);
+let aboonText='';
+for(let i=0;i<50&&!aboonText;i++){const t=eventDirection('見出し'+i);if(t.includes('あぼーん'))aboonText=t}
+assert(aboonText.includes('本文が「あぼーん」だけ')&&aboonText.includes('消した。')&&aboonText.includes('久々に見た'));
+console.log('PASS aboon matches existing board form');
