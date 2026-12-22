@@ -295,3 +295,11 @@ const sys4=promptMessages('「作品」体験版を配信開始','本文',30)[0]
 for(const phrase of ['スレの設定','未解決の疑問','モチーフにして','決着させずに'])assert(sys4.includes(phrase),phrase);
 assert(voiceIndex.some(v=>v.includes('営業じゃねえか')));
 console.log('PASS kuronuma setting transplant');
+
+// Distribution design: features mixed by ratio, uniform endings stopped.
+const {distribution}=await import('./residents.mjs');
+assert(distribution.includes('2割だけ')&&distribution.includes('8割は普通'));
+const sys5=promptMessages('見出し','本文',30)[0].content;
+assert(sys5.includes('特徴は比率で混ぜ'));
+assert(blandStats(Array.from({length:20},(_,i)=>'感想'+i+'だよね')).endingRate>0.4);
+console.log('PASS distribution ratios in prompt, uniform-ending screening');
