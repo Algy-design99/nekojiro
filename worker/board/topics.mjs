@@ -78,7 +78,7 @@ export async function checkSource(item,get=fetch,report=()=>{}){
  }catch(e){report(e.name==='TimeoutError'?'timeout':'network-error');return false}
 }
 // The displayed count includes the news opener. Never shrink below the tier minimum.
-export function sizeFor(item,excerpt,decision,b,now){
+export function sizeFor(item,excerpt,decision,b,now,force=false){
  const demand=decision.scores.get(item.kind)||0;
  const hot=demand>=8;
  // Threads average ~100 posts and should not fall below it: target 100,
@@ -95,6 +95,10 @@ export function sizeFor(item,excerpt,decision,b,now){
   const hold=reserve(item.headline,excerpt,target,hot);
   if(hold<=remaining)return {target,min,hot,hold};
  }
+ // Authenticated manual run: allow one minimum-size thread while any
+ // daily budget remains. Actual cost is still tracked and later runs
+ // stop at the cap as usual.
+ if(force&&remaining>0)return {target:min,min,hot,hold:reserve(item.headline,excerpt,min,hot)};
  return null;
 }
 export async function grow(storage,items,now,get=fetch,ai,report=null,force=false){
@@ -140,7 +144,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null,force=fals
    const allowed=await storage.transaction(async tx=>{
     const last=await tx.get('editor-budget');
     const b=last?.day===day?last:{day,used:0};
-    range=sizeFor(item,excerpt,decision,b,now);
+    range=sizeFor(item,excerpt,decision,b,now,force);
     if(!range||b.used>=limits.attempts||(b.published||0)>=limits.posts)return false;
     const {hold}=range;
     await tx.put('editor-budget',{...b,used:b.used+1,spent:(b.spent||0)+hold});return true;
