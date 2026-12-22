@@ -188,7 +188,7 @@ ${distribution}
 出力形式は1行1人の「レス番号|話者記号|本文」。番号は2から連番。話者記号は英数字1〜4字。最初の行は 2|A| から始め、次は 3|B| 、4|C| と続ける。話者にはA〜Zを使う。前置き、表の見出しは禁止。発言は1行で短く、1番は生成済み。2番から${target}番まで連番で出力。19番までは次の話者順を使う。括弧の指示は本文に出さず、>>番号 は本文の先頭に残す。話者順は固定しない。序盤（2〜6番）は温度の違う短い反応を3本置き、中盤は対立する枝と脱線する枝を並行させて数レスごとに拾い直し、終盤は序盤の発言への遅れた返しと短い独り言で減速する。同じ記号の住人は何人か後で戻って自分の立場を続ける。
 ${target>19?`20番から${target}番も必ず書く。各区間で新しい話者を数人混ぜる。見出しは書かない。
 ${Array.from({length:Math.max(1,Math.round((target-19)/10))},(_,i)=>(20+10*i)+'〜'+(i===Math.max(1,Math.round((target-19)/10))-1?target:29+10*i)+'番 '+['昔の類似品や当時の記憶、今の手持ちとの違い','実際に使う場面を想像して不便な点や小さな工夫','前の発言への異論や、少し遅れて前の話に戻るレス','身近な人の視点や習慣の違い','少し前の書き込みへの異論や別の解釈','似た選択肢で迷う理由','見落とされていた記事中の小さな点','前半の話者のその後','短い独り言'][i]).join('\n')}
-3〜4件に1件は別人に>>番号で返す。「そう」「確かに」から始まる相槌はゼロ。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。既出の疑問や感想、数値の説明を繰り返さない。最後は${target}番。`:""}全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
+3件に1件は別人に>>番号で返す（アンカーなしが続かないようにする）。「そう」「確かに」から始まる相槌はゼロ。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。既出の疑問や感想、数値の説明を繰り返さない。最後は${target}番。`:""}全行に本文を入れる。記事固有の名詞や細部を拾い、当たり障りのない相槌を並べない。解説やコード囲み不要。`},
  {role:'user',content:JSON.stringify({headline,excerpt})}];
 }
 // Compact only unpublished drafts. Remove repeated lines and their dependent
@@ -408,11 +408,12 @@ function prompt(headline,excerpt,start,end,prior){
  {role:'user',content:JSON.stringify({headline,excerpt,previous:prior,writeFrom:start,writeTo:end})}];
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
- const base=cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,2,goal,[]))).length+200,outputLimit(goal-1));
+ const base=cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,2,Math.min(goal,51),[]))).length+200,outputLimit(Math.min(goal,51)-1));
  if(goal===19)return base;
- // Worst case: base plus short continuations to top up a pruned/short base.
- const ext=cost(1600,outputLimit(chunkSize(hot)));
- return base+3*ext;
+ // Staged continuations plus one hotter retry of the whole thread.
+ const ext=cost(2200,outputLimit(25));
+ const chunks=Math.max(0,Math.ceil((goal-51)/25));
+ return (base+chunks*ext)*2;
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
  const target=range?.target||19,min=range?.min||19,hot=!!range?.hot;
@@ -444,6 +445,31 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
  };
  const priorOf=rows=>rows.slice(-20).map((r,i)=>[rows.length-Math.min(20,rows.length)+i+2,'名無し',r[1]].join('|'));
  try{
+  if(target>=80){
+   // Staged generation: 50-post base, then continuations, so a single
+   // call never has to emit ~100 lines (truncation was a failure mode).
+   let lines=await callAI(2,51,[]);
+   for(let guard=0;guard<8&&lines.length<target-1;guard++){
+    const start=lines.length+2,end=Math.min(target,start+24);
+    const more=await callAI(start,end,lines.slice(-20));
+    if(!more.length)break;
+    lines.push(...more);
+   }
+   try{return screened(lines.join('\n'),excerpt,range)}catch(e){
+    if(/dialogue-(bland|question-run|padding|refs)/.test(e.message)){
+     retryHot=true;
+     let retry=await callAI(2,51,[]);
+     for(let guard=0;guard<8&&retry.length<target-1;guard++){
+      const start=retry.length+2,end=Math.min(target,start+24);
+      const more=await callAI(start,end,retry.slice(-20));
+      if(!more.length)break;
+      retry.push(...more);
+     }
+     return screened(retry.join('\n'),excerpt,range);
+    }
+    throw e;
+   }
+  }
   let baseLines=await callAI(2,target,[]);
   // One hotter retry when screening stops a bland / question-pile base.
   try{screened(baseLines.join('\n'),excerpt,range)}catch(e){

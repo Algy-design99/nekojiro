@@ -81,13 +81,16 @@ export async function checkSource(item,get=fetch,report=()=>{}){
 export function sizeFor(item,excerpt,decision,b,now){
  const demand=decision.scores.get(item.kind)||0;
  const hot=demand>=8;
- const min=hot?50:30,max=hot?100:50;
+ // Threads average ~100 posts and should not fall below it: target 100,
+ // minimum 90 (hot topics up to 120). Budget shortage returns null and
+ // the cadence slows instead of shrinking threads.
+ const min=90,max=hot?120:110;
  const remaining=limits.neurons-(b.spent||0);
  const acceptance=b.used>=4?Math.max(.25,(b.published||0)/b.used):.8;
  const slots=Math.max(1,Math.ceil((86400000-now%86400000)/(decision.minutes*60000)));
  const allowance=remaining*acceptance/slots;
- const preferred=Math.round((allowance*(hot?1.6:1)-45)/5);
- const ceiling=Math.floor(min+(max-min)*Math.min(1,remaining/2600,acceptance*1.5));
+ const preferred=hot?110:100;
+ const ceiling=max;
  for(let target=Math.max(min,Math.min(ceiling,preferred));target>=min;target--){
   const hold=reserve(item.headline,excerpt,target,hot);
   if(hold<=remaining)return {target,min,hot,hold};
