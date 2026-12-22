@@ -152,7 +152,7 @@ export async function grow(storage,items,now,get=fetch,ai,report=null,force=fals
    if(!allowed){checks.push('daily-stop');break}
    attempted={...range};
    try{selected={...item,residents:await compose(ai,item.headline,excerpt,(cost,input,output)=>Object.assign(attempted,{cost,input,output}),range)};attempted.count=selected.residents.length+1}
-   catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','dialogue-question-run','dialogue-padding','dialogue-bland','empty'].includes(e.message)||/^length-\d+$/.test(e.message)?e.message:'generation-failed')}
+   catch(e){checks.push(['length','sequence','content','duplicate','quote','too-long','anchor','dialogue','dialogue-repeat','dialogue-no-return','dialogue-speakers','dialogue-refs','dialogue-question-run','dialogue-padding','dialogue-bland','empty'].includes(e.message)||/^length-\d+$/.test(e.message)?e.message:'generation-failed:'+String(e.name||'Error').slice(0,30)+':'+String(e.message||'').replace(/[^\w .:-]/g,'').slice(0,60))}
    break;
   }
 
