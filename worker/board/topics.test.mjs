@@ -329,3 +329,20 @@ let aboonText='';
 for(let i=0;i<50&&!aboonText;i++){const t=eventDirection('見出し'+i);if(t.includes('あぼーん'))aboonText=t}
 assert(aboonText.includes('本文が「あぼーん」だけ')&&aboonText.includes('消した。')&&aboonText.includes('久々に見た'));
 console.log('PASS aboon matches existing board form');
+
+// Manual trigger: force skips only the cadence wait, endpoint requires token.
+db.clear();
+const manualItem={...item,url:'https://game.watch.impress.co.jp/news/manual.html',title:'「手動ゲーム」の体験版',published_at:new Date(t).toISOString()};
+const manualPage=async()=>new Response('<title>手動ゲームの体験版</title><article><p>'+'手動ゲームの体験版の内容を製品版に引き継げます。'.repeat(6)+'</p></article>',{headers:{'Content-Type':'text/html'}});
+db.set('topics-state',{next:t+11*h,recent:[{created:t,subject:'旧作',url:'old',id:String(t)}]});
+await grow(storage,[manualItem],t+600000,manualPage,ai,null,false);
+assert.equal(db.get('topics-state').recent.length,1,'cadence wait blocks normal run');
+await grow(storage,[manualItem],t+600000,manualPage,ai,null,true);
+assert.equal(db.get('topics-state').recent.length,2,'force run publishes despite cadence wait');
+assert.equal(db.get('topics-state').decision.outcome,'published');
+const manualEnv={...env,MANUAL_GENERATE_TOKEN:'x'.repeat(40)};
+const manualReq=token=>worker.fetch(new Request('https://unit.test/api/manual-generate-topic',{method:'POST',headers:token?{'X-Manual-Token':token}:{}}),manualEnv);
+assert.equal((await manualReq()).status,401);
+assert.equal((await manualReq('y'.repeat(40))).status,401);
+assert.equal((await worker.fetch(new Request('https://unit.test/api/manual-generate-topic'),manualEnv)).status,405);
+console.log('PASS manual trigger force + token auth');

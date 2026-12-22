@@ -148,6 +148,11 @@ export async function studioNewsResponse(request, env) {
   });
 }
 
+export async function manualGenerateTopic(env) {
+  const response = await stub(env).fetch('https://studio-news.internal/manual-generate',{method:'POST'});
+  return new Response(response.body,{status:response.status,headers:{...publicHeaders,'Content-Type':'application/json; charset=utf-8'}});
+}
+
 export async function scheduleStudioNews(event, env) {
   const response = await stub(env).fetch('https://studio-news.internal/collect',{
     method:'POST',body:String(event.scheduledTime),
@@ -225,6 +230,16 @@ export class StudioNews {
       }
       const latest = await this.storage.get(STORAGE_KEY);
       return latest ? Response.json(latest) : Response.json({error:'Waiting for scheduled collection'},{status:503});
+    }
+    if (new URL(request.url).pathname === '/manual-generate') {
+      const pool=[];
+      await collectStudioNews(Date.now(),fetch,pool);
+      await grow(this.storage,pool,Date.now(),fetch,this.ai,await traffic(this.metrics),true);
+      const state=await this.storage.get('topics-state');
+      const budget=await this.storage.get('editor-budget');
+      return Response.json({decision:state?.decision||null,next:state?.next||0,
+        latest:state?.recent?.[0]?{id:state.recent[0].id,headline:state.recent[0].headline,count:state.recent[0].count}:null,
+        budget:budget?{used:budget.used||0,published:budget.published||0,spent:budget.spent||0}:null});
     }
     const scheduled = Number(await request.text());
     const now = Date.now();
