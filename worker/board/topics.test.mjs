@@ -303,3 +303,12 @@ const sys5=promptMessages('見出し','本文',30)[0].content;
 assert(sys5.includes('特徴は比率で混ぜ'));
 assert(blandStats(Array.from({length:20},(_,i)=>'感想'+i+'だよね')).endingRate>0.4);
 console.log('PASS distribution ratios in prompt, uniform-ending screening');
+
+// Voice archetypes: many internal labels, weighted random draw per topic.
+const {voices,drawVoices}=await import('./residents.mjs');
+assert(voices.length>=30);
+assert.deepEqual(drawVoices('見出し'),drawVoices('見出し'));
+assert.equal(new Set(drawVoices('見出し').map(v=>v[0])).size,10);
+const sys6=promptMessages('「作品」体験版を配信開始','本文',30)[0].content;
+for(const phrase of ['声の区分け','名乗らない','知り合えない匿名','馴れ合いは最小限'])assert(sys6.includes(phrase),phrase);
+console.log('PASS voice archetypes weighted draw, anonymity rules');
