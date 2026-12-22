@@ -400,7 +400,7 @@ function stages(goal,hot){
  while(out[out.length-1]<goal)out.push(Math.min(goal,out[out.length-1]+chunkSize(hot)));
  return out;
 }
-const outputLimit=n=>Math.max(450,28*n);
+const outputLimit=n=>Math.max(600,36*n);
 const cost=(input,output)=>Math.ceil((input*26668+output*204805)/1e6);
 function prompt(headline,excerpt,start,end,prior){
  if(start<=2)return messages(headline,excerpt,end);
@@ -408,12 +408,12 @@ function prompt(headline,excerpt,start,end,prior){
  {role:'user',content:JSON.stringify({headline,excerpt,previous:prior,writeFrom:start,writeTo:end})}];
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
- const base=cost(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,2,Math.min(goal,51),[]))).length+200,outputLimit(Math.min(goal,51)-1));
+ const base=cost(Math.ceil(new TextEncoder().encode(JSON.stringify(prompt(headline,excerpt,2,Math.min(goal,51),[]))).length/2.5)+200,outputLimit(Math.min(goal,51)-1));
  if(goal===19)return base;
  // Staged continuations plus one hotter retry of the whole thread.
- const ext=cost(2200,outputLimit(25));
- const chunks=Math.max(0,Math.ceil((goal-51)/25));
- return (base+chunks*ext)*2;
+ const ext=cost(900,outputLimit(25));
+ const chunks=Math.max(0,Math.ceil((goal+40-51)/25));
+ return Math.ceil((base+chunks*ext)*1.5);
 }
 export async function compose(ai,headline,excerpt,charge=()=>{},range){
  const target=range?.target||19,min=range?.min||19,hot=!!range?.hot;
@@ -421,7 +421,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
  let retryHot=false;
  const callAI=async(start,end,prior)=>{
   const msg=prompt(headline,excerpt,start,end,prior);
-  const hold=cost(new TextEncoder().encode(JSON.stringify(msg)).length+200,outputLimit(end-start+1));
+  const hold=cost(Math.ceil(new TextEncoder().encode(JSON.stringify(msg)).length/2.5)+200,outputLimit(end-start+1));
   spent+=hold;
   const result=await ai.run(model,{messages:msg,max_tokens:outputLimit(end-start+1),temperature:retryHot?0.95:0.75});
   const u=result?.usage;
@@ -431,14 +431,17 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
   }
   const text=result?.choices?.[0]?.message?.content??result?.response;
   if(!text)throw Error('empty');
-  const out=[];let expected=start,offset=0;
+  const out=[];let expected=start,offset=null;
   for(const line of text.normalize('NFKC').split(/\r?\n/)){
+   if(expected>end)break;
    const p=line.trim().match(/^(\d+)\s*\|\s*([a-zA-Z0-9]{1,6})\s*\|\s*(.+)$/);
    if(!p)continue;
-   if(+p[1]===2&&expected>2&&offset===0)offset=expected-2;
-   if(+p[1]+offset!==expected||expected>end)break;
-   const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1||+n<start?+n:+n+offset));
-   if([...body.matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=expected))break;
+   // Models often restart numbering in continuations. Trust line order,
+   // not the stated number: derive one offset from the first line and
+   // renumber sequentially instead of discarding the whole batch.
+   if(offset===null)offset=expected-+p[1];
+   const body=p[3].replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:+n+offset));
+   if([...body.matchAll(/>>(\d+)/g)].some(m=>+m[1]<1||+m[1]>=expected))continue;
    out.push([expected,p[2],body].join('|'));expected++;
   }
   return out;
@@ -449,8 +452,8 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
    // Staged generation: 50-post base, then continuations, so a single
    // call never has to emit ~100 lines (truncation was a failure mode).
    let lines=await callAI(2,51,[]);
-   for(let guard=0;guard<8&&lines.length<target-1;guard++){
-    const start=lines.length+2,end=Math.min(target,start+24);
+   for(let guard=0;guard<8&&lines.length<target+39;guard++){
+    const start=lines.length+2,end=Math.min(target+40,start+24);
     const more=await callAI(start,end,lines.slice(-20));
     if(!more.length)break;
     lines.push(...more);
@@ -459,8 +462,8 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
     if(/dialogue-(bland|question-run|padding|refs)/.test(e.message)){
      retryHot=true;
      let retry=await callAI(2,51,[]);
-     for(let guard=0;guard<8&&retry.length<target-1;guard++){
-      const start=retry.length+2,end=Math.min(target,start+24);
+     for(let guard=0;guard<8&&retry.length<target+39;guard++){
+      const start=retry.length+2,end=Math.min(target+40,start+24);
       const more=await callAI(start,end,retry.slice(-20));
       if(!more.length)break;
       retry.push(...more);
