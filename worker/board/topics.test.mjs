@@ -317,3 +317,12 @@ assert(voiceLib.voices.length>=60);
 assert.equal(voiceLib.drawVoices('黒沼',10,'kuronuma').length,10);
 assert(voiceLib.anonymity.includes('名乗らない'));
 console.log('PASS reusable voice library',voiceLib.voices.length,'archetypes');
+
+// In-thread learning and rare staged events.
+const {threadEvents,eventDirection,learning}=await import('./voices.mjs');
+assert(learning.includes('掲示板内で閉じる'));
+let imp=0,ab=0;
+for(let i=0;i<96;i++){const e=threadEvents('見出し'+i);if(e.impersonation)imp++;if(e.adminAboon)ab++}
+assert(imp>=4&&imp<=24&&ab>=3&&ab<=20);
+assert(eventDirection('見出し').includes('学び合う'));
+console.log('PASS in-thread learning, rare events imp',imp,'/96 aboon',ab,'/96');

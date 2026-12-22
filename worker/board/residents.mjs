@@ -1,5 +1,5 @@
 // Editorial fiction, kept out of the human comment store.
-import {voices,distribution,anonymity,drawVoices} from './voices.mjs';
+import {voices,distribution,anonymity,drawVoices,eventDirection} from './voices.mjs';
 export {voices,distribution,drawVoices};
 const fate={
  headline:'ダンジョン探索型RPG「Fate/EXTRA Record」，体験版を本日リリース。冒頭から1回戦の終わりまでを収録し，セーブデータは製品版に引き継げる',
@@ -178,6 +178,7 @@ ${newsModel}
 住人キャスト（記号ごとに人格・立場・口調を固定し、スレ内では同じ記号は同じ人物として一貫させる。立場がぶつかる組み合わせを必ず作る）:
 ${castFor(headline).map(([s,n,d],i)=>s+'='+n+'／声の区分け：'+drawVoices(headline,10,patternFor(headline).type)[i][0]+'（'+drawVoices(headline,10,patternFor(headline).type)[i][1]+'）').join('\n')}
 ${anonymity}
+${eventDirection(headline)}
 話題タイプの型（${patternFor(headline).type}）：${patternFor(headline).flow}
 スレの設定：住人全員で追う未解決の疑問を1つ置く。「${settingFor(headline).mystery}」。序盤で疑問を提示し、中盤は各レスが小さな証拠・体験・反論を1つずつ足して検証し、終盤は決着させずに未解決のまま引く。記事中の小物（色・数字・型番の末尾・言い回し）を1つモチーフにして、数レスごとに別人が拾って笑いや疑問に変える。昔の同種の話への言及は稀に1回だけ。
 この掲示板の既存の言語から選んだ言い回しの材料（そのまま丸ごと使わず、話題に合わせて組み替える。2〜4個まで）: ${voiceIndex.slice(hashOf(headline)%8,hashOf(headline)%8+8).join(' / ')}
