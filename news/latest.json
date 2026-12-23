@@ -1,8 +1,20 @@
 {
-  "updated_at": "2026-12-23T21:51:44.168876Z",
+  "updated_at": "2026-12-23T22:05:43.985702Z",
   "max_age_hours": 36,
   "count": 30,
   "items": [
+    {
+      "title": "NYダウ平均株価5万ドル台に 中東への懸念後退や米中休戦延長で",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261224de96601",
+      "source": "NHK",
+      "published_at": "2026-12-23T22:01:16Z"
+    },
+    {
+      "title": "AppleのiOS・macOSに通信傍受の脆弱性（CVE-2026-114015、CVSS 8.1） Claude CodeなどAIエージェントの利用者も更新を|セキュリティニュースのセキュリティ対策Lab - 合同会社ロケットボーイズ",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOSU1zaEoxck8zWXQ4Vnh5TFR6WWJ0RG9ZdklVcXRyaVVIX1oyNWxOVnI5YnR0RWZSeG1wdDNLVy0xMmU5d3dpeWMxSmpPVnBGQVhRRkM1MC1zOVVJNlNCNHJZUVBSLWIwMUNVMFIwcGQyYlJqcGJJcm9kdzhzV0FFSy1mQTVMZTluZFB3UGJvd0tLMXlSckRMQWxvOVUtWk8xT21Ld28yNWV3eEk?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-23T22:00:00Z"
+    },
     {
       "title": "逮捕の元自衛官「むち50回以上」",
       "url": "https://news.yahoo.co.jp/pickup/6607384?source=rss",
@@ -10,10 +22,10 @@
       "published_at": "2026-12-23T21:45:49Z"
     },
     {
-      "title": "iPhoneでヘルス年齢がわかる アップルが目指す健康長寿の社会 - 毎日新聞",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBsYUVOUkZFZTFZZWVIbmt0Q3RvRHl3d1lKQXowY19Ka05zdTF1TVI0SFNuaF9vWElrckVpbDZ1R3RCTnVicUdHQkVzOUpVYTdiakRuSXpLV1dibFpKbHItUVRod2pVUmJTaHpqcHptQk90QVp6NE42bUxDNHFMek0?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-23T21:30:00Z"
+      "title": "ロシアとウクライナ「クリスマス停戦」合意が発効",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261224de96584",
+      "source": "NHK",
+      "published_at": "2026-12-23T21:30:10Z"
     },
     {
       "title": "King Gnu 4年ぶり紅白出場へ",
@@ -28,16 +40,22 @@
       "published_at": "2026-12-23T21:20:51Z"
     },
     {
+      "title": "G阿部前監督 編成部門で復帰へ - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9jaTRzX0N4UlFhVUpUSU5wNUVuVHRyRUhBa09icmlBR1JyeUs4MVBJRmhLU1M1SHlGVmNOTW1mOE52c3ZZa2dDRUhKX0k5NWtZ?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-23T21:11:39Z"
+    },
+    {
       "title": "G阿部前監督 編成部門で復帰へ",
       "url": "https://news.yahoo.co.jp/pickup/6607382?source=rss",
       "source": "Yahoo!ニュース",
       "published_at": "2026-12-23T21:10:40Z"
     },
     {
-      "title": "北海道・三陸沖後発地震注意情報 すぐに避難できる備えを",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261224de96586",
-      "source": "NHK",
-      "published_at": "2026-12-23T20:40:00Z"
+      "title": "【サッカー天皇杯】ベスト4でそろう 唯一J2の横浜FCが横浜FM下して初の4強入り 柏が前回王者の町田に4発圧倒 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5VdWxKUExfYWFJQzVkd09MQkNvTXdPMDhhWG1PZlZpZUJzanpLcjhqMi1nbUxsTU9ydno4cnN1R1gwb2JIM1loci14VUk3RF9yT1Y5ckRRdGFSeWNMektRa0J6cm4yQkNkN2ZzMUw1ZFhTdEkxVC1hWm5rbkhZUlE?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-23T21:05:18Z"
     },
     {
       "title": "ロシア拘束の北海道新聞記者と3回目の領事面会 健康に問題なし",
@@ -58,34 +76,16 @@
       "published_at": "2026-12-23T20:17:00Z"
     },
     {
-      "title": "【巨人】阿部慎之助前監督が編成部門で球団復帰へ 新設の「エクゼクティブディレクター」に就任（日刊スポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5PLUhMY2JEM1RWNXVnRS1hcldqZ0hwWXhDb01RMGhXYy1UQnZiM05Od19JX2tqdk5pV1hnQUFHbjg2Vm4tOEhJb3EwdzE3R2xxc0NNdUJUUndGWFFBZ2xLd0VWOFpTdmVBZ3haa0Z0WlpnYllad3hXV21rYzU5cU0?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-23T20:08:23Z"
-    },
-    {
       "title": "ゼレンスキー氏、ロシアとの停戦延長を米政権に提案＝報道（ロイター） - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB1b1IwMmNlSTd0S2doVHhfNWhkUko4bUVoUWRzcmZQa1gxeFRNbE9zTk00azF3cmJPejM5djdjbnRwOS1YNXBZZW1xYlJIckVLdXlNWG1xeVhySmwyTFVjTGdZeG52bVdNOGlhN054Nk1ka3Y5dUYyZDhOMW1vd28?oc=5",
       "source": "Google ニュース",
       "published_at": "2026-12-23T20:08:17Z"
     },
     {
-      "title": "米国株15時、ダウ反発 原油安を好感 米利上げ観測は重荷 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1QMTcxMUN6XzJ0R1J4ek90WG56a25FOFhuLUpESUs4MlQ1STU2XzF6WmpLaTlJeTBFNV85eTNoVDZoX09sd05QNTlONmlfbjh4cjBJZ2F1SmVRdWVnNTNtQV9BOXE1LWFzSm85cA?oc=5",
+      "title": "柳楽優弥主演のミステリードラマ、初回犯人役は大泉洋「こんなワクワクする光栄な仕事はない！」…来年１月期ＴＢＳ「Ｍｒ．ＭＹＳＴＥＲＹ？」（スポーツ報知） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9QMVREYVlWcWVZZGVIZWg1VzZsU0tDREVndE9KbmFVRUNqTHlYY0l6TDFKR2o0bzRtY0RFRmhxSEFXOTVuSm80eGdJR1IwclFnN085SFVUQlpTSERub2NBalliTnozTzNNSXptUkljeDhTSjhMWlE2SnBDRHg1UXc?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-23T20:06:43Z"
-    },
-    {
-      "title": "来年度予算案固まる 一般会計は過去最大 税収も過去最高に",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261223de96560",
-      "source": "NHK",
-      "published_at": "2026-12-23T20:00:38Z"
-    },
-    {
-      "title": "輪島朝市の露店は市外者に開放、和倉温泉・加賀屋はダウンサイズで高級化…復興のカギ握る観光の顔 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1WUHNPLTd2SG5zdUVNVmZJUzNhR0x5WU9NelBfNWhFeFh0cFEtc1lVbFE2Yks1YzFTdWdwbnNMVnJrVHozV0FLbkxSa2w0cTRaVFNIc294a0FRUks1YXQ4UVdyNXYwdw?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-23T20:00:00Z"
+      "published_at": "2026-12-23T20:05:23Z"
     },
     {
       "title": "就職難の韓国学生、怒り爆発「弾劾は不公正」 AI時代で雇用厳しく - 日本経済新聞",
@@ -106,12 +106,6 @@
       "published_at": "2026-12-23T19:45:00Z"
     },
     {
-      "title": "【天皇杯】J2横浜FC“下克上”クラブ初の4強進出 ダービー制し格上3連破（スポニチアネックス） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5EUzhkRUx5dVFsbFZLNko5MWQ5WTNid2R1U2VMZjh6QmJQVkVPLUVRT04yTXVCbkJ2RklseHE1eXVEcVgwN0lwQmxUN2s5OWNVb0M4Smw5TmlGdnY0N3BkSDktSTZzRzlpTHZrX2lqbDFyUXMxRHFsQjdKanQ0ZGM?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-23T19:30:00Z"
-    },
-    {
       "title": "トヨタ 日産に提携打診 今後の提携交渉通じ関係強化するか焦点",
       "url": "https://news.web.nhk/newsweb/na/nd-20261223de96477",
       "source": "NHK",
@@ -128,12 +122,6 @@
       "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBhbzM0dFJkbDJCcmpxUHNWNHpYVUIxOHNaTkZJTjVjRlpUbnBMRmFBYmNmaGlLT2NHRDJWREhWdjRJeUYza0hpQ3FrQVA?oc=5",
       "source": "Google ニュース",
       "published_at": "2026-12-23T15:03:57Z"
-    },
-    {
-      "title": "水ダウ「名探偵津田」の次は「電気イスゲーム」！次週30日に放送（日刊スポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE91VHYyQ253amtaaXRFaTY5X3hQTk14VFVTT0RVTi1PZWR0NWNsa1pycDRRSzZMWHZ3bE5tckZranBrRHdPNTBTek1RVnJhMHMwUjdsNC1zREZaZkZXZnVWQ2Itdk9Bc3AzWllLUlVJaWhIWFR3ZjJJUFVObl9ydmc?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-23T14:57:16Z"
     },
     {
       "title": "京成事故 脱線はトンネルで発生か",
@@ -166,10 +154,10 @@
       "published_at": "2026-12-23T14:12:55Z"
     },
     {
-      "title": "領空侵犯の飛行体撃墜 フィンランド ロシアの関与指摘も - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE80bmgxUkRpWlhBZHpCUTF0UmVYUDlvS2hIRTRoMFdkX3VoMGZmRGpMaG81eldNRDFnSzN1QWw0OEZRemJ4MlF1cVluQUFuWVVHS3hsYlozcE1ld1RrRUQ5akZzdnhjVE9DSWZmbG9peDNVZUtDYWc?oc=5",
+      "title": "3両目と4両目をそれぞれ2つに切断か 京成電鉄押上線の脱線事故 - テレ朝NEWS",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE42amVSamJRRUZwWVBGb0hZUFZsdEFCNEdvNTU5VHRKbTZKWTdNaENTd1hEMDZwMlE3RWlOM21uX3VCYVVKYUJvdWNDc0I1YlVZUFlzN1FRMWxLOFdONWtzX0N4MlVPTXBvUXlyNlNZdUp4UQ?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-23T14:10:43Z"
+      "published_at": "2026-12-23T14:01:14Z"
     },
     {
       "title": "【速報】同志社、教育の中立性検証案を遺族に提示 - 47NEWS",
@@ -182,6 +170,18 @@
       "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5wM1N5Wkp0OWhHMzY3WjhNN24yaFNwVDVoVWQyNUVoSVdLM2lXeTJyeXcyOTR4a1lSVVpFWGtkdkYyOEdzWmZkR1lwN3RUVjJEcGhnXzRtLU0yTzY0RXlmUnVXMFJtQQ?oc=5",
       "source": "Google ニュース",
       "published_at": "2026-12-23T13:18:00Z"
+    },
+    {
+      "title": "フィギュア・ザギトワが競技引退",
+      "url": "https://news.yahoo.co.jp/pickup/6607373?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-23T13:15:34Z"
+    },
+    {
+      "title": "アメリカのグラス駐日大使「日本は侵略を抑止し、この極めて重要な地域の安定を守る中核を担う決意示した」…安保３文書の改定で寄稿 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5zMlB3YjV6WWY5YTlneTZNUUZjRlR2QkNiVDNKeUtkekJ3U05ZVG1OQklXYzhHbGUyNTdueEUtWm5pRWlIR19iWllsS1Zzd3RsRDBlXzB1dGhQbEpqbUNPcV9B?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-23T13:11:00Z"
     }
   ]
 }
