@@ -1,0 +1,37 @@
+name: Refresh article recommendations
+on:
+  schedule:
+    - cron: '17 2,14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: article-recommendations
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'Algy-design99/nekojiro' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/article-links.py
+            research/knowledge-light.json
+            research/article-links.json
+          sparse-checkout-cone-mode: false
+      - name: note公開一覧と調査室の索引を確認
+        run: python3 scripts/article-links.py
+      - name: 検証済みの台帳だけを更新
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/article-links.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public recommendation index"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - if: failure()
+        run: |
+          echo "::error::関連記事台帳の更新失敗。note一覧の取得エラーは公開名・件数・アクセス制限、索引エラーはknowledge-light.json、保存エラーはmainの更新と書込権限を確認して再実行。前回の台帳は維持されます。"
