@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16340061",
+    "title": "【全部AIに見える】なぜSNSで「人間が書いた文章」に価値を感じるのか｜生成AIの普及と信頼の経済学",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-23T05:54:05.802Z",
+    "updatedAt": "2026-12-23T05:54:14.229Z",
+    "revision": 2,
+    "publishedAt": "2026-12-23T05:54:14.293Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16340031",
     "title": "【実は逆効果？】寒い冬に「熱いお風呂」へ一気に入ると危険な理由｜ヒートショックの血圧変動と温度差の科学",
     "category": "暮らし",
