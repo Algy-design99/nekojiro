@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16340235",
+    "title": "【なぜ行列に並ぶ？】空いている店より「並んでいる店」を選んでしまう理由｜社会的証明と行動経済学",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-23T06:03:38.333Z",
+    "updatedAt": "2026-12-23T06:03:43.908Z",
+    "revision": 2,
+    "publishedAt": "2026-12-23T06:03:43.970Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16340061",
     "title": "【全部AIに見える】なぜSNSで「人間が書いた文章」に価値を感じるのか｜生成AIの普及と信頼の経済学",
     "category": "技術の仕組み",
