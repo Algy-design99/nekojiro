@@ -51,7 +51,7 @@ check(read('research/archive.js').includes('initialParams.get("q")'),
   'research/archive.js: ?q= from OpenSearch is not read');
 
 // llms.txt
-const llms = read('llms.txt');
+const llms = read('llms.txt').replace(/\r\n/g, '\n');
 check(llms.startsWith('# 猫じろう\n'), 'llms.txt: must start with an H1');
 check(llms.includes('\n> '), 'llms.txt: missing blockquote summary');
 for (const url of [`${BASE}research/`, `${BASE}research/feed.xml`, `${BASE}sitemap-index.xml`,

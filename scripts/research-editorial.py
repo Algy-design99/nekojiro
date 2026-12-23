@@ -62,7 +62,7 @@ def inspect(s):
     if p.missing:flags.append('画像URLなし')
     if re.search(r'\*\*[^*\n]{1,150}\*\*',t):flags.append('星印')
     if re.search(r'冷徹(?:（れいてつ）)?に見限|仕組み化オタク|この魂・大義|見た目はきれいで頭もいい|shadowでも|仕様変更で名称が変わって|やらない奴はバカ',t):flags.append('定型文')
-    if re.search(r'turn\d+(?:view|search)\d+|ご依頼の通り|ご指定の形式|生成AIとして|file:///|挿入画像[①②③]',t):flags.append('制作文言')
+    if re.search(r'turn\d+(?:view|search)\d+|ご依頼の通り|ご指定の形式|生成AIとして|今回の制作ルールどおり|記事仕様で採用された|記事は指定どおり|公開前の未検証原稿|今回の制作では外部資料|\*\*[^*\n]{1,90}\*\*|file:///|挿入画像[①②③]',t):flags.append('制作文言')
     if not p.links and not re.search('参考文献|参考資料|出典|典拠|参照元|参考リンク|参考史料',t):flags.append('出典表示候補')
     return dict(title=''.join(''.join(p.heading).split()),body=sha(re.sub(r'\s+','',t)),imgs=p.images,flags=flags,bad=bad[:8],links=len(p.links))
 class NoRedirect(urllib.request.HTTPRedirectHandler):
