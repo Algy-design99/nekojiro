@@ -34,11 +34,9 @@ a{color:var(--green)}img{max-width:100%}
 .stage .board-meta .thermo{display:flex;align-items:center;gap:5px;justify-content:center;margin-top:3px}
 .stage .board-meta .tube{position:relative;width:62%;height:7px;border:1.5px solid #8a6a34;border-radius:99px;
  background:linear-gradient(180deg,rgba(255,252,240,.75),rgba(240,225,195,.55));overflow:hidden}
-.stage .board-meta .mercury{position:absolute;left:0;top:0;bottom:0;width:30%;border-radius:99px;
+.stage .board-meta .mercury{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
  background:linear-gradient(90deg,#7fb2c9,#c9543c);transition:width 1s}
 .stage .board-meta .bulb{width:11px;height:11px;border-radius:50%;background:#c9543c;border:1.5px solid #8a6a34;flex:none;margin-left:-9px}
-.stage .sky-note{position:absolute;right:14px;bottom:12px;max-width:calc(50% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:5;margin:0;font-size:12px;color:#fff8e6;background:rgba(30,24,16,.55);
- padding:3px 10px;border-radius:999px;letter-spacing:.06em}
 .stage button.toggle{position:absolute;left:clamp(16px,2vw,32px);bottom:14px;max-width:calc(50% - 24px);z-index:6;border:1px solid rgba(243,234,210,.5);background:rgba(30,24,16,.45);color:#f3ead2;border-radius:999px;padding:4px 11px;font-size:11.5px;cursor:pointer;white-space:nowrap;opacity:.85}
 .stage button.toggle:hover,.stage button.toggle:focus-visible{opacity:1;background:rgba(30,24,16,.7)}
 .wrap{max-width:1640px;margin:0 auto;padding:14px 24px 48px}
@@ -225,7 +223,7 @@ footer .in{font-size:14px;line-height:1.7}
 .stage .walkcat{left:40.2%}
 .stage .paw{left:46.4%}
 .stage .catch{left:31.1%}
-.stage .board-clock,.stage .sky-note{display:none}
+.stage .board-clock{display:none}
 @media(min-width:761px){
  .stage[data-season="spring"] .logo{left:22.5%}
  .stage[data-season="spring"] .walkcat{left:32.5%}
@@ -329,4 +327,30 @@ footer .in{font-size:14px;line-height:1.7}
    ロゴとPC表示は変更しない。改行位置は維持し、看板内に収める */
 @media(max-width:760px){
  .stage .catch{left:3%;width:42%;font-size:3.9cqw}
+}
+
+/* 一瞬映り込み対策: 背景・前景画像のdecode完了まで伏せ、一斉にフェードイン。
+   取得失敗・時間切れ時の表示はJS側フォールバックが保証する。
+   看板文字の配置（PC・iPhoneとも）はここでは変えない */
+[hidden]{display:none!important}
+.stage.stage-pending img.base,.stage.stage-pending .patch,
+.stage.stage-pending .tint,.stage.stage-pending #weather{opacity:0}
+.stage.stage-pending.is-ready img.base,.stage.stage-pending.is-ready .patch,
+.stage.stage-pending.is-ready .tint,.stage.stage-pending.is-ready #weather{
+ opacity:1;transition:opacity .35s ease}
+.stage.stage-pending .logo,.stage.stage-pending .walkcat,.stage.stage-pending .paw,
+.stage.stage-pending .catch,.stage button.toggle{opacity:0;visibility:hidden}
+.stage.stage-pending.is-ready .logo{opacity:.94;visibility:visible;transition:opacity .45s ease}
+.stage.stage-pending.is-ready .walkcat,.stage.stage-pending.is-ready .paw{
+ opacity:.92;visibility:visible;transition:opacity .45s ease}
+.stage.stage-pending.is-ready .catch,.stage.stage-pending.is-ready button.toggle{
+ opacity:1;visibility:visible;transition:opacity .45s ease}
+.stage.stage-pending:not(.is-ready) .lantern,.stage.stage-pending:not(.is-ready) .steam,
+.stage.stage-pending:not(.is-ready) .board-clock{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+ .stage.stage-pending.is-ready img.base,.stage.stage-pending.is-ready .patch,
+ .stage.stage-pending.is-ready .tint,.stage.stage-pending.is-ready #weather,
+ .stage.stage-pending.is-ready .logo,.stage.stage-pending.is-ready .walkcat,
+ .stage.stage-pending.is-ready .paw,.stage.stage-pending.is-ready .catch,
+ .stage.stage-pending.is-ready button.toggle{transition:none}
 }

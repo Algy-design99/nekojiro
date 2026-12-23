@@ -118,9 +118,21 @@ assert(suggest('切',catalogRows,'mood').some(x=>x.type==='mood'),'切→気分�
 assert(suggest('クリ',catalogRows,'title').some(x=>x.type==='title'),'クリ→曲名候補');
 assert.equal(suggest('',catalogRows,'artist').length,0);
 assert(suggest('う',catalogRows,'artist').length<=8,'候補は絞って出す');
-assert(searchSrc.includes("addEventListener('input',showSuggest)"),'入力途中で即時候補');
+assert(searchSrc.includes("addEventListener('input',()=>{suggestDismissed=false;showSuggest()})"),'入力途中で即時候補');
+// カタログ到着前にタイプしていたら、到着後に現在の入力で候補を再実行する
+assert(searchSrc.includes('catalog.then(rows=>{catalogRows=rows;'),'カタログ到着で候補を再実行');
+assert(searchSrc.includes('!suggestDismissed&&(document.activeElement===input||!suggestBox.hidden))showSuggest()'),'閉じた候補は開き直さない');
 assert(!searchSrc.includes("fetch(api+'suggest'"),'候補表示は外部照合でブロックしない');
 const t0=performance.now();
 for(let i=0;i<100;i++)suggest('うた',catalogRows,'artist');
 assert(performance.now()-t0<1000,'候補生成は体感即時（100回で1秒未満）');
 console.log('akinator suggest ok');
+
+// トップ10の一瞬映り込み防止: 前回チャート即描画・行再利用・画像load後差し替え
+const musicHtml=readFileSync(new URL('../music/index.html',import.meta.url),'utf8');
+assert(musicHtml.includes('前回のチャートを表示中'),'前回チャートをラベル付きで即描画');
+assert(musicHtml.includes('if (valid(lastSeen)) {\n        renderChart(lastSeen);'),'初期描画で前回チャートを使う');
+assert(musicHtml.includes('const rowByKey = new Map()'),'再取得時は行を再利用する');
+assert(!musicHtml.includes('list.replaceChildren(...rows)'),'行を作り直してジャケットを♪へ戻さない');
+assert(musicHtml.includes("next.addEventListener('load'"),'新しいジャケットは読み込み後に差し替える');
+console.log('chart flash ok');
