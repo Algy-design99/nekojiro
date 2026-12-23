@@ -245,6 +245,21 @@ console.log('PASS news reply-shape model in prompt; stats doubutsu',JSON.stringi
 const {castFor,residentId,patternFor,blandStats}=await import('./residents.mjs');
 assert.equal(castFor('見出し').length,10);
 assert.deepEqual(castFor('見出し'),castFor('見出し'));
+// Learner L is fixed, so every headline's cast must contain it.
+for(let i=0;i<50;i++)assert(castFor('見出し'+i).some(([s])=>s==='L'),'cast without learner: '+i);
+// Regression (2026-12-23): speaker screening demanded rows/6 distinct
+// speakers (17 at 100 posts) while the prompt allows only the 10 cast
+// symbols, so no 90-120 post thread could ever publish. A 100-post
+// thread spoken by the 10-person cast must pass; 7 speakers must not.
+{
+ const frags=['値段が上がったのは痛い','電池の持ちが気になる','画面は見やすそう','音がうるさいと困る','重いと持ち歩けない','色は地味な方がいい','発売日は仕事だ','在庫あるかな','特典はいらない','容量は足りる','操作が難しそう','画質は十分','充電が速いのは助かる','ケースも買うと高い','保証は付けたい','配送は遅れそう','店舗で触りたい','予約は様子見','前の型と比較したい','感想待ちだ','置き場所がない','家族が欲しがってる','仕事で使えるか','趣味には合う','懐かしい感じがする','子どもの頃を思い出す','値下げを待つ','実物を見てから','評判は悪くない','買う理由が弱い'];
+ const tails=['朝見た','夜に考えた','店で聞いた','友達も言ってた','前もそうだった','今年は違う','家では無理','職場で話題','週末に見る','給料日まで待つ','雨の日は困る','雪国では大事'];
+ const castThread=n=>Array.from({length:99},(_,i)=>[i+2,'ABCDEFGHIJ'[(i*7)%n],(i%3===0&&i>0?'>>'+i+' ':'')+frags[(i*7)%30]+'、'+tails[(i*5)%12]+'、'+(i+2)+'番目'+['だ','ね','か','よ','な',''][i%6]].join('|')).join('\n');
+ assert.equal(decode(castThread(10),'',{min:90,target:100}).length,99);
+ assert.equal(decode(castThread(8),'',{min:90,target:100}).length,99);
+ assert.throws(()=>decode(castThread(7),'',{min:90,target:100}),/dialogue-speakers/);
+ console.log('PASS speaker screening fits the 10-person cast at 100 posts');
+}
 assert.equal(residentId('A'),residentId('A'));
 assert.notEqual(residentId('A'),residentId('B'));
 assert.equal(residentId('Z9'),null);

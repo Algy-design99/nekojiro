@@ -81,8 +81,13 @@ export const cast=[
 ];
 const hashOf=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 export function castFor(headline){
- const start=hashOf(headline)%cast.length;
- return [...cast.slice(start),...cast.slice(0,start)].slice(0,10);
+ // Learner L is fixed by design, so it must always be in the cast;
+ // the other 9 rotate per thread. (A plain rotation dropped L for
+ // ~1/6 of headlines while the prompt still called L fixed.)
+ const others=cast.filter(([s])=>s!==learnerPersona.symbol);
+ const start=hashOf(headline)%others.length;
+ return [...others.slice(start),...others.slice(0,start)].slice(0,9)
+  .concat(cast.filter(([s])=>s===learnerPersona.symbol));
 }
 export const residentId=symbol=>{
  const persona=cast.find(([s])=>s===symbol);
@@ -188,7 +193,7 @@ ${eventDirection(headline)}
 言い回しの材料（断片をそのまま挿入せず型・温度だけ借りて言い換える。2〜4個まで）：${voiceIndex.slice(hashOf(headline)%8,hashOf(headline)%8+8).join(' / ')}
 全員が好意的に褒めるスレは禁止。少なくとも1/4は否定的・懐疑的・見送り・ツッコミ。「いいね」「楽しみ」「便利そう」「気になる」の言い換えだけで進めない。ボケにはツッコミ、断定には反論、体験談には自分の話を重ねる。笑いは数件だけ。
 ${distribution}
-出力は1行1人の「レス番号|話者記号|本文」、2から連番、話者はA〜L。前置き・見出し・コード囲み禁止。話者順は固定しない。序盤は温度の違う短い反応3本、中盤は対立と脱線の枝を並行、終盤は遅れた返しと独り言で減速。3件に1件は>>番号で返す。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。最後は${target}番、全行に本文。`},
+出力は1行1人の「レス番号|話者記号|本文」、2から連番、話者記号はキャストの10記号（${cast.map(([s])=>s).join('・')}）だけを使い、全員を最低1回は登場させる。前置き・見出し・コード囲み禁止。話者順は固定しない。序盤は温度の違う短い反応3本、中盤は対立と脱線の枝を並行、終盤は遅れた返しと独り言で減速。3件に1件は>>番号で返す。同じ冒頭4文字は2回まで。主語・商品名を毎回書かない。最後は${target}番、全行に本文。`},
  {role:'user',content:JSON.stringify({headline,excerpt:excerpt.slice(0,900)})}];
 }
 // Compact only unpublished drafts. Remove repeated lines and their dependent
@@ -386,7 +391,12 @@ export function decode(text,excerpt,range){
  if(rows.length>=20&&bland.endingRate>0.4)throw Error('dialogue-bland');
  if(ids.size===rows.length)throw Error('dialogue-no-return');
  if(ids.size<5)throw Error('dialogue-speakers');
- if(range&&ids.size<Math.ceil(rows.length/6))throw Error('dialogue-speakers');
+ // Speaker variety is capped by the cast design (10 residents).
+ // rows/6 demanded 17 speakers at 100 posts while the prompt only
+ // allows the 10 cast symbols, so every 90-120 post thread failed
+ // screening and nothing published (2026-12-23, used6/published0).
+ // Require most of the cast to actually appear instead.
+ if(range&&ids.size<Math.min(8,Math.ceil(rows.length/6)))throw Error('dialogue-speakers');
  if(refs<Math.max(2,Math.floor(rows.length/7)))throw Error('dialogue-refs');
  const flow=analyzeFlow(rows.map(r=>r[1]));
  if(flow.badRuns.length)throw Error('dialogue-question-run');
@@ -413,7 +423,7 @@ function prompt(headline,excerpt,start,end,prior,essence){
  if(start<=2)return messages(headline,excerpt,end,essence);
  const core=coreFacts(headline,excerpt);
  const memo=essence?.memo?.length?' 学習者メモ（言い回し・視点のみ）：'+essence.memo.join('／'):'';
- return [{role:'system',content:`匿名掲示板の架空ニューススレの続き。${start}番から${end}番だけ書く。原型（基準100）へ戻す：事実は見出し「${core.headline}」${core.numbers.length?'と数値'+core.numbers.join('、'):''}だけが正で、資料にない事実・金額・仕様を作らない。直前の会話(previous)の一言から次を生み、短い感想・異論・補足・ツッコミを混ぜる。記事の固有名詞を順に質問にしない。未回答の質問を並べない。言い換え・同じ反応・同意開始・宣伝・まとめ・URL禁止。全員好意的にせず否定的・懐疑的を1/4混ぜる。${newsModel}住人は記号ごとに人格固定：${castFor(headline).map(([s,n])=>s+'='+n).join('、')}。学習者役${learnerPersona.symbol}は疑問を持ち根拠を確かめる。${memo}出力は1行1人の「レス番号|話者記号|本文」、${start}から連番、アンカーは実際の番号を本文先頭に。再登場は同じ記号、新しい人は未使用の記号。`},
+ return [{role:'system',content:`匿名掲示板の架空ニューススレの続き。${start}番から${end}番だけ書く。原型（基準100）へ戻す：事実は見出し「${core.headline}」${core.numbers.length?'と数値'+core.numbers.join('、'):''}だけが正で、資料にない事実・金額・仕様を作らない。直前の会話(previous)の一言から次を生み、短い感想・異論・補足・ツッコミを混ぜる。記事の固有名詞を順に質問にしない。未回答の質問を並べない。言い換え・同じ反応・同意開始・宣伝・まとめ・URL禁止。全員好意的にせず否定的・懐疑的を1/4混ぜる。${newsModel}住人は記号ごとに人格固定：${castFor(headline).map(([s,n])=>s+'='+n).join('、')}。学習者役${learnerPersona.symbol}は疑問を持ち根拠を確かめる。${memo}出力は1行1人の「レス番号|話者記号|本文」、${start}から連番、アンカーは実際の番号を本文先頭に。話者記号は上記キャストの10記号だけを使い、再登場は同じ記号。`},
  {role:'user',content:JSON.stringify({previous:prior,writeFrom:start,writeTo:end})}];
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
