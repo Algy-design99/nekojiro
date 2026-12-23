@@ -639,7 +639,7 @@ a:hover {
         font-size: 10px;
     }
 
-    /* 板一覧はスマホで1列 */
+
 
     .board-directory .thread-list {
         grid-template-columns: 1fr;
@@ -748,7 +748,7 @@ a:hover {
     }
 }
 
-/* V5.4: 板内の現行／過去ログ切替は廃止 */
+
 .bbs-view-switch {
     display: none !important;
 }
@@ -764,13 +764,13 @@ body{background:#efefef;color:#111;font-family:"MS PGothic","ＭＳ Ｐゴシッ
 .neko-entry-title{font-size:21px;line-height:1.4;font-weight:bold;color:#d00000;margin:12px 0 16px;padding:0 4px;overflow-wrap:anywhere}
 /* 本文の中で元々色を付けた引用や強調は変更しない */
 #neko-original-posts .res,#neko-original-posts [id^="res"]{background:transparent;border:0;box-shadow:none}
-/* 既存レスのメタ情報：レス番号と日時は黒、名前は原則緑 */
+
 #neko-original-posts .res .meta,#neko-original-posts [id^="res"] > span:first-child{color:#111;font-weight:normal}
 #neko-original-posts .res .res_name,#neko-original-posts [id^="res"] > span:first-child .res_name{color:#008000;font-weight:bold}
 #neko-original-posts a:not(.neko-comment-number){color:#0000ee}
 #neko-original-posts a:not(.neko-comment-number):visited{color:#551a8b}
 #neko-original-posts a:not(.neko-comment-number){text-decoration:underline}
-/* コメントは元記事レスと同じ位置へ移され、独立したカードは作らない */
+
 #neko-original-posts .neko-live-res{
  display:block!important;width:100%!important;max-width:none!important;
  box-sizing:border-box!important;padding:0!important;margin:0 0 15px!important;
@@ -804,7 +804,7 @@ body.neko-managing #neko-original-posts .neko-live-res .neko-admin-link{display:
 #neko-original-posts .neko-reader-divider,#neko-original-posts .neko-editorial-note{display:none!important}
 #neko-original-posts .neko-aboon .neko-comment-body{color:#777!important}
 #neko-original-posts .neko-target,#neko-original-posts .neko-live-res:target{background:#fff6c9!important;outline:1px solid #e6d79e}
-/* FC2のコメント一覧は元記事本文へ移動済み。フォームだけ下に残す */
+
 #neko-comments{margin:0;padding:0;background:transparent;color:#111;font:inherit}
 #neko-comments .neko-reader-heading,#neko-comments #neko-comment-list{display:none!important}
 #neko-comments .neko-comment-form-wrap{background:#f3f3e9;border-top:1px solid #d4d4c8;padding:16px 14px;margin-top:16px}
@@ -824,7 +824,7 @@ body.neko-managing #neko-original-posts .neko-live-res .neko-admin-link{display:
 
 
 
-/* V6.6: 2ch.sc配色の根本修正。過去のCSS指定と記事内インライン指定より優先 */
+
 #neko-original-posts .neko-live-res .neko-comment-number,
 #neko-original-posts .neko-live-res .neko-comment-number:link,
 #neko-original-posts .neko-live-res .neko-comment-number:visited {
@@ -844,7 +844,7 @@ body.neko-managing #neko-original-posts .neko-live-res .neko-admin-link{display:
 #neko-original-posts .neko-live-res .neko-comment-body {
  padding-left:1.2em!important;margin-left:0!important;color:#111!important;
 }
-/* 元レスのメタ情報をパーツに分解した後の色 */
+
 #neko-original-posts .neko-editorial-meta,
 #neko-original-posts .neko-editorial-meta .neko-editorial-number,
 #neko-original-posts .neko-editorial-meta .neko-editorial-date {
@@ -863,7 +863,7 @@ body.neko-managing #neko-original-posts .neko-live-res .neko-admin-link{display:
 #neko-original-posts .neko-editorial-note,
 #neko-original-posts .neko-reader-divider{display:none!important}
 
-/* V6.7 板一覧の折りたたみ。既存の3列/スマホ1列はフォルダ内部に適用 */
+
 .board-directory .neko-board-tools{display:flex;gap:7px;flex-wrap:wrap;padding:9px;border-bottom:1px solid #ccc;background:#fafafa}
 .neko-board-tools input{flex:1 1 170px;min-width:0;padding:6px;border:1px solid #999;font:inherit;font-size:13px;background:#fff;color:#222}
 .neko-board-tools button{padding:5px 9px;border:1px solid #aaa;background:#eee;color:#222;font:inherit;font-size:12px;cursor:pointer}
@@ -878,7 +878,7 @@ body.neko-managing #neko-original-posts .neko-live-res .neko-admin-link{display:
 @media(max-width:700px){.neko-board-folder-body{grid-template-columns:1fr}.neko-board-folder-body .thread-row{border-right:0}.neko-board-folder summary{padding:9px 8px}}
 
 
-/* === トップ専用：単一のレイアウト定義。古い上書きの積み重ねなし === */
+
 :root{--nj-line:#cbd7e4;--nj-blue:#4b6d89;--nj-bg:#edf1f5}
 body{background:var(--nj-bg)}
 #bbs{width:calc(100% - 488px);max-width:none;margin:0 auto;padding:8px 0 20px}
@@ -924,7 +924,7 @@ body{background:var(--nj-bg)}
 .neko-home-note{min-width:0}
 .neko-home-note p{margin:0;padding:7px 10px;font-size:12px;border-bottom:1px solid #e7eaed}
 .thread-navigation{margin:6px 0 12px}
-/* PC広告レール：300x250を拡大せず、全枠を同一寸法に */
+
 #neko-a8{position:static!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 .neko-a8-rail{position:absolute;top:8px;width:230px;display:flex;flex-direction:column;gap:9px}
 .neko-a8-left{left:0}.neko-a8-right{right:0}
@@ -948,7 +948,7 @@ body{background:var(--nj-bg)}
 .neko-header-tools{min-height:32px!important;justify-content:center!important;padding:5px 12px!important;}
 .bbs-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;}
 
-/* 板カードのアイコンと文字組み：既存の疑似要素アイコンを無効化 */
+
 .board-directory .neko-board-folder summary{padding:8px 11px!important;display:flex!important;align-items:center!important;gap:10px!important;list-style:none!important;min-height:57px!important;box-sizing:border-box!important}
 .board-directory .neko-board-folder summary::-webkit-details-marker{display:none!important}
 .board-directory .neko-board-folder summary::marker{content:''!important}
@@ -958,7 +958,7 @@ body{background:var(--nj-bg)}
 .board-directory .neko-tile-text{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;line-height:1.2!important}
 .board-directory .neko-tile-title{display:block!important;color:#06459d!important;font-size:14px!important;font-weight:700!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .board-directory .neko-tile-desc{display:block!important;color:#5a6471!important;font-size:11px!important;font-weight:400!important;white-space:normal!important;overflow-wrap:anywhere!important}
-/* V6.18: 共通広告レール。個別スレッドでもトップと同じ左右配置。 */
+
 @media (min-width:901px){
   body:not(.neko-home-page) #neko-a8{display:block!important}
   body:not(.neko-home-page) .neko-a8-rail{position:absolute;top:8px}
@@ -966,19 +966,19 @@ body{background:var(--nj-bg)}
   body:not(.neko-home-page) .neko-a8-right{right:0}
 }
 
-/* 黒沼幻司：既存のA8広告と同じ広告枠で表示 */
+
 .neko-kuronuma-slot .neko-a8-banner-link img{display:block;max-width:100%;height:auto;margin:0 auto}
 
-/* トップの左右広告はJavaScriptで本体の縦中央へ配置。スマホとスレッドは従来通り。 */
 
-/* V6.19: ヘッダー画像全体をトップページへのリンクにする */
+
+
 .neko-banner-home-link{display:block;width:100%;text-decoration:none!important;color:inherit!important;cursor:pointer}
 .neko-banner-home-link .neko-reference-banner{display:block;width:100%}
 .neko-banner-home-link:focus-visible{outline:3px solid #1a67ad;outline-offset:-3px}
 /* 左右広告をヘッダーと同じ上端から開始する（PCのみ） */
 @media(min-width:901px){.neko-a8-rail{top:8px!important}}
 
-/* V6.20: 4件×左右の広告レールをすっきり整える */
+
 @media (min-width:901px){
  .neko-a8-rail{gap:7px!important;top:8px!important}
  .neko-a8-heading{height:28px;border-color:#afc2d5;background:linear-gradient(180deg,#557793 0%,#365773 100%);color:#fff;letter-spacing:.07em;box-shadow:0 2px 5px rgba(20,43,70,.11)}
@@ -1048,7 +1048,7 @@ body{background:var(--nj-bg)}
 .neko-info-moving{display:block!important;min-width:0!important;max-width:100%!important;width:100%!important;padding-left:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;animation:none!important}
 .neko-info-links a{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 
-/* TSUKASA NETWORK: 既存の広告レール幅に合わせた系列サイト枠 */
+
 .neko-network-slot .neko-a8-creative{display:block;overflow:hidden}
 .neko-network-link{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;width:100%;aspect-ratio:6/5;min-height:180px;padding:18px 10px!important;text-align:center;text-decoration:none!important;color:#fff!important;border:1px solid #71879a;border-radius:2px;background:linear-gradient(145deg,#16314a,#396681)!important}
 .neko-network-link:visited{color:#fff!important}.neko-network-link:hover{filter:brightness(1.12);color:#fff!important}
@@ -1122,7 +1122,7 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
  .neko-thread-page #board-reading>.thread-toolbar:first-child{font-size:12px}
 }
 
-/* Keep archived replies aligned with the FC2 thread layout. */
+
 .neko-thread-page #board-title{font-size:21px;font-weight:700;line-height:1.4;color:#d00000;margin:12px 0 16px;overflow-wrap:anywhere}
 .neko-thread-page #neko-comments{margin:26px 4px 0}
 .neko-thread-page #neko-original-posts>.fc2_footer{display:none}

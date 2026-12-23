@@ -45,6 +45,8 @@
 .journey-banner:has(.portfolio-hero-articles){grid-template-areas:"heading articles" "about articles";row-gap:14px}
 .portfolio-hero-heading{grid-area:heading;align-self:end}
 .portfolio-hero-heading h1{margin-bottom:0}
+.journey-banner .portfolio-hero-heading .hero-lead{color:#f2f7ee;margin-top:16px;max-width:35em;line-height:1.85;text-wrap:pretty}
+.portfolio-hero-heading #hero-title{line-break:strict;overflow-wrap:normal;text-wrap:balance}
 .portfolio-hero-articles{grid-area:articles;min-width:0}
 .portfolio-hero-about{grid-area:about;align-self:start}
 #article-request{scroll-margin-top:24px}
@@ -137,7 +139,7 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <div class="journey"><section class="journey-banner" aria-labelledby="hero-title">
   <div class="portfolio-hero-heading">
     <span class="journey-identity">TSUKASA｜猫じろう調査室</span>
-    <h1 id="hero-title">増えた記事や商品が、<br>探されなくなっていませんか。</h1><p class="hero-lead">名前を知らない人が、自分の言葉から目的の内容へ着ける入口を作ります。製品の良さが伝わらない、更新作業に時間が吸われる——そんな困りごとを、記事と小さな仕組みで解きます。できること・実例・料金は下にまとめました。</p><div class="journey-buttons"><a class="journey-button primary" href="#example-research">探しにくさを解く実例を見る</a><a class="journey-button" href="#article-request">製品を記事で伝える</a><a class="journey-button" href="#pricing">料金目安を見る</a></div>
+    <h1 id="hero-title">記事や商品を、<br>もっと探しやすく。</h1><p class="hero-lead">商品名が分からなくても、用途や特徴から探せる検索機能を作ります。製品の仕組みを伝える記事や、更新作業を減らすツールもご相談ください。</p><div class="journey-buttons"><a class="journey-button primary" href="#example-research">検索の実例を見る</a><a class="journey-button" href="#article-request">製品を記事で伝える</a><a class="journey-button" href="#pricing">料金目安を見る</a></div>
   </div>
   <div class="portfolio-hero-articles">
     <a class="journey-feature" href="../research/archives/managed-ld-16182816-r2.html" data-journey-action="case_company_hero">
@@ -202,7 +204,7 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <p class="sentence-after">いまの手順と、特に時間がかかる工程を教えてください。</p>
 </div><a class="journey-button" data-journey-action="consult_web_tool" href="contact/?topic=%E5%88%B6%E4%BD%9C&amp;request=tool">ツール制作を相談する</a></div></article>
 </div></section>
-<section class="section" id="systems" aria-labelledby="systems-title"><div class="section-head"><h2 id="systems-title"><span>SELF-MADE SYSTEMS</span>困りごとが解けた姿（自主制作の実例）</h2><p>いずれも自主制作です。「依頼者の悩み→工夫→あなたの事業なら」の順で、解決した姿を実画面で紹介します。画像はタップで拡大できます。</p></div>
+<section class="section" id="systems" aria-labelledby="systems-title"><div class="section-head"><h2 id="systems-title"><span>SELF-MADE SYSTEMS</span>困りごとが解けた姿（自主制作の実例）</h2><p>いずれも自主制作です。「こんな課題に→工夫→あなたの事業なら」の順で、解決した姿を実画面で紹介します。画像はタップで拡大できます。</p></div>
 <div class="showcase">
 <article class="showcase-card" id="example-top">
 <span class="showcase-badge">自主制作</span>
@@ -210,8 +212,8 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/top-compare.webp.b64.txt"><img data-b64-img="assets/showcase/top-compare.webp.b64.txt" alt="同じ書斎のトップページが昼の晴れと雪の夜で変わる比較画像（自主制作）" loading="lazy" decoding="async"></a>
 <figcaption>同じ書斎で、昼・晴れと夜・雪を並べた実画面。札幌の天候・季節・時間帯で景色が変わります。画像をタップで拡大できます。</figcaption></figure>
 <div class="showcase-points">
-<div><strong>依頼者の悩み</strong>トップページがいつも同じで、再訪の理由が弱い。</div>
-<div><strong>工夫</strong>天候・季節・時間帯で景色を変え、3つの入口への導線を同じ画面に置きました。</div>
+<div><strong>こんな課題に</strong>トップページがいつも同じで、再訪の理由が弱い。</div>
+<div><strong>工夫</strong>札幌の天気や季節、時間帯で窓の景色が変わります。調査室、掲示板、音楽を同じ画面から選べます。</div>
 <div><strong>あなたの事業なら</strong>店舗・施設サイトなら、季節や天気に合わせた案内やキャンペーン表示に応用できます。</div>
 </div>
 <div class="showcase-actions"><span class="showcase-price">独自機能・演出 398,000円〜<span>（税込目安）</span></span>
@@ -223,7 +225,7 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/research-flow.webp.b64.txt"><img data-b64-img="assets/showcase/research-flow.webp.b64.txt" alt="調査室で「除雪車」と検索し、候補から記事へ進む流れの実画面（自主制作）" loading="lazy" decoding="async"></a>
 <figcaption>入力例「除雪車」→ 候補2件 → 記事へ。疑問の言葉から蓄積記事へ着く検索です。画像をタップで拡大できます。</figcaption></figure>
 <div class="showcase-points">
-<div><strong>依頼者の悩み</strong>記事や資料が増えて、読者が目当ての内容にたどり着けない。</div>
+<div><strong>こんな課題に</strong>記事や資料が増えて、読者が目当ての内容にたどり着けない。</div>
 <div><strong>工夫</strong>キーワードと意味の両方から探せる入口と、入力途中の候補表示を用意しました。</div>
 <div><strong>あなたの事業なら</strong>企業の資料・商品検索、FAQ、コラム一覧の探しやすさ改善に応用できます。</div>
 </div>
@@ -236,7 +238,7 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/board-thread.webp.b64.txt"><img data-b64-img="assets/showcase/board-thread.webp.b64.txt" alt="掲示板のスレッド画面とスマホ表示の実画面（自主制作）" loading="lazy" decoding="async"></a>
 <figcaption>スレッドの実画面とスマホ表示。ニュースから自動でスレッドが立ちます。画像をタップで拡大できます。</figcaption></figure>
 <div class="showcase-points">
-<div><strong>依頼者の悩み</strong>更新が止まると、サイトに人の気配がなくなる。</div>
+<div><strong>こんな課題に</strong>更新が止まると、サイトに人の気配がなくなる。</div>
 <div><strong>工夫</strong>ニュースをもとに自動でスレッドを立て、過去スレ検索で一言から該当レスへ移動できます。</div>
 <div><strong>あなたの事業なら</strong>コミュニティや話題の場づくり、過去の投稿を資産として探せる形に応用できます。</div>
 </div>
@@ -249,7 +251,7 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/music-flow.webp.b64.txt"><img data-b64-img="assets/showcase/music-flow.webp.b64.txt" alt="「雨の日にしっとり」と入力して候補の曲が並ぶ実画面（自主制作）" loading="lazy" decoding="async"></a>
 <figcaption>曲名がわからなくても、気分から曲を探せる実画面。入力例と実際にヒットした候補です。画像をタップで拡大できます。</figcaption></figure>
 <div class="showcase-points">
-<div><strong>依頼者の悩み</strong>名前や正式名称を知らないと、商品やコンテンツにたどり着けない。</div>
+<div><strong>こんな課題に</strong>名前や正式名称を知らないと、商品やコンテンツにたどり着けない。</div>
 <div><strong>工夫</strong>気分・情景・略称・読み・歌詞の一節など、探す人の言葉に合わせた入口を分けました。</div>
 <div><strong>あなたの事業なら</strong>商品を用途・気分・場面から探せる検索や、表記揺れに強い検索に応用できます。</div>
 </div>
@@ -259,10 +261,10 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 </article><article class="showcase-card" id="example-os">
 <span class="showcase-badge">自主制作</span>
 <h3>猫じろうOS｜業務効率化</h3>
-<figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/os-before-after.webp.b64.txt"><img data-b64-img="assets/showcase/os-before-after.webp.b64.txt" alt="ダミー原稿がブログ用・note用・SNS告知用に整う前後のイメージ画像（自主制作・ダミー画面）" loading="lazy" decoding="async"></a>
-<figcaption>公開可能なダミー原稿の例。媒体ごとに整う前後を示しています。実際の業務データ・内部情報ではありません。画像をタップで拡大できます。</figcaption></figure>
+<figure class="showcase-fig"><a href="#" aria-label="制作例の画像を拡大表示" data-showcase-zoom data-b64="assets/showcase/os-before-after.webp.b64.txt"><img data-b64-img="assets/showcase/os-before-after.webp.b64.txt" alt="サンプル原稿とブログ、note、SNS向けの出力例" loading="lazy" decoding="async"></a>
+<figcaption>サンプル原稿をブログ、note、SNS向けに整えた例です。画像を選ぶと拡大できます。</figcaption></figure>
 <div class="showcase-points">
-<div><strong>依頼者の悩み</strong>入稿・整形・確認のくり返し作業に、制作時間が吸われている。</div>
+<div><strong>こんな課題に</strong>入稿・整形・確認のくり返し作業に、制作時間が吸われている。</div>
 <div><strong>工夫</strong>整形・監視・記録をプログラムに任せ、人は書く・決める・確認することに集中できる形にしました。</div>
 <div><strong>あなたの事業なら</strong>原稿の媒体別整形、定期確認、更新作業の自動化など、反復業務の効率化に応用できます。</div>
 </div>

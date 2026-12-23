@@ -159,7 +159,7 @@ footer a{color:#f3ead2;text-decoration:none}
 .updates .src{min-width:0}
 @media(max-width:760px){.updates li{grid-template-columns:1fr}.updates .when{margin-left:0}}
 
-/* 文字の最終調整: 階層・太さ・字間・行間を揃え、看板と本文の読みやすさを上げる */
+
 body{font-feature-settings:"palt" 1;text-rendering:optimizeLegibility}
 h2.sec,.cover h3,.entrance h2,.cols h3{text-wrap:balance}
 .nj-logo{font-size:20px;font-weight:700}
@@ -218,7 +218,7 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .board-clock{transform:rotate(-1deg)}
 }
 
-/* 看板調整: ロゴを右へ1、キャッチを右へ0.5。時計・温度計・日付天候は一旦非表示（戻せるよう要素と処理は残す） */
+
 .stage .logo{left:31.2%}
 .stage .walkcat{left:40.2%}
 .stage .paw{left:46.4%}
@@ -237,7 +237,7 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch{left:4.7%}
 }
 
-/* 看板調整2: ロゴをさらに右へ1（歩く猫・肉球も追随）、キャッチを右へ0.5 */
+
 .stage .logo{left:32.2%}
 .stage .walkcat{left:41.2%}
 .stage .paw{left:47.4%}
@@ -255,7 +255,7 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch{left:5.2%}
 }
 
-/* 看板調整3: 同じ量でもう一度右へ（ロゴ+1、キャッチ+0.5、歩く猫・肉球も追随） */
+
 .stage .logo{left:33.2%}
 .stage .walkcat{left:42.2%}
 .stage .paw{left:48.4%}
@@ -273,7 +273,7 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch{left:5.7%}
 }
 
-/* 看板マーク調整: 歩く猫と肉球も、ロゴの傾きに合わせてあえてずらす */
+
 .stage .walkcat{left:43.4%;top:10.2%;transform:rotate(-7deg) translateY(-2%)}
 .stage .paw{left:49.2%;top:25.5%;transform:rotate(22deg)}
 @media(min-width:761px){
@@ -316,7 +316,7 @@ footer .in{font-size:14px;line-height:1.7}
  .stage .catch .catch-line{display:inline;white-space:nowrap}
 }
 
-/* キャッチ改行の確実化: PCは一行のまま、スマホだけ改行要素を有効化 */
+
 .stage .catch .catch-br{display:none}
 @media(max-width:760px){
  .stage .catch .catch-br{display:block}

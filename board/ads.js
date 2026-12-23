@@ -52,7 +52,7 @@ function loadSelectedAds(x){
   template.replaceWith(fragment);
  }
  // 選択された枠だけA8バナーと計測画像を読み込む。
- // 元のURL、リンク、計測タグは変更しない。
+
  x.querySelectorAll('img[data-a8-src]').forEach(function(img){
   img.setAttribute('src',img.getAttribute('data-a8-src'));
   img.removeAttribute('data-a8-src');
@@ -84,7 +84,7 @@ function update(){
   var limit=isThread?contentLimit():0;
   var used=[35,35],perSide=[0,0],count=0;
   all.forEach(function(x){setVisible(x,false);});
-  // スレッド内容に合わせた広告選択。リンクと計測タグは変更しない。
+
   var subject=isThread ? [
     document.querySelector('.neko-entry-title')?.textContent||'',
     document.querySelector('.thread-toolbar')?.textContent||'',
@@ -136,7 +136,7 @@ function update(){
   var candidates=(isThread?top.concat(extra):top).filter(available).filter(function(x){
     return !x.hasAttribute('data-topic-only') || (isThread&&(mobileTitle||mobileTopic.test(subject)));
   });
-  // トップでは4つの系列サイトを必ず表示し、残りは従来の広告から選ぶ。
+
   if(!isThread){candidates.sort(function(a,b){return Number(!!b.dataset.network)-Number(!!a.dataset.network);});}
   if(isThread){
     candidates=candidates.map(function(x,i){return {x:x,i:i,s:score(x)};})
@@ -147,7 +147,7 @@ function update(){
   }
   // V10: PCでは広告の所属側を固定せず、左右の累積高さで振り分ける。
   // 関連性の高い広告から採用。左右各7件は本文の高さに関係なく確保。
-  // モバイルは既存の表示順・最大件数を維持する。
+
   var selected=[];
   var minimum=isThread?(mobile?14:14):0;
   var cap=isThread?(mobile?14:Math.max(14,Math.min(40,Math.floor(Math.max(0,limit-35)/180)*2))):8;
@@ -158,7 +158,7 @@ function update(){
   });
   if(!mobile){
     // 左右の数を揃え、画像の縦横比も考慮して合計高さを均等化する。
-    // 広告本体（A8リンク・画像・計測タグ）は一切書き換えない。
+
     var heights=[35,35],counts=[0,0];
     var balanced=[];
     selected.forEach(function(x){
@@ -184,7 +184,7 @@ function update(){
   root.hidden=count===0;
   if (count) root.style.removeProperty('display');
    // 広告レールは上端に固定。中央寄せで生じていた上部の空白をなくす。
-   // スマートフォンでは従来のフロー配置を維持する。
+
    rails.forEach(function(r){r.style.top='';});
  }finally{running=false;}
 }
