@@ -308,6 +308,57 @@ def research_sidebar(filename, recent, live):
          f'<h2>{heading}</h2><ul style="list-style:none;padding:0">'+''.join(links)+
          '</ul><a class="button dark" href="../#latest">記事一覧へ</a></section></aside>')
 
+def apply_research_initial_state(index,research):
+ # Static HTML must match the archive.js idle render (recommended picks,
+ # first batch visible, rest hidden) or every card flashes on screen before
+ # collapsing to the picks when the script arrives. archive.js stays the
+ # single source for the batch size and the pick list; this only mirrors
+ # its initial state into the generated page. Idempotent: attributes added
+ # here are stripped and reapplied on the next build.
+ script=(research/'archive.js').read_text(encoding='utf-8')
+ def number(name,fallback):
+  found=re.search(r'const '+name+r'\s*=\s*(\d+)',script)
+  return int(found.group(1)) if found else fallback
+ batch=number('batchSize',6);size=number('recommendedSize',12)
+ block=re.search(r'const recommendedHrefs\s*=\s*\[(.*?)\];',script,re.S)
+ picks=re.findall(r'"([^"]+)"',block.group(1)) if block else []
+ cards=[(m.start(),m.end(),m.group(0)) for m in re.finditer(r'<article class="report-card"[^>]*>',index)]
+ hrefs=[]
+ for i,(start,end,tag) in enumerate(cards):
+  limit=cards[i+1][0] if i+1<len(cards) else len(index)
+  link=re.search(r'<h3><a href="([^"]+)"',index[end:limit])
+  hrefs.append(link.group(1) if link else '')
+ by_href={href:i for i,href in enumerate(hrefs) if href}
+ recommended=[]
+ for href in picks:
+  i=by_href.get(href)
+  if i is not None and i not in recommended:recommended.append(i)
+ for i in range(len(cards)):
+  if len(recommended)>=size:break
+  if i not in recommended:recommended.append(i)
+ order={card:i for i,card in enumerate(recommended)}
+ visible=set(recommended[:batch])
+ for i in range(len(cards)-1,-1,-1):
+  start,end,tag=cards[i]
+  tag=re.sub(r'\s+hidden(?=[\s>])','',tag)
+  tag=re.sub(r'\s+style="order:\d+"','',tag)
+  attrs=''
+  if i in order:attrs+=f' style="order:{order[i]}"'
+  if i not in visible:attrs+=' hidden'
+  index=index[:start]+tag[:-1]+attrs+'>'+index[end:]
+ index=re.sub(r'(<p id="archive-count"[^>]*>)[^<]*(</p>)',
+  lambda m:m[1]+f'おすすめ · {min(batch,len(recommended))}件を表示'+m[2],index,count=1)
+ # Controls archive.js always reveals on load are shown statically so the
+ # grid does not jump down when the script arrives.
+ index=index.replace('<div class="search-row" id="archive-search-row" hidden>',
+  '<div class="search-row" id="archive-search-row">',1)
+ index=index.replace('<div class="toolbar" hidden>','<div class="toolbar">',1)
+ def more_button(m):
+  tag=re.sub(r'\s+hidden(?=[\s>])','',m.group(0))
+  return tag if len(recommended)>batch else tag[:-1]+' hidden>'
+ index=re.sub(r'<button[^>]*id="archive-more"[^>]*>',more_button,index,count=1)
+ return index
+
 def render_research():
  research=ROOT/'research'
  archives=research/'archives'
@@ -382,11 +433,10 @@ def render_research():
  path=research/'index.html'
  index=path.read_text(encoding='utf-8')
  index=re.sub(r'<!-- managed research:start -->[\s\S]*?<!-- managed research:end -->','',index,count=1)
- count=index.count('class="report-card"')+len(cards)
- index=re.sub(r'(<p id="archive-count" aria-live="polite">)\d+件',lambda m:m[1]+str(count)+'件',index,count=1)
  marker='<div class="report-grid">'
  assert marker in index
  index=index.replace(marker,marker+'<!-- managed research:start -->'+''.join(cards)+'<!-- managed research:end -->',1)
+ index=apply_research_initial_state(index,research)
  path.write_text(ensure_research_discovery(index),encoding='utf-8')
  # A search-index failure must never prevent a new article from going live.
  import subprocess,sys

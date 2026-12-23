@@ -89,19 +89,25 @@ function renderTicker(items,emptyMsg){
  root.style.animation='';
  window.dispatchEvent(new Event('resize'));
 }
-document.querySelectorAll('.foldable').forEach(function(panel){var btn=panel.querySelector('.fold-btn');function sync(){var open=!panel.classList.contains('folded');btn.textContent=open?'収納 −':'展開 ＋';btn.setAttribute('aria-expanded',String(open))}btn.addEventListener('click',function(){panel.classList.toggle('folded');sync()});sync()});
+try{document.querySelectorAll('.foldable').forEach(function(panel){var btn=panel.querySelector('.fold-btn');function sync(){var open=!panel.classList.contains('folded');btn.textContent=open?'収納 −':'展開 ＋';btn.setAttribute('aria-expanded',String(open))}btn.addEventListener('click',function(){panel.classList.toggle('folded');sync()});sync()})}catch(e){}
 
 var $=function(id){return document.getElementById(id)}, latest={},ws=null,tries=0,lastTick=null;
 function time(d){return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d)}
-function clock(){$('jst-clock').textContent='JST '+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}clock();setInterval(clock,1000);
+function clock(){$('jst-clock').textContent='JST '+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}try{clock()}catch(e){}setInterval(clock,1000);
 function state(ok,s){$('connection-dot').className='dot '+(ok?'on':'off');$('connection-state').textContent=s;$('src-crypto').textContent=s}
 function show(k){var x=latest[k],p=$(k+'-price'),m=$(k+'-meta');if(!x)return;var age=Math.max(0,Math.floor((Date.now()-x.recv.getTime())/1000));p.textContent='$'+Number(x.price).toLocaleString('en-US',{minimumFractionDigits:k==='btc'?2:4,maximumFractionDigits:k==='btc'?2:4});m.textContent='約定 '+time(x.market)+' / 受信 '+time(x.recv)+' / '+age+'秒前'+(age>90?' ⚠ 古い情報':'');m.className='quote-meta'+(age>90?' warn':'')}
-function connect(){state(false,'接続中');try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){state(false,'接続不可');setTimeout(connect,30000);return}ws.onopen=function(){tries=0;state(true,'Coinbase接続中');ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD','ETH-USD','SOL-USD','XRP-USD'],channels:['ticker']}))};ws.onmessage=function(e){var d;try{d=JSON.parse(e.data)}catch(x){return}if(d.type!=='ticker'||!d.price)return;var k={'BTC-USD':'btc','ETH-USD':'eth','SOL-USD':'sol','XRP-USD':'xrp'}[d.product_id];if(!k)return;var t=new Date(d.time);if(isNaN(t.getTime()))t=new Date();lastTick=new Date();latest[k]={price:d.price,market:t,recv:lastTick};$('src-last').textContent=time(lastTick)+' JST';show(k)};ws.onerror=function(){state(false,'通信エラー')};ws.onclose=function(){state(false,'切断・再接続待ち');setTimeout(connect,Math.min(30000,1000*Math.pow(2,Math.min(tries++,5))))}}connect();setInterval(function(){['btc','eth','sol','xrp'].forEach(show)},5000);
+function connect(){state(false,'接続中');try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){state(false,'接続不可');setTimeout(connect,30000);return}ws.onopen=function(){tries=0;state(true,'Coinbase接続中');ws.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD','ETH-USD','SOL-USD','XRP-USD'],channels:['ticker']}))};ws.onmessage=function(e){var d;try{d=JSON.parse(e.data)}catch(x){return}if(d.type!=='ticker'||!d.price)return;var k={'BTC-USD':'btc','ETH-USD':'eth','SOL-USD':'sol','XRP-USD':'xrp'}[d.product_id];if(!k)return;var t=new Date(d.time);if(isNaN(t.getTime()))t=new Date();lastTick=new Date();latest[k]={price:d.price,market:t,recv:lastTick};$('src-last').textContent=time(lastTick)+' JST';show(k)};ws.onerror=function(){state(false,'通信エラー')};ws.onclose=function(){state(false,'切断・再接続待ち');setTimeout(connect,Math.min(30000,1000*Math.pow(2,Math.min(tries++,5))))}}try{connect()}catch(e){}setInterval(function(){['btc','eth','sol','xrp'].forEach(show)},5000);
 function tv(id,path,config){var host=$(id);host.textContent='';var wrap=document.createElement('div');wrap.className='tradingview-widget-container';wrap.style.cssText='width:100%;height:100%';var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.cssText='height:100%;width:100%';wrap.appendChild(inner);var s=document.createElement('script');s.type='text/javascript';s.async=true;s.src='https://s3.tradingview.com/external-embedding/'+path;s.textContent=JSON.stringify(config);wrap.appendChild(s);host.appendChild(wrap)}
-function chart(symbol){tv('chart-host','embed-widget-advanced-chart.js',{autosize:true,symbol:symbol,interval:'5',timezone:'Asia/Tokyo',theme:'dark',style:'1',locale:'ja',allow_symbol_change:true,calendar:false,hide_top_toolbar:false,hide_legend:false,support_host:'https://www.tradingview.com'})}chart('NASDAQ:AAPL');
-$('symbol-tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-symbol]');if(!b)return;Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.remove('active')});b.classList.add('active');chart(b.getAttribute('data-symbol'))});
-tv('heatmap-host','embed-widget-stock-heatmap.js',{exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'ja',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'});
-tv('calendar-host','embed-widget-events.js',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'ja',importanceFilter:'0,1',countryFilter:'us,jp,eu,gb,cn'});
+function chart(symbol){tv('chart-host','embed-widget-advanced-chart.js',{autosize:true,symbol:symbol,interval:'5',timezone:'Asia/Tokyo',theme:'dark',style:'1',locale:'ja',allow_symbol_change:true,calendar:false,hide_top_toolbar:false,hide_legend:false,support_host:'https://www.tradingview.com'})}try{chart('NASDAQ:AAPL')}catch(e){}
+try{$('symbol-tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-symbol]');if(!b)return;Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.remove('active')});b.classList.add('active');chart(b.getAttribute('data-symbol'))})}catch(e){}
+try{tv('heatmap-host','embed-widget-stock-heatmap.js',{exchanges:[],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'ja',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'})}catch(e){}
+try{tv('calendar-host','embed-widget-events.js',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'ja',importanceFilter:'0,1',countryFilter:'us,jp,eu,gb,cn'})}catch(e){}
+/* FC2掲示板の「ニュース・地震・天気」構成を踏襲。速報欄と一覧は同じデータを利用。
+   保存済みニュースを先に描画できるよう、drawNews/renderInfoが使う定義はここへ前倒しする */
+var infoKind='news',infoCache={news:[],quake:[],weather:[]},infoSeq=0,infoChecked={},infoErr={};var newsForCalendar=[];
+var weatherRegions={'130000':{name:'東京',area:'東京地方'},'016000':{name:'札幌',area:'石狩地方'},'040000':{name:'仙台',area:'東部'},'150000':{name:'新潟',area:'下越'},'230000':{name:'名古屋',area:'西部'},'270000':{name:'大阪',area:'大阪府'},'340000':{name:'広島',area:'南部'},'400000':{name:'福岡',area:'福岡地方'},'470000':{name:'那覇',area:'本島中南部'}};
+var weatherRegion='130000';try{var storedRegion=localStorage.getItem('tsukasa-market-weather-region');if(weatherRegions[storedRegion])weatherRegion=storedRegion}catch(e){}
+var infoLinks={news:'https://news.google.com/home?hl=ja&gl=JP&ceid=JP:ja',quake:'https://www.jma.go.jp/bosai/map.html#contents=earthquake_map',weather:'https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code='+weatherRegion};
 var NEWS_KEY='tsukasa-market-news-good-v2';
 var goodNews=[],lastNewsStamp='',newsBusy=false;
 function validNews(data){
@@ -110,7 +116,7 @@ function validNews(data){
  if(!items.length)throw Error('表示できる記事が0件です');
  return {items:items,stamp:data.updated_at||new Date().toISOString()};
 }
-function restoreNews(){try{var v=JSON.parse(localStorage.getItem(NEWS_KEY)||'null');if(v){var d=validNews({updated_at:v.stamp,items:v.items});goodNews=d.items;lastNewsStamp=d.stamp}}catch(e){}}
+function restoreNews(){var keys=[NEWS_KEY,'tsukasa-market-independent-feed-v1'];for(var i=0;i<keys.length;i++){try{var v=JSON.parse(localStorage.getItem(keys[i])||'null');if(v&&Array.isArray(v.items)&&v.items.length){var d=validNews({updated_at:v.stamp||v.updated_at,items:v.items});goodNews=d.items;lastNewsStamp=v.stamp||v.updated_at||'';return}}catch(e){}}}
 function drawNews(items,stamp,verified){
  var ul=$('news-list');ul.replaceChildren();
  items.forEach(function(x){var li=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title;var date=Date.parse(x.published_at);sm.textContent=(x.source||'ニュース')+(Number.isFinite(date)?' / '+time(new Date(date)):'');li.append(a,sm);ul.appendChild(li)});
@@ -137,13 +143,10 @@ async function news(){
   else{$('news-status').textContent='取得失敗';$('news-list').textContent='ニュース取得失敗: '+(e&&e.message||String(e));if(infoKind==='news')renderTicker([])}
  }finally{newsBusy=false}
 }
-renderTicker([]);setInterval(function(){if(!document.hidden)news()},60000);
-/* FC2掲示板の「ニュース・地震・天気」構成を踏襲。速報欄と一覧は同じデータを利用 */
-var infoKind='news',infoCache={news:[],quake:[],weather:[]},infoSeq=0,infoChecked={},infoErr={};var newsForCalendar=[];
-var weatherRegions={'130000':{name:'東京',area:'東京地方'},'016000':{name:'札幌',area:'石狩地方'},'040000':{name:'仙台',area:'東部'},'150000':{name:'新潟',area:'下越'},'230000':{name:'名古屋',area:'西部'},'270000':{name:'大阪',area:'大阪府'},'340000':{name:'広島',area:'南部'},'400000':{name:'福岡',area:'福岡地方'},'470000':{name:'那覇',area:'本島中南部'}};
-var weatherRegion='130000';try{var storedRegion=localStorage.getItem('tsukasa-market-weather-region');if(weatherRegions[storedRegion])weatherRegion=storedRegion}catch(e){}
+/* 保存済みニュースを先に描画して仮表示（取得中）を映さない。ニュース取得はこの1系統だけに一本化し、旧・独立系統の保存分はrestoreNewsで引き継ぐ */
+try{restoreNews();if(goodNews.length)drawNews(goodNews,lastNewsStamp,false);else renderTicker([])}catch(e){try{renderTicker([])}catch(_){}}
+news();setInterval(function(){if(!document.hidden)news()},60000);
 $('weather-region').value=weatherRegion;
-var infoLinks={news:'https://news.google.com/home?hl=ja&gl=JP&ceid=JP:ja',quake:'https://www.jma.go.jp/bosai/map.html#contents=earthquake_map',weather:'https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code='+weatherRegion};
 $('weather-region').addEventListener('change',function(){if(!weatherRegions[this.value])return;weatherRegion=this.value;infoLinks.weather='https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code='+weatherRegion;try{localStorage.setItem('tsukasa-market-weather-region',weatherRegion)}catch(e){}infoChecked.weather=0;infoErr.weather=null;infoCache.weather=[];chooseInfo('weather')});
 function safeItems(kind){return infoCache[kind]||[]}
 function infoTime(d){return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)}
@@ -248,14 +251,10 @@ function renderMonth(){var y=monthView.getFullYear(),m=monthView.getMonth()+1,gr
  btn.addEventListener('click',function(){renderDay(k);renderMonth()});grid.appendChild(btn)})(d)}
 }
 $('month-prev').addEventListener('click',function(){monthView.setMonth(monthView.getMonth()-1);renderMonth()});$('month-next').addEventListener('click',function(){monthView.setMonth(monthView.getMonth()+1);renderMonth()});$('month-today').addEventListener('click',function(){monthView=new Date();monthView.setDate(1);selectedDate=dateKey(new Date());renderDay(selectedDate);renderMonth()});selectedDate=dateKey(new Date());renderDay(selectedDate);renderMonth();
-/* 経済ニュース専用GitHub JSONを使用 */
-async function calendarNews(){try{var r=await fetch('https://raw.githubusercontent.com/Algy-design99/nekojiro/main/news/economy.json?calendar='+Date.now(),{cache:'no-store'});if(!r.ok)return;var data=await r.json();if(!Array.isArray(data.items))return;newsForCalendar=data.items.filter(function(x){return x&&x.published_at&&x.url&&/^https:\/\//.test(x.url)});renderMonth()}catch(e){}}
 setInterval(function(){if(!document.hidden&&infoKind!=='news')loadInfo(infoKind)},180000);
 
-/* 重要：保存済みニュースの復元・初回取得は、infoLinks等すべての定義とボタン登録が終わった最後に行う。
-   以前はinfoLinks定義より前に呼ばれ、保存済みデータがある環境で例外→以降のボタン登録が全滅していた */
-try{restoreNews();if(goodNews.length)drawNews(goodNews,lastNewsStamp,false)}catch(e){}
-news();
+/* 保存済みニュースの復元・初回取得は、依存するinfo系の定義を前倒ししたうえで
+   ニュース定義直後に開始済み（仮表示の映り込み防止と、後段の初期化失敗からの分離） */
 
 })();
 </script>
@@ -327,40 +326,6 @@ viewport.addEventListener('focusout',function(){paused=false});
  // MutationObserverで幅を毎フレーム0に戻すと、移動量がリセットされ停止するため使用しない。
 window.addEventListener('resize',function(){groupsWidth=0;offset=0});
 ensure();groupsWidth=width();requestAnimationFrame(frame);
-})();
-</script>
-<script>
-/* 独立ニュース表示：他機能の初期化・描画エラーに影響されない。
-   ただし地震・天気タブ表示中は、速報欄・一覧・状態表示を上書きしない */
-(function(){
- 'use strict';
- var URL='https://raw.githubusercontent.com/Algy-design99/nekojiro/main/news/economy.json';
- var KEY='tsukasa-market-independent-feed-v1';
- function el(id){return document.getElementById(id)}
- function onNewsTab(){var b=document.querySelector('[data-info].active');return !b||b.getAttribute('data-info')==='news'}
- function status(message){if(el('src-news'))el('src-news').textContent=message;if(el('news-status'))el('news-status').textContent=message}
- function fill(list,items){list.replaceChildren();items.forEach(function(x){var li=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title;sm.textContent=x.source||'経済ニュース';li.append(a,sm);list.appendChild(li)})}
- function render(items,source){
-  if(!items.length)throw Error('有効なニュースが0件');
-  var list=el('news-list'),life=el('life-list'),track=el('breaking-ticker');
-  if(list)fill(list,items);
-  if(onNewsTab()){
-   if(life)fill(life,items);
-   if(track){track.replaceChildren();for(var pass=0;pass<2;pass++){var group=document.createElement('div');group.className='neko-ticker-group';if(pass)group.setAttribute('aria-hidden','true');items.slice(0,10).forEach(function(x){var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='◆ '+x.title;group.appendChild(a)});track.appendChild(group)}window.dispatchEvent(new Event('resize'))}
-   if(el('life-status'))el('life-status').textContent=items.length+'件';
-   if(el('info-updated'))el('info-updated').textContent=source;
-  }
-  status(items.length+'件表示 / '+source);
- }
- function validate(data){if(!data||!Array.isArray(data.items))throw Error('items配列がありません');return data.items.filter(function(x){return x&&typeof x.title==='string'&&x.title.trim()&&typeof x.url==='string'&&/^https:\/\//.test(x.url)}).slice(0,60)}
- async function load(){
-  var cached=[];try{cached=validate(JSON.parse(localStorage.getItem(KEY)||'null'));if(cached.length)render(cached,'保存済み')}catch(e){}
-  var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},12000);
-  try{var r=await fetch(URL+'?v='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)throw Error('HTTP '+r.status);var items=validate(await r.json());render(items,'GitHub取得成功');try{localStorage.setItem(KEY,JSON.stringify({items:items}))}catch(e){}}
-  catch(e){if(!cached.length)status('取得失敗: '+(e.message||String(e)));else status(cached.length+'件保存表示 / 通信失敗: '+(e.message||String(e)))}
-  finally{clearTimeout(timer)}
- }
- window.addEventListener('load',function(){load();setInterval(load,60000)});
 })();
 </script>
 <script>(function(){document.querySelectorAll('[data-drawer]').forEach(function(button){button.addEventListener('click',function(e){if(!matchMedia('(max-width:900px)').matches)return;e.stopImmediatePropagation();var p=document.getElementById(button.dataset.drawer);if(!p)return;p.classList.remove('folded');var b=p.querySelector('.fold-btn');if(b){b.setAttribute('aria-expanded','true');b.textContent='収納 −'}p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});window.dispatchEvent(new Event('resize'))},true)});})();</script></body></html>

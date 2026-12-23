@@ -4,6 +4,12 @@ const $=id=>document.getElementById(id),params=new URLSearchParams(location.sear
 let catalog,threadId=Number(params.get('thread')),page=0;
 document.body.classList.toggle('neko-home-page',!threadId);
 document.body.classList.toggle('neko-thread-page',!!threadId);
+// head内の初期表示切替（html[data-board-view]）とhidden属性をそろえる。
+// カタログ取得を待たず、URLの行き先の画面だけを最初から出す。
+const initialView=document.documentElement.dataset.boardView||(threadId?'thread':(params.has('board')||params.has('q')||params.has('archive'))?'list':'home');
+if(initialView==='thread'){$('board-index').hidden=true;$('board-reading').hidden=false;if(!$('board-title').textContent)$('board-title').textContent='読み込み中…';}
+else if(initialView==='list'){$('board-home').hidden=true;$('board-results').hidden=false;$('board-query').value=params.get('q')||'';}
+else if(initialView==='topic'){$('board-index').hidden=true;}
 const configPromise=fetch('posting.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error('読み込みに失敗しました（'+r.status+'）');return r.json();}
 async function bodies(){
@@ -22,12 +28,13 @@ function setCanonical(id){
  canonical.href=url.href;
 }
 function renderHome(){
+$('board-index').hidden=false;$('board-home').hidden=false;$('board-results').hidden=true;$('board-reading').hidden=true;delete document.documentElement.dataset.boardView;
 setCanonical();
 function fill(id,threads){const box=$(id);box.replaceChildren();for(const t of threads){const row=document.createElement('div');row.className='thread-row';const mark=document.createElement('span');mark.className='thread-mark';mark.textContent='■';const a=link(t.title,'./?thread='+t.id);const meta=document.createElement('span');meta.className='thread-date';meta.append(link('['+t.category_name+']','./?board='+t.category),' '+(t.date||''));row.append(mark,a,meta);box.append(row);}}
 fill('home-recent-rows',catalog.threads.slice(0,5));fill('home-more-rows',catalog.threads.slice(5,10));
 }
 function renderList(){
- $('board-home').hidden=true;$('board-results').hidden=false;
+ $('board-index').hidden=false;$('board-home').hidden=true;$('board-results').hidden=false;$('board-reading').hidden=true;delete document.documentElement.dataset.boardView;
  const board=params.has('board')?Number(params.get('board')):null,q=(params.get('q')||'').normalize('NFKC').toLocaleLowerCase();
  const rows=catalog.threads.filter(t=>(board===null||t.category===board)&&(!q||t.title.normalize('NFKC').toLocaleLowerCase().includes(q)));
  const category=catalog.categories.find(c=>c.id===board);
@@ -142,7 +149,7 @@ function formatThread(root, post) {
  followReply();
 }
 async function renderThread(){
- $('board-index').hidden=true;$('board-reading').hidden=false;$('board-title').textContent='読み込み中…';
+ $('board-index').hidden=true;$('board-reading').hidden=false;delete document.documentElement.dataset.boardView;$('board-title').textContent='読み込み中…';
  const entry=catalog.threads.find(p=>p.id===threadId);const post=await publicArticle(entry);if(!post)throw Error('このスレッドは見つかりませんでした。');
  setCanonical(threadId);
  document.title=post.title+' - 猫じろう掲示板';$('board-title').textContent=post.title;$('neko-original-posts').innerHTML=post.body;$('neko-comment-list').innerHTML=post.comments||'';
@@ -184,5 +191,13 @@ $('board-query').addEventListener('input',event=>{
  }
 });
 $('board-search').addEventListener('submit',event=>{event.preventDefault();const next=new URLSearchParams();if(params.has('board'))next.set('board',params.get('board'));const q=$('board-query').value.trim();if(q)next.set('q',q);location.href='./?'+next;});
-getJSON('catalog.json').then(async data=>{catalog=data;await mergeLiveCatalog();if(threadId)await renderThread();else if(params.has('board')||params.has('q')||params.has('archive'))renderList();else renderHome();}).catch(error=>{const target=threadId?$('board-title'):$('board-rows');target.textContent=error.message;target.classList.add('board-error');});
+getJSON('catalog.json').then(async data=>{catalog=data;await mergeLiveCatalog();if(threadId)await renderThread();else if(params.has('board')||params.has('q')||params.has('archive'))renderList();else renderHome();}).catch(error=>{
+ // エラーはhiddenの中に書かず、行き先の画面を開いたうえで見える場所にも出す。
+ const message=error?.message||'読み込みに失敗しました。';
+ if(threadId){$('board-index').hidden=true;$('board-reading').hidden=false;const title=$('board-title');title.textContent=message;title.classList.add('board-error');}
+ else if(params.has('board')||params.has('q')||params.has('archive')){$('board-home').hidden=true;$('board-results').hidden=false;const rows=$('board-rows');rows.textContent=message;rows.classList.add('board-error');}
+ const notice=document.createElement('p');notice.className='board-load-error';notice.setAttribute('role','alert');
+ notice.append(message+'　通信状態を確認して再読み込みするか、',link('掲示板トップ','./'),'から開き直してください。');
+ $('board-index').before(notice);
+});
 })();

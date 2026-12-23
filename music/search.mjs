@@ -120,7 +120,13 @@ async function draw(seed,override){
 const suggestBox=node('div','');suggestBox.id='song-suggest';suggestBox.hidden=true;
 form.after(suggestBox);
 let catalogRows=[];
-catalog.then(rows=>{catalogRows=rows});
+let suggestDismissed=false;
+// カタログ到着前にタイプしていた場合、候補は辞書のみで出ている。
+// 到着後に現在の入力で再実行し、カタログの曲も候補へ含める。
+// Escapeや外側クリックで閉じた直後だけは、勝手に開き直さない。
+catalog.then(rows=>{catalogRows=rows;
+ if(input.value.trim()&&!suggestDismissed&&(document.activeElement===input||!suggestBox.hidden))showSuggest();
+});
 function hideSuggest(){suggestBox.hidden=true;suggestBox.replaceChildren()}
 function showSuggest(){
  const q=input.value.trim(),kind=form.elements.kind.value;
@@ -132,7 +138,7 @@ function showSuggest(){
   const b=node('button','');b.type='button';b.className='suggest-item';
   b.append(node('strong',item.label),node('small',item.sub));
   b.onclick=()=>{
-   hideSuggest();
+   suggestDismissed=true;hideSuggest();
    if(item.type==='artist'){form.elements.kind.value='artist';draw(null,item.value)}
    else if(item.type==='title'){form.elements.kind.value='title';input.value=item.value;draw()}
    else{form.elements.kind.value='mood';input.value=item.value;draw()}
@@ -141,15 +147,15 @@ function showSuggest(){
  }
  suggestBox.hidden=false;
 }
-input.addEventListener('input',showSuggest);
-input.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggest()});
-document.addEventListener('click',e=>{if(!suggestBox.contains(e.target)&&e.target!==input)hideSuggest()});
-form.onsubmit=e=>{e.preventDefault();hideSuggest();draw()};
+input.addEventListener('input',()=>{suggestDismissed=false;showSuggest()});
+input.addEventListener('keydown',e=>{if(e.key==='Escape'){suggestDismissed=true;hideSuggest()}});
+document.addEventListener('click',e=>{if(!suggestBox.contains(e.target)&&e.target!==input){suggestDismissed=true;hideSuggest()}});
+form.onsubmit=e=>{e.preventDefault();suggestDismissed=true;hideSuggest();draw()};
 form.onchange=e=>{if(e.target.name==='kind'){controller?.abort();observer?.disconnect();
  const lyric=e.target.value==='lyrics';
  input.placeholder={lyrics:'覚えている歌詞の一節',artist:'歌手名・読み仮名　例　うただ',title:'曲名　例　First Love',mood:'例　切ないけどテンポは速い曲'}[e.target.value]||'';
  el('song-examples').hidden=e.target.value!=='mood';out.replaceChildren();revision++;
  msg.textContent=lyric?'一節を入力して、外部検索のリンクを表示します。':'';input.focus()
 }};
-for(const button of el('song-examples').querySelectorAll('button'))button.onclick=()=>{input.value=button.textContent;draw()};
+for(const button of el('song-examples').querySelectorAll('button'))button.onclick=()=>{suggestDismissed=true;hideSuggest();input.value=button.textContent;draw()};
 catalog.then(rows=>{if(revision)return;el('song-count').textContent=rows.length?'端末用の基本データは'+rows.length+'曲です。検索時にはサーバーの登録曲も照合します。':'音のデータは現在利用できません。'});

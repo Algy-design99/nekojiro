@@ -9,6 +9,41 @@
   const board = root && /^board\/(?:index\.html)?$/.test(route);
   const history = /^\/nekojiro-rekishiita(?:\/|$)/.test(path);
 
+  // Elements created below are styled only by stylesheets this script adds
+  // dynamically; inserting them in the same task paints them unstyled until
+  // the CSS arrives. Wait for the stylesheet before inserting them. On
+  // error or after a short timeout, insert anyway so the controls still
+  // appear if the CSS cannot load.
+  const stylesheetReady = new Map();
+  function loadStylesheet(href, marker) {
+    if (stylesheetReady.has(href)) return stylesheetReady.get(href);
+    const ready = new Promise(resolve => {
+      let link = marker ? document.querySelector(`link[${marker}]`) : null;
+      if (!link) {
+        const file = href.split('/').pop().split('?')[0];
+        link = [...document.querySelectorAll('link[rel~="stylesheet"]')]
+          .find(el => {
+            const existing = el.getAttribute('href')?.split('?')[0];
+            return existing === file || existing?.endsWith('/' + file);
+          });
+      }
+      if (link?.sheet) { resolve(); return; }
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        if (marker) link.setAttribute(marker, '');
+        document.head.append(link);
+      }
+      const timer = setTimeout(resolve, 1500);
+      const done = () => { clearTimeout(timer); resolve(); };
+      link.addEventListener('load', done, { once: true });
+      link.addEventListener('error', done, { once: true });
+    });
+    stylesheetReady.set(href, ready);
+    return ready;
+  }
+
   function publicURL(anchor = '') {
     const url = new URL(location.href);
     const allowed = new URLSearchParams();
@@ -34,13 +69,17 @@
     return link;
   }
 
-  function addFooterContact() {
+  // Returns true when the page already has a (page-styled) contact link
+  // whose href only needs updating; no new element is created.
+  function updateStaticContact() {
     const staticLink = document.querySelector('a[data-neko-contact]');
-    if (staticLink) {
-      const link = contactLink(staticLink.textContent, publicURL());
-      staticLink.href = link.href;
-      return;
-    }
+    if (!staticLink) return false;
+    staticLink.href = contactLink(staticLink.textContent, publicURL()).href;
+    return true;
+  }
+
+  function addFooterContact() {
+    if (updateStaticContact()) return;
     if (document.querySelector('.neko-public-contact')) return;
     let footer = document.querySelector('.board-footer, .site-foot, .site-footer, #footer, #bbs-footer');
     if (!footer) footer = [...document.querySelectorAll('footer')].find(el => !el.closest('article'));
@@ -387,66 +426,73 @@
     }catch{status.textContent='読み込めませんでした。調査室の検索をご利用ください。'}
   }
 
-  function articleNavigation() {
+  function articleNavigation(contactCss) {
     const live = host === 'animer0n.blog.jp';
     if (!(live || (root && route.startsWith('research/archives/'))) ||
         !document.querySelector('.site-head .brand') || document.querySelector('.nj-bar')) return;
-    const style = document.createElement('link');
-    style.rel = 'stylesheet';
-    style.href = 'https://algy-design99.github.io/nekojiro/edition.css?v=3';
-    document.head.append(style);
-    document.body.classList.add('nj-reading');
-    const header = document.querySelector('.site-head');
-    header.insertAdjacentHTML('beforebegin', '<div class="nj-bar"><div class="nj-inner"><a class="nj-logo" href="https://algy-design99.github.io/nekojiro/"><img width="36" height="36" alt="" src="https://algy-design99.github.io/nekojiro/neko-mark.svg">猫じろう</a><nav aria-label="猫じろうの各サイト"><a href="https://algy-design99.github.io/nekojiro/research/">調査室</a><a href="https://algy-design99.github.io/nekojiro/board/">掲示板</a><a href="https://algy-design99.github.io/nekojiro/sites/">サイト一覧</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">制作実績</a></nav></div></div>');
-    const link = document.querySelector('.nj-bar nav a');
-    if (live) link.href = 'https://animer0n.blog.jp/';
-    link.setAttribute('aria-current', 'page');
-    const body = document.querySelector('.reading-body');
-    if (body) {
-      const next = document.createElement('div');
-      next.className = 'nj-next';
-      next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
-      body.append(next);
-      // Reader-asset strip (both GitHub and Livedoor editions share this
-      // script). The note link goes to the profile page, which is where
-      // the membership is joined from; swap in a dedicated membership
-      // URL here once one is confirmed.
-      if (!body.querySelector('.nj-reader')) {
-        const reader = document.createElement('nav');
-        reader.className = 'nj-reader';
-        reader.setAttribute('aria-label','猫じろうをフォローする');
-        reader.innerHTML = '<strong>この話のつづきを、受け取る</strong>'
-          + '<a href="https://note.com/anim3r0n/membership" target="_blank" rel="noopener noreferrer" data-journey-action="note_membership">noteメンバーシップ「猫じろう調査室｜疑問のつづき」</a>'
-          + '<a href="https://www.youtube.com/@njirogame" target="_blank" rel="noopener noreferrer" data-journey-action="youtube_subscribe">YouTube「猫じろう調査室」を登録</a>'
-          + '<a href="https://x.com/an1m3r0" target="_blank" rel="noopener noreferrer" data-journey-action="x_follow">X @an1m3r0 をフォロー</a>';
-        next.after(reader);
+    // The bar / next / reader strip are styled by edition.css and
+    // site-contact.css; build them only after both have arrived.
+    Promise.all([
+      loadStylesheet('https://algy-design99.github.io/nekojiro/edition.css?v=3', 'data-neko-edition'),
+      contactCss,
+    ]).then(() => {
+      if (document.querySelector('.nj-bar') || !document.querySelector('.site-head')) return;
+      document.body.classList.add('nj-reading');
+      const header = document.querySelector('.site-head');
+      header.insertAdjacentHTML('beforebegin', '<div class="nj-bar"><div class="nj-inner"><a class="nj-logo" href="https://algy-design99.github.io/nekojiro/"><img width="36" height="36" alt="" src="https://algy-design99.github.io/nekojiro/neko-mark.svg">猫じろう</a><nav aria-label="猫じろうの各サイト"><a href="https://algy-design99.github.io/nekojiro/research/">調査室</a><a href="https://algy-design99.github.io/nekojiro/board/">掲示板</a><a href="https://algy-design99.github.io/nekojiro/sites/">サイト一覧</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">制作実績</a></nav></div></div>');
+      const link = document.querySelector('.nj-bar nav a');
+      if (live) link.href = 'https://animer0n.blog.jp/';
+      link.setAttribute('aria-current', 'page');
+      const body = document.querySelector('.reading-body');
+      if (body) {
+        const next = document.createElement('div');
+        next.className = 'nj-next';
+        next.innerHTML = '<a href="https://algy-design99.github.io/nekojiro/research/company-feature.html">企業と現場の記事をもっと読む →</a><a href="https://algy-design99.github.io/nekojiro/portfolio/">猫じろうの制作実績を見る →</a>';
+        body.append(next);
+        // Reader-asset strip (both GitHub and Livedoor editions share this
+        // script). The note link goes to the profile page, which is where
+        // the membership is joined from; swap in a dedicated membership
+        // URL here once one is confirmed.
+        if (!body.querySelector('.nj-reader')) {
+          const reader = document.createElement('nav');
+          reader.className = 'nj-reader';
+          reader.setAttribute('aria-label','猫じろうをフォローする');
+          reader.innerHTML = '<strong>この話のつづきを、受け取る</strong>'
+            + '<a href="https://note.com/anim3r0n/membership" target="_blank" rel="noopener noreferrer" data-journey-action="note_membership">noteメンバーシップ「猫じろう調査室｜疑問のつづき」</a>'
+            + '<a href="https://www.youtube.com/@njirogame" target="_blank" rel="noopener noreferrer" data-journey-action="youtube_subscribe">YouTube「猫じろう調査室」を登録</a>'
+            + '<a href="https://x.com/an1m3r0" target="_blank" rel="noopener noreferrer" data-journey-action="x_follow">X @an1m3r0 をフォロー</a>';
+          next.after(reader);
+        }
+        const page = live ? /^\/archives\/(\d{8})\.html$/.exec(path)?.[1] : route.split('/').pop();
+        if (page) {
+          const load = async () => {
+            const rows = await recommendations(page);
+            if (!rows.length || body.querySelector('.nj-related')) return;
+            const related = document.createElement('section');
+            related.className = 'nj-related';
+            related.setAttribute('aria-label','関連記事');
+            const heading = document.createElement('strong');
+            heading.textContent = 'この話の続きに';
+            related.append(heading);
+            appendRecommendations(related,rows,live,page);
+            next.before(related);
+          };
+          if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+              if (entries.some(e=>e.isIntersecting)) {observer.disconnect();load();}
+            },{rootMargin:'1200px'});
+            observer.observe(next);
+          } else load();
+        }
       }
-      const page = live ? /^\/archives\/(\d{8})\.html$/.exec(path)?.[1] : route.split('/').pop();
-      if (page) {
-        const load = async () => {
-          const rows = await recommendations(page);
-          if (!rows.length || body.querySelector('.nj-related')) return;
-          const related = document.createElement('section');
-          related.className = 'nj-related';
-          related.setAttribute('aria-label','関連記事');
-          const heading = document.createElement('strong');
-          heading.textContent = 'この話の続きに';
-          related.append(heading);
-          appendRecommendations(related,rows,live,page);
-          next.before(related);
-        };
-        if ('IntersectionObserver' in window) {
-          const observer = new IntersectionObserver(entries => {
-            if (entries.some(e=>e.isIntersecting)) {observer.disconnect();load();}
-          },{rootMargin:'1200px'});
-          observer.observe(next);
-        } else load();
-      }
-    }
+    });
   }
 
   function render() {
-    articleNavigation();
+    const contactCss = loadStylesheet(
+      'https://algy-design99.github.io/nekojiro/site-contact.css?v=20261223',
+      'data-neko-public-controls');
+    articleNavigation(contactCss);
     if(root&&route==='research/related.html')renderDirectory();
     if (host === 'animer0n.blog.jp' && path === '/' && document.querySelector('.toolbar #q,ul.article-list-outer') && !document.getElementById('knowledge')) {
       const bar=document.querySelector('#q')?.closest('.toolbar')||document.querySelector('ul.article-list-outer');
@@ -465,7 +511,7 @@
     if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)
         && !document.querySelector('script[src*="site-income.js"]')) {
       const income = document.createElement('script');
-      income.src = 'https://algy-design99.github.io/nekojiro/site-income.js?v=10';
+      income.src = 'https://algy-design99.github.io/nekojiro/site-income.js?v=11';
       income.dataset.site = 'article';
       income.dataset.eventsOnly = '';
       document.head.append(income);
@@ -477,35 +523,34 @@
       icon.href = 'https://algy-design99.github.io/nekojiro/neko-mark.svg';
       document.head.append(icon);
     }
-    if (!document.querySelector('link[data-neko-public-controls]')) {
-      const style = document.createElement('link');
-      style.rel = 'stylesheet';
-      style.href = 'https://algy-design99.github.io/nekojiro/site-contact.css';
-      style.setAttribute('data-neko-public-controls', '');
-      document.head.append(style);
-    }
-    addFooterContact();
-    if (host === 'jig0u.fc2.net' && /^\/blog-entry-\d+\.html$/.test(path)) {
-      addShare(document.querySelector('#neko-thread .thread-body, #neko-thread, article.thread'));
-    } else if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)) {
-      addShare(document.querySelector('.reading-body, .article-body-inner, .article-body'), {consult:true});
-    } else if (board && new URLSearchParams(location.search).has('thread')) {
-      addShare(document.querySelector('#board-reading'));
-    } else if (root && /^(?:research\/(?:archives\/[^/]+\.html|buying-guide\.html)|(?:food|travel|living|craft|work)\/article-[^/]+\.html)$/.test(route)) {
-      addShare(document.querySelector('.reading-body, .article-body, article, main'), {consult:route.startsWith('research/archives/')});
-    } else if (root && /^portfolio\/(?:index\.html)?$/.test(route)) {
-      for (const project of document.querySelectorAll('.project[id], .migration-case[id]')) {
-        addShare(project, { anchor: project.id, title: project.querySelector('h2,h3')?.textContent.trim(), consult: true });
+    // A static contact link is already styled by the page; only its href
+    // needs updating, so do that now. Newly created contact / share
+    // elements wait for site-contact.css (see loadStylesheet).
+    updateStaticContact();
+    contactCss.then(() => {
+      addFooterContact();
+      if (host === 'jig0u.fc2.net' && /^\/blog-entry-\d+\.html$/.test(path)) {
+        addShare(document.querySelector('#neko-thread .thread-body, #neko-thread, article.thread'));
+      } else if (host === 'animer0n.blog.jp' && /^\/archives\/\d+\.html$/.test(path)) {
+        addShare(document.querySelector('.reading-body, .article-body-inner, .article-body'), {consult:true});
+      } else if (board && new URLSearchParams(location.search).has('thread')) {
+        addShare(document.querySelector('#board-reading'));
+      } else if (root && /^(?:research\/(?:archives\/[^/]+\.html|buying-guide\.html)|(?:food|travel|living|craft|work)\/article-[^/]+\.html)$/.test(route)) {
+        addShare(document.querySelector('.reading-body, .article-body, article, main'), {consult:route.startsWith('research/archives/')});
+      } else if (root && /^portfolio\/(?:index\.html)?$/.test(route)) {
+        for (const project of document.querySelectorAll('.project[id], .migration-case[id]')) {
+          addShare(project, { anchor: project.id, title: project.querySelector('h2,h3')?.textContent.trim(), consult: true });
+        }
+      } else if (root && route === 'portfolio/case-studies.html') {
+        for (const project of document.querySelectorAll('main section[id]')) {
+          addShare(project, { anchor: project.id, title: project.querySelector('h2')?.textContent.trim(), consult: true });
+        }
+      } else if (history) {
+        for (const thread of document.querySelectorAll('.thread[id]')) {
+          addShare(thread, { anchor: thread.id, title: thread.querySelector('h1,h2,h3,.thread-title')?.textContent.trim() });
+        }
       }
-    } else if (root && route === 'portfolio/case-studies.html') {
-      for (const project of document.querySelectorAll('main section[id]')) {
-        addShare(project, { anchor: project.id, title: project.querySelector('h2')?.textContent.trim(), consult: true });
-      }
-    } else if (history) {
-      for (const thread of document.querySelectorAll('.thread[id]')) {
-        addShare(thread, { anchor: thread.id, title: thread.querySelector('h1,h2,h3,.thread-title')?.textContent.trim() });
-      }
-    }
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
   else render();

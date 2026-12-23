@@ -11,6 +11,12 @@ const saveData=!!(navigator.connection&&navigator.connection.saveData);
 const lowEnd=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2;
 const compact=matchMedia("(max-width:760px)");
 let mobile=compact.matches;
+/* 背景・前景画像のdecode完了まで前景を伏せる（top.cssのstage-pending）。
+   取得失敗時も下のallSettledで表示し、万一に備え時間切れでも必ず表示する */
+stage.classList.add("stage-pending");
+let stageRevealed=false;
+function revealStage(){if(stageRevealed)return;stageRevealed=true;stage.classList.add("is-ready");}
+setTimeout(revealStage,2500);
 
 /* --- 札幌の季節・時間帯 (JST, 日の出入りは札幌の近似計算) --- */
 function jstNow(){return new Date(Date.now()+9*3600e3+new Date().getTimezoneOffset()*60e3);}
@@ -53,10 +59,13 @@ function loadB64(path){
       return URL.createObjectURL(new Blob([arr],{type:path.includes('.png')?'image/png':'image/webp'}));});
   return b64cache[path];
 }
+function decodeImg(i){return i.decode?i.decode().catch(()=>{}):Promise.resolve();}
+function loadImg(i,path){return loadB64(path).then(u=>{i.src=u;return decodeImg(i);});}
 const src="top/assets/"+img+(mobile?"-mobile":"-wide")+".webp.b64.txt";
 function mkImg(cls,alt){const i=document.createElement("img");i.className=cls;i.alt=alt||"";i.decoding="async";stage.appendChild(i);loadB64(src).then(u=>{i.src=u;}).catch(()=>{});return i;}
 const base=mkImg("base","札幌の空とつながる、猫じろうの書斎（"+seasonJa+"の"+phaseJa+"）");
 base.fetchPriority="high";
+const baseReady=loadB64(src).then(u=>{if(!base.src)base.src=u;return decodeImg(base);}).catch(()=>{});
 const tint=document.createElement("div");tint.className="tint";
 tint.style.clipPath="polygon(55.5% 0,90.5% 0,90.5% 55%,84% 60%,70% 58%,65.5% 52%,60% 47%,56.5% 40%,55.5% 30%)";
 tint.style.background={morning:"linear-gradient(180deg,rgba(255,214,150,.20),rgba(255,190,120,.05))",
@@ -82,10 +91,13 @@ eyeR=patch(.622,.715,.011,.032);
 const lantern=document.createElement("div");lantern.className="lantern";stage.appendChild(lantern);
 const steams=[0,1].map(i=>{const s=document.createElement("div");s.className="steam";
 s.style.left=(18.6+i*1.1)+"%";s.style.top="66%";stage.appendChild(s);return s;});
-const logo=document.createElement("img");logo.className="logo";loadB64("top/assets/logo-nekojiro-alpha.png.b64.txt").then(u=>{logo.src=u;}).catch(()=>{});logo.alt="猫じろう";stage.appendChild(logo);
-const walk=document.createElement("img");walk.className="walkcat";loadB64("top/assets/logo-walking-cat-alpha.png.b64.txt").then(u=>{walk.src=u;}).catch(()=>{});walk.alt="";stage.appendChild(walk);
-const paw=document.createElement("img");paw.className="paw";loadB64("top/assets/logo-paw-alpha.png.b64.txt").then(u=>{paw.src=u;}).catch(()=>{});paw.alt="";stage.appendChild(paw);
+const logo=document.createElement("img");logo.className="logo";const logoReady=loadImg(logo,"top/assets/logo-nekojiro-alpha.png.b64.txt").catch(()=>{});logo.alt="猫じろう";stage.appendChild(logo);
+const walk=document.createElement("img");walk.className="walkcat";const walkReady=loadImg(walk,"top/assets/logo-walking-cat-alpha.png.b64.txt").catch(()=>{});walk.alt="";stage.appendChild(walk);
+const paw=document.createElement("img");paw.className="paw";const pawReady=loadImg(paw,"top/assets/logo-paw-alpha.png.b64.txt").catch(()=>{});paw.alt="";stage.appendChild(paw);
 const catchEl=document.createElement("p");catchEl.className="catch";catchEl.innerHTML='<span class="catch-line">知れば、世界は</span><br class="catch-br"><span class="catch-line">もっとおもしろい。</span>';stage.appendChild(catchEl);
+/* 背景と前景画像が揃ったら一斉表示。どれか失敗しても表示する */
+(Promise.allSettled?Promise.allSettled([baseReady,logoReady,walkReady,pawReady])
+ :Promise.all([baseReady,logoReady,walkReady,pawReady].map(p=>p.catch(()=>{})))).then(revealStage);
 /* 看板右側の空白に、アンティーク時計と札幌の日付・天候・気温を置く。
    気象は既存の取得データを再利用し、追加のAPI消費は発生しない。 */
 const boardClock=document.createElement("div");boardClock.className="board-clock";
@@ -113,12 +125,15 @@ stage.appendChild(boardClock);
 const metaDate=boardClock.querySelector(".date"),metaWx=boardClock.querySelector(".wx"),
 mercury=boardClock.querySelector(".mercury");
 const dowJa="日月火水木金土";
+let weatherApplied=false;
 function renderMeta(wxText){
 const d=jstNow();
 metaDate.textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+dowJa[d.getDay()]+"）";
-metaWx.textContent=wxText||("札幌は"+seasonJa+"の"+phaseJa);
+/* 引数なしは季節・時間帯の代替表示。実天候が来る前は空にして仮表示の差し替えを見せない */
+metaWx.textContent=wxText===undefined?("札幌は"+seasonJa+"の"+phaseJa):wxText;
 }
-renderMeta();
+renderMeta("");
+setTimeout(()=>{if(!weatherApplied)renderMeta();},4000);
 function drawClock(){
 const d=jstNow(),s=d.getSeconds()+d.getMilliseconds()/1000,
 m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;
@@ -156,6 +171,7 @@ compact.addEventListener("change",async e=>{
  const path="top/assets/"+img+(mobile?"-mobile":"-wide")+".webp.b64.txt";
  try{
    const u=await loadB64(path);
+   const probe=new Image();probe.src=u;await decodeImg(probe);
    if(mobile===e.matches) base.src=u;
  }catch{}
 });
@@ -166,7 +182,7 @@ let weather={condition:"none",wind:0};
 const condJa={clear:"快晴",sunny:"晴れ",cloudy:"曇り",rain:"雨",heavyrain:"大雨",snow:"雪",heavysnow:"大雪",blizzard:"吹雪",fog:"霧",aftersnow:"雪のあと"};
 function applyWeather(w){
 if(!w||!condJa[w.condition])return;
-weather=w;
+weather=w;weatherApplied=true;
 renderMeta("札幌 "+condJa[w.condition]+(w.temp!=null?" "+Math.round(w.temp)+"℃":""));
 if(w.temp!=null)mercury.style.width=Math.max(4,Math.min(100,(w.temp+15)/50*100))+"%";
 if(w.condition==="rain"||w.condition==="heavyrain"){if(season==="summer"&&pose!=="sleep")pose="doze";}
@@ -291,15 +307,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const cleanTitle=t=>t.replace(/^【([^】]*)】/,"$1").replace(/^\[([^\]]*)\]/,"$1");
 let latestArticle=null,latestThread=null,latestTrack=null,allArticles=null,coverHref=cover.href;
 const trackHref=t=>t.sp?"https://open.spotify.com/track/"+t.sp:"music/";
-function renderUpdates(){
+/* 最近の更新は行ごとに差し替える。全体を作り直すと#weather-pickが消え、
+   到着のたびに全行が再描画されてちらつくため */
+function setUpdateRow(key,srcLabel,href,title,when){
 const ul=$("#recent-updates");if(!ul)return;
-const rows=[];
-if(latestArticle)rows.push(["調査室",latestArticle.href,cleanTitle(latestArticle.title),""]);
-if(latestThread)rows.push(["掲示板","board/?thread="+latestThread.id,latestThread.title,
-  (latestThread.date||"")+(latestThread.responses!=null?"・"+latestThread.responses+"レス":"")]);
-if(latestTrack)rows.push(["TSUKASA MUSIC",trackHref(latestTrack),latestTrack.title+"／"+latestTrack.artist,""]);
-if(rows.length)ul.innerHTML=rows.map(r=>
-`<li><span class="src">${esc(r[0])}</span><a href="${esc(r[1])}">${esc(r[2])}</a>${r[3]?`<span class="when">${esc(r[3])}</span>`:""}</li>`).join("");
+let li=ul.querySelector('li[data-update-key="'+key+'"]');
+if(!li){li=document.createElement("li");li.dataset.updateKey=key;
+const wp=$("#weather-pick");ul.insertBefore(li,wp&&wp.parentNode===ul?wp:null);}
+const html=`<span class="src">${esc(srcLabel)}</span><a href="${esc(href)}">${esc(title)}</a>${when?`<span class="when">${esc(when)}</span>`:""}`;
+if(li.dataset.rendered!==html){li.dataset.rendered=html;li.innerHTML=html;}
+li.hidden=false;
+}
+function renderUpdates(){
+if(latestArticle)setUpdateRow("article","調査室",latestArticle.href,cleanTitle(latestArticle.title),"");
+if(latestThread)setUpdateRow("thread","掲示板","board/?thread="+latestThread.id,latestThread.title,
+  (latestThread.date||"")+(latestThread.responses!=null?"・"+latestThread.responses+"レス":""));
+if(latestTrack)setUpdateRow("track","TSUKASA MUSIC",trackHref(latestTrack),latestTrack.title+"／"+latestTrack.artist,"");
 }
 const seasonKw={spring:["春","桜","雪解け","新生活","卒業","入学","花粉","ゴールデンウィーク"],
 summer:["夏","暑","氷","海","祭","花火","冷","熱中症","梅雨","七夕"],
@@ -336,8 +359,10 @@ const hit=allArticles.map(a=>({a,sc:articleScore(a,kw)}))
   .filter(x=>x.sc>0&&x.a.href!==coverHref&&x.a.href!==latestArticle?.href)
   .sort((x,y)=>y.sc-x.sc)[0]?.a;
 if(!hit)return;
-el.hidden=false;
+if(el.dataset.href===hit.href&&!el.hidden)return;
+el.dataset.href=hit.href;
 el.innerHTML=`<span class="src">いまの札幌に</span><a href="${esc(hit.href)}">${esc(cleanTitle(hit.title))}</a>`;
+el.hidden=false;
 }
 const lazyImgs=document.querySelectorAll("img[data-b64]");
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){

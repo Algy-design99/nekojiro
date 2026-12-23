@@ -307,6 +307,25 @@
   }
  }
 
+ // One insertion point for the circulation blocks below: immediately
+ // before the page footer, wherever that footer lives (inside .wrap,
+ // inside #bbs, or a direct child of body). Previously the share strip
+ // only recognised a body-level footer and fell back to the end of body
+ // (below the footer, outside the wrap), while the route section used a
+ // different rule, so the two blocks landed in different places per page.
+ function pageFooter() {
+  return document.querySelector('.board-footer') ||
+   [...document.querySelectorAll('.site-footer,.site-foot,.footer,#footer,#bbs-footer')]
+    .find(e => !e.closest('article')) ||
+   [...document.querySelectorAll('footer')].filter(e => !e.closest('article')).pop() ||
+   null;
+ }
+ function insertBeforeFooter(element) {
+  const footer = pageFooter();
+  if (footer) footer.before(element);
+  else (document.querySelector('main') || document.body).append(element);
+ }
+
  // Share + next-question circulation (buzz-ready): X share and research/board/music cross-links.
  if (['article','research','board','music','portfolio','home','sites'].includes(site) && !document.querySelector('[data-neko-share]')) {
   const share=document.createElement('nav');share.dataset.nekoShare='';share.setAttribute('aria-label','シェアと次の一問');
@@ -320,8 +339,7 @@
   share.append(x,next,board,music);
   share.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:1000px;margin:20px auto;padding:12px 16px;font:15px/1.6 system-ui,sans-serif';
   share.querySelectorAll('a').forEach(a=>a.style.cssText='padding:6px 14px;border:1px solid #aabbb7;border-radius:999px;color:#164d67;text-decoration:none;background:#f4f8f6');
-  const footerEl=[...document.querySelectorAll('footer')].find(e=>e.parentElement===document.body);
-  if(footerEl)footerEl.before(share);else document.body.append(share);
+  insertBeforeFooter(share);
  }
  const routes = {
   article:[['買う前の比較ガイド','research/buying-guide.html'],['調査記事の制作相談','portfolio/#writing'],['noteメンバーシップ「疑問のつづき」','https://note.com/anim3r0n/membership','note_membership'],['YouTube「猫じろう調査室」を登録','https://www.youtube.com/@njirogame','youtube_subscribe'],['X @an1m3r0 をフォロー','https://x.com/an1m3r0','x_follow']],
@@ -514,8 +532,5 @@
    return;
   }
  }
- const footer = document.querySelector('.board-footer') ||
-  [...document.querySelectorAll('footer')].find(e=>e.parentElement===document.body || e.getAttribute('role')==='contentinfo');
- if (footer) footer.before(section);
- else document.body.append(section);
+ insertBeforeFooter(section);
 })();
