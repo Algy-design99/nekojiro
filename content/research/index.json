@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16336609",
+    "title": "【初見殺し】ラーメンを食べに行くだけなのに、注文方法を予習する店がある件",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-23T00:20:51.224Z",
+    "updatedAt": "2026-12-23T00:21:04.568Z",
+    "revision": 3,
+    "publishedAt": "2026-12-23T00:21:04.639Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16328558",
     "title": "【MetaMaskが検索急上昇ランキング2位になった】暗号資産ウォレットの仕組みと詐欺・偽サイトの落とし穴",
     "category": "投資・お金",
