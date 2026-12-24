@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16355306",
+    "title": "【無料なのに儲かる？】Googleは検索1回でどうやって利益を生み出すのか",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-24T09:13:23.231Z",
+    "updatedAt": "2026-12-24T09:13:30.236Z",
+    "revision": 2,
+    "publishedAt": "2026-12-24T09:13:30.304Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16354025",
     "title": "【なぜ寝ても疲れが取れない？】睡眠時間と睡眠の質は何が違うのか",
     "category": "暮らし",
