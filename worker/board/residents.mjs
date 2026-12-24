@@ -419,9 +419,15 @@ export function repairLines(lines){
  if(!parsed.length)return lines;
  const drop=new Set();
  const bare=b=>bareOf(b);
+ // invalid anchors (>>0, >>self-or-later, >> without a number) sink decode()
+ for(const p of parsed){
+  const anchors=[...p.body.matchAll(/>>(\d+)/g)];
+  if(anchors.some(m=>+m[1]<1||+m[1]>=p.n)||p.body.split('>>').length!==anchors.length+1)drop.add(p.n);
+ }
  // repeated openings / agreement starts: keep up to the screening limit
  const starts=new Map();let yes=0;const seen=new Set();
  for(const p of parsed){
+  if(drop.has(p.n))continue;
   const b=bare(p.body),key=b.replace(/[\s。、!?！？]+/g,'');
   const start=b.slice(0,4),agree=/^そう(だ|な|ね|らし|だけど)/.test(b);
   if(!key||seen.has(key)||(b.length>=5&&(starts.get(start)||0)>=4)||(agree&&yes>=3)){drop.add(p.n);continue}
@@ -598,7 +604,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
    }
    for(let repair=0;;repair++){
     try{return screen(lines)}catch(e){
-     if(repair>=6||!/^(length|dialogue(-[a-z-]+)?|duplicate|anchor)$/.test(e.message)){
+     if(repair>=3||spent>850||!/^(length|dialogue(-[a-z-]+)?|duplicate|anchor)$/.test(e.message)){
       if(e.message==='length')e.message='length-'+lines.length;throw e;
      }
      lines=repairLines(lines);
