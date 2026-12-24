@@ -413,12 +413,18 @@ export function decode(text,excerpt,range){
 // with cheap continuations. Discarding cost a full regeneration each
 // time and published nothing (2026-12-24: used11/published0, last
 // check dialogue-repeat).
-export function repairLines(lines){
+export function repairLines(lines,excerpt=''){
  const parsed=lines.map(l=>l.match(/^(\d+)\|([^|]+)\|(.+)$/)).filter(Boolean)
   .map(m=>({n:+m[1],who:m[2],body:m[3]}));
  if(!parsed.length)return lines;
  const drop=new Set();
  const bare=b=>bareOf(b);
+ // lines decode() rejects outright (too-long/content/quote) also sink
+ // the whole draft; drop them here so repair can top up instead.
+ for(const p of parsed){
+  if(p.body.length>150||(p.body.length>=30&&excerpt&&excerpt.includes(p.body))
+   ||!p.body||/[<]|https?:|www\.|@|死ね|殺す|自殺|レイプ|連絡先|電話番号|\d{9}|[\u0000-\u001f]/i.test(p.body))drop.add(p.n);
+ }
  // invalid anchors (>>0, >>self-or-later, >> without a number) sink decode()
  for(const p of parsed){
   const anchors=[...p.body.matchAll(/>>(\d+)/g)];
@@ -604,10 +610,10 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
    }
    for(let repair=0;;repair++){
     try{return screen(lines)}catch(e){
-     if(repair>=3||spent>850||!/^(length|dialogue(-[a-z-]+)?|duplicate|anchor)$/.test(e.message)){
+     if(repair>=3||spent>850||!/^(length|dialogue(-[a-z-]+)?|duplicate|anchor|sequence|content|too-long|quote)$/.test(e.message)){
       if(e.message==='length')e.message='length-'+lines.length;throw e;
      }
-     lines=repairLines(lines);
+     lines=repairLines(lines,excerpt);
      for(let guard=0;guard<6&&lines.length<target+7;guard++){
       const start=lines.length+2,end=Math.min(target+8,start+24);
       const more=await callAI(start,end,lines.slice(-12),'cont');

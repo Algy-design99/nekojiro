@@ -451,3 +451,14 @@ console.log('PASS manual trigger force + token auth');
  assert(rows.length>=89,'repaired thread length '+rows.length);
  console.log('PASS dialogue-repeat draft repaired and topped up:',rows.length+1,'posts, AI calls',call);
 }
+
+// Repair also drops lines decode() rejects outright (too-long/content/quote).
+{
+ const {repairLines}=await import('./residents.mjs');
+ const excerpt='これは記事の抜粋文で三十文字以上ある引用チェック用の文章です。';
+ const lines=['2|A|普通の感想だね','3|B|'+'あ'.repeat(160),'4|C|https://example.com 見て',
+  '5|D|これは記事の抜粋文で三十文字以上ある引用チェック用の文章です。','6|E|>>2 それはそう','7|F|>>3 返信先が消える行'];
+ const kept=repairLines(lines,excerpt);
+ assert(kept.length===2&&kept[0].startsWith('2|A|')&&kept[1].startsWith('3|E|>>2'),kept.join('/'));
+ console.log('PASS repair drops too-long/content/quote lines and their replies');
+}
