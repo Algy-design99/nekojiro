@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16355520",
+    "title": "【センシティブなことって違反になりがちなのに】映画を筆頭になんで成立するの？",
+    "category": "メディア・ネット文化",
+    "category_name": "メディア・ネット文化",
+    "status": "published",
+    "createdAt": "2026-12-24T09:40:37.736Z",
+    "updatedAt": "2026-12-24T09:40:56.601Z",
+    "revision": 3,
+    "publishedAt": "2026-12-24T09:40:56.660Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16355306",
     "title": "【無料なのに儲かる？】Googleは検索1回でどうやって利益を生み出すのか",
     "category": "技術の仕組み",
