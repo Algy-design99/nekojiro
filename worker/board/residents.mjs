@@ -257,15 +257,18 @@ export function analyzeFlow(bodies){
  // Padding: three or more long, near-identical reactions.
  const grams=b=>{const s=bareOf(b).replace(/[\s。、!?！？]/g,'');return new Set([...Array(Math.max(0,s.length-1))].map((_,i)=>s.slice(i,i+2)))};
  const long=bodies.map((b,i)=>[i,b]).filter(([,b])=>bareOf(b).length>=10);
- const parent=long.map((_,i)=>i);
- const find=x=>parent[x]===x?x:parent[x]=find(parent[x]);
- for(let a=0;a<long.length;a++)for(let b=a+1;b<long.length;b++){
-  const ga=grams(long[a][1]),gb=grams(long[b][1]);
-  const inter=[...ga].filter(g=>gb.has(g)).length,union=new Set([...ga,...gb]).size;
-  if(union&&inter/union>=0.55)parent[find(a)]=find(b);
+ // Representative clustering: union-find chaining merged half a thread
+ // into one cluster through pairwise links (A~B, B~C) even when A and C
+ // share nothing, so padding screening rejected varied threads.
+ const clusters=new Map();const reps=[];
+ for(const [i,b] of long){
+  const g=grams(b);let placed=false;
+  for(const rep of reps){
+   const inter=[...g].filter(x=>rep.grams.has(x)).length,union=new Set([...g,...rep.grams]).size;
+   if(union&&inter/union>=0.55){clusters.get(rep.key).push(i+2);placed=true;break}
+  }
+  if(!placed){reps.push({key:i+2,grams:g});clusters.set(i+2,[i+2])}
  }
- const clusters=new Map();
- long.forEach(([i],k)=>{const r=find(k);clusters.set(r,[...(clusters.get(r)||[]),i+2])});
  const padding=[...clusters.values()].filter(c=>c.length>=3).map(c=>({from:c[0],to:c[c.length-1],reason:'repeated similar reactions'}));
  return {questions:q.filter(Boolean).length,badRuns,padding};
 }
@@ -403,6 +406,76 @@ export function decode(text,excerpt,range){
  if(flow.padding.length)throw Error('dialogue-padding');
  return rows;
 }
+
+// Repair a screened-out draft instead of discarding the whole thread:
+// drop only the lines that trip repeat/bland/padding/question checks
+// (plus replies anchored to them), renumber, and let the caller top up
+// with cheap continuations. Discarding cost a full regeneration each
+// time and published nothing (2026-12-24: used11/published0, last
+// check dialogue-repeat).
+export function repairLines(lines){
+ const parsed=lines.map(l=>l.match(/^(\d+)\|([^|]+)\|(.+)$/)).filter(Boolean)
+  .map(m=>({n:+m[1],who:m[2],body:m[3]}));
+ if(!parsed.length)return lines;
+ const drop=new Set();
+ const bare=b=>bareOf(b);
+ // repeated openings / agreement starts: keep up to the screening limit
+ const starts=new Map();let yes=0;const seen=new Set();
+ for(const p of parsed){
+  const b=bare(p.body),key=b.replace(/[\s。、!?！？]+/g,'');
+  const start=b.slice(0,4),agree=/^そう(だ|な|ね|らし|だけど)/.test(b);
+  if(!key||seen.has(key)||(b.length>=5&&(starts.get(start)||0)>=4)||(agree&&yes>=3)){drop.add(p.n);continue}
+  if(agree)yes++;
+  if(b.length>=5)starts.set(start,1+(starts.get(start)||0));
+  seen.add(key);
+ }
+ // padding clusters: keep first two of each near-identical cluster
+ const flow=analyzeFlow(parsed.map(p=>p.body));
+ {
+  const grams=b=>{const t=bare(b).replace(/[\s。、!?！？]/g,'');return new Set([...Array(Math.max(0,t.length-1))].map((_,i)=>t.slice(i,i+2)))};
+  const long=parsed.filter(p=>bare(p.body).length>=10&&!drop.has(p.n));
+  const clusters=new Map();const reps=[];
+  for(const p of long){
+   const g=grams(p.body);let placed=false;
+   for(const rep of reps){
+    const inter=[...g].filter(x=>rep.grams.has(x)).length,union=new Set([...g,...rep.grams]).size;
+    if(union&&inter/union>=0.55){clusters.get(rep.key).push(p);placed=true;break}
+   }
+   if(!placed){reps.push({key:p.n,grams:g});clusters.set(p.n,[p])}
+  }
+  for(const c of clusters.values())if(c.length>=3)c.slice(2).forEach(p=>drop.add(p.n));
+ }
+ for(const run of flow.badRuns){
+  const qs=parsed.filter(p=>p.n>=run.from&&p.n<=run.to&&isQuestion(p.body));
+  qs.slice(2).forEach(p=>drop.add(p.n));
+ }
+ // blandness: drop positive paraphrase lines until ratios pass
+ let alive=parsed.filter(p=>!drop.has(p.n));
+ const posRe=/いいね|いいよね|嬉しい|楽しみ|便利|可愛い|かわいい|魅力|面白い|面白そう|新しい|すごい|気になる|欲しい/;
+ for(let guard=0;guard<40;guard++){
+  const bland=blandStats(alive.map(p=>p.body));
+  const bad=(bland.positive>=3&&bland.negative<Math.max(2,alive.length*0.08))
+   ||(bland.paraphrase>0.35&&bland.negative<alive.length*0.08)
+   ||(alive.length>=20&&bland.endingRate>0.4);
+  if(!bad)break;
+  const idx=[...alive].reverse().findIndex(p=>posRe.test(bare(p.body))||/って/.test(bare(p.body)));
+  if(idx<0)break;
+  const victim=alive[alive.length-1-idx];
+  drop.add(victim.n);alive=alive.filter(p=>p.n!==victim.n);
+ }
+ // drop replies anchored to removed posts, transitively
+ let changed=true;
+ while(changed){changed=false;
+  for(const p of parsed){
+   if(drop.has(p.n))continue;
+   if([...p.body.matchAll(/>>(\d+)/g)].some(m=>drop.has(+m[1]))){drop.add(p.n);changed=true}
+  }
+ }
+ const keep=parsed.filter(p=>!drop.has(p.n));
+ const map=new Map([[1,1]]);keep.forEach((p,i)=>map.set(p.n,i+2));
+ return keep.map((p,i)=>[i+2,p.who,p.body.replace(/>>(\d+)/g,(_,n)=>'>>'+map.get(+n))].join('|'));
+}
+
 // Staged growth with prototype anchoring (原型ルーレット型).
 // Cost principle: output tokens dominate (~8x input price), so the
 // savings come from (1) screening the 50-post base before paying for
@@ -423,7 +496,7 @@ function prompt(headline,excerpt,start,end,prior,essence){
  if(start<=2)return messages(headline,excerpt,end,essence);
  const core=coreFacts(headline,excerpt);
  const memo=essence?.memo?.length?' 学習者メモ（言い回し・視点のみ）：'+essence.memo.join('／'):'';
- return [{role:'system',content:`匿名掲示板の架空ニューススレの続き。${start}番から${end}番だけ書く。原型（基準100）へ戻す：事実は見出し「${core.headline}」${core.numbers.length?'と数値'+core.numbers.join('、'):''}だけが正で、資料にない事実・金額・仕様を作らない。直前の会話(previous)の一言から次を生み、短い感想・異論・補足・ツッコミを混ぜる。記事の固有名詞を順に質問にしない。未回答の質問を並べない。言い換え・同じ反応・同意開始・宣伝・まとめ・URL禁止。全員好意的にせず否定的・懐疑的を1/4混ぜる。${newsModel}住人は記号ごとに人格固定：${castFor(headline).map(([s,n])=>s+'='+n).join('、')}。学習者役${learnerPersona.symbol}は疑問を持ち根拠を確かめる。${memo}出力は1行1人の「レス番号|話者記号|本文」、${start}から連番、アンカーは実際の番号を本文先頭に。話者記号は上記キャストの10記号だけを使い、再登場は同じ記号。`},
+ return [{role:'system',content:`匿名掲示板の架空ニューススレの続き。${start}番から${end}番だけ書く。原型（基準100）へ戻す：事実は見出し「${core.headline}」${core.numbers.length?'と数値'+core.numbers.join('、'):''}だけが正で、資料にない事実・金額・仕様を作らない。直前の会話(previous)の一言から次を生み、短い感想・異論・補足・ツッコミを混ぜる。記事の固有名詞を順に質問にしない。未回答の質問を並べない。言い換え・同じ反応・同意開始・宣伝・まとめ・URL禁止。3件に1件は>>番号で直前の誰かに返す。同じ冒頭4文字は2回まで。「そう」で始める同意は禁止。全員好意的にせず否定的・懐疑的を1/4混ぜる。${newsModel}住人は記号ごとに人格固定：${castFor(headline).map(([s,n])=>s+'='+n).join('、')}。学習者役${learnerPersona.symbol}は疑問を持ち根拠を確かめる。${memo}出力は1行1人の「レス番号|話者記号|本文」、${start}から連番、アンカーは実際の番号を本文先頭に。話者記号は上記キャストの10記号だけを使い、再登場は同じ記号。`},
  {role:'user',content:JSON.stringify({previous:prior,writeFrom:start,writeTo:end})}];
 }
 export function reserve(headline,excerpt,goal=19,hot=false){
@@ -523,7 +596,22 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
     if(grown.length<=lines.length)break;
     lines=grown;
    }
-   try{return screen(lines)}catch(e){if(e.message==='length')e.message='length-'+lines.length;throw e}
+   for(let repair=0;;repair++){
+    try{return screen(lines)}catch(e){
+     if(repair>=6||!/^(length|dialogue(-[a-z-]+)?|duplicate|anchor)$/.test(e.message)){
+      if(e.message==='length')e.message='length-'+lines.length;throw e;
+     }
+     lines=repairLines(lines);
+     for(let guard=0;guard<6&&lines.length<target+7;guard++){
+      const start=lines.length+2,end=Math.min(target+8,start+24);
+      const more=await callAI(start,end,lines.slice(-12),'cont');
+      if(!more.length)break;
+      const grown=dedupe([...lines,...more]);
+      if(grown.length<=lines.length)break;
+      lines=grown;
+     }
+    }
+   }
   }
   let baseLines=await callAI(2,target,[]);
   try{screened(baseLines.join('\n'),excerpt,range)}catch(e){

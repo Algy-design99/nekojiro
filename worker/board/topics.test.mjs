@@ -421,3 +421,33 @@ console.log('PASS manual trigger force + token auth');
  assert(billed<600,'billed '+billed);
  console.log('PASS prototype-roulette base100, essence facts excluded, drift, staged cost',billed,'neurons reserve',hold);
 }
+
+// Regression 2026-12-24: dialogue-repeat drafts were discarded whole,
+// publishing nothing (used11/published0). Repair drops offending lines
+// and tops up with continuations instead.
+{
+ const {compose,repairLines}=await import('./residents.mjs');
+ const cast10=['A','B','C','D','E','F','G','H','I','K'];
+ const repetitive=Array.from({length:50},(_,i)=>[i+2,cast10[i%10],
+  (i%3===0?'そうだね、':'')+'これは同じ冒頭の感想'+i+'だよ'].join('|')).join('\n');
+ let call=0;
+ const mockAI={run:async(model,{messages})=>{
+  call++;
+  const user=JSON.parse(messages[1].content);
+  if(!user.writeFrom)return {response:repetitive,usage:{prompt_tokens:1000,completion_tokens:700}};
+  const n=user.writeTo-user.writeFrom+1;
+  const lines=Array.from({length:n},(_,i)=>{
+   const num=user.writeFrom+i;
+   const vocab='置き場所 値段 実家 棚 弟 親父 給料 冬 夏 雨 電車 机 押入れ 玄関 台所 庭 屋根裏 本棚 引き出し 倉庫 猫 犬 鳥 魚 花 木 石 川 山 海 空 雲 星 月 太陽 風 雪 氷 火 土 金 銀 銅 鉄'.split(' ');
+   const pick=(a,b)=>vocab[(num*a+b+call*17)%vocab.length];
+   const pats=[pick(7,1)+'の'+pick(13,5)+'を見ると'+pick(17,2)+'を思い出す'+num,
+    pick(11,3)+'は'+pick(19,7)+'より'+pick(23,2)+'が気になる'+num,
+    '>>'+(num-1)+' '+pick(29,4)+'の話は'+pick(31,6)+'で終わらん'+num,
+    pick(37,8)+'と'+pick(41,9)+'、どっちも'+pick(43,3)+'だろ'+num];
+   return [num,cast10[num%10],pats[num%4]].join('|'); }).join('\n');
+  return {response:lines,usage:{prompt_tokens:700,completion_tokens:300}};
+ }};
+ const rows=await compose(mockAI,'「サンプル」の発売','サンプルの発売が決まった。価格は未定。',()=>{},{target:100,min:90,hot:false});
+ assert(rows.length>=89,'repaired thread length '+rows.length);
+ console.log('PASS dialogue-repeat draft repaired and topped up:',rows.length+1,'posts, AI calls',call);
+}
