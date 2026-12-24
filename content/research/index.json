@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16354025",
+    "title": "【なぜ寝ても疲れが取れない？】睡眠時間と睡眠の質は何が違うのか",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-24T08:27:11.037Z",
+    "updatedAt": "2026-12-24T08:27:21.301Z",
+    "revision": 3,
+    "publishedAt": "2026-12-24T08:27:21.397Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16351680",
     "title": "【会話を聞かれている？】話したばかりの商品がスマホの広告に出てくる理由",
     "category": "技術の仕組み",
