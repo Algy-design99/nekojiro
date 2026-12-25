@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16364629",
+    "title": "【なぜ電波4本でも遅い？】スマホのアンテナ表示と通信速度が一致しない理由",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-25T07:54:08.209Z",
+    "updatedAt": "2026-12-25T07:54:19.185Z",
+    "revision": 2,
+    "publishedAt": "2026-12-25T07:54:19.269Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16362272",
     "title": "【削除しても残っている？】スマホで消した写真やデータはどこへ行くのか",
     "category": "技術の仕組み",
