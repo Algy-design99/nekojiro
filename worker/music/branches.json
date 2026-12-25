@@ -1,471 +1,6 @@
 {
  "feed": [
   {
-   "sp": "0e97YxvNd0lumnc2PeavJq",
-   "popularity": 37,
-   "id": "sp-0e97YxvNd0lumnc2PeavJq",
-   "title": "旅人",
-   "artist": "Mr.Children",
-   "bpm": 147,
-   "f": [
-    93,
-    61,
-    44,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0THcY95QscSs9NlATIgoMI",
-   "popularity": 36,
-   "id": "sp-0THcY95QscSs9NlATIgoMI",
-   "title": "Any",
-   "artist": "Mr.Children",
-   "bpm": 115,
-   "f": [
-    64,
-    50,
-    63,
-    12,
-    0
-   ]
-  },
-  {
-   "sp": "00pvqfgOrDfrrpyNZUYGPO",
-   "popularity": 52,
-   "id": "sp-00pvqfgOrDfrrpyNZUYGPO",
-   "title": "Bye Bye My Love（U are the one）",
-   "artist": "サザンオールスターズ",
-   "bpm": 125,
-   "f": [
-    79,
-    79,
-    59,
-    34,
-    0
-   ]
-  },
-  {
-   "sp": "0donbyfoyQuz1Y5N9dhkxr",
-   "popularity": 49,
-   "id": "sp-0donbyfoyQuz1Y5N9dhkxr",
-   "title": "いとしのエリー",
-   "artist": "サザンオールスターズ",
-   "bpm": 141,
-   "f": [
-    46,
-    38,
-    44,
-    24,
-    0
-   ]
-  },
-  {
-   "sp": "029mlmG2bISTk861m8r2XV",
-   "popularity": 47,
-   "id": "sp-029mlmG2bISTk861m8r2XV",
-   "title": "夏をあきらめて",
-   "artist": "サザンオールスターズ",
-   "bpm": 112,
-   "f": [
-    70,
-    86,
-    65,
-    42,
-    0
-   ]
-  },
-  {
-   "sp": "0azDpmHy0nK3R6jJabkx0U",
-   "popularity": 47,
-   "id": "sp-0azDpmHy0nK3R6jJabkx0U",
-   "title": "YOU",
-   "artist": "サザンオールスターズ",
-   "bpm": 138,
-   "f": [
-    87,
-    68,
-    55,
-    6,
-    0
-   ]
-  },
-  {
-   "sp": "09rH8fBLnRC3J3MR1fj62z",
-   "popularity": 42,
-   "id": "sp-09rH8fBLnRC3J3MR1fj62z",
-   "title": "C調言葉に御用心",
-   "artist": "サザンオールスターズ",
-   "bpm": 132,
-   "f": [
-    83,
-    85,
-    67,
-    26,
-    0
-   ]
-  },
-  {
-   "sp": "0b5IOHnch6K9Q1HiABT9UM",
-   "popularity": 41,
-   "id": "sp-0b5IOHnch6K9Q1HiABT9UM",
-   "title": "栄光の男",
-   "artist": "サザンオールスターズ",
-   "bpm": 140,
-   "f": [
-    83,
-    54,
-    48,
-    28,
-    0
-   ]
-  },
-  {
-   "sp": "0jUvRgPeGNS48HZ5dbUBk7",
-   "popularity": 40,
-   "id": "sp-0jUvRgPeGNS48HZ5dbUBk7",
-   "title": "Oh！クラウディア",
-   "artist": "サザンオールスターズ",
-   "bpm": 139,
-   "f": [
-    43,
-    32,
-    51,
-    57,
-    0
-   ]
-  },
-  {
-   "sp": "09MsYVn3pSSCFPZQXDwHLF",
-   "popularity": 39,
-   "id": "sp-09MsYVn3pSSCFPZQXDwHLF",
-   "title": "匂艶　THE NIGHT CLUB",
-   "artist": "サザンオールスターズ",
-   "bpm": 131,
-   "f": [
-    92,
-    79,
-    45,
-    16,
-    0
-   ]
-  },
-  {
-   "sp": "170XOP1T4MvY9TLTgPw07D",
-   "popularity": 72,
-   "id": "sp-170XOP1T4MvY9TLTgPw07D",
-   "title": "Magic",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 118,
-   "f": [
-    76,
-    54,
-    67,
-    6,
-    0
-   ]
-  },
-  {
-   "sp": "0JcI7OdALbpSFkyKoufRYs",
-   "popularity": 68,
-   "id": "sp-0JcI7OdALbpSFkyKoufRYs",
-   "title": "ロマンチシズム",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 126,
-   "f": [
-    88,
-    90,
-    60,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0AShUU6EUvnSWoqGdheDSA",
-   "popularity": 63,
-   "id": "sp-0AShUU6EUvnSWoqGdheDSA",
-   "title": "私は最強",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 96,
-   "f": [
-    87,
-    51,
-    60,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "19kF4PkH9RmZlMSEOhSgdQ",
-   "popularity": 61,
-   "id": "sp-19kF4PkH9RmZlMSEOhSgdQ",
-   "title": "lovin'",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 123,
-   "f": [
-    94,
-    86,
-    44,
-    4,
-    0
-   ]
-  },
-  {
-   "sp": "0MyTMrPTh0GgtuyhYRdl3P",
-   "popularity": 59,
-   "id": "sp-0MyTMrPTh0GgtuyhYRdl3P",
-   "title": "Speaking",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 173,
-   "f": [
-    90,
-    77,
-    44,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0rAspqcvcfHKeOixeP6lVr",
-   "popularity": 59,
-   "id": "sp-0rAspqcvcfHKeOixeP6lVr",
-   "title": "僕のこと - Remastered 2020",
-   "artist": "Mrs. GREEN APPLE",
-   "bpm": 80,
-   "f": [
-    68,
-    51,
-    52,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "0235CQ0hquNPhCvcDVPj0Y",
-   "popularity": 65,
-   "id": "sp-0235CQ0hquNPhCvcDVPj0Y",
-   "title": "Elf",
-   "artist": "Ado",
-   "bpm": 80,
-   "f": [
-    59,
-    60,
-    57,
-    48,
-    0
-   ]
-  },
-  {
-   "sp": "1BzBLiQeqwsOkIIIlKWbig",
-   "popularity": 62,
-   "id": "sp-1BzBLiQeqwsOkIIIlKWbig",
-   "title": "soldier game",
-   "artist": "Ado",
-   "bpm": 132,
-   "f": [
-    87,
-    70,
-    58,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "1MEjwcB4LYKiCq0dsFGckD",
-   "popularity": 61,
-   "id": "sp-1MEjwcB4LYKiCq0dsFGckD",
-   "title": "Angelseek",
-   "artist": "Ado",
-   "bpm": 103,
-   "f": [
-    98,
-    85,
-    63,
-    6,
-    0
-   ]
-  },
-  {
-   "sp": "1pnXMEGyw85jtg9fFZf4GP",
-   "popularity": 59,
-   "id": "sp-1pnXMEGyw85jtg9fFZf4GP",
-   "title": "Fleeting Lullaby",
-   "artist": "Ado",
-   "bpm": 89,
-   "f": [
-    91,
-    63,
-    52,
-    18,
-    0
-   ]
-  },
-  {
-   "sp": "1rDgAHDX95RmylxjgVW9tN",
-   "popularity": 59,
-   "id": "sp-1rDgAHDX95RmylxjgVW9tN",
-   "title": "Show",
-   "artist": "Ado",
-   "bpm": 132,
-   "f": [
-    98,
-    74,
-    62,
-    17,
-    0
-   ]
-  },
-  {
-   "sp": "0Cez33GqDU7Pw5rqOVUPpU",
-   "popularity": 56,
-   "id": "sp-0Cez33GqDU7Pw5rqOVUPpU",
-   "title": "unravel",
-   "artist": "Ado",
-   "bpm": 135,
-   "f": [
-    90,
-    43,
-    57,
-    2,
-    0
-   ]
-  },
-  {
-   "sp": "0NtfH5RUt4V3Vzh18Wuc23",
-   "popularity": 56,
-   "id": "sp-0NtfH5RUt4V3Vzh18Wuc23",
-   "title": "MIRROR",
-   "artist": "Ado",
-   "bpm": 114,
-   "f": [
-    81,
-    91,
-    62,
-    3,
-    0
-   ]
-  },
-  {
-   "sp": "17hYqocEK8xnY858FXd8uI",
-   "popularity": 56,
-   "id": "sp-17hYqocEK8xnY858FXd8uI",
-   "title": "God-ish",
-   "artist": "Ado",
-   "bpm": 142,
-   "f": [
-    94,
-    47,
-    71,
-    7,
-    0
-   ]
-  },
-  {
-   "sp": "1k0JAiH11gHL9dc5dfQjQr",
-   "popularity": 87,
-   "id": "sp-1k0JAiH11gHL9dc5dfQjQr",
-   "title": "NOT CUTE ANYMORE",
-   "artist": "ILLIT",
-   "bpm": 99,
-   "f": [
-    74,
-    95,
-    94,
-    24,
-    0
-   ]
-  },
-  {
-   "sp": "1aKvZDoLGkNMxoRYgkckZG",
-   "popularity": 82,
-   "id": "sp-1aKvZDoLGkNMxoRYgkckZG",
-   "title": "Magnetic",
-   "artist": "ILLIT",
-   "bpm": 131,
-   "f": [
-    67,
-    69,
-    80,
-    26,
-    0
-   ]
-  },
-  {
-   "sp": "4p0uVFAXKUISu8yp9gNtWE",
-   "popularity": 80,
-   "id": "sp-4p0uVFAXKUISu8yp9gNtWE",
-   "title": "Billyeoon Goyangi (Do the Dance)",
-   "artist": "ILLIT",
-   "bpm": 130,
-   "f": [
-    74,
-    77,
-    65,
-    2,
-    0
-   ]
-  },
-  {
-   "sp": "0znsc67nMhP4X9hjhvoyeP",
-   "popularity": 78,
-   "id": "sp-0znsc67nMhP4X9hjhvoyeP",
-   "title": "Tick-Tack",
-   "artist": "ILLIT",
-   "bpm": 130,
-   "f": [
-    75,
-    96,
-    87,
-    14,
-    0
-   ]
-  },
-  {
-   "sp": "21LtZQQMQYwVIxc9O9Ygq8",
-   "popularity": 74,
-   "id": "sp-21LtZQQMQYwVIxc9O9Ygq8",
-   "title": "Cherish (My Love)",
-   "artist": "ILLIT",
-   "bpm": 143,
-   "f": [
-    82,
-    30,
-    71,
-    24,
-    0
-   ]
-  },
-  {
-   "sp": "1zEDtR1s5RwARukQ28PHvT",
-   "popularity": 73,
-   "id": "sp-1zEDtR1s5RwARukQ28PHvT",
-   "title": "NOT ME",
-   "artist": "ILLIT",
-   "bpm": 160,
-   "f": [
-    87,
-    93,
-    78,
-    39,
-    0
-   ]
-  },
-  {
-   "sp": "2kIUILBPlz4exX9xIFS275",
-   "popularity": 72,
-   "id": "sp-2kIUILBPlz4exX9xIFS275",
-   "title": "Lucky Girl Syndrome",
-   "artist": "ILLIT",
-   "bpm": 120,
-   "f": [
-    92,
-    44,
-    76,
-    2,
-    0
-   ]
-  },
-  {
    "sp": "09mEdoA6zrmBPgTEN5qXmN",
    "popularity": 82,
    "id": "sp-09mEdoA6zrmBPgTEN5qXmN",
@@ -3599,6 +3134,471 @@
     0,
     0
    ]
+  },
+  {
+   "sp": "0163ud7I4Vb0ID5K7WBkq9",
+   "popularity": 56,
+   "id": "sp-0163ud7I4Vb0ID5K7WBkq9",
+   "title": "Piercing Light",
+   "artist": "League of Legends, Mako",
+   "bpm": 125,
+   "f": [
+    61,
+    35,
+    27,
+    25,
+    0
+   ]
+  },
+  {
+   "sp": "0ftoT1YpcxirRkamObuop0",
+   "popularity": 52,
+   "id": "sp-0ftoT1YpcxirRkamObuop0",
+   "title": "Blood Sweat & Tears (from the series Arcane League of Legends)",
+   "artist": "Sheryl Lee Ralph, Arcane, League of Legends",
+   "bpm": 148,
+   "f": [
+    82,
+    22,
+    46,
+    11,
+    0
+   ]
+  },
+  {
+   "sp": "0EEnEUdCoyFb5kmmH9dYo4",
+   "popularity": 50,
+   "id": "sp-0EEnEUdCoyFb5kmmH9dYo4",
+   "title": "I Can't Hear It Now (from the series Arcane League of Legends)",
+   "artist": "Freya Ridings, Arcane, League of Legends",
+   "bpm": 119,
+   "f": [
+    16,
+    16,
+    40,
+    82,
+    0
+   ]
+  },
+  {
+   "sp": "0C770Pt2SJtOoDpHPwKZw2",
+   "popularity": 48,
+   "id": "sp-0C770Pt2SJtOoDpHPwKZw2",
+   "title": "Sucker (from the series Arcane League of Legends)",
+   "artist": "Marcus King, Arcane, League of Legends",
+   "bpm": 148,
+   "f": [
+    75,
+    57,
+    48,
+    2,
+    0
+   ]
+  },
+  {
+   "sp": "0C7Of1MncvjaII59u4mj4E",
+   "popularity": 48,
+   "id": "sp-0C7Of1MncvjaII59u4mj4E",
+   "title": "Remember Me (Intro) (from the series Arcane League of Legends)",
+   "artist": "d4vd, Arcane, League of Legends",
+   "bpm": 111,
+   "f": [
+    39,
+    15,
+    37,
+    45,
+    92
+   ]
+  },
+  {
+   "sp": "069KZZROmbuGFuZ0B0Qc7A",
+   "popularity": 43,
+   "id": "sp-069KZZROmbuGFuZ0B0Qc7A",
+   "title": "Rise (Redux)",
+   "artist": "The Word Alive, League of Legends",
+   "bpm": 177,
+   "f": [
+    98,
+    17,
+    37,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "04vYq1xrpYAru7yYJ98mLN",
+   "popularity": 42,
+   "id": "sp-04vYq1xrpYAru7yYJ98mLN",
+   "title": "Fated Return",
+   "artist": "League of Legends, H.Jen, Jessica Gelinas",
+   "bpm": 80,
+   "f": [
+    46,
+    7,
+    26,
+    21,
+    0
+   ]
+  },
+  {
+   "sp": "06JA38eFwpJqMNb9UZNm9J",
+   "popularity": 42,
+   "id": "sp-06JA38eFwpJqMNb9UZNm9J",
+   "title": "The Beast (from the series Arcane League of Legends)",
+   "artist": "Misha Mansoor, Arcane, League of Legends",
+   "bpm": 100,
+   "f": [
+    93,
+    20,
+    46,
+    0,
+    83
+   ]
+  },
+  {
+   "sp": "0tTBTvEBUGa9jG0WDqtnbc",
+   "popularity": 19,
+   "id": "sp-0tTBTvEBUGa9jG0WDqtnbc",
+   "title": "Call Me Shadow",
+   "artist": "Akini Jing",
+   "bpm": 140,
+   "f": [
+    89,
+    16,
+    47,
+    2,
+    80
+   ]
+  },
+  {
+   "sp": "03ibZXx7Ym8W43PnmLH5SL",
+   "popularity": 13,
+   "id": "sp-03ibZXx7Ym8W43PnmLH5SL",
+   "title": "Jade",
+   "artist": "Akini Jing",
+   "bpm": 75,
+   "f": [
+    51,
+    36,
+    65,
+    52,
+    0
+   ]
+  },
+  {
+   "sp": "1QOQcLV0lqwovQKpJpI9hG",
+   "popularity": 13,
+   "id": "sp-1QOQcLV0lqwovQKpJpI9hG",
+   "title": "Pump Up",
+   "artist": "Akini Jing",
+   "bpm": 172,
+   "f": [
+    84,
+    60,
+    64,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "3aCAN8WS4UzseFWrCTERCl",
+   "popularity": 13,
+   "id": "sp-3aCAN8WS4UzseFWrCTERCl",
+   "title": "Hurt You Again",
+   "artist": "Akini Jing",
+   "bpm": 155,
+   "f": [
+    29,
+    18,
+    30,
+    47,
+    0
+   ]
+  },
+  {
+   "sp": "2MEBNlRUqxHy8hEB1SJMjX",
+   "popularity": 11,
+   "id": "sp-2MEBNlRUqxHy8hEB1SJMjX",
+   "title": "玫瑰少年 - Live",
+   "artist": "王智, 阿朵, 吴昕, Akini Jing, 沈梦辰, 金莎, Meng Jia",
+   "bpm": 98,
+   "f": [
+    87,
+    36,
+    39,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "1yxVvzrrlc2XeCSxlpxnT8",
+   "popularity": 10,
+   "id": "sp-1yxVvzrrlc2XeCSxlpxnT8",
+   "title": "我不是神，我是灰尘（Z世代说唱企划《后千禧浪潮》S1先行曲）",
+   "artist": "河南说唱之神, Akini Jing",
+   "bpm": 140,
+   "f": [
+    79,
+    35,
+    51,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "155VPmKLVHpAops9tCQuCG",
+   "popularity": 8,
+   "id": "sp-155VPmKLVHpAops9tCQuCG",
+   "title": "Seven Deadly Punches",
+   "artist": "Akini Jing",
+   "bpm": 152,
+   "f": [
+    95,
+    3,
+    60,
+    3,
+    93
+   ]
+  },
+  {
+   "sp": "2OFmUmFwpdSkbx2mkIU1xO",
+   "popularity": 7,
+   "id": "sp-2OFmUmFwpdSkbx2mkIU1xO",
+   "title": "Fate - title theme",
+   "artist": "Akini Jing",
+   "bpm": 95,
+   "f": [
+    23,
+    27,
+    30,
+    59,
+    83
+   ]
+  },
+  {
+   "sp": "0M7oki70AV10Ztt3HyUd8Z",
+   "popularity": 61,
+   "id": "sp-0M7oki70AV10Ztt3HyUd8Z",
+   "title": "Ladies Room",
+   "artist": "Olivia Dean",
+   "bpm": 115,
+   "f": [
+    68,
+    70,
+    86,
+    3,
+    5
+   ]
+  },
+  {
+   "sp": "031T6v4JIcPlkbzOrpzOnv",
+   "popularity": 55,
+   "id": "sp-031T6v4JIcPlkbzOrpzOnv",
+   "title": "Float",
+   "artist": "Olivia Dean",
+   "bpm": 140,
+   "f": [
+    40,
+    35,
+    62,
+    72,
+    0
+   ]
+  },
+  {
+   "sp": "0DXZHcAQAkXx8YlMIdzqgG",
+   "popularity": 55,
+   "id": "sp-0DXZHcAQAkXx8YlMIdzqgG",
+   "title": "Be My Own Boyfriend",
+   "artist": "Olivia Dean",
+   "bpm": 122,
+   "f": [
+    44,
+    40,
+    69,
+    70,
+    12
+   ]
+  },
+  {
+   "sp": "094OGVJzllUzmdLvA31GqU",
+   "popularity": 52,
+   "id": "sp-094OGVJzllUzmdLvA31GqU",
+   "title": "Crosswords",
+   "artist": "Olivia Dean",
+   "bpm": 95,
+   "f": [
+    26,
+    41,
+    65,
+    59,
+    0
+   ]
+  },
+  {
+   "sp": "0MSjS42GIlJQMHB7igvIIW",
+   "popularity": 45,
+   "id": "sp-0MSjS42GIlJQMHB7igvIIW",
+   "title": "The Harder They Come - From The Original BBC Series \"This Town\"",
+   "artist": "Olivia Dean",
+   "bpm": 107,
+   "f": [
+    62,
+    82,
+    76,
+    18,
+    1
+   ]
+  },
+  {
+   "sp": "0DfmTNJtBqIFGGZG9Vtegv",
+   "popularity": 43,
+   "id": "sp-0DfmTNJtBqIFGGZG9Vtegv",
+   "title": "Nice To Each Other - Live from L’Olympia, Paris",
+   "artist": "Olivia Dean",
+   "bpm": 132,
+   "f": [
+    89,
+    53,
+    65,
+    18,
+    0
+   ]
+  },
+  {
+   "sp": "0gnAwDV4RbzPDj83bXj7qV",
+   "popularity": 42,
+   "id": "sp-0gnAwDV4RbzPDj83bXj7qV",
+   "title": "UFO",
+   "artist": "Olivia Dean",
+   "bpm": 76,
+   "f": [
+    17,
+    31,
+    43,
+    89,
+    0
+   ]
+  },
+  {
+   "sp": "2gxDoCMchaYAPs6M4VlHkI",
+   "popularity": 31,
+   "id": "sp-2gxDoCMchaYAPs6M4VlHkI",
+   "title": "SKYDRIVE - Feat. とた",
+   "artist": "TEMPLIME, Tota",
+   "bpm": 200,
+   "f": [
+    76,
+    71,
+    44,
+    29,
+    0
+   ]
+  },
+  {
+   "sp": "0takCT6MGngrd937QBGNbM",
+   "popularity": 28,
+   "id": "sp-0takCT6MGngrd937QBGNbM",
+   "title": "Tokyo Flash - TEMPLIME Remix",
+   "artist": "Vaundy, TEMPLIME",
+   "bpm": 196,
+   "f": [
+    87,
+    56,
+    46,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "1AswZhTpp0vtKq2p0dLHVw",
+   "popularity": 24,
+   "id": "sp-1AswZhTpp0vtKq2p0dLHVw",
+   "title": "EMPT MILE - Feat. KBSNK",
+   "artist": "TEMPLIME, KBSNK",
+   "bpm": 105,
+   "f": [
+    97,
+    93,
+    63,
+    0,
+    10
+   ]
+  },
+  {
+   "sp": "1PJz2WRMo04YYyVovFwET1",
+   "popularity": 20,
+   "id": "sp-1PJz2WRMo04YYyVovFwET1",
+   "title": "fuwari (wip)",
+   "artist": "mikanzil, TEMPLIME",
+   "bpm": 90,
+   "f": [
+    93,
+    64,
+    59,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "2LovASTSYZ0jK8KlZCFyyC",
+   "popularity": 19,
+   "id": "sp-2LovASTSYZ0jK8KlZCFyyC",
+   "title": "SNOWBALL FIGHT - Feat. RANASOL",
+   "artist": "TEMPLIME, RANASOL",
+   "bpm": 130,
+   "f": [
+    96,
+    55,
+    64,
+    8,
+    0
+   ]
+  },
+  {
+   "sp": "08oZmlGs3JQUPLYkfkSeQb",
+   "popularity": 18,
+   "id": "sp-08oZmlGs3JQUPLYkfkSeQb",
+   "title": "HIKO - skygate Remix",
+   "artist": "TEMPLIME, 星宮とと, skygate",
+   "bpm": 143,
+   "f": [
+    97,
+    43,
+    65,
+    1,
+    1
+   ]
+  },
+  {
+   "sp": "1ShVxNxVHUnhddxLlP3RF5",
+   "popularity": 17,
+   "id": "sp-1ShVxNxVHUnhddxLlP3RF5",
+   "title": "MOON - Feat. 笹丘小夜",
+   "artist": "TEMPLIME, 笹丘小夜",
+   "bpm": 170,
+   "f": [
+    85,
+    7,
+    33,
+    8,
+    0
+   ]
+  },
+  {
+   "sp": "0bGz1hZdCmCIhbgumBqmDp",
+   "popularity": 16,
+   "id": "sp-0bGz1hZdCmCIhbgumBqmDp",
+   "title": "Neon Light (feat. TOTO HOSHIMIYA)",
+   "artist": "TEMPLIME, 星宮とと, TOTO HOSHIMIYA",
+   "bpm": 135,
+   "f": [
+    95,
+    96,
+    51,
+    1,
+    0
+   ]
   }
  ],
  "jobs": [
@@ -3669,47 +3669,12 @@
    "visited": true
   },
   {
-   "id": "00x1fYSGhdqScXBRpSj3DW",
-   "name": "Olivia Dean",
-   "via": "catalogue",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "55ci5kA4LZrGVdJRbIe6E6",
-   "name": "TEMPLIME",
-   "via": "catalogue",
-   "page": 0,
-   "due": 20805
-  },
-  {
    "id": "1pBLC0qVRTB5zVMuteQ9jJ",
    "name": "Lily-Rose Depp",
    "via": "collab",
    "page": 0,
    "due": 20833,
    "visited": true
-  },
-  {
-   "id": "47mIJdHORyRerp4os813jD",
-   "name": "League of Legends",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "2VtVHEiaBjDGzysvaO5tDH",
-   "name": "Akini Jing",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "1BHx3rvZZkZG5YX31YIqOU",
-   "name": "ZOHAN",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
   },
   {
    "id": "1se3w7gpZkwcJYgHSPDoQ8",
@@ -5043,39 +5008,492 @@
    "via": "related",
    "page": 0,
    "due": 20811
+  },
+  {
+   "id": "70ZTdbPEcEugBNay4MvxfL",
+   "name": "Bread",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "7wlFDEWiM5OoIAt8RSli8b",
+   "name": "YoungBoy Never Broke Again",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "3Z02hBLubJxuFJfhacLSDc",
+   "name": "Bryan Adams",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0Ty63ceoRnnJKVEYP0VQpk",
+   "name": "Sting",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2y8Jo9CKhJvtfeKOsYzRdT",
+   "name": "Rod Stewart",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "6AgTAQt8XS6jRWi4sX7w49",
+   "name": "Polo G",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "19HM5j0ULGSmEoRcrSe5x3",
+   "name": "Milo j",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4oUHIQIBe0LHzYfvXNW4QM",
+   "name": "Morgan Wallen",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "3XYaWzAVTUeNetMigezvS5",
+   "name": "Steve Hofmeyr",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "5Fd7uQWqAWTmcOidyOUhDo",
+   "name": "K E M A L",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "58FxAw8gQz34r2lewLrFZU",
+   "name": "Nissa Sabyan",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "7HO5fOXE4gh3lzZn64tX2E",
+   "name": "Mariah the Scientist",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1U1el3k54VvEUzo3ybLPlM",
+   "name": "Kali Uchis",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "5lk4LfEWbYyP9nnE8v574Y",
+   "name": "Sheryl Lee Ralph",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "5pDjmC5mRl7vDJhsjVwNfk",
+   "name": "Freya Ridings",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "5y8tKLUfMvliMe8IKamR32",
+   "name": "d4vd",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1CF8aEN939swnuIZGFI7Hk",
+   "name": "The Word Alive",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "6exCcAqZTNtDeAOpgP3qUi",
+   "name": "H.Jen",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "25f1T8ftal0wbUsAYgP8ng",
+   "name": "Jessica Gelinas",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "47mIJdHORyRerp4os813jD",
+   "name": "League of Legends",
+   "via": "collab",
+   "page": 1,
+   "due": 20815,
+   "visited": true
+  },
+  {
+   "id": "33sW2YuIl9nVbstBljBz8U",
+   "name": "王智",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2u2ajmx7lvJH5UpqMZYjiV",
+   "name": "阿朵",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "7ey6Kemx87Vpj8RVdAlnrQ",
+   "name": "吴昕",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1uuPlZcLZ19OodJfNxvv42",
+   "name": "沈梦辰",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0wK3rMwogVowmeXArZN29T",
+   "name": "金莎",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1MturlEnPcoybcsZbrdEPB",
+   "name": "Meng Jia",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1DuI2fZlVK7kiAVvFXBZhp",
+   "name": "河南说唱之神",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2VtVHEiaBjDGzysvaO5tDH",
+   "name": "Akini Jing",
+   "via": "collab",
+   "page": 1,
+   "due": 20815,
+   "visited": true
+  },
+  {
+   "id": "00x1fYSGhdqScXBRpSj3DW",
+   "name": "Olivia Dean",
+   "via": "catalogue",
+   "page": 1,
+   "due": 20815,
+   "visited": true
+  },
+  {
+   "id": "5WIXXPkyVYncLscyUbDrpi",
+   "name": "Tota",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4BnAvxhZ0QKTALIGv828R2",
+   "name": "KBSNK",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1lG3lwW6606R3gvvmrf05H",
+   "name": "mikanzil",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4ojIlQlez4Z7L3jTiasTVr",
+   "name": "RANASOL",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2gLRAkIfasw2ydt1omK41j",
+   "name": "星宮とと",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "26rM5Nrv8o0NOOxwI6h8KG",
+   "name": "skygate",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0tEYlAC8cl6rGI7sO2CdJu",
+   "name": "笹丘小夜",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "09gvLxpkcp3FZbavLiXEpR",
+   "name": "TOTO HOSHIMIYA",
+   "via": "collab",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "55ci5kA4LZrGVdJRbIe6E6",
+   "name": "TEMPLIME",
+   "via": "catalogue",
+   "page": 1,
+   "due": 20815,
+   "visited": true
+  },
+  {
+   "id": "1BHx3rvZZkZG5YX31YIqOU",
+   "name": "ZOHAN",
+   "via": "collab",
+   "page": 0,
+   "due": 20840,
+   "visited": true
+  },
+  {
+   "id": "2YrKUYwwduL54xZIIbmxrZ",
+   "name": "Swag Anish",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "158BMhN8nuByoY1OwcwMNx",
+   "name": "Mika & Samuli",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4gwcqP9KI7qqpvKGLKBY6k",
+   "name": "Faija",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4n9Py24np3KmWc0GhhJPXl",
+   "name": "DJ ILG",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0wVJakYe8YCkSjdmiHaVHY",
+   "name": "KAN",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "5GqFd0P1Vx3kbKyFxxTkqq",
+   "name": "The Hard Aches",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "52B8BVysJMUtCQyBAu48ZB",
+   "name": "Blicaj",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2elC21mEhDp2tmT0liltGu",
+   "name": "Ion Paladi",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "19W4DIobXfNtxRIhyFzR25",
+   "name": "Dinu Iancu Salajanu",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1FHKBoPii3GZjpukDoDs3W",
+   "name": "Georgiana Lobont",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2dUsZZjqmQZpw18DolZi6z",
+   "name": "Cornelia si Lupu Rednic",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0pN3CjybgUNXVJc69gctJV",
+   "name": "Alexandru Bradatan",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0Z3M1CunnXaKFplHjSBcuw",
+   "name": "Viorica Macovei",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "48mYFwitCfgKN2B7nB2ww7",
+   "name": "Nicolae Botgros",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0lscwToKcv4f3TU7Zi6uX9",
+   "name": "Corneliu Botgros",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "36PtUbCWnbKSLmbZXPeGWp",
+   "name": "Stana Stepanescu",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "0RumimGfpHJk52huUuN3hq",
+   "name": "Elena",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1qhmrhYY7lIzbGaaYqU2mR",
+   "name": "Mariana Ionescu Capitanescu",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2BoFIDgVzGkJHvCf1ImvAy",
+   "name": "Constantin Enceanu",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1HKgbD6noLi48d8pK0eYN0",
+   "name": "Mioara Velicu",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "3ICFGnw4bvr0sCwas3kO6C",
+   "name": "Marcel Pavel",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1XfppfgRosYjV7yZfLPUH0",
+   "name": "Los Lumaquinos Alegres",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "2r0Hk31PS8VNu68QVnMVVV",
+   "name": "Grupo Revolucionarios",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "4uuK80RTU6xSsAv8vKUnSA",
+   "name": "Los Potros Salvajes",
+   "via": "related",
+   "page": 0,
+   "due": 20812
+  },
+  {
+   "id": "1fGlKY2s0o51QUA9gScpWR",
+   "name": "Voces Del Rancho",
+   "via": "related",
+   "page": 0,
+   "due": 20812
   }
  ],
- "day": 20811,
+ "day": 20812,
  "last": {
-  "day": 20811,
-  "calls": 13,
+  "day": 20812,
+  "calls": 12,
   "failures": 0,
   "limited": 0,
-  "linked": 5,
-  "added": 36,
+  "linked": 4,
+  "added": 31,
   "batch": [
    "collab",
    "collab",
    "catalogue",
    "catalogue",
-   "catalogue"
+   "collab"
   ]
  },
  "lastAttempt": {
-  "day": 20811,
-  "at": "2026-12-24T21:20:58.482Z",
+  "day": 20812,
+  "at": "2026-12-25T22:48:58.333Z",
   "outcome": "added",
-  "calls": 13,
+  "calls": 12,
   "failures": 0,
   "limited": 0,
-  "linked": 5,
-  "added": 36,
+  "linked": 4,
+  "added": 31,
   "batch": [
    "collab",
    "collab",
    "catalogue",
    "catalogue",
-   "catalogue"
+   "collab"
   ],
   "resume": 0
  }
