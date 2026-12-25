@@ -1,13 +1,43 @@
 {
-  "updated_at": "2026-12-25T01:08:27.721297Z",
+  "updated_at": "2026-12-25T01:29:37.331958Z",
   "max_age_hours": 36,
   "count": 30,
   "items": [
+    {
+      "title": "ロシアが日本企業幹部16人を入国禁止に 日本の制裁に対抗",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261225de97272",
+      "source": "NHK",
+      "published_at": "2026-12-25T01:18:57Z"
+    },
+    {
+      "title": "紅白曲順発表 大トリはミセス - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE90WlBfbWcwUnlrbjYtR3B6MW0yRmgyRWJCd0dRSEx2X2p6QWRkN2lzaEg0SXdFZl9Ra0hIaHVfT0t2TUxhY0NuREdJN3JoRUJG?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-25T01:14:40Z"
+    },
+    {
+      "title": "紅白曲順発表 大トリはミセス",
+      "url": "https://news.yahoo.co.jp/pickup/6607528?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-25T01:14:40Z"
+    },
+    {
+      "title": "不適切行為どこから 迷う保育現場",
+      "url": "https://news.yahoo.co.jp/pickup/6607526?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-25T01:02:48Z"
+    },
     {
       "title": "一般会計歳出151.7兆円 閣議決定",
       "url": "https://news.yahoo.co.jp/pickup/6607527?source=rss",
       "source": "Yahoo!ニュース",
       "published_at": "2026-12-25T01:02:23Z"
+    },
+    {
+      "title": "紅白歌合戦の曲順発表 紅白それぞれ最後は…",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261225de97273",
+      "source": "NHK",
+      "published_at": "2026-12-25T01:01:41Z"
     },
     {
       "title": "メタのAI眼鏡 オランダで販売禁止 - Yahoo!ニュース",
@@ -16,15 +46,15 @@
       "published_at": "2026-12-25T01:00:25Z"
     },
     {
-      "title": "Netflix「生マツコ」1月から配信",
-      "url": "https://news.yahoo.co.jp/pickup/6607523?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-25T00:46:04Z"
+      "title": "税制改正大綱を閣議決定 税収格差是正やEV税制など",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261225de97288",
+      "source": "NHK",
+      "published_at": "2026-12-25T00:55:57Z"
     },
     {
-      "title": "露 日本企業社長ら16人入国禁止に",
-      "url": "https://news.yahoo.co.jp/pickup/6607519?source=rss",
-      "source": "Yahoo!ニュース",
+      "title": "露 日本企業社長ら16人入国禁止に - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5DY016VjNRLWhSVm9SOWItUUR2V2dDeGZUc1Nvdk5VRGNDSGNjRVJ2MDZEdEluLXRJQnJfWkdobEFRcUo5UFRSWEZoaENuSHF3?oc=5",
+      "source": "Google ニュース",
       "published_at": "2026-12-25T00:37:26Z"
     },
     {
@@ -37,7 +67,19 @@
       "title": "来年度予算案を閣議決定 総額151兆6587億円 過去最大",
       "url": "https://news.web.nhk/newsweb/na/nd-20261225de97287",
       "source": "NHK",
-      "published_at": "2026-12-25T00:26:23Z"
+      "published_at": "2026-12-25T00:26:00Z"
+    },
+    {
+      "title": "予算案25日決定へ、2027年度最大の151兆円 26年度2次補正は14兆円 - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5PUHBhMWJtalNaQTRLNGpFRFZYOGxQclh6dWhNdW5Kem53VWFhUk1TUmx4Z3hVZ29UTUM4MHJLZG1tVmgwVndRbTBxQlZyR0p6c2hRT25HZnBGUndCbG9nTEs1V1RTbmQybzVNbg?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-25T00:17:50Z"
+    },
+    {
+      "title": "電通、最新の「欲望未来指数」発表 消費は2024年ぶりに上昇傾向へ - AdverTimes.（アドタイ） by 宣伝会議",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBTUEJuclNha0ZsbGpXWVJWYUk0SV9pUG0xYWdhemF2S3EyU2JhLTZYUWd3RnQ1NTRzSFY4cjZoMUdITHNnYzJCdS1PNGJ3YTdiSG9nZ3FLTXhzbEIxNFQw?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-25T00:11:27Z"
     },
     {
       "title": "アンソロピック 社内のAIチームが数十万稼働 人間の監視困難に",
@@ -52,10 +94,10 @@
       "published_at": "2026-12-24T23:57:04Z"
     },
     {
-      "title": "長嶋一茂が「モーニングショー」欠席 MC羽鳥慎一が報告 理由は説明されず（日刊スポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAxLVhiNWRibUlLWWp6M0JoY09xYWtxdVJNMFJFOV9TdXM0dDl1NTJORWdvZUE0d3lHRGQyWkpjWEF5cDMtcGNNVktWcC1BNmRyTUZNYjZzX2xtZHdPS0c1NXUwUUd3bWpJV2pESjZfczZ2VVBxME5FR2didVpUN0k?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T23:48:19Z"
+      "title": "東京23区 12月の消費者物価指数 前年同月比3.1％上昇",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261225de97285",
+      "source": "NHK",
+      "published_at": "2026-12-24T23:54:24Z"
     },
     {
       "title": "半導体輸出規制 トランプ氏署名へ",
@@ -64,22 +106,10 @@
       "published_at": "2026-12-24T23:28:15Z"
     },
     {
-      "title": "「ブラッサム」年始の次週予告 珠も驚き！俊子＆田島くん結婚？「放浪記」“林芙美子役”堀田真由が初登場（スポニチアネックス） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBnbDhrYlZJUjBkQ29NV0VlV1lENy1wZ0JlS091WEs3cXRWZDFoX2hseWR5dE5OcFRzdkl4dnFfczV3TDhNa2ZpYmNWTWtabzMydG9sZWVrYXY5eW1yT252Zl95dDVmcDZlWmliR3hQbV9QUXNlN0UyX3J0d0JVOUU?oc=5",
+      "title": "菅野智之が復帰 巨人の狙いと背景 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4tOHZtT2l0Rm05alIydkszRWNwczB1QkxHb2NrQTBXcWthX3BlVXdPUDBtOHk5VEhIUWtBVkNWb1lHXzdBS3pGV1FSbFA5bnN3?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-24T23:27:42Z"
-    },
-    {
-      "title": "「嘘でしょ…」義兄の子には〈入学祝い10万円〉だが、44歳妻が絶句した「祝儀袋の中身」と74歳義母の言い分 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9LZ0w3eDFya3ZWQnRDQ2dxLTlab2pjZjNOWUN6VFpabEc2T1l1U291cVZ1TTNzOVNrcExDWFdDX0k3aTFTd3lmNXZ6S2dtdW1wRUNPOFJXU05fN1IyRnBXWkNHVUpmRDlsS0hIUEpHZC1uOWJNOW5jMVVPMGpSSTQ?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T23:25:24Z"
-    },
-    {
-      "title": "【有馬記念】クロワデュノールは❶枠①番 〝DAI語〟披露の斉藤崇師「今回勝てば年度代表馬が取れると思う」（サンケイスポーツ） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0wMjhTUFppaUs5Rlp6OTRRdzNuZHZIV3Y5dHllSTRTWmFCTHFBX0F1TDgxQlVKeUJVc1VnSlFtSktoWVh4X3NHRDFSQm84d0hVU1ZqSVlNT2tQM3FJZWEwMlJXWUVnVnVkcUllMllDVWJrX3EyYmZ2NlQ2YnlaWmc?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T23:19:37Z"
+      "published_at": "2026-12-24T23:14:26Z"
     },
     {
       "title": "メタのAI眼鏡 オランダで販売禁止",
@@ -88,10 +118,22 @@
       "published_at": "2026-12-24T23:11:14Z"
     },
     {
-      "title": "神奈川県東部でM4.3の地震 東京都で震度3を観測 津波の心配なし - ウェザーニュース",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1OMDdsbWUzM3FKVmFua3huYThpalEtV2UyVTZYZjI5cTZvV0NKMjIwZHQxRjBGWHhySUVNajFWdFNJTEMxelk5d1U0U2xyNFZzWS1PNTNPa3JjeU0?oc=5",
+      "title": "箱根駅伝 創価大初Ｖへ虎視眈々 早大３冠、青学大４連覇に待った 前回６区で区間賞のエース小池前半で「奇襲」だ - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9Kbl9PU00xRHoxMzVpbmMzZ2laaWlQQTY0VkhnbWNmNzRMb1dyYkpwaDdnMTNEY2phX0pJRW5sLWF5WDliQVdOTnNsYWI0VzBnaXloUUctaU53VldDQ1N1TVRza1F1QzdJNEh2MEdLZEhjcFhXU0drVFR6VENmV3M?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-24T23:11:00Z"
+      "published_at": "2026-12-24T23:06:46Z"
+    },
+    {
+      "title": "東京都で震度3の地震 津波の心配なし(気象予報士 日直主任 2026年12月25日) - tenki.jp",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFAxUzdBcy1haVI4UzR2YnRrYkdwdU5yNTdfWlRqQWkxMHZ3d25tTy1CMmRMc2dCR1FNaDFDYUJsUjlWSWRta3pnVTc1TElSWWQ1RGgzNkVHTTJYa3BGTEtkUEpKajVicUFYQkE?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-24T23:06:44Z"
+    },
+    {
+      "title": "「ミュージックステーション SUPER LIVE 2026」16:30～、17:00～のタイムテーブル。 - ナタリー",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBhZ1ZjRlJDakFUR0tBaGZfNGtFZi1lSklmUkpHaW9Pb3VVQ2QyX2o3VXI2MHNWT3UwWXN3ZjZFTk1wY08yYUtsOGxrd2tsV0h2ZVBwVExpX1o2WGlXTzBENC1B?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-24T23:03:47Z"
     },
     {
       "title": "クリント・イーストウッドは、なぜワンテイクで撮ったのか（映画.com） - Yahoo!ニュース",
@@ -100,10 +142,10 @@
       "published_at": "2026-12-24T23:03:32Z"
     },
     {
-      "title": "２５日の東京株式市場見通し＝海外投資家の参加限られ小動きか(ウエルスアドバイザー) - Yahoo!ファイナンス",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPbEMyTW43SW9GY3A2NDdtU1Z4QllGNUNsWFJQM3FmZlJmVUdOYWdEZE9IbnpjM25PeDg4NUd5N0lKeEpsekQ5a3hnblJJd3hhREJPWDZfOHJabTlxOXNLNEN2QzJRN1JlVTdBWmV5cEhSbWFaNVFTaWgxY1o4cVBiUjBLa1p6SDA?oc=5",
+      "title": "12/25(金)の「ブラッサム」夏井(錦戸亮)は少しずつ息子の顕(久保田薫)と向き合い始める。そんな中、夏井が珠(石橋静河)のために仕立てた洋服が家に届く - ステラnet",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE80UEhJbGFyYkJacG9iSGdlano3WEpPbGNfam5vS1dPRHBYUzRUamhCeE1qNG5jNFhxZVg5UmZNWi14d28xQ2I2cnZpdS02X2JM?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-24T22:50:36Z"
+      "published_at": "2026-12-24T22:32:35Z"
     },
     {
       "title": "逆走車が正面衝突 1人死亡3人けが",
@@ -130,58 +172,16 @@
       "published_at": "2026-12-24T22:04:00Z"
     },
     {
+      "title": "トランプ大統領、半導体輸出規制法案に署名へ…日本企業に影響が出る可能性 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5ldC1KU09sbVJ3LWNmYVprcGhYOWZ3VHhRdWRSM3pZOGR1TUlILVR6cFFxNzcwT1Z2SGdMR3R2RHZ5T1FFRWZGWHJwRmNHRFZyTVlyZGhVN0hqbG5PUmxNTVdR?oc=5",
+      "source": "Google ニュース",
+      "published_at": "2026-12-24T22:03:00Z"
+    },
+    {
       "title": "クリスマスの48時間停戦 ロシア・ウクライナ双方が「違反」指摘 プーチン大統領「軽微な違反はあった」 - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5yOU9pTkI2T2pGMVFqekJCVE0tZzZ3UkhNZGJ3alhCM0x5RWRhWmlVNl95Q0lzY2kzN0E2aTlVd01LZWl0V2JfOFRGVDFfWXdlM3V5emlVYThMaEo5M0VuT1hOVzlGbTBpM0FWeno4OVVOZFNqQ0FLZVJ6M0ZYdjA?oc=5",
       "source": "Google ニュース",
-      "published_at": "2026-12-24T21:47:42Z"
-    },
-    {
-      "title": "「日本版DBS」性犯罪歴確認、当面書類で こども性暴力防止法施行 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5ZOEtILUF4b3hOYTc4MFpBQlNYWGRMdkw4a1U4LURwa2RxcFNiME1xZlhscUdHSjA4QzlJRFNveDdYRW12Zjk2QzZRZnJWQ01j?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T21:47:07Z"
-    },
-    {
-      "title": "日産 トヨタとホンダから提携打診 ルノーの姿勢も焦点 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9meE84dDRJX3BKWkJITFE2WEtwdTNFV0JSZGNXOWx5WlJiSjlXc09BWEhKUGhLT2hiUjZBSEk3ZVliVGNRNVZhT3dNVlFwOFRSWHdONXRETUFGNGdmXzhR?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T21:19:36Z"
-    },
-    {
-      "title": "iPhone Duoの内側画面に保護フィルムはNG、Appleが公式に注意｜貼ると開け閉めで画面が壊れるおそれ - セレクトラ",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNRXgyRFl5Rk14dGdqNHFhN3VWM2VuUGJrUUdtRHhDbmNMM3JCRGVybnpKTHpTNXFEd2Z4Vk9DcVAtZDVnby15eEcyTzdHQ0E1dmQxTWo2TmpHQTBxY0JQVU84bHRyNTJsN0dGMjNLNDg2a01Yd1ZyaGUyWW9EVDI2aktHQ3lOTVF2V0J4WktMMmFOMDFTeWxHbFZn?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T21:15:00Z"
-    },
-    {
-      "title": "ミュージックステーションSUPER LIVE 2026タイムテーブル発表 きょう25日の出演者・歌唱曲一覧 - 福井新聞社",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBiTi1VSjZuNk9XdnhURjlwdGl2QlZIMUN1Y1RZSDBEX2FQemF1WGp1bVVud0oycllHY0l4U3BkWmFBZllOV19NTlFwSHRWYlpHVmJJUElhazM0dUFVUlE?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T21:10:00Z"
-    },
-    {
-      "title": "腕時計業者強盗事件 車内に警棒 現金は見つからず 名古屋",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261225de97246",
-      "source": "NHK",
-      "published_at": "2026-12-24T21:02:00Z"
-    },
-    {
-      "title": "中国、小惑星の試料採取 - 埼玉新聞",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBST0NUa3htV2hNY2dpU3M0VVFxSEdrb1NZOE1Sb1ZHWmMxTFNqRHJISzcwLUE3MzJVMmpFQU9ncmxnT2RLNEVXUll1RmZ0bFppSXBNdERaYw?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T20:52:00Z"
-    },
-    {
-      "title": "捜査本部に電話、関与否定 栃木強殺事件主導役の男（共同通信） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBaS2U3dEtHYm15U2N5bTlPR3lRYkhCdFotMDAwY1l1RjdaS08yVmlHTERQNjZ1VjJfVzhNb09WY25sV2gtTVdfTUREVjFUUFpST2pCdEhQb3hsSG1pMDFvQ2Z6Mi1yLXMtb1BmY2RTWENmMGFLQUN1RXpnZWJYTDg?oc=5",
-      "source": "Google ニュース",
-      "published_at": "2026-12-24T20:46:12Z"
-    },
-    {
-      "title": "京成電鉄脱線事故“25日か26日の運転再開目指す”始発取りやめ",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261224de97242",
-      "source": "NHK",
-      "published_at": "2026-12-24T20:06:00Z"
+      "published_at": "2026-12-24T21:39:22Z"
     }
   ]
 }
