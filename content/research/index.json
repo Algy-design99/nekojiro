@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16362272",
+    "title": "【削除しても残っている？】スマホで消した写真やデータはどこへ行くのか",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-25T03:46:58.702Z",
+    "updatedAt": "2026-12-25T03:47:14.727Z",
+    "revision": 3,
+    "publishedAt": "2026-12-25T03:47:15.000Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16355520",
     "title": "【センシティブなことって違反になりがちなのに】映画を筆頭になんで成立するの？",
     "category": "メディア・ネット文化",
