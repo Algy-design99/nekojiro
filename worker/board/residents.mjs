@@ -554,7 +554,9 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
    else continue;
    if(!body0||body0.length>200)continue;
    if(offset===null)offset=num===null?0:expected-num;
-   let body=body0.replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:+n+offset));
+   let body=body0.replace(/＞＞/g,'>>').replace(/>>+/g,'>>')
+    .replace(/>>(?!\d)/g,'')
+    .replace(/>>(\d+)/g,(_,n)=>'>>'+(+n===1?1:+n+offset));
    body=body.replace(/>>(\d+)\s*/g,(m,n)=>(+n>=1&&+n<expected)?m:'').trim();
    if(!body)continue;
    out.push([expected,symbolOf(speaker),body].join('|'));expected++;
@@ -593,6 +595,7 @@ export async function compose(ai,headline,excerpt,charge=()=>{},range){
      const body=m[3].replace(/^(?:>>\d+\s*)+/,'').trim();
      if(seen.has(body))continue;
      const refs=[...m[3].matchAll(/>>(\d+)/g)].map(x=>+x[1]);
+     if(m[3].split('>>').length!==refs.length+1)continue;
      if(refs.some(r=>r>1&&!map.has(r)))continue;
      seen.add(body);map.set(+m[1],out.length+2);
      out.push([out.length+2,m[2],m[3].replace(/>>(\d+)/g,(_,n)=>'>>'+map.get(+n))].join('|'));
