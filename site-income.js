@@ -517,17 +517,19 @@
   if (main) {
    heading.textContent = '配信の道具・このサイトの制作事例';
    section.setAttribute('aria-label',heading.textContent);
-   section.style.cssText+=';max-width:none;margin:12px auto;width:min(96%,1280px)';
    list.style.cssText='display:flex;gap:8px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 4px';
-   main.before(section);
-   // Same routes again under the search results, where a listener who
-   // just found a song actually reaches the end of the page flow.
+   // Search is the main act on this page, so the routes sit once, under
+   // the search results, where a listener who just found a song reaches
+   // the end of the page flow. (v11 puts #song-output inside the search
+   // card, so a second copy above main read as a duplicate.)
    const output = document.getElementById('song-output');
-   if (output && !document.querySelector('[data-neko-route-after]')) {
-    const after = section.cloneNode(true);
-    after.dataset.nekoRouteAfter = '';
-    after.style.cssText += ';width:auto;margin:16px 0';
-    output.after(after);
+   if (output) {
+    section.dataset.nekoRouteAfter = '';
+    section.style.cssText+=';max-width:none;width:auto;margin:16px 0';
+    output.after(section);
+   } else {
+    section.style.cssText+=';max-width:none;margin:12px auto;width:min(96%,1280px)';
+    main.before(section);
    }
    return;
   }
