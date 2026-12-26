@@ -619,6 +619,8 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  // FC2版にもGitHub版と同じ設定を揃える（2026-12-27）。
  // 壁紙CSSはGitHub版index.htmlだけが読み込んでいたため、FC2では共有JSから読み込む。
  // スレ本文画面（blog-entry）では文字が直接背景に乗るため壁紙を敷かない。
+ const fcDirectory=fc?document.querySelector('.board-directory'):null;
+ const fcHasDirectory=!!(fcDirectory&&fcDirectory.querySelector('.thread-list > .thread-row'));
  if(fc){
   document.documentElement.dataset.nekoLayout='board';
   if(/blog-entry-\d+\.html$/.test(location.pathname))document.body.classList.add('neko-thread-page');
@@ -635,12 +637,64 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
    ff.onclick=()=>{
     const detail={folded:false};
     document.dispatchEvent(new CustomEvent('neko:fold-threads',{detail}));
+    // 板メニューもGitHub版の右下格納ボタンと同じく既定表示へ戻す。
+    document.dispatchEvent(new CustomEvent('neko:fold-boards'));
     const target=detail.folded?document.getElementById('editions'):document.getElementById('board-menu');
     if(target)window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-8));
     const label=ff.textContent;ff.textContent='格納しました';
     setTimeout(()=>{ff.textContent=label},1200);
    };
    document.body.append(ff);
+  }
+  // 板メニュー折りたたみ（スレッド数(0)の板を既定で隠す）もGitHub版と揃える（2026-12-27）。
+  // 折りたたみ本体はGitHub版index.htmlだけが読み込むfolders.jsにあるため、
+  // FC2では共有JSから読み込む。板一覧のDOM（.board-directory）が無い画面では
+  // 何もせず、「すべての板を見る」の行き先も従来のままにする。
+  const dir=fcDirectory;
+  if(fcHasDirectory){
+   if(!dir.id)dir.id='restored-directory';
+   if(!document.querySelector('style[data-neko-board-menu]')){
+    const ms=make('style');ms.dataset.nekoBoardMenu='1';
+    // GitHub版style.cssの板メニューまわりと同じ色・配置。全体CSSはFC2の
+    // レイアウトを壊すため読み込まず、板メニュー分だけをここで当てる。
+    ms.textContent=`.board-directory{background:#fff;border:1px solid #cbd7e4;margin-bottom:10px}
+.board-directory .thread-index-title{background:linear-gradient(#607f9b,#41637f);color:#fff;padding:7px 10px;border-bottom:1px solid #3b5974;font-weight:bold;font-size:14px}
+.board-directory .thread-list.neko-folder-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}
+.board-directory .neko-board-tools{display:flex;gap:7px;flex-wrap:wrap;padding:9px;background:#fff;border-bottom:1px solid #cbd7e4}
+.board-directory .neko-board-tools input{flex:1 1 170px;min-width:0;padding:5px 8px;border:1px solid #999;font:inherit;font-size:13px;background:#fff;color:#222}
+.board-directory .neko-board-tools button{padding:5px 9px;border:1px solid #aaa;background:#eee;color:#222;font:inherit;font-size:12px;cursor:pointer}
+.board-directory .neko-board-tools button[aria-pressed="true"]{background:#41637f;color:#fff;border-color:#31506a}
+.board-directory .neko-board-menu-note{margin:0;padding:7px 10px;background:#fff;border-bottom:1px solid #cbd7e4;color:#444;font-size:12px;line-height:1.6}
+.board-directory .neko-board-folder{border:1px solid #cbd9e9;background:#f4f8fd;border-radius:3px;min-width:0;align-self:start}
+.board-directory .neko-board-folder summary{list-style:none;cursor:pointer;min-height:53px;display:flex;align-items:center;padding:9px 9px 9px 53px;color:#06459d;background:#f4f8fd;position:relative;font-size:14px;font-weight:bold;line-height:1.35}
+.board-directory .neko-board-folder summary::before{content:'▣';position:absolute;left:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:linear-gradient(#e0e9f5,#b9c9dd);color:#17314e;font-size:22px}
+.board-directory .neko-board-folder:nth-child(1) summary::before{content:'⌂'}
+.board-directory .neko-board-folder:nth-child(2) summary::before{content:'●'}
+.board-directory .neko-board-folder:nth-child(3) summary::before{content:'▤'}
+.board-directory .neko-board-folder:nth-child(4) summary::before{content:'▣'}
+.board-directory .neko-board-folder:nth-child(5) summary::before{content:'▭'}
+.board-directory .neko-board-folder:nth-child(6) summary::before{content:'✦'}
+.board-directory .neko-board-folder[open] summary{background:#e9f0f8;border-bottom:1px solid #cbd7e4}
+.board-directory .neko-board-folder-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff}
+.board-directory .neko-board-folder-body .thread-row{min-width:0;padding:6px 8px;border-bottom:1px solid #e3e8ed}
+.board-directory .neko-board-folder-body .thread-row>a{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.board-directory .neko-board-folder [hidden]{display:none!important}
+.board-directory .neko-board-fold-bar{display:flex;justify-content:center;padding:12px;background:#fff;border-top:1px solid #cbd7e4}
+.board-directory .neko-board-fold-bar[hidden]{display:none!important}
+.board-directory .neko-board-fold-bar button{padding:9px 22px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+@media(max-width:900px){.board-directory .thread-list.neko-folder-list{grid-template-columns:repeat(2,minmax(0,1fr))}.board-directory .neko-board-folder-body{grid-template-columns:1fr}}
+@media(max-width:540px){.board-directory .thread-list.neko-folder-list{grid-template-columns:1fr}}`;
+    document.head.append(ms);
+   }
+   if(!document.querySelector('script[data-neko-folders]')){
+    const fs=make('script');fs.dataset.nekoFolders='1';
+    fs.src=base+'board/folders.js?v=board-fc2-menu-20261227';
+    fs.onload=()=>{
+     // 板一覧表示（?directory=1）では、折りたたみ後の板メニュー先頭へ寄せる。
+     if(params.has('directory'))requestAnimationFrame(()=>dir.scrollIntoView({block:'start'}));
+    };
+    document.head.append(fs);
+   }
   }
  }
  const mast=make('div','mast'),top=make('div'),nav=make('nav'),tools=make('div','tools');
@@ -661,7 +715,9 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   left.append(make('h3','',group));
   for(const id of ids)left.append(link({"1":"科学・技術","2":"経済","3":"IT・ネット","4":"スポーツ","5":"政治","6":"社会","7":"ゲーム","12":"雑談","14":"オカルト","15":"生活","18":"ニュース速報","27":"日本史板","36":"オカルト板","83":"大学生活板","142":"漫画板","159":"音楽一般板","169":"テレビドラマ板","171":"ラジオ番組板"}[id],board(id)));
  }
- left.append(link('すべての板を見る ›',fc?archive:home+'?directory=1#restored-directory'));
+ // 「すべての板を見る」は両版とも折りたたみ付き板一覧へ。FC2で板一覧DOMが
+ // 無い画面だけ、従来の過去ログ行き先を残す。
+ left.append(link('すべての板を見る ›',fc&&!fcHasDirectory?archive:home+'?directory=1#restored-directory'));
  right.append(make('h2','','猫じろうのサイト'));
  [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
   const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);
