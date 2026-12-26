@@ -102,3 +102,21 @@ main.wrap{padding-top:26px}
  .party-card .party-foot{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.usada img,.party-card{transition:none}}
+
+/* v12: pill tabs (larger tap target) + chart skeleton (CLS guard) */
+.finder .modes{display:flex;flex-wrap:wrap;gap:8px}
+.finder .modes label{min-height:48px;padding:12px 22px;border-radius:999px;background:#f2effa;color:#4b397e;border:1px solid var(--line);transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.finder .modes label:hover{border-color:var(--accent)}
+.finder .modes label:has(input:checked){background:linear-gradient(135deg,#23233a,#6652aa);color:#fff;border-color:#23233a;box-shadow:0 6px 16px rgba(35,35,58,.28)}
+.finder .modes input{appearance:none;-webkit-appearance:none}
+@media(max-width:560px){.finder .modes label{flex:1 1 calc(50% - 4px);justify-content:center;text-align:center;padding:12px 8px;font-size:14px}}
+.music-skeleton[hidden]{display:none}
+.skeleton-row{pointer-events:none}
+.skeleton-art{background:#e9e4f3}
+.skeleton-bar{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#e9e4f3,#f4f1fa,#e9e4f3);background-size:200% 100%;animation:skeleton-pulse 1.4s ease-in-out infinite}
+.skeleton-title{width:min(240px,70%);margin-bottom:10px}
+.skeleton-artist{width:min(160px,50%);height:12px}
+.skeleton-link{display:block;width:104px;height:44px;border:1px solid #ebe8f0;border-radius:6px;background:#f4f1fa}
+@keyframes skeleton-pulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(max-width:620px){.skeleton-link{grid-column:3;width:104px;height:38px}}
+@media(prefers-reduced-motion:reduce){.skeleton-bar{animation:none}.finder .modes label{transition:none}}
