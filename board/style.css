@@ -1134,3 +1134,9 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
  .neko-thread-page #board-title{font-size:18px}
  .neko-thread-page #neko-comments{margin:24px 8px 0}
 }
+
+/* 板メニュー展開後の格納ボタン（一覧末尾） */
+.board-directory .neko-board-fold-bar{display:flex;justify-content:center;padding:12px;background:#fff;border-top:1px solid var(--nj-line)}
+.board-directory .neko-board-fold-bar[hidden]{display:none!important}
+.board-directory .neko-board-fold-bar button{padding:9px 22px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+.board-directory .neko-board-fold-bar button:hover,.board-directory .neko-board-fold-bar button:focus-visible{background:#31506a}
