@@ -77,7 +77,11 @@
    var y=target.getBoundingClientRect().top+window.scrollY-8;
    window.scrollTo(0,Math.max(0,y));
   }
-  if(!document.documentElement.dataset.nekoFoldFloatBound){
+  // FC2版では共有JS（board-guides.js）が先に右下格納ボタンを出している。
+  // その場合は二重に出さず、委任も張らない。板メニューの格納は
+  // neko:fold-boards で受け取る（下記）。
+  var hasFloat=!!document.querySelector('.neko-board-fold-float');
+  if(!hasFloat&&!document.documentElement.dataset.nekoFoldFloatBound){
    document.documentElement.dataset.nekoFoldFloatBound='1';
    document.addEventListener('click',function(event){
     var button=event.target&&event.target.closest
@@ -88,7 +92,7 @@
   // dir（.board-directory）は #board-home の中にあり、一覧表示では
   // 祖先ごと display:none になって position:fixed でも消える。
   // そのためボタンは必ず body 直下に置く。
-  document.body.appendChild(foldFloat);
+  if(!hasFloat)document.body.appendChild(foldFloat);
   function syncToggle(){
    toggleEmpty.textContent=showEmpty?'板を格納する（－）':'すべての板を表示（＋）';
    toggleEmpty.setAttribute('aria-pressed',String(showEmpty));
@@ -142,6 +146,10 @@
   function storeBoards(){
    showEmpty=false;syncToggle();syncNote();applyVisibility();
   }
+  // FC2版の右下格納ボタン（board-guides.js）から板メニューを格納する。
+  document.addEventListener('neko:fold-boards',function(){
+   search.value='';folders.forEach(d=>{d.open=false;});storeBoards();
+  });
   toggleEmpty.addEventListener('click',()=>{
    if(showEmpty){storeBoards();return;}
    showEmpty=true;syncToggle();syncNote();applyVisibility();
