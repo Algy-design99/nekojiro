@@ -616,6 +616,33 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
 @media(max-width:1170px){#press{grid-template-columns:170px minmax(0,1fr) 170px;gap:8px}#lead{grid-template-columns:40% minmax(0,1fr)}#lead .reads{grid-row:3;grid-column:1/-1;display:flex;align-items:center}#lead .reads h3{font-size:13px;white-space:nowrap}#lead .reads a{font-size:13px;padding:4px}#lead #neko-info #neko-info-links{margin-top:55px}#lead #neko-info #neko-info-links a:nth-child(n+7){display:none!important}}
 @media(max-width:990px){#press{grid-template-columns:minmax(0,1fr) 155px}#press .left{grid-column:1/-1;grid-row:2;columns:3}#gazette .mast{background-size:cover;background-position:left center;padding-left:18%}#editions .line{font-size:14px;grid-template-columns:2em minmax(0,1fr) 6em 6em}}
 @media(max-width:760px){#press{display:flex;flex-direction:column;padding:6px}#press>*{width:100%}#press .left{order:1;columns:2}#press .promos{order:2;display:grid;grid-template-columns:1fr 1fr;gap:5px}#press .promos h2{grid-column:1/-1}#press .promos a{margin:0}#gazette .mast{height:auto;min-height:0;display:block;padding:0;background-size:auto 82px;background-position:left top}#gazette .logo{display:block;font-size:clamp(23px,6.6vw,33px);height:82px;padding:15px 0 0 28%;background:linear-gradient(90deg,transparent 23%,#fff8e98c 36%,#fffbefe0 80%)}#gazette .logo small{font-size:11px}#gazette .tools{width:100%;padding:5px 8px}#gazette .tools time{display:none}#gazette #neko-find{margin:0}#gazette nav{display:grid;grid-template-columns:repeat(4,1fr);padding:0}#gazette nav a{font-size:13px}#lead{display:flex;flex-direction:column;gap:5px}#lead .feature{min-height:145px;order:2}#lead .reads{display:none}#lead #neko-info .neko-info-tabs{width:100%}#lead #neko-info .neko-info-tabs button{flex:1 1 31%}#lead #neko-info #neko-info-links{margin:0;width:100%}#lead #neko-info #neko-info-links a:nth-child(n+5){display:none!important}#lead #neko-info .neko-info-screen{order:-1;width:100%}#editions .line{grid-template-columns:minmax(0,1fr) auto;padding:6px 9px;text-align:left}#editions .legend,#editions .line>:first-child{display:none}#editions .line>:nth-child(2){grid-column:1/-1}#editions .line>:nth-child(3),#editions small{font-size:12px}#editions h2{font-size:16px}#press .thread-body{margin:0!important;padding:4px!important}}`);document.head.append(style);
+ // FC2版にもGitHub版と同じ設定を揃える（2026-12-27）。
+ // 壁紙CSSはGitHub版index.htmlだけが読み込んでいたため、FC2では共有JSから読み込む。
+ // スレ本文画面（blog-entry）では文字が直接背景に乗るため壁紙を敷かない。
+ if(fc){
+  document.documentElement.dataset.nekoLayout='board';
+  if(/blog-entry-\d+\.html$/.test(location.pathname))document.body.classList.add('neko-thread-page');
+  if(!document.querySelector('link[data-neko-wallpaper]')){
+   const wl=make('link');wl.rel='stylesheet';wl.dataset.nekoWallpaper='1';
+   wl.href=base+'wallpaper.css?v=20261227-fc2';document.head.append(wl);
+  }
+  // 右下の格納ボタンはGitHub版folders.js側にしか無かったため、FC2では共有JSで出す。
+  // 新着スレッド一覧の格納（neko:fold-threads）は両版共通の受け側を使う。
+  if(!document.querySelector('.neko-board-fold-float')){
+   const ff=make('button','neko-board-fold-float','格納する（－）');
+   ff.type='button';ff.setAttribute('aria-label','新着スレッド一覧を格納する');
+   ff.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99999;padding:11px 20px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(23,49,78,.35)';
+   ff.onclick=()=>{
+    const detail={folded:false};
+    document.dispatchEvent(new CustomEvent('neko:fold-threads',{detail}));
+    const target=detail.folded?document.getElementById('editions'):document.getElementById('board-menu');
+    if(target)window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-8));
+    const label=ff.textContent;ff.textContent='格納しました';
+    setTimeout(()=>{ff.textContent=label},1200);
+   };
+   document.body.append(ff);
+  }
+ }
  const mast=make('div','mast'),top=make('div'),nav=make('nav'),tools=make('div','tools');
  top.id='gazette';mast.style.setProperty('--pic','url("'+base+'board/season-'+season+'.webp")');
  const logo=link('猫じろう掲示板',home);logo.className='logo';
@@ -646,8 +673,8 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   ad.append(head,make('p','usada-ad-bubble','……点検済み、って言った直後に見つかったんだよね'),make('p','usada-ad-book','Kindle『点検済み、と言ったAIが見落としたもの』'),btn);
   return ad;
  };
- const usadaAdList=fc?null:makeUsadaAd(' usada-ad--list');
- if(!fc)right.children[1].after(makeUsadaAd(''));
+ const usadaAdList=makeUsadaAd(' usada-ad--list');
+ right.children[1].after(makeUsadaAd(''));
  const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  const old=$('neko-a8');if(old){old.replaceChildren();old.remove()}
