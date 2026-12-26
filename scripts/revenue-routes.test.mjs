@@ -36,8 +36,11 @@ for (const site of ['article', 'music', 'board', 'research']) {
   }
 }
 assert.ok(income.includes("document.getElementById('song-output')"),
-  'music routes also render below the search results');
-assert.ok(income.includes('data-neko-route-after'), 'music below-results section is marked');
+  'music routes render below the search results');
+assert.ok(income.includes('dataset.nekoRouteAfter'), 'music below-results section is marked');
+// v11 puts #song-output inside the search card; a second copy above main
+// read as a duplicate box, so music must place the section only once.
+assert.ok(!income.includes('cloneNode'), 'music routes are not duplicated via clone');
 assert.ok(income.includes("document.querySelector('.board-footer')"),
   'board routes render before the board footer');
 console.log('revenue-routes: ok');
