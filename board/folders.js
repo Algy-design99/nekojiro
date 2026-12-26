@@ -38,20 +38,26 @@
   var closeAll=document.createElement('button');closeAll.type='button';closeAll.textContent='すべて閉じる';
   var toggleEmpty=document.createElement('button');toggleEmpty.type='button';
   toggleEmpty.setAttribute('aria-pressed','false');
+  // 展開後は一覧が長くなるため、末尾にも格納ボタンを置く。
+  var foldBar=document.createElement('div');foldBar.className='neko-board-fold-bar';foldBar.hidden=true;
+  var foldButton=document.createElement('button');foldButton.type='button';foldButton.textContent='板を格納する';
+  foldBar.appendChild(foldButton);
   function syncToggle(){
-   toggleEmpty.textContent=showEmpty?'スレッドがある板だけ表示（－）':'すべての板を表示（＋）';
+   toggleEmpty.textContent=showEmpty?'板を格納する（－）':'すべての板を表示（＋）';
    toggleEmpty.setAttribute('aria-pressed',String(showEmpty));
+   foldBar.hidden=!showEmpty;
   }
   syncToggle();
   tools.append(search,openAll,closeAll,toggleEmpty);original.before(tools);
   var note=document.createElement('p');note.className='neko-board-menu-note';
   function syncNote(){
    note.textContent=showEmpty
-    ?'すべての板を表示中（全'+rows.length+'板）。'
+    ?'すべての板を表示中（全'+rows.length+'板）。上部または一覧末尾の「板を格納する」で、スレッドがある板だけの表示に戻せます。'
     :'スレッドがある板だけ表示中（'+activeCount+'板）。スレッド数(0)の板（'+emptyCount+'板）は「すべての板を表示（＋）」で開けます。板名検索では(0)の板も見つかります。';
   }
   syncNote();
   tools.after(note);
+  original.after(foldBar);
   var buckets=Object.keys(NEKO_BOARD_CATALOG).map(function(name){return {name:name,rows:[]};});
   buckets.push({name:'未分類（新規・名称不一致）',rows:[]});
   rows.forEach(function(row){
@@ -86,9 +92,19 @@
     if(q&&visible)d.open=true;
    });
   }
-  toggleEmpty.addEventListener('click',()=>{showEmpty=!showEmpty;syncToggle();syncNote();applyVisibility();});
+  function storeBoards(){
+   showEmpty=false;syncToggle();syncNote();applyVisibility();
+  }
+  toggleEmpty.addEventListener('click',()=>{
+   if(showEmpty){storeBoards();return;}
+   showEmpty=true;syncToggle();syncNote();applyVisibility();
+  });
+  foldButton.addEventListener('click',()=>{
+   storeBoards();
+   tools.scrollIntoView({block:'start'});
+  });
   openAll.addEventListener('click',()=>folders.forEach(d=>d.open=true));
-  closeAll.addEventListener('click',()=>{search.value='';folders.forEach(d=>{d.open=false;});applyVisibility();});
+  closeAll.addEventListener('click',()=>{search.value='';folders.forEach(d=>{d.open=false;});storeBoards();});
   search.addEventListener('input',applyVisibility);
  }
  document.querySelectorAll('.board-directory').forEach(build);
