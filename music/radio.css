@@ -1,0 +1,30 @@
+body .night{background:radial-gradient(ellipse at 74% 42%,color-mix(in srgb,var(--record,#a7e2ce) 19%,#1c1930),transparent 54%),#18172b;color:white;padding-bottom:30px}
+.night .bar{border-bottom:1px solid #ffffff25}
+.night .brand span,.night .station{color:var(--record,#ffe58a)}
+.radio{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;padding:38px 0 42px;gap:12px}
+.liner{grid-area:1/1}
+.station,.jacket span,.jacket small,.jacket strong{font: bold 13px monospace;letter-spacing:.14em}
+.liner h1{margin:16px 0;font-size:clamp(32px,4.1vw,55px);color:white;letter-spacing:-.045em;line-height:1.35}
+.liner p{color:#e2deef;font-size:16px;margin:0 0 28px}
+.liner a{color:#fff;font-size:13px;white-space:nowrap;display:inline-block;margin:12px 0}
+.tune{cursor:pointer;font:bold 15px inherit;font-weight:800;border:none;border-radius:40px;color:#17152b;background:var(--record);padding:15px 23px;margin-right:20px}
+.album{width:min(95%,416px);aspect-ratio:1.44;position:relative;margin:auto;isolation:isolate}
+.disc,.disc:after,.jacket{position:absolute;box-shadow:0 12px 25px #06061955}
+.disc{right:0;top:2%;height:96%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#ffffff11 0 1px,transparent 1px 4px),conic-gradient(#090915,#48465a,#080712,#14121d,#080712,#48465a,#090915);border:4px solid #090813}
+.disc:after{content:'';inset:32%;border-radius:50%;background:radial-gradient(#17152b 6%,var(--record) 7%)}
+.jacket{aspect-ratio:1;height:100%;transform:rotate(-5deg);color:#211c38;background:radial-gradient(circle,#fff8df 0 48%,transparent 48.5%),var(--record);border:1px solid #ffffff88;outline:1px solid #20152e45;outline-offset:-8px;border-radius:4px;display:grid;place-items:center}
+.jacket img{width:84%;height:77%;object-fit:contain;filter:drop-shadow(0 5px 2px #36192a22)}
+.jacket span,.jacket strong,.jacket small{position:absolute;font-size:clamp(9px,1vw,12px)}
+.jacket span{top:6%;left:7%}.jacket strong{top:6%;right:7%}.jacket small{bottom:6%}
+.crew{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+.crew button{display:grid;justify-items:center;gap:5px;background:#ffffff0b;border:1px solid #ffffff1f;color:#fff;border-radius:15px;padding:9px 0;font-size:13px;cursor:pointer;font-weight:700}
+.crew img{width:80%;max-width:80px;aspect-ratio:1.16;object-fit:contain}
+.crew button:is(:hover,:focus-visible){border-color:white;background:#ffffff20}
+.crew button[aria-pressed=true]{color:#19172b;background:var(--record);border-color:var(--record)}
+body .finder{margin-top:24px}
+#song-form{scroll-margin-top:90px}
+@media(max-width:760px){
+.radio{display:flex;flex-direction:column;padding:22px 0 15px;gap:22px}
+.album{width:222px}.liner{text-align:center;width:100%}.liner h1{font-size:clamp(23px,6.9vw,32px);margin:8px 0}.liner p{font-size:13px;margin-bottom:12px;min-height:2.8em}.station{font-size:11px}.tune{font-size:12px;padding:12px;margin-right:10px}.liner a{font-size:11px}
+.crew{grid-template-columns:repeat(3,1fr);gap:6px}.crew button{display:flex;align-items:center;justify-content:center;font-size:11px;padding:5px 1px;gap:2px;border-radius:10px}.crew img{width:41%;max-width:46px}.jacket span,.jacket small,.jacket strong{font-size:7px}.night .brand{font-size:15px}.night .back{font-size:11px}.night .bar{padding:12px 0}
+}
