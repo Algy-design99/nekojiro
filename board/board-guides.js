@@ -561,6 +561,17 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
 .promos img{display:block;width:100%;height:auto;aspect-ratio:520/340}
 #press .promos a:hover,#press .promos a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px #39270e38}
 .promos a:hover img{filter:brightness(1.06)}
+#press .usada-ad{margin:7px 0 0;padding:10px;border:2px solid #a8732c;border-radius:10px;background:#fff8ec;color:#35271d;box-shadow:0 2px 6px #39270e26;text-align:left}
+#press .usada-ad h3{margin:0 0 7px;padding:0;background:none;border:0;color:#5b3410;font:bold 15px/1.4 Meiryo,sans-serif}
+#press .usada-ad-pr{display:inline-block;margin-left:4px;padding:1px 5px;border:1px solid #a8732c;border-radius:3px;background:#f3e2c7;color:#6b3a0d;font:bold 11px/1.5 Meiryo,sans-serif;vertical-align:2px}
+#press .usada-ad-bubble{position:relative;margin:0 0 9px;padding:8px 9px;border:1px solid #cbbfb2;border-radius:8px;background:#fff;color:#2c1e14;font-size:13px;line-height:1.55}
+#press .usada-ad-bubble:after{content:"";position:absolute;left:22px;bottom:-7px;width:12px;height:12px;background:#fff;border-right:1px solid #cbbfb2;border-bottom:1px solid #cbbfb2;transform:rotate(45deg)}
+#press .usada-ad-book{margin:0 0 9px;color:#35271d;font:bold 13.5px/1.55 Meiryo,sans-serif;overflow-wrap:anywhere}
+#press .promos .usada-ad a.usada-ad-btn,#editions .usada-ad a.usada-ad-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:8px 10px;border-radius:6px;background:#7a3b12;color:#fff;font:bold 13.5px/1.4 Meiryo,sans-serif;text-align:center;text-decoration:none;box-shadow:none}
+#press .promos .usada-ad a.usada-ad-btn:hover,#press .promos .usada-ad a.usada-ad-btn:focus-visible,#editions .usada-ad a.usada-ad-btn:hover,#editions .usada-ad a.usada-ad-btn:focus-visible{background:#5f2c0c;color:#fff;text-decoration:underline;transform:none}
+#editions .usada-ad{margin:8px 6px}
+@media(min-width:761px){#editions .usada-ad--list{display:none!important}}
+@media(max-width:760px){#press .promos .usada-ad{grid-column:1/-1}body.usada-ad-in-list #press .promos .usada-ad{display:none!important}}
 #lead{display:grid;grid-template-columns:36% minmax(0,1fr) 23%;grid-template-rows:auto 1fr;gap:8px;margin-bottom:10px;text-align:left}
 #lead .feature{grid-column:1;grid-row:2;position:relative;background:#3a3026;padding:0;min-height:202px;display:flex;align-items:end}
 #lead .feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -621,6 +632,15 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
   const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);
  });
+ const makeUsadaAd=cls=>{
+  const ad=make('section','usada-ad'+cls);ad.setAttribute('aria-label','うさだのおすすめ【PR】');
+  const head=make('h3','','うさだのおすすめ');head.append(make('span','usada-ad-pr','【PR】'));
+  const btn=make('a','usada-ad-btn','Kindleで見る →');btn.href='https://link.amazon/B0c07ry99';btn.target='_blank';btn.rel='noopener sponsored';
+  ad.append(head,make('p','usada-ad-bubble','……点検済み、って言った直後に見つかったんだよね'),make('p','usada-ad-book','Kindle『点検済み、と言ったAIが見落としたもの』'),btn);
+  return ad;
+ };
+ const usadaAdList=fc?null:makeUsadaAd(' usada-ad--list');
+ if(!fc)right.children[1].after(makeUsadaAd(''));
  const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  const old=$('neko-a8');if(old){old.replaceChildren();old.remove()}
@@ -675,6 +695,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   if(!records.length)return;
   const stack=records.slice(0,10).map(([title,board,date],i)=>line([String(i+1),title,board,make('small','',date)]));
   rows.replaceChildren(...stack);
+  if(usadaAdList&&stack.length>3){stack[2].after(usadaAdList);document.body.classList.add('usada-ad-in-list')}else document.body.classList.remove('usada-ad-in-list');
   if(records.length>10){
    const more=make('button','','続きを表示');more.type='button';more.onclick=()=>{records.slice(10).forEach(([t,b,d],i)=>rows.append(line([String(i+11),t,b,make('small','',d)])));more.remove()};rows.append(more);
   }
