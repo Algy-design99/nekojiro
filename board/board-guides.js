@@ -1,3 +1,44 @@
+// 掲示板の外へ出るリンクは新しいタブで開く（2026-12-27本人指示、両版共通）。
+// 線引き：板・スレッド・新着一覧など掲示板内の移動は同じタブのまま。
+// 別オリジン、またはGitHub版で /nekojiro/board/ の外（調査室・音楽・
+// ポートフォリオ等）へ出るリンクだけ target="_blank" にする。
+;(()=>{
+ const boardPath=location.hostname==='jig0u.fc2.net'?'/':'/nekojiro/board/';
+ function isExternal(a){
+  if(!a.href||a.hasAttribute('download'))return false;
+  let u;try{u=new URL(a.href,location.href)}catch{return false}
+  if(!/^https?:$/.test(u.protocol))return false;
+  if(u.origin!==location.origin)return true;
+  return !u.pathname.startsWith(boardPath);
+ }
+ function apply(root){
+  (root.querySelectorAll?root.querySelectorAll('a[href]'):[]).forEach(a=>{
+   if(!isExternal(a))return;
+   a.target='_blank';
+   const rel=new Set((a.getAttribute('rel')||'').split(/\s+/).filter(Boolean));
+   rel.add('noopener');
+   if(!rel.has('sponsored'))rel.add('noreferrer');
+   a.setAttribute('rel',[...rel].join(' '));
+  });
+ }
+ function start(){
+  apply(document);
+  // 後から差し込まれるリンク（新着一覧・右枠等）にも当てる。
+  let queued=false;
+  new MutationObserver(()=>{
+   if(queued)return;queued=true;
+   requestAnimationFrame(()=>{queued=false;apply(document)});
+  }).observe(document.body,{childList:true,subtree:true});
+  // 押した瞬間にhrefが書き換わるリンクの保険。
+  document.addEventListener('click',e=>{
+   const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+   if(a&&isExternal(a)&&!a.target){a.target='_blank';a.setAttribute('rel','noopener noreferrer')}
+  },true);
+ }
+ if(document.body)start();
+ else document.addEventListener('DOMContentLoaded',start,{once:true});
+})();
+
 // Daily counters only. No URL, visitor identifier, query or message text.
 var nekoBoardActivity=(()=>{
  const skip=()=>{};
