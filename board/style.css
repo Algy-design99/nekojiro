@@ -899,6 +899,8 @@ body{background:var(--nj-bg)}
 .board-directory .thread-list.neko-folder-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}
 .board-directory .neko-board-tools{display:flex;gap:7px;padding:9px;background:#fff;border-bottom:1px solid var(--nj-line)}
 .board-directory .neko-board-tools input{flex:1;min-width:0;padding:5px 8px}
+.board-directory .neko-board-menu-note{margin:0;padding:7px 10px;background:#fff;border-bottom:1px solid var(--nj-line);color:#444;font-size:12px;line-height:1.6}
+.board-directory .neko-board-tools button[aria-pressed="true"]{background:#41637f;color:#fff;border-color:#31506a}
 .board-directory .neko-board-folder{border:1px solid #cbd9e9;background:#f4f8fd;border-radius:3px;min-width:0;align-self:start}
 .board-directory .neko-board-folder summary{list-style:none;cursor:pointer;min-height:53px;display:flex;align-items:center;padding:9px 9px 9px 53px;color:#06459d;background:#f4f8fd;position:relative;font-size:14px;font-weight:bold;line-height:1.35}
 .board-directory .neko-board-folder summary::before{content:'▣';position:absolute;left:9px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:linear-gradient(#e0e9f5,#b9c9dd);color:#17314e;font-size:22px}
