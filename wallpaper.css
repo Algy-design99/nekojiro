@@ -6,11 +6,14 @@
 
 /* --- 掲示板GitHub版（FC2版はこのCSSを読み込まない） --- */
 /* スレ本文は文字が直接背景に乗るため、閲覧画面では壁紙を敷かない */
-html[data-neko-layout="board"] body:not(.neko-thread-page){
-  background-color:#fdf6e9;
-  background-image:var(--neko-tile);
-  background-size:520px 520px;
-  background-repeat:repeat;
+/* board-guides.js が body.paper に background:#f6f3ed!important を注入するため、
+   .paper 込みの詳細度＋!important で上書きする */
+html[data-neko-layout="board"] body:not(.neko-thread-page),
+html[data-neko-layout="board"] body.paper:not(.neko-thread-page){
+  background-color:#fdf6e9!important;
+  background-image:var(--neko-tile)!important;
+  background-size:520px 520px!important;
+  background-repeat:repeat!important;
 }
 /* タイトル周り: 白グラデーションのプレートで輪郭と重ならないようにする */
 html[data-neko-layout="board"] .neko-header-content{
@@ -51,5 +54,6 @@ html[data-neko-layout="music"] .footer{
 
 @media(max-width:700px){
   html[data-neko-layout="board"] body:not(.neko-thread-page),
-  html[data-neko-layout="music"] body{background-size:390px 390px}
+  html[data-neko-layout="board"] body.paper:not(.neko-thread-page),
+  html[data-neko-layout="music"] body{background-size:390px 390px!important}
 }
