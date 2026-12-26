@@ -559,6 +559,10 @@ var nekoBoardActivity=(()=>{
  if(!bbs||!find||$('gazette'))return;
  const fc=location.hostname==='jig0u.fc2.net',base='https://algy-design99.github.io/nekojiro/',home=fc?'/':'/nekojiro/board/';
  const params=new URLSearchParams(location.search),off=params.get('neko_measure')==='off';
+ // FC2は ?directory=1 を解釈せず、板一覧DOMの無い一覧画面を返す
+ // （2026-12-27実画面・公開ページ取得で確認）。旧リンクで来たら、
+ // 板メニューがあるトップのハッシュへ寄せる。
+ if(fc&&params.has('directory')){location.replace('/'+(off?'?neko_measure=off':'')+'#restored-directory');return}
  const front=[home,home+'index.html'].includes(location.pathname)&&!['archive','board','thread','neko_topic','page','cat','tag','mode','search','q'].some(k=>params.has(k));
  const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
  const link=(title,href)=>{const a=make('a','',title),url=new URL(href,location.href);if(off)url.searchParams.set('neko_measure','off');a.href=url;
@@ -674,8 +678,22 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   }
   // 右下の格納ボタンはGitHub版folders.js側にしか無かったため、FC2では共有JSで出す。
   // 新着スレッド一覧の格納（neko:fold-threads）は両版共通の受け側を使う。
-  if(!document.querySelector('.neko-board-fold-float')){
+  const existingFloat=document.querySelector('.neko-board-fold-float');
+  if(existingFloat&&!existingFloat.dataset.nekoFoldBound){
+   // 旧文言のまま残っている既存ボタンも、新しい説明と動作に揃える。
+   existingFloat.dataset.nekoFoldBound='1';
+   existingFloat.setAttribute('aria-label','板と新着スレッド一覧を格納する');
+   existingFloat.addEventListener('click',()=>{
+    const detail={folded:false};
+    document.dispatchEvent(new CustomEvent('neko:fold-threads',{detail}));
+    document.dispatchEvent(new CustomEvent('neko:fold-boards'));
+    const target=detail.folded?document.getElementById('editions'):document.getElementById('restored-directory');
+    if(target)window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-8));
+   });
+  }
+  if(!existingFloat){
    const ff=make('button','neko-board-fold-float','格納する（－）');
+   ff.dataset.nekoFoldBound='1';
    ff.type='button';ff.setAttribute('aria-label','板と新着スレッド一覧を格納する');
    ff.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99999;padding:11px 20px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(23,49,78,.35)';
    ff.onclick=()=>{
@@ -683,7 +701,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
     document.dispatchEvent(new CustomEvent('neko:fold-threads',{detail}));
     // 板メニューもGitHub版の右下格納ボタンと同じく既定表示へ戻す。
     document.dispatchEvent(new CustomEvent('neko:fold-boards'));
-    const target=detail.folded?document.getElementById('editions'):document.getElementById('board-menu');
+    const target=detail.folded?document.getElementById('editions'):document.getElementById('restored-directory');
     if(target)window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-8));
     const label=ff.textContent;ff.textContent='格納しました';
     setTimeout(()=>{ff.textContent=label},1200);
@@ -696,6 +714,8 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   // 何もせず、「すべての板を見る」の行き先も従来のままにする。
   const setupFcDirectory=dir=>{
    if(!dir.id)dir.id='restored-directory';
+   // #other-page の中にあると paint() に隠されるため中央（#bbs）へ移す。
+   if(dir.closest('#other-page')){dir.hidden=false;bbs.append(dir)}
    if(!document.querySelector('style[data-neko-board-menu]')){
     const ms=make('style');ms.dataset.nekoBoardMenu='1';
     // GitHub版style.cssの板メニューまわりと同じ色・配置。全体CSSはFC2の
@@ -731,7 +751,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
    }
    if(!document.querySelector('script[data-neko-folders]')){
     const fs=make('script');fs.dataset.nekoFolders='1';
-    fs.src=base+'board/folders.js?v=board-fc2-menu2-20261227';
+    fs.src=base+'board/folders.js?v=board-fc2-menu3-20261227';
     fs.onload=()=>{
      // 板一覧表示（?directory=1）では、折りたたみ後の板メニュー先頭へ寄せる。
      if(params.has('directory'))requestAnimationFrame(()=>dir.scrollIntoView({block:'start'}));
@@ -791,7 +811,10 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  date();setInterval(date,30000);
  find.querySelector('input').placeholder='スレタイ・レスから探す';
  tools.append(clock,find);mast.append(logo,tools);
- for(const [title,url] of [['トップ',home],['ニュース',home+'#neko-info-moving'],['新着スレ',home+'#editions'],['板一覧',home+'#board-menu'],['過去ログ',archive],['調査室',base+'research/'],['サイト一覧',base+'sites/'],['制作実績',base+'portfolio/']])nav.append(link(title,url));
+ // 板一覧は両版とも中央の板メニューへ。FC2は ?directory=1 が使えないため
+ // トップのハッシュ、GitHub版は従来の ?directory=1 表示へ寄せる。
+ const directoryUrl=fc?home+'#restored-directory':home+'?directory=1#restored-directory';
+ for(const [title,url] of [['トップ',home],['ニュース',home+'#neko-info-moving'],['新着スレ',home+'#editions'],['板一覧',directoryUrl],['過去ログ',archive],['調査室',base+'research/'],['サイト一覧',base+'sites/'],['制作実績',base+'portfolio/']])nav.append(link(title,url));
  top.append(mast,nav);
  const press=make('div'),left=make('aside','folio left'),right=make('aside','folio promos');
  press.id='press';left.id='board-menu';
@@ -800,9 +823,8 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   left.append(make('h3','',group));
   for(const id of ids)left.append(link({"1":"科学・技術","2":"経済","3":"IT・ネット","4":"スポーツ","5":"政治","6":"社会","7":"ゲーム","12":"雑談","14":"オカルト","15":"生活","18":"ニュース速報","27":"日本史板","36":"オカルト板","83":"大学生活板","142":"漫画板","159":"音楽一般板","169":"テレビドラマ板","171":"ラジオ番組板"}[id],board(id)));
  }
- // 「すべての板を見る」は両版とも折りたたみ付き板一覧へ。FC2で板一覧DOMが
- // 無い画面だけ、従来の過去ログ行き先を残す。
- left.append(link('すべての板を見る ›',home+'?directory=1#restored-directory'));
+ // 「すべての板を見る」は両版とも折りたたみ付き板メニューへ。
+ left.append(link('すべての板を見る ›',directoryUrl));
  right.append(make('h2','','猫じろうのサイト'));
  [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
   const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);
@@ -818,6 +840,15 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  right.children[1].after(makeUsadaAd(''));
  const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
+ // FC2の板メニュー（.board-directory）は #other-page の中にあり、
+ // 新着一覧を描く paint() が #other-page ごと隠すため、中央へ移さないと
+ // 折りたたみを当てても見えない（2026-12-27実画面で旧表示のままだった原因）。
+ // 移した後は lead／新着一覧が prepend されるので、板メニューはその下に並ぶ。
+ if(fc){
+  const dir=document.querySelector('.board-directory');
+  if(dir&&dir.parentElement!==bbs){dir.hidden=false;bbs.append(dir)}
+  if(location.hash==='#restored-directory'&&dir)requestAnimationFrame(()=>dir.scrollIntoView({block:'start'}));
+ }
  const old=$('neko-a8');if(old){old.replaceChildren();old.remove()}
  if(!front||params.has('directory'))return;
  const info=$('neko-info'),topics=$('neko-topics');
@@ -847,7 +878,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const line=(items,cls='')=>{const r=make('div','line '+cls);for(const x of items)r.append(typeof x==='string'?make('span','',x):x);return r};
  const rows=make('div');
  table.append(headline,line(['No.','タイトル','板名','掲載日'],'legend'),rows);
- const bottom=make('div','bottom');bottom.append(link('板から探す',home+'#board-menu'),'　｜　',link('スレッド一覧へ',archive));table.append(bottom);
+ const bottom=make('div','bottom');bottom.append(link('板から探す',directoryUrl),'　｜　',link('スレッド一覧へ',archive));table.append(bottom);
  bbs.prepend(lead,table);
  const original=fc?$('other-page'):$('board-home');
  // 新着スレッド一覧は既定10件。「続きを表示」で40件まで展開し、
@@ -900,5 +931,5 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const watch=new MutationObserver(paint);
  for(const node of [topics,$('home-recent-rows'),$('home-more-rows')])if(node)watch.observe(node,{childList:true,subtree:true});
  paint();
- if(location.hash==='#editions'||location.hash==='#board-menu')requestAnimationFrame(()=>$(location.hash.slice(1)).scrollIntoView());
+ if(['#editions','#board-menu','#restored-directory'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView());
 })();
