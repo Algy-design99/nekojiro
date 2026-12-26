@@ -22,11 +22,36 @@
   var rows=Array.from(original.querySelectorAll(':scope > .thread-row'));
   if(!rows.length)return;
   dir.dataset.nekoFoldersReady='1';
+  // スレッド数(0)の板は既定で隠し、稼働中の板だけを前面に出す。
+  // 件数は行末の「(N)」から読む。読めない行は隠さない。
+  function threadCount(row){
+   var m=/\((\d+)\)\s*$/.exec((row.querySelector('.thread-date')||{}).textContent||'');
+   return m?Number(m[1]):null;
+  }
+  rows.forEach(function(row){if(threadCount(row)===0)row.dataset.nekoEmptyBoard='1';});
+  var activeCount=rows.filter(function(r){return !r.dataset.nekoEmptyBoard;}).length;
+  var emptyCount=rows.length-activeCount;
+  var showEmpty=false;
   var tools=document.createElement('div');tools.className='neko-board-tools';
   var search=document.createElement('input');search.type='search';search.placeholder='板名を検索';search.setAttribute('aria-label','板名を検索');
   var openAll=document.createElement('button');openAll.type='button';openAll.textContent='すべて開く';
   var closeAll=document.createElement('button');closeAll.type='button';closeAll.textContent='すべて閉じる';
-  tools.append(search,openAll,closeAll);original.before(tools);
+  var toggleEmpty=document.createElement('button');toggleEmpty.type='button';
+  toggleEmpty.setAttribute('aria-pressed','false');
+  function syncToggle(){
+   toggleEmpty.textContent=showEmpty?'スレッドがある板だけ表示（－）':'すべての板を表示（＋）';
+   toggleEmpty.setAttribute('aria-pressed',String(showEmpty));
+  }
+  syncToggle();
+  tools.append(search,openAll,closeAll,toggleEmpty);original.before(tools);
+  var note=document.createElement('p');note.className='neko-board-menu-note';
+  function syncNote(){
+   note.textContent=showEmpty
+    ?'すべての板を表示中（全'+rows.length+'板）。'
+    :'スレッドがある板だけ表示中（'+activeCount+'板）。スレッド数(0)の板（'+emptyCount+'板）は「すべての板を表示（＋）」で開けます。板名検索では(0)の板も見つかります。';
+  }
+  syncNote();
+  tools.after(note);
   var buckets=Object.keys(NEKO_BOARD_CATALOG).map(function(name){return {name:name,rows:[]};});
   buckets.push({name:'未分類（新規・名称不一致）',rows:[]});
   rows.forEach(function(row){
@@ -38,26 +63,33 @@
   original.classList.add('neko-folder-list');
   buckets.filter(b=>b.rows.length).forEach(b=>{
    var details=document.createElement('details');details.className='neko-board-folder';
-   var summary=document.createElement('summary');summary.textContent=b.name+' （'+b.rows.length+'板）';
+   var active=b.rows.filter(function(r){return !r.dataset.nekoEmptyBoard;}).length;
+   var summary=document.createElement('summary');
+   summary.textContent=b.name+' （スレッドあり'+active+'板／全'+b.rows.length+'板）';
    var body=document.createElement('div');body.className='neko-board-folder-body';
-   b.rows.forEach(row=>body.appendChild(row));details.append(summary,body);original.appendChild(details);
+   b.rows.forEach(row=>{if(row.dataset.nekoEmptyBoard)row.hidden=true;body.appendChild(row);});
+   details.append(summary,body);original.appendChild(details);
   });
   var folders=Array.from(original.querySelectorAll('.neko-board-folder'));
-  openAll.addEventListener('click',()=>folders.forEach(d=>d.open=true));
-  closeAll.addEventListener('click',()=>{search.value='';folders.forEach(d=>{d.open=false;d.hidden=false;d.querySelectorAll('.thread-row').forEach(r=>r.hidden=false);});});
-  search.addEventListener('input',()=>{
+  function applyVisibility(){
    var q=normalize(search.value).toLowerCase();
    folders.forEach(d=>{
-    var groupHit=normalize(d.querySelector('summary').textContent).toLowerCase().includes(q);
+    var groupHit=!!q&&normalize(d.querySelector('summary').textContent).toLowerCase().includes(q);
     var visible=0;
     d.querySelectorAll('.thread-row').forEach(r=>{
      var hit=!q||groupHit||normalize(r.querySelector('a')?.textContent).toLowerCase().includes(q);
-     r.hidden=!hit;if(hit)visible++;
+     // 検索中は(0)の板も対象にする。検索していないときだけ既定で隠す。
+     r.hidden=!hit||(!q&&!showEmpty&&!!r.dataset.nekoEmptyBoard);
+     if(!r.hidden)visible++;
     });
     d.hidden=!!q&&!visible;
     if(q&&visible)d.open=true;
    });
-  });
+  }
+  toggleEmpty.addEventListener('click',()=>{showEmpty=!showEmpty;syncToggle();syncNote();applyVisibility();});
+  openAll.addEventListener('click',()=>folders.forEach(d=>d.open=true));
+  closeAll.addEventListener('click',()=>{search.value='';folders.forEach(d=>{d.open=false;});applyVisibility();});
+  search.addEventListener('input',applyVisibility);
  }
  document.querySelectorAll('.board-directory').forEach(build);
 })();

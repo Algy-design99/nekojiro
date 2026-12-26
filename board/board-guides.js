@@ -218,7 +218,9 @@ var nekoBoardActivity=(()=>{
  const off=query.get('neko_measure')==='off';
  const node=(type,txt)=>{const e=document.createElement(type);if(txt)e.textContent=txt;return e};
  const style=node('style',`
- #neko-find{max-width:840px;margin:8px auto;padding:0 10px;font:14px/1.6 Meiryo,sans-serif;color:#222;text-align:left;box-sizing:border-box}
+ #neko-find{max-width:840px;margin:8px auto;padding:8px 10px;font:14px/1.6 Meiryo,sans-serif;color:#222;text-align:left;box-sizing:border-box;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(255,255,255,.9));border:1px solid #cbd7e4;border-radius:4px}
+ #neko-find .neko-find-label{margin:0 0 6px;font-weight:bold;font-size:15px;color:#17314e}
+ #neko-find .neko-find-label small{font-weight:normal;font-size:13px;color:#444}
  #neko-find form{display:flex;gap:5px;margin:0}
  #neko-find input{min-width:0;flex:1;font-size:16px;background:#fff;color:#222;border:1px solid #888;padding:6px}
  #neko-find button{white-space:nowrap;cursor:pointer;border:1px solid #999;background:#eee;color:#222;font-size:14px;padding:4px 10px}
@@ -231,7 +233,10 @@ var nekoBoardActivity=(()=>{
  const box=node('div'),form=node('form'),input=node('input'),submit=node('button','検索'),panel=node('section');
  box.id='neko-find';form.setAttribute('role','search');input.type='search';input.id='board-find-query';input.maxLength=100;input.required=true;
  input.placeholder='スレタイ・レス・覚えている話から探す';input.setAttribute('aria-label',input.placeholder);
- panel.hidden=true;panel.setAttribute('aria-live','polite');form.append(input,submit);box.append(form,panel);header.after(box);
+ panel.hidden=true;panel.setAttribute('aria-live','polite');form.append(input,submit);
+ const findLabel=node('p');findLabel.className='neko-find-label';
+ findLabel.append('過去スレを検索 ',node('small','―― 覚えている一言から、該当レスへ'));
+ box.append(findLabel,form,panel);header.after(box);
  let current;
  async function run(q,category=0){
   q=q.trim();if(!q)return;
