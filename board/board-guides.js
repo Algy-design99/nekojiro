@@ -561,7 +561,10 @@ var nekoBoardActivity=(()=>{
  const params=new URLSearchParams(location.search),off=params.get('neko_measure')==='off';
  const front=[home,home+'index.html'].includes(location.pathname)&&!['archive','board','thread','neko_topic','page','cat','tag','mode','search','q'].some(k=>params.has(k));
  const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
- const link=(title,href)=>{const a=make('a','',title),url=new URL(href,location.href);if(off)url.searchParams.set('neko_measure','off');a.href=url;return a};
+ const link=(title,href)=>{const a=make('a','',title),url=new URL(href,location.href);if(off)url.searchParams.set('neko_measure','off');a.href=url;
+  // 外へ出るリンクは生成時点で新タブにする（後付け判定だけに頼らない）。
+  if(url.origin!==location.origin||(!fc&&!url.pathname.startsWith('/nekojiro/board/'))){a.target='_blank';a.rel='noopener noreferrer'}
+  return a};
  const season=Math.floor(((new Date(Date.now()+32400000).getUTCMonth()+1)%12)/3);
  const editions=[["winter","冬の巻頭｜北海道の除雪","除雪車はどうやって道路の雪を遠くへ飛ばす？","北海道の朝を支えるのは、NICHIJOのロータリ除雪車です。","雪を集める装置と、飛ばす装置の役割を追います。","まだ凍っていない道路に、なぜ塩をまく？","archives/managed-ld-16182816-r2.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/3/8/3899e039.png","archives/managed-ld-16226556.html"],["spring","春の巻頭｜新学期の教室","チョークにホタテの貝殻を使うのはなぜ？","新学期の黒板に、白い文字が並びます。","日本理化学工業が貝殻をチョークの材料にする工程をたどります。","同じHBなのに、なぜマークシート用の鉛筆がある？","archives/managed-ld-16183189.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/d/7d8891f2.png","archives/managed-ld-16226724.html"],["summer","夏の巻頭｜札幌のカーリング場","真夏の札幌で、どうやってカーリングの氷を保つ？","外は半袖で歩く季節でも、リンクには氷が広がります。","氷の下で働く前川製作所の製氷設備を見てみましょう。","飲み物に浮かぶ透明な氷は、どうやってつくる？","archives/managed-ld-16183117.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/f/b/fb1c513b.png","archives/managed-ld-16239010.html"],["autumn","秋の巻頭｜読書を支える紙づくり","紙になる前は99％が水？ 繊維が一枚の紙になるまで","読書の秋に、ページをめくる手を少し止めてみませんか。","水を抜きながら繊維をシート状にする、日本フイルコンの製紙用ワイヤーを紹介します。","印刷したばかりの紙は、なぜ温かい？","archives/managed-ld-16184574.html","https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/7/2/720f9190.png","archives/managed-ld-16236270.html"]];
  const board=id=>fc?'/blog-category-'+id+'.html':home+'?board='+id;
@@ -673,7 +676,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   // 新着スレッド一覧の格納（neko:fold-threads）は両版共通の受け側を使う。
   if(!document.querySelector('.neko-board-fold-float')){
    const ff=make('button','neko-board-fold-float','格納する（－）');
-   ff.type='button';ff.setAttribute('aria-label','新着スレッド一覧を格納する');
+   ff.type='button';ff.setAttribute('aria-label','板と新着スレッド一覧を格納する');
    ff.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99999;padding:11px 20px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(23,49,78,.35)';
    ff.onclick=()=>{
     const detail={folded:false};
@@ -691,8 +694,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   // 折りたたみ本体はGitHub版index.htmlだけが読み込むfolders.jsにあるため、
   // FC2では共有JSから読み込む。板一覧のDOM（.board-directory）が無い画面では
   // 何もせず、「すべての板を見る」の行き先も従来のままにする。
-  const dir=fcDirectory;
-  if(fcHasDirectory){
+  const setupFcDirectory=dir=>{
    if(!dir.id)dir.id='restored-directory';
    if(!document.querySelector('style[data-neko-board-menu]')){
     const ms=make('style');ms.dataset.nekoBoardMenu='1';
@@ -729,13 +731,55 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
    }
    if(!document.querySelector('script[data-neko-folders]')){
     const fs=make('script');fs.dataset.nekoFolders='1';
-    fs.src=base+'board/folders.js?v=board-fc2-menu-20261227';
+    fs.src=base+'board/folders.js?v=board-fc2-menu2-20261227';
     fs.onload=()=>{
      // 板一覧表示（?directory=1）では、折りたたみ後の板メニュー先頭へ寄せる。
      if(params.has('directory'))requestAnimationFrame(()=>dir.scrollIntoView({block:'start'}));
     };
     document.head.append(fs);
    }
+  };
+  if(fcHasDirectory)setupFcDirectory(fcDirectory);
+  else{
+   // 板一覧DOMが後から差し込まれる画面でも拾えるよう、出現を待つ。
+   // 一度きりの判定で諦めると、旧表示のままになる（2026-12-27実画面）。
+   let done=false;
+   const trySetup=()=>{
+    if(done)return true;
+    const dir=document.querySelector('.board-directory');
+    if(dir&&dir.querySelector('.thread-list > .thread-row')){done=true;setupFcDirectory(dir);return true}
+    return false;
+   };
+   const observer=new MutationObserver(()=>{if(trySetup())observer.disconnect()});
+   observer.observe(document.body,{childList:true,subtree:true});
+   setTimeout(()=>observer.disconnect(),20000);
+   // それでも板一覧DOMが無い形なら、板リンク（blog-category-*）から
+   // GitHub版と同じ板メニューを組み立てて折りたたみを当てる。
+   setTimeout(()=>{
+    if(trySetup())return;
+    if(!['/','/index.html'].includes(location.pathname))return;
+    const anchors=[...document.querySelectorAll('#bbs a[href*="blog-category-"]')]
+     .filter(a=>!a.closest('#board-menu,.folio,.promos')&&a.textContent.trim());
+    const seen=new Set(),rows=[];
+    anchors.forEach(a=>{
+     const href=a.getAttribute('href');if(seen.has(href))return;seen.add(href);
+     const near=(a.parentElement?a.parentElement.textContent:'')+' '+(a.nextSibling?a.nextSibling.textContent||'':'');
+     const m=/\((\d+)\)/.exec(near);
+     const row=make('div','thread-row');
+     const linkEl=make('a','',a.textContent.trim());linkEl.href=a.href;
+     row.append(make('span','thread-mark','■'),linkEl,make('span','thread-date',m?'('+m[1]+')':'(0)'));
+     rows.push(row);
+    });
+    if(rows.length<50)return;
+    const dir=make('section','thread-index board-directory');dir.id='restored-directory';
+    const list=make('div','thread-list');rows.forEach(r=>list.append(r));
+    dir.append(make('div','thread-index-title','▤ 掲示板メニュー'),list);
+    let host=anchors[0];
+    while(host.parentElement&&host.parentElement.id!=='bbs'&&host.parentElement!==document.body)host=host.parentElement;
+    host.before(dir);
+    if(host.querySelectorAll('a').length<=anchors.length+20)host.hidden=true;
+    done=true;observer.disconnect();setupFcDirectory(dir);
+   },8000);
   }
  }
  const mast=make('div','mast'),top=make('div'),nav=make('nav'),tools=make('div','tools');
@@ -758,7 +802,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  }
  // 「すべての板を見る」は両版とも折りたたみ付き板一覧へ。FC2で板一覧DOMが
  // 無い画面だけ、従来の過去ログ行き先を残す。
- left.append(link('すべての板を見る ›',fc&&!fcHasDirectory?archive:home+'?directory=1#restored-directory'));
+ left.append(link('すべての板を見る ›',home+'?directory=1#restored-directory'));
  right.append(make('h2','','猫じろうのサイト'));
  [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
   const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);

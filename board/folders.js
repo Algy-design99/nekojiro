@@ -162,5 +162,13 @@
   closeAll.addEventListener('click',()=>{search.value='';folders.forEach(d=>{d.open=false;});storeBoards();});
   search.addEventListener('input',applyVisibility);
  }
- document.querySelectorAll('.board-directory').forEach(build);
+ function buildAll(){document.querySelectorAll('.board-directory').forEach(build);}
+ buildAll();
+ // 板一覧DOMが後から差し込まれる場合（FC2版）も拾う。
+ if(!document.querySelector('.board-directory[data-neko-folders-ready]')){
+  var observer=new MutationObserver(function(){buildAll();
+   if(document.querySelector('.board-directory[data-neko-folders-ready]'))observer.disconnect();});
+  observer.observe(document.body,{childList:true,subtree:true});
+  setTimeout(function(){observer.disconnect();},20000);
+ }
 })();
