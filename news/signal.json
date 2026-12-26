@@ -1,11 +1,25 @@
 {
-  "updated_at": "2026-12-26T16:59:27.104920Z",
+  "updated_at": "2026-12-26T18:26:33.666893Z",
   "max_age_hours": 36,
   "counts": {
     "jp": 40,
     "world": 40
   },
   "items": [
+    {
+      "title": "大雪の影響 新千歳空港では便が欠航の利用客らが一夜過ごす",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261227de98348",
+      "source": "NHK",
+      "published_at": "2026-12-26T17:30:09Z",
+      "region": "jp"
+    },
+    {
+      "title": "【大雪 車の注意点】「厚さ数cmの圧雪路面でスタックおそれ」",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261226de98299",
+      "source": "NHK",
+      "published_at": "2026-12-26T17:17:32Z",
+      "region": "jp"
+    },
     {
       "title": "日本海側で大雪 27日にかけ積雪増える見込み 交通影響に警戒",
       "url": "https://news.web.nhk/newsweb/na/nd-20261226de97921",
@@ -18,13 +32,6 @@
       "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOMlJSTm1oUXp0LTQxcGZvQ2o1c2NkNGxQb1ZVWDdzTGRJdG5mNnh6YWxkaG1wMDB5d2ZZY291TUVhekdoQlNHTXpfblQwSnJsc0pEYWxzMm1yNEc0TzlZaUMwMFBsX3dfbEI5UnJDcnlyV2d2VnZqdnpabU5kLTJUNA?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-26T15:24:06Z",
-      "region": "jp"
-    },
-    {
-      "title": "大雪 専門家「厚さ数センチの圧雪路面でスタックのおそれ」",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261226de98299",
-      "source": "NHK",
-      "published_at": "2026-12-26T14:48:29Z",
       "region": "jp"
     },
     {
@@ -42,10 +49,17 @@
       "region": "jp"
     },
     {
-      "title": "しょまりん、初の全日本は４位スタート…本田真凜「戻ってきたと実感」宇野昌磨「練習を無駄にしないように」（読売新聞オンライン） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9xcFRHdmk5bG11aE41NTVPbEs3a1o4aVNSellKVFMtMFBQaFBNOGUzRk5wTVFlZWhaekY4ZDh2NXNKdGFkRkc4dEc0bWswajM5bEVkUE9JR1FIbUo3ZGZSM28wTXMxZ2tkX2dSaUZnRXhpMk1IMVpQTWl3YnVsUWc?oc=5",
+      "title": "エースが決め切ったアストン・ヴィラ、田中碧フル出場のリーズを撃破し3連勝！ 鈴木彩艶は3試合連続クリーンシート - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBvaENYVEtBbUY4NVUyVHI3cnpuWGFHWUR6MXBaV2g4OUNyMVhmVVIxdmswVGRWWFpITlVKWmN6VGNVazl3cldTX1JYRW9MMG5qaE5sOFlkY0ltcndRRktCcUd2MGVKVVlIcWFwWDBFa05BWXVUUDlraXhrOE5TeUE?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-26T14:24:32Z",
+      "published_at": "2026-12-26T14:33:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "しょまりん、初の全日本は４位スタート…本田真凜「戻ってきたと実感」宇野昌磨「練習を無駄にしないように」 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE56d2ZnOWtyNmhPS2F2YXpDYXNrSHZtU1ZmOFBJZEZCV1djVEZCc2NTNjBhNWZvZ05jdllMRkxuSEpQSVJ6LXVDRG9mbHBKaEdiRnI1Z1VmNjVjYlAwMHl2THhjYXphZ1RWbTVSTA?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-26T14:24:00Z",
       "region": "jp"
     },
     {
@@ -70,6 +84,13 @@
       "region": "jp"
     },
     {
+      "title": "日本海側を中心に大雪、鳥取県大山町で６６センチの降雪…ＡＮＡとＪＡＬ計２００便以上欠航 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBuZUExRUVDS0ZleVdwZEFRbUdDNlQzZDk5a3lwbzNFY2J3NnlUUnVZVnpCQnNCQ296OUFpSHZINU44TTJnX1RmdTlHTVZiN2ZFbEU3NUwyd1JxTGU1Vl9Vc0xUeTFpdw?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-26T14:17:00Z",
+      "region": "jp"
+    },
+    {
       "title": "観光公害で苦情 市が駐車場閉鎖",
       "url": "https://news.yahoo.co.jp/pickup/6607731?source=rss",
       "source": "Yahoo!ニュース",
@@ -88,13 +109,6 @@
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE80Slh0aUV2QTVheTUyTmdzcDNpOHVlaUVGYXVGdnJBWm9jVmhqRlJmTEFTVU1NaEdiUk9GYTBDdDdKZ2dTQkd6ZGc4c3JqOHgwZjcxVW5kZVhWVXBkS0RXQ0V0eTZlTHhfWHphTWM0SWVKQVptMWh2cXV2Uy1ZbjA?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-26T13:45:31Z",
-      "region": "jp"
-    },
-    {
-      "title": "【動画】大雪の見通し 注意点は 気象予報士が解説（26日21時）",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261226de98285",
-      "source": "NHK",
-      "published_at": "2026-12-26T13:40:47Z",
       "region": "jp"
     },
     {
@@ -133,17 +147,17 @@
       "region": "jp"
     },
     {
+      "title": "意識不明で搬送の3歳男児が死亡 側溝内で発見、幼稚園の雪遊び活動中か 新潟県湯沢町 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9yRGRtOVJvejE5and4ckd0SmVSc2JfeExGaUVPM1RGYnhMRTRmeTJVVkk2a1RudDh5VHNpanM3SFRBbEJUU2tMc3Jfd0dnNmVDd3N4eXlZQnhkMjZkbHZYV0dVUUNXQVVnUUNqbkl2ZlNjZUxYR3c?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-26T12:30:22Z",
+      "region": "jp"
+    },
+    {
       "title": "最強の寒気26日(土)まとめ 鳥取や札幌で大雪 明朝は路面凍結注意 - ウェザーニュース",
       "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9MT2pLVVFHWkNCWTZVVS1Vbjdhc0d2VGl4Ti00T3JPNkp3WmVaMkN1cTNwbHZya1dSWlIxT0xoLUp0Z3duQ0h6LXRZUERmdkFrQm03RA?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-26T12:25:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "【続報】道路脇の側溝に転落か 3歳男児が死亡 横浜市から課外授業で雪遊び中、行方不明に 新潟・湯沢町（ＢＳＮ新潟放送） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0wTFJsdXhPMlVQYkg5d0dLZ281Z0dkNmVHaFNrZThZa2xsdUMwWVVwTl9GWFVXM3VMalAxeEcxcHBnenUyX2dudWFibXdTM1JHanJsSWlCX3hSWlNpc0pJenlMbTJTN3pGZ3d4aHBCTHpnM00zaXdfaWtCcWJqdTQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-26T12:24:18Z",
       "region": "jp"
     },
     {
@@ -161,20 +175,6 @@
       "region": "jp"
     },
     {
-      "title": "永野芽郁、撮影衣装のまま銀座で買い出し プロデューサーとしての姿に共演者＆監督が絶賛「ついていきます！」【ヒマチの嬢王】 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5ET0ZXczIxODgwQ3MtMWhrQ0hvWkJkOWRNLWZQY0M3QXVydTFoeERlendXcVo3VldVNTd2NHpfVXU3LWMwdmxSNmsxaEV3RzBpQU1mR0QxT0UxN0ZGY2FENTFfdk1VaVFvaUsyOXJuQ1YwdHpPNXRkbXFhY1VvQm8?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-26T11:55:34Z",
-      "region": "jp"
-    },
-    {
-      "title": "iPhone DuoみたいなWindowsパソコン…Lenovoが夢かなえるかも！（ギズモード・ジャパン） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5sV1VEZ3RBeGZuNFhUcHJwbXpLRHlvSGJlR05IdE1aZU1UR01qd0FMeE9iUGxZbzVHM0x4dUU0OHBQekFKR1lmNGtucnlrLUYzUjNJMlZhbEtGN210NEJiemx1dUhseGFZbDlYSGxmdFNNLTNHd0tjOHdyTHVzbG8?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-26T11:30:02Z",
-      "region": "jp"
-    },
-    {
       "title": "原点と進化が交錯する新世代【G-SHOCK】初代継承のアナログ角型＆「XG」コラボ第2弾 - WATCHNAVI Salon",
       "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFB3QmE3anVmeWpTQlRqUkRyS0M3UmwxX21pSzNCUFI0d1ZoaGxuWlRxS0otWjJDYTBWMk5LRVNmZHJuaG1iQ1NHZkRROHUxQmRIRXBQQQ?oc=5",
       "source": "Google国内",
@@ -189,10 +189,10 @@
       "region": "jp"
     },
     {
-      "title": "新千歳空港、到着便受け入れを一時停止…ＪＲの列車大規模運休の教訓から初実施 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9haWtXSjV0bWp5TDVnQ1dKN0Q5T0pVWmdKOXRPbFVNNjloV3pXZUdzdUZ0NU02OEhObWQwOXg1LW5VU1hqNURmQi1rZUxXb3N4eVdrOE9UaFh4QVhnY040RGpocFg4dw?oc=5",
+      "title": "【2026年ヒットモノ大賞】開けばiPad mini級！折りたたみ「iPhone Duo」36万円超でも争奪戦になった理由をプロが分析 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBIcHFUd2hvSjYxdWJSNTROdXh6ekFaVkxLRGMxT2dBT1IwcWs1czZUamIzb18ydEJiUWlfTFBJdkdBOURGN0tJOS1lSU5zM0dOYUpBa1V2NUgxWTF4NXRrOGdSb3h0eV8zX2REamVMU2F1WFFSRHRYTnBSUEt3QkE?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-26T11:05:00Z",
+      "published_at": "2026-12-26T11:00:10Z",
       "region": "jp"
     },
     {
@@ -210,10 +210,10 @@
       "region": "jp"
     },
     {
-      "title": "エボラ死者7000人超、コンゴ民主共和国 封じ込め追いつかず - Infoseek",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1NWDZFRm9selpLUkVnYkNDQjlEVDNhelRpQzJYeTdaaWl1WVJGYW94R1ZjdW1iSGFEVUxwNnN5ZVlIUGh6WVR6LWwxMy1aYThHY04wdzhYdFVXdkNISUV0c1RKUTljY01MWXNXTg?oc=5",
+      "title": "C大阪、渡辺晋氏が新監督 J1、下位に低迷（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9jeng1RENBYnk2NjNySW41ZVFtMG9uUmxKWkVmaFFqdUNrWW5nR3dPNDZ5YmpBRlZjMk9fS2Exbm92VjBXM214RlBhSXZraVJOTnloUVpaTHdtcjVESE9WdV9HUmpwS2pCeUViSUxDUGwwZmVXOE04WTBEdy02R3c?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-26T10:01:00Z",
+      "published_at": "2026-12-26T10:30:46Z",
       "region": "jp"
     },
     {
@@ -224,10 +224,24 @@
       "region": "jp"
     },
     {
-      "title": "ロシア軍機がフィンランドの領空を侵犯か ハッカネン国防相「深刻に受け止めている」 ロシア巡航ミサイル撃墜から2日 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9kUENHMGlMQVB4QXdGVDdhSDFtUFhISlJQUDRoNmZBMEE2U2NCd25Dckl4OHRCUTZsZDEtYUdmSFg4TGJzQ19xaTdEcmVuRmhoSGZ4a3ZDelRKdFdDVFhxMFJnaXlVeGtCaGcyQ2dld0M5LW8wLWw1NW92NG84Sk0?oc=5",
+      "title": "年末の出国ラッシュが成田空港でピーク迎える…開港以来最多の出入国者数となる見通し - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE92SlZxSi0yV0FtR3JZN2lXSE50TkpkNTd0NzZCSktEVk9BcDRjcjI0Ynhxa0tOVGJjS21kclh5UW9TLWVZbGxxRDRha0tBTXVQWklmejB2SmJVZjFZNllEVTBQUUI4QQ?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-26T09:04:20Z",
+      "published_at": "2026-12-26T09:24:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "降雪量予想、石川が全国一に 27日夜までの24時間 山地80㌢ 平地は40㌢ ｜社会｜デジタル版オリジナル - 北國新聞",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5VQVlyQlBfcjVtRldLX0tvcVZYZUZlRURtcmhfQ2EyMjFwTXJFbk9LM25KT0N1SE1KY2F2RUMyQXZhNHlQTFZOSmZ4SzJMeTYtc0tFOVFhUQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-26T08:30:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "米の半導体規制案 中国が報復表明 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5EQnE0cU9oYXJOX09qajdJcWNybW14VHJFanVyeVNGS0ZmNVF6ZjZScHc4U2g5Q181TlBaV1BYQmxnamFfOWxKUXRIdWVVOW5C?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-26T08:12:43Z",
       "region": "jp"
     },
     {
@@ -252,24 +266,10 @@
       "region": "jp"
     },
     {
-      "title": "虎石晃・有馬記念予想 〝驚きの枠〟に入った◎ 「道悪馬場で台頭の1頭」と「世代屈指の走力」が続く！ - 東スポ競馬",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBQdHd5ZU45Y21KZVJ1Q0dQRjIyVHNRNDlwVDdINUlCNHlMTzR0cVkxUjFaWWhReVJ1VGhiMkdSbEFsNkpJdlR3cWx3dndkQQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-26T07:45:05Z",
-      "region": "jp"
-    },
-    {
       "title": "北朝鮮、中国国境近くにスキーリゾート完工 金正恩氏娘がゲレンデ滑走 - 時事ドットコム",
       "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNWHFZSGE1bnNkWU82ZlVTSUlsdGVwaENsbVRteFNISmtyaEU4bFFNclNlYldhWkltUzBwU2VFenhYbjl5ZUx6V0diZjhDdWVISWl5Y2FDQ3lvSkRTZ1p6Nm1tUEN5WVBCLW0xWTIzeWU1b18zakcwd0R0M2RkSThRMklB?oc=5",
       "source": "Google国内",
       "published_at": "2026-12-26T07:40:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "「ドン・キホーテ」の商品 ポイント不正入手し詐取か 9人逮捕 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE50RzBzeWd3QW9JTl9WcEktTjNyTkFnc0hUYTFPdFA0NHNZTUcxb19QaVRxTjZWVFFiazd3RmY0VGJnNW1WTzNwQ1I5R2NFSlVGU09MUDRFc25NRVFxNEIw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-26T06:45:36Z",
       "region": "jp"
     },
     {
@@ -280,24 +280,31 @@
       "region": "jp"
     },
     {
-      "title": "米海軍艦艇、キューバ沖でクルーズ船から目撃 軍事行動の懸念高まる中（CNN.co.jp） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1aYlJ1TW1ROWRvMVVMdDVrZlUzWnVNT05KVmtLU09zbEtaRlIxYzdRQVhHSjA5M3FpYURmNzFvbVo2Um82cUhLTXp2dlRwOXIzZ2RHSXhRYWVFek5nbnF4UlB2dzFCbk96YjN0VDUtdHBEZHdvOVZCU1ZtV2JhQVE?oc=5",
+      "title": "ウクライナの首都に弾道ミサイル攻撃 クリスマス停戦終了の1時間後 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPcDVmLVJNMlU4dC1ReEV4Y0VueGdpdXdoUlFaOHlxN2Uya0FYaVhlMUV3WXlpaUNHYnplaTV0ODU4X0l2eTQwUXRBWE5COTJvOVpNOGRyUkptY29PSDBjZ2JoQW9yOFV2c0lETXh4V3VzYVZCUndkNG9uX2EwR2FkN0pJYWZuNld5Z244OQ?oc=5",
       "source": "Google国内",
-      "published_at": "2026-12-26T05:41:00Z",
+      "published_at": "2026-12-26T05:08:59Z",
       "region": "jp"
+    },
+    {
+      "title": "ロシアがウクライナに大規模攻撃準備か 年末年始の停戦前にゼレンスキー大統領が警告（テレビ朝日系（ANN）） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE00SzNMWmxtZ0NiV0Z6UXByaUdpMnNiM3FFUmUzWmtjblBCN3I2eVlySVFkYkdSQmZ6b0Q2M2hrNGJObDBQTXdkeXAtXy1RV1o4bVQ4Umx0OUlBakJCdlk5QVRLQmRCOU1FY0cxb05YWDhtSW5ZWkNkRlhaRGhZRFU?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-26T16:17:20Z",
+      "region": "world"
+    },
+    {
+      "title": "AI毛沢東ダンス動画、中国で禁止も世界拡散加速 - X",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBTWXRJY2JGbmJnVUtsY0xreFZHRFJ5WTg1Nm1wY0FJWmRabkMtTW9GeVZZUEdOeldPQmdIN2JPb2FtbFQ5S3FDblRuUWV3RU9BZm1HMTg5aw?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-26T16:07:25Z",
+      "region": "world"
     },
     {
       "title": "貨物船から約500万個のレゴが海に流出した事故から29年を経て超レアパーツが海岸で発見される - GIGAZINE",
       "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5qQ0hnMnJydENZeWF6VGVETjUwVnB2dUhvcnlyMmVtZ1kyRElaMUhYOG5IQlF4ZWJCdGkyWlZLLVh2WEl3V082SDhSeUxpRlJrSUtSc0gzYWlyM1NzMTZJRg?oc=5",
       "source": "Google国際",
       "published_at": "2026-12-26T15:23:12Z",
-      "region": "world"
-    },
-    {
-      "title": "「クリスマス停戦」終了１時間後、キーウにミサイル攻撃…険しい和平実現の道のり - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9SSTJKOVotNHJQVWR2eW5HVDBRcy1hUVc3LU44Zzg4VjJCTXJrUXBfV0dxMWRpZVcwaXpFa05ESFpRbTlfRUktdzhTQXZTQ3h4c05Db3VMMUlnOFhSNnAzTmFR?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-26T14:46:00Z",
       "region": "world"
     },
     {
@@ -364,13 +371,6 @@
       "region": "world"
     },
     {
-      "title": "ロシア軍機がフィンランドの領空を侵犯か ハッカネン国防相「深刻に受け止めている」 ロシア巡航ミサイル撃墜から2日 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9kUENHMGlMQVB4QXdGVDdhSDFtUFhISlJQUDRoNmZBMEE2U2NCd25Dckl4OHRCUTZsZDEtYUdmSFg4TGJzQ19xaTdEcmVuRmhoSGZ4a3ZDelRKdFdDVFhxMFJnaXlVeGtCaGcyQ2dld0M5LW8wLWw1NW92NG84Sk0?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-26T09:04:20Z",
-      "region": "world"
-    },
-    {
       "title": "イラン国会議長、中国との結束強調「共通の利益、共通の友人、共通の敵を持っている」 - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9TSlRkUGU5RTNkWHl6d0VDOV9nSWxfSGlpMkt6cl9BOVk3djJBdDh1QVBHNmF3QkFOOFdGNUFueVNiaW9hd0RZSnBYaFcweWI2?oc=5",
       "source": "Google国際",
@@ -389,13 +389,6 @@
       "url": "https://news.yahoo.co.jp/pickup/6607684?source=rss",
       "source": "Yahoo!国際",
       "published_at": "2026-12-26T08:12:43Z",
-      "region": "world"
-    },
-    {
-      "title": "毛沢東生誕日、故郷は厳重警戒 当局、体制批判に神経とがらす - au Webポータル",
-      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBQV3l5ZkM4WV9FZ0xYMEhZSTQzNWFmUlFJWkVVR3kyRDF5NWxIeG1RNnZaRDBtU3hkRXdfUC0tMW1GU1RYVDhybEVBaGZjMU44QWJyTmo0ZDYyaWpRc2xSOWo1SkhzTHlVR0ZpVlh3?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-26T07:47:31Z",
       "region": "world"
     },
     {
@@ -434,13 +427,6 @@
       "region": "world"
     },
     {
-      "title": "米海軍艦艇、キューバ沖でクルーズ船から目撃 軍事行動の懸念高まる中（CNN.co.jp） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1aYlJ1TW1ROWRvMVVMdDVrZlUzWnVNT05KVmtLU09zbEtaRlIxYzdRQVhHSjA5M3FpYURmNzFvbVo2Um82cUhLTXp2dlRwOXIzZ2RHSXhRYWVFek5nbnF4UlB2dzFCbk96YjN0VDUtdHBEZHdvOVZCU1ZtV2JhQVE?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-26T05:41:00Z",
-      "region": "world"
-    },
-    {
       "title": "自警団が盗賊団を待ち伏せ、23人殺害 自警団員4人も死亡 ナイジェリア（ＡＦＰ＝時事） - Yahoo!ニュース",
       "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5QOFZNMnpBeXE2T3daUXM5SHhBYnZaSGphdmJTSzBFMFlNYXN4cmhHRlpDU0c0cEMyWlpxZDNCUXFSWXhWQjUtZlAzc3IwTE5wZ0FuM285Sm93NXBmRDBPV1lTWjNSV3ZvRzN4V0Zncl9nZFEyVW55QnlzOS1iRTg?oc=5",
       "source": "Google国際",
@@ -448,10 +434,10 @@
       "region": "world"
     },
     {
-      "title": "スーダン軍に越境攻撃か 準軍事組織（共同通信） - ｄメニューニュース",
-      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQcUJsUmZaSnowVzc4X19uUjM2UWpLcW1rZ0l6ZV93VGZRT3NPWTVJZ3ozWE1GaWt6TmdZX2dTcHNwNkJ6X0lHOHhjTjBac1pTbVk2QXpXTGU0X0FaTlVJRlRtNkd6VjAxcy1Oc2tzaGhEdzNhdmlsQTVwb19sTTNUeWFTdV90Q0NwbEE?oc=5",
+      "title": "スーダン準軍事組織、国軍にエチオピアから攻撃 国境付近で衝突（ロイター） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5jSDhEcllsVjZyUVpuRkFHNURpSlU0RmVwdE1GTklrSmcwVkQyMWlxc0RlNVZIRVRfUWY3RlFsWVFzelYydWhqN0hOcG1SQjZVaUVZTlBqb0QwUWxGSDNycDRsOXdPNGxXc3V1R1hGMFc4MFYtLVpsY1otUW5NdnM?oc=5",
       "source": "Google国際",
-      "published_at": "2026-12-26T05:24:16Z",
+      "published_at": "2026-12-26T04:46:46Z",
       "region": "world"
     },
     {
@@ -487,6 +473,13 @@
       "url": "https://news.yahoo.co.jp/pickup/6607648?source=rss",
       "source": "Yahoo!国際",
       "published_at": "2026-12-26T01:55:44Z",
+      "region": "world"
+    },
+    {
+      "title": "ロシア軍機がフィンランドの領空侵犯か、調査開始 23日には領空侵犯の飛行体撃墜も - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1FVFdUc1ZrcmNNYmdIN1MwN3BaR05KeW1qMWNmY1d1YWMzd3pGZDc5YnliTHBkRUhFcVE0c3ZaZEFaV2pZU2hpZTNZOUNoSURxeG1ER3pEcmttRlN5QTJibGpYWTRDQkRSRExOTW1Ed1NZVnlIU1E?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-26T01:04:43Z",
       "region": "world"
     },
     {
@@ -564,6 +557,13 @@
       "url": "https://news.web.nhk/newsweb/na/nd-20261226de97922",
       "source": "NHK国際",
       "published_at": "2026-12-25T21:19:00Z",
+      "region": "world"
+    },
+    {
+      "title": "米国・中国 “フレネミー”関係の限界、なぜトランプは習近平を喜ばせることに必死なのか？ G2の影響力、実は低下中(1/4) - JBpress",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5iM3cxVzQ1RWpfSXcwRk04dTV0dlgwQTB1UHdSR1VpNTl6VXpBenJYUkM0MzNLSTZ5bEhaVVl0czIxbGctUzdoM3ZuSDZ2Sm5HUGxXQWlR?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-25T21:00:00Z",
       "region": "world"
     }
   ],
