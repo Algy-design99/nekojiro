@@ -557,10 +557,10 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
 .folio h3,#editions h2,#lead h3{background:linear-gradient(white,#ede6dc);border-bottom:1px solid #ccc1b5;color:#35271d}
 .folio a{display:block;padding:3px 9px;font-size:clamp(14px,1vw,17px)}
 #press .folio.left a{text-decoration:underline}
-#press .promos a{display:block;position:relative;overflow:hidden;margin:7px 0 0;border-radius:4px;padding:0;isolation:isolate;background:#201b18}
-.promos img{display:block;width:100%;height:auto;aspect-ratio:382/334}
-.promos b{position:absolute;inset:auto 0 0;padding:14% 3% 4%;background:linear-gradient(transparent,#0b0808f5);text-align:center;color:#fff;font:bold italic clamp(15px,1.35vw,23px)/1.25 Georgia,Meiryo,serif;text-shadow:1px 1px 3px #000}
-.promos a:hover img{filter:brightness(1.13)}
+#press .promos a{display:block;position:relative;overflow:hidden;margin:7px 0 0;border-radius:10px;padding:0;isolation:isolate;background:#201b18;box-shadow:0 2px 6px #39270e26;transition:transform .18s ease,box-shadow .18s ease}
+.promos img{display:block;width:100%;height:auto;aspect-ratio:520/340}
+#press .promos a:hover,#press .promos a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px #39270e38}
+.promos a:hover img{filter:brightness(1.06)}
 #lead{display:grid;grid-template-columns:36% minmax(0,1fr) 23%;grid-template-rows:auto 1fr;gap:8px;margin-bottom:10px;text-align:left}
 #lead .feature{grid-column:1;grid-row:2;position:relative;background:#3a3026;padding:0;min-height:202px;display:flex;align-items:end}
 #lead .feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -618,9 +618,10 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  }
  left.append(link('すべての板を見る ›',fc?archive:home+'?directory=1#restored-directory'));
  right.append(make('h2','','猫じろうのサイト'));
- [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label],i)=>{
-  const a=link('',base+path+'/'),img=make('img');img.alt='';img.width=382;img.height=334;img.src=base+'board/house-'+i+'.webp';img.loading='lazy';a.append(img,make('b','',label));right.append(a);
+ [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
+  const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);
  });
+ const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  const old=$('neko-a8');if(old){old.replaceChildren();old.remove()}
  if(!front||params.has('directory'))return;
