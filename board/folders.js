@@ -42,6 +42,19 @@
   var foldBar=document.createElement('div');foldBar.className='neko-board-fold-bar';foldBar.hidden=true;
   var foldButton=document.createElement('button');foldButton.type='button';foldButton.textContent='板を格納する';
   foldBar.appendChild(foldButton);
+  // 板メニューを開いた後に下（新着スレッド一覧など）へスクロールしても
+  // 格納できるよう、画面右下に常時表示の格納ボタンを置く。
+  // 板メニュー上部・末尾のボタンだけでは、見えている画面に出てこない。
+  var foldFloat=document.createElement('button');foldFloat.type='button';
+  foldFloat.className='neko-board-fold-float';foldFloat.textContent='板を格納する（－）';
+  foldFloat.setAttribute('aria-label','板を格納する');
+  foldFloat.addEventListener('click',()=>{
+   search.value='';
+   if(typeof folders!=='undefined')folders.forEach(d=>{d.open=false;});
+   storeBoards();
+   tools.scrollIntoView({block:'start'});
+  });
+  dir.appendChild(foldFloat);
   function syncToggle(){
    toggleEmpty.textContent=showEmpty?'板を格納する（－）':'すべての板を表示（＋）';
    toggleEmpty.setAttribute('aria-pressed',String(showEmpty));
@@ -52,7 +65,7 @@
   var note=document.createElement('p');note.className='neko-board-menu-note';
   function syncNote(){
    note.textContent=showEmpty
-    ?'すべての板を表示中（全'+rows.length+'板）。上部または一覧末尾の「板を格納する」で、スレッドがある板だけの表示に戻せます。'
+    ?'すべての板を表示中（全'+rows.length+'板）。上部・一覧末尾・画面右下の「板を格納する」で、スレッドがある板だけの表示に戻せます。'
     :'スレッドがある板だけ表示中（'+activeCount+'板）。スレッド数(0)の板（'+emptyCount+'板）は「すべての板を表示（＋）」で開けます。板名検索では(0)の板も見つかります。';
   }
   syncNote();

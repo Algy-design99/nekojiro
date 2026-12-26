@@ -1140,3 +1140,8 @@ body.neko-thread-page{background:#ebf0f4;color:#111}
 .board-directory .neko-board-fold-bar[hidden]{display:none!important}
 .board-directory .neko-board-fold-bar button{padding:9px 22px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
 .board-directory .neko-board-fold-bar button:hover,.board-directory .neko-board-fold-bar button:focus-visible{background:#31506a}
+
+/* 画面右下に常時表示する格納ボタン（スクロール先でも格納できる） */
+.board-directory .neko-board-fold-float{position:fixed;right:18px;bottom:18px;z-index:60;padding:11px 20px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(23,49,78,.35)}
+.board-directory .neko-board-fold-float:hover,.board-directory .neko-board-fold-float:focus-visible{background:#31506a}
+@media(max-width:700px){.board-directory .neko-board-fold-float{right:12px;bottom:12px;padding:10px 16px}}
