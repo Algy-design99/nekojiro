@@ -46,8 +46,8 @@
   // 格納できるよう、画面右下に常時表示の格納ボタンを置く。
   // 板メニュー上部・末尾のボタンだけでは、見えている画面に出てこない。
   var foldFloat=document.createElement('button');foldFloat.type='button';
-  foldFloat.className='neko-board-fold-float';foldFloat.textContent='板を格納する（－）';
-  foldFloat.setAttribute('aria-label','板を格納する');
+  foldFloat.className='neko-board-fold-float';foldFloat.textContent='格納する（－）';
+  foldFloat.setAttribute('aria-label','板と新着スレッド一覧を格納する');
   // 運営者画面で「見えているのに無反応」だったため、ボタン自体への
   // リスナー登録だけに頼らない。要素が差し替え・複製されても効くよう
   // document のキャプチャ段階で委任し、押したことが分かるよう
@@ -56,6 +56,11 @@
    search.value='';
    if(typeof folders!=='undefined')folders.forEach(d=>{d.open=false;});
    storeBoards();
+   // 格納対象は板メニューだけではない。新着スレッド一覧が
+   // 「続きを表示」で40件まで展開されていたら、既定の10件に戻す。
+   // board-guides.js 側が畳めたら detail.folded で知らせる。
+   var foldDetail={folded:false};
+   document.dispatchEvent(new CustomEvent('neko:fold-threads',{detail:foldDetail}));
    // 一覧表示（?board=等）では板メニューを含む #board-home が hidden になる。
    // その画面から押されたら掲示板トップの板メニューへ戻る。
    var home=document.getElementById('board-home');
@@ -65,7 +70,11 @@
     button.textContent='格納しました';
     setTimeout(function(){button.textContent=label;},1200);
    }
-   var y=tools.getBoundingClientRect().top+window.scrollY-8;
+   // 新着一覧を畳んだときは、その結果が見える一覧の先頭へ戻す。
+   // 畳むものが無かったときは従来どおり板メニューへ戻す。
+   var editions=foldDetail.folded?document.getElementById('editions'):null;
+   var target=editions||tools;
+   var y=target.getBoundingClientRect().top+window.scrollY-8;
    window.scrollTo(0,Math.max(0,y));
   }
   if(!document.documentElement.dataset.nekoFoldFloatBound){
@@ -90,7 +99,7 @@
   var note=document.createElement('p');note.className='neko-board-menu-note';
   function syncNote(){
    note.textContent=showEmpty
-    ?'すべての板を表示中（全'+rows.length+'板）。上部・一覧末尾・画面右下の「板を格納する」で、スレッドがある板だけの表示に戻せます。'
+    ?'すべての板を表示中（全'+rows.length+'板）。上部・一覧末尾の「板を格納する」、画面右下の「格納する」で、スレッドがある板だけの表示に戻せます。右下のボタンは新着スレッド一覧も既定の10件に戻します。'
     :'スレッドがある板だけ表示中（'+activeCount+'板）。スレッド数(0)の板（'+emptyCount+'板）は「すべての板を表示（＋）」で開けます。板名検索では(0)の板も見つかります。';
   }
   syncNote();
