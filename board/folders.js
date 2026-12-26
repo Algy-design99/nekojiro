@@ -52,9 +52,16 @@
    search.value='';
    if(typeof folders!=='undefined')folders.forEach(d=>{d.open=false;});
    storeBoards();
+   // 一覧表示（?board=等）では板メニューを含む #board-home が hidden になる。
+   // その画面から押されたら掲示板トップの板メニューへ戻る。
+   var home=document.getElementById('board-home');
+   if(home&&home.hidden){window.location.href='./#restored-directory';return;}
    tools.scrollIntoView({block:'start'});
   });
-  dir.appendChild(foldFloat);
+  // dir（.board-directory）は #board-home の中にあり、一覧表示では
+  // 祖先ごと display:none になって position:fixed でも消える。
+  // そのためボタンは必ず body 直下に置く。
+  document.body.appendChild(foldFloat);
   function syncToggle(){
    toggleEmpty.textContent=showEmpty?'板を格納する（－）':'すべての板を表示（＋）';
    toggleEmpty.setAttribute('aria-pressed',String(showEmpty));
