@@ -20,12 +20,23 @@ html[data-neko-layout="board"] .neko-header-content{
   background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(255,255,255,.9));
 }
 html[data-neko-layout="board"] #bbs-footer,
+html[data-neko-layout="board"] .board-footer,
 html[data-neko-layout="board"] .thread-toolbar,
 html[data-neko-layout="board"] .board-pagination{
   background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.86));
   border-radius:4px;
 }
 html[data-neko-layout="board"] #bbs-footer{color:#555;padding-left:10px;padding-right:10px}
+/* 最下部フッター: 実物は footer.board-footer（#bbs-footer ではない）。
+   壁紙に直接乗ると輪郭と重なるため白プレートを敷く（2026-12-26）。
+   グラデーション最薄部でも白 .90 相当で、注記 #666 のコントラストは
+   タイル最暗部想定で4.96。 */
+html[data-neko-layout="board"] .board-footer{
+  background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.9));
+  border-radius:8px;
+  padding:12px 14px;
+  margin:10px 0 18px;
+}
 html[data-neko-layout="board"] .thread-toolbar{padding:6px 10px}
 html[data-neko-layout="board"] .board-pagination:not(:empty){padding:6px 10px}
 
