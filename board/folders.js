@@ -48,7 +48,11 @@
   var foldFloat=document.createElement('button');foldFloat.type='button';
   foldFloat.className='neko-board-fold-float';foldFloat.textContent='板を格納する（－）';
   foldFloat.setAttribute('aria-label','板を格納する');
-  foldFloat.addEventListener('click',()=>{
+  // 運営者画面で「見えているのに無反応」だったため、ボタン自体への
+  // リスナー登録だけに頼らない。要素が差し替え・複製されても効くよう
+  // document のキャプチャ段階で委任し、押したことが分かるよう
+  // ボタン表示を一時的に変えてから板メニューへ戻す。
+  function foldBoards(button){
    search.value='';
    if(typeof folders!=='undefined')folders.forEach(d=>{d.open=false;});
    storeBoards();
@@ -56,8 +60,22 @@
    // その画面から押されたら掲示板トップの板メニューへ戻る。
    var home=document.getElementById('board-home');
    if(home&&home.hidden){window.location.href='./#restored-directory';return;}
-   tools.scrollIntoView({block:'start'});
-  });
+   if(button){
+    var label=button.textContent;
+    button.textContent='格納しました';
+    setTimeout(function(){button.textContent=label;},1200);
+   }
+   var y=tools.getBoundingClientRect().top+window.scrollY-8;
+   window.scrollTo(0,Math.max(0,y));
+  }
+  if(!document.documentElement.dataset.nekoFoldFloatBound){
+   document.documentElement.dataset.nekoFoldFloatBound='1';
+   document.addEventListener('click',function(event){
+    var button=event.target&&event.target.closest
+     ?event.target.closest('.neko-board-fold-float'):null;
+    if(button)foldBoards(button);
+   },true);
+  }
   // dir（.board-directory）は #board-home の中にあり、一覧表示では
   // 祖先ごと display:none になって position:fixed でも消える。
   // そのためボタンは必ず body 直下に置く。
