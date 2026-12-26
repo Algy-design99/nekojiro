@@ -605,6 +605,8 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
 #editions .line:hover{background:#fff4d9}
 #editions .line small{color:#634d39}
 #editions .bottom{padding:9px;text-align:center;font-size:14px}
+#editions .neko-threads-toggle{display:block;margin:8px auto;padding:8px 22px;border:1px solid #31506a;border-radius:999px;background:#41637f;color:#fff;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+#editions .neko-threads-toggle:hover,#editions .neko-threads-toggle:focus-visible{background:#31506a}
 .paper #press .thread-toolbar,.paper #press #board-reading,.paper #press #neko-topics.news-page,.paper #press #neko-thread{background:#fffdf8!important;color:#211c19;border-color:#cabdb0}
 .paper #press #neko-topics.news-page,.paper #press #board-reading,.paper #press #neko-thread{padding:10px!important;box-sizing:border-box;width:100%!important;max-width:none!important}
 #press #neko-topics.news-page #neko-news-thread .board-thread-content,#press .board-thread-content{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
@@ -680,6 +682,31 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const bottom=make('div','bottom');bottom.append(link('板から探す',home+'#board-menu'),'　｜　',link('スレッド一覧へ',archive));table.append(bottom);
  bbs.prepend(lead,table);
  const original=fc?$('other-page'):$('board-home');
+ // 新着スレッド一覧は既定10件。「続きを表示」で40件まで展開し、
+ // 一覧末尾の「格納する」と画面右下の格納ボタンで10件に戻せる。
+ // paint() は MutationObserver で再実行されるため、展開状態と
+ // 直近のレコードは paint の外に保持する。
+ let threadsExpanded=false,lastRecords=null;
+ function renderThreads(records){
+  lastRecords=records;
+  const stack=records.slice(0,10).map(([title,board,date],i)=>line([String(i+1),title,board,make('small','',date)]));
+  rows.replaceChildren(...stack);
+  if(usadaAdList&&stack.length>3){stack[2].after(usadaAdList);document.body.classList.add('usada-ad-in-list')}else document.body.classList.remove('usada-ad-in-list');
+  if(records.length>10){
+   if(threadsExpanded)records.slice(10).forEach(([t,b,d],i)=>rows.append(line([String(i+11),t,b,make('small','',d)])));
+   const toggle=make('button','',threadsExpanded?'格納する（－）':'続きを表示');
+   toggle.type='button';toggle.className='neko-threads-toggle';
+   toggle.setAttribute('aria-expanded',String(threadsExpanded));
+   toggle.onclick=()=>{threadsExpanded=!threadsExpanded;renderThreads(records);
+    if(!threadsExpanded)table.scrollIntoView({block:'start'});};
+   rows.append(toggle);
+  }
+ }
+ document.addEventListener('neko:fold-threads',event=>{
+  if(!threadsExpanded||!lastRecords)return;
+  threadsExpanded=false;renderThreads(lastRecords);
+  if(event.detail)event.detail.folded=true;
+ });
  function paint(){
   const records=[];
   for(const a of topics.querySelectorAll('.news-item>a:first-child')){
@@ -698,12 +725,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
    records.push([link(a.textContent,a.href),cat?link(cat.textContent.replace(/[\[\]]/g,''),cat.href):'掲示板',meta.lastChild?.textContent.trim()||'']);
   }
   if(!records.length)return;
-  const stack=records.slice(0,10).map(([title,board,date],i)=>line([String(i+1),title,board,make('small','',date)]));
-  rows.replaceChildren(...stack);
-  if(usadaAdList&&stack.length>3){stack[2].after(usadaAdList);document.body.classList.add('usada-ad-in-list')}else document.body.classList.remove('usada-ad-in-list');
-  if(records.length>10){
-   const more=make('button','','続きを表示');more.type='button';more.onclick=()=>{records.slice(10).forEach(([t,b,d],i)=>rows.append(line([String(i+11),t,b,make('small','',d)])));more.remove()};rows.append(more);
-  }
+  renderThreads(records);
   if(orig.length&&original)original.style.setProperty('display','none','important');
   topics.style.setProperty('display','none','important');
  }
