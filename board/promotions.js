@@ -15,11 +15,11 @@ function campaign(host,config,preview=false){
  section.rust{--ink:#652d1d;--pale:#fff2dc;--accent:#a53119}
  header,footer{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:6px 9px}
  header{font-size:12px;font-weight:bold;background:var(--ink);color:white}
- header b{font:700 11px Arial;border:1px solid;padding:1px 4px;border-radius:4px}
+ header b{background:linear-gradient(120deg,#c5a059,#ffe8ad);color:#241c26;font:700 11px Arial;border:1px solid;padding:1px 4px;border-radius:4px}
  main{display:grid;overflow:hidden}
  a{grid-area:1/1;display:flex;flex-direction:column;padding:12px 11px 0;gap:8px;text-decoration:none;color:inherit;overflow-wrap:anywhere;visibility:hidden;opacity:0;transition:opacity .35s;min-width:0}
  .cube main{perspective:1100px}
- .cube main a{transition:none;backface-visibility:hidden}
+ .cube main a{transition:none;backface-visibility:hidden;background-color:var(--pale)}
  .cube main a:not(.on){pointer-events:none}
  .cube header,.cube footer{z-index:2}
  .slide a{transition:transform .35s;transform:translateX(100%)}
@@ -114,7 +114,7 @@ function campaign(host,config,preview=false){
   if(old && old!==active && config.effect==='cube' && stage.offsetHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches){
    for(const a of stage.children)for(const fx of a.getAnimations())fx.cancel();
    const half=stage.offsetHeight/2;
-   const face=(deg,light)=>({transform:'translateZ(-'+half+'px) rotateX('+deg+'deg) translateZ('+half+'px)',visibility:'visible',opacity:1,backgroundColor:'var(--pale)',filter:'brightness('+light+')'});
+   const face=(deg,light)=>({transform:'translateZ(-'+half+'px) rotateX('+deg+'deg) translateZ('+half+'px)',visibility:'visible',opacity:1,filter:'brightness('+light+')'});
    const timing={duration:660,easing:'cubic-bezier(.35,.05,.19,1)'};
    if(stage.offsetWidth>=460)for(const overlay of [head,foot]){overlay.getAnimations().forEach(f=>f.cancel());overlay.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:660})}
    old.animate([face(0,1),face(90*dir,.52)],timing);

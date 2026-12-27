@@ -18,6 +18,8 @@
       "until": "",
       "weight": 1,
       "slots": [
+        "board-top",
+        "board-list",
         "embed"
       ],
       "kind": "video"
@@ -164,6 +166,8 @@
       "until": "",
       "weight": 1,
       "slots": [
+        "board-top",
+        "board-list",
         "embed"
       ],
       "kind": "video"
@@ -182,6 +186,8 @@
       "until": "",
       "weight": 1,
       "slots": [
+        "board-top",
+        "board-list",
         "embed"
       ],
       "kind": "video"
