@@ -57,7 +57,7 @@ function campaign(host,config,preview=false){
  .photo main{margin:0}
  }
  .book span:empty{display:none}
- .book strong{line-break:strict}.book strong b{display:inline-block;max-width:100%;font-weight:inherit;text-wrap:balance}.book small{text-wrap:balance}
+ .book{text-align:center}.book strong{line-break:strict}.book strong b{display:inline-block;max-width:100%;font-weight:inherit;text-wrap:balance}.book small{text-wrap:balance}
  .book img{filter:drop-shadow(2px 3px 3px #23140d44);object-fit:contain}
  @container(min-width:460px){
  .books:not(.photo) header{width:100%;height:100%;bottom:auto;flex-direction:row;align-items:flex-start;justify-content:flex-start;padding:10px 0 0 17%;background:none;color:var(--accent);pointer-events:none}
