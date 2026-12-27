@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "seconds": 8,
+  "seconds": 10,
   "effect": "fade",
   "order": "sequence",
   "items": [
@@ -16,7 +16,12 @@
       "enabled": true,
       "from": "",
       "until": "",
-      "weight": 1
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ]
     },
     {
       "id": "zero",
@@ -30,7 +35,12 @@
       "enabled": true,
       "from": "",
       "until": "",
-      "weight": 1
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ]
     },
     {
       "id": "clicks",
@@ -44,7 +54,80 @@
       "enabled": true,
       "from": "",
       "until": "",
-      "weight": 1
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ]
+    },
+    {
+      "id": "music",
+      "headline": "TSUKASA MUSIC",
+      "copy": "",
+      "title": "TSUKASA MUSIC",
+      "url": "https://algy-design99.github.io/nekojiro/music/",
+      "tone": "plum",
+      "cta": "音楽を聴く",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-music.webp",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-side"
+      ]
+    },
+    {
+      "id": "economy",
+      "headline": "TSUKASA 経済局",
+      "copy": "",
+      "title": "TSUKASA 経済局",
+      "url": "https://algy-design99.github.io/nekojiro/economy/",
+      "tone": "teal",
+      "cta": "経済の動きを見る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-economy.webp",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-side"
+      ]
+    },
+    {
+      "id": "kuronuma",
+      "headline": "黒沼幻司 調査ノート",
+      "copy": "",
+      "title": "黒沼幻司 調査ノート",
+      "url": "https://algy-design99.github.io/nekojiro/kuronuma/",
+      "tone": "rust",
+      "cta": "調査ノートを読む",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-kuronuma.webp",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-side"
+      ]
+    },
+    {
+      "id": "signal",
+      "headline": "TSUKASA Signal",
+      "copy": "",
+      "title": "TSUKASA Signal",
+      "url": "https://algy-design99.github.io/nekojiro/signal/",
+      "tone": "teal",
+      "cta": "ニュースを見る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-signal.webp",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-side"
+      ]
     }
   ]
 }

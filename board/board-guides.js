@@ -622,7 +622,12 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
 #press .usada-ad-book{margin:0 0 9px;color:#35271d;font:bold 13.5px/1.55 Meiryo,sans-serif;overflow-wrap:anywhere}
 #press .promos .usada-ad a.usada-ad-btn,#editions .usada-ad a.usada-ad-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:8px 10px;border-radius:6px;background:#7a3b12;color:#fff;font:bold 13.5px/1.4 Meiryo,sans-serif;text-align:center;text-decoration:none;box-shadow:none}
 #press .promos .usada-ad a.usada-ad-btn:hover,#press .promos .usada-ad a.usada-ad-btn:focus-visible,#editions .usada-ad a.usada-ad-btn:hover,#editions .usada-ad a.usada-ad-btn:focus-visible{background:#5f2c0c;color:#fff;text-decoration:underline;transform:none}
-#editions .usada-ad{margin:8px 6px}
+#press [data-slot][hidden]{display:none!important}
+#press [data-slot=board-top],#press [data-slot=board-thread]{margin:10px 0}
+#press [data-slot=board-list]{margin:8px 6px}
+#press .promos [data-site-promo]{min-width:0;position:relative;margin-top:7px;transition:transform .18s ease}#press .promos [data-site-promo]:hover{transform:translateY(-2px)}
+#press .promos [data-site-promo]::after{content:"PR";position:absolute;top:5px;right:5px;background:#111c;color:white;font:bold 10px Arial;padding:2px 5px;border-radius:3px;pointer-events:none}
+@media(max-width:760px){#press [data-slot=board-top]{display:none!important}}
 @media(min-width:761px){#editions .usada-ad--list{display:none!important}}
 @media(max-width:760px){#press .promos .usada-ad{grid-column:1/-1}body.usada-ad-in-list #press .promos .usada-ad{display:none!important}}
 #lead{display:grid;grid-template-columns:36% minmax(0,1fr) 23%;grid-template-rows:auto 1fr;gap:8px;margin-bottom:10px;text-align:left}
@@ -825,29 +830,20 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  }
  // 「すべての板を見る」は両版とも折りたたみ付き板メニューへ。
  left.append(link('すべての板を見る ›',directoryUrl));
- right.append(make('h2','','猫じろうのサイト'));
- [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
-  const a=link('',base+path+'/'),img=make('img');a.setAttribute('aria-label',label+'を開く');img.alt=label;img.width=520;img.height=340;img.dataset.sidebar=path;img.loading='lazy';a.append(img);right.append(a);
- });
- const makeUsadaAd=cls=>{
-  const ad=make('section','usada-ad'+cls);ad.setAttribute('aria-label','うさだのおすすめ【PR】');
-  const head=make('h3','','うさだのおすすめ');head.append(make('span','usada-ad-pr','【PR】'));
-  const btn=make('a','usada-ad-btn','Kindleで見る →');btn.href='https://link.amazon/B07sPv52k';btn.target='_blank';btn.rel='noopener sponsored';
-  ad.append(head,make('p','usada-ad-bubble','……点検済み、って言った直後に見つかったんだよね'),make('p','usada-ad-book','Kindle『点検済み、と言ったAIが見落としたもの』'),btn);
-  return ad;
+ const promoSlot=(name,cls='')=>{
+  const node=make('div',cls);node.dataset.slot='board-'+name;node.hidden=true;return node;
  };
- const usadaAdList=makeUsadaAd(' usada-ad--list');
- const railAd=makeUsadaAd('');
- right.children[1].after(railAd);
- const carousel=make('script');
- carousel.nekoSlots=[railAd,usadaAdList].map((node,i)=>{
-  const slot=make('div');slot.dataset.slot=i?'board-list':'board-side';
-  node.style.cssText='border:0;padding:0;background:none;box-shadow:none;min-width:0';
-  while(node.firstChild)slot.append(node.firstChild);
-  node.append(slot);return slot
+ const railTitle=make('h2','','猫じろうのサイト'),rail=promoSlot('side'),topAd=promoSlot('top'),usadaAdList=promoSlot('list','usada-ad--list'),threadAd=promoSlot('thread');
+ rail.style.display='contents';rail.hidden=false;
+ right.append(railTitle,rail);
+ // Preserve site navigation even when the shared settings request fails.
+ [['music','TSUKASA MUSIC'],['economy','TSUKASA 経済局'],['kuronuma','黒沼幻司 調査ノート'],['signal','TSUKASA Signal']].forEach(([path,label])=>{
+  const a=link('',base+path+'/'),img=make('img');img.alt=label;img.width=520;img.height=340;img.loading='lazy';img.src=base+'board/promo-'+path+'.webp';a.append(img);rail.append(a);
  });
- carousel.src=base+'board/promotions.js?v=1';document.head.append(carousel);
- const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
+ const threadEnd=$('board-neighbors');if(threadEnd)threadEnd.before(threadAd);
+ const carousel=make('script');
+ carousel.nekoSlots=[rail,topAd,usadaAdList,threadAd];
+ carousel.src=base+'board/promotions.js?v=slots2';document.head.append(carousel);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  // FC2の板メニュー（.board-directory）は #other-page の中にあり、
  // 新着一覧を描く paint() が #other-page ごと隠すため、中央へ移さないと
@@ -888,7 +884,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const rows=make('div');
  table.append(headline,line(['No.','タイトル','板名','掲載日'],'legend'),rows);
  const bottom=make('div','bottom');bottom.append(link('板から探す',directoryUrl),'　｜　',link('スレッド一覧へ',archive));table.append(bottom);
- bbs.prepend(lead,table);
+ bbs.prepend(lead,topAd,table);
  const original=fc?$('other-page'):$('board-home');
  // 新着スレッド一覧は既定10件。「続きを表示」で40件まで展開し、
  // 一覧末尾の「格納する」と画面右下の格納ボタンで10件に戻せる。
@@ -899,7 +895,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
   lastRecords=records;
   const stack=records.slice(0,10).map(([title,board,date],i)=>line([String(i+1),title,board,make('small','',date)]));
   rows.replaceChildren(...stack);
-  if(usadaAdList&&stack.length>3){stack[2].after(usadaAdList);document.body.classList.add('usada-ad-in-list')}else document.body.classList.remove('usada-ad-in-list');
+  if(stack.length)stack[Math.min(2,stack.length-1)].after(usadaAdList);else rows.append(usadaAdList);
   if(records.length>10){
    if(threadsExpanded)records.slice(10).forEach(([t,b,d],i)=>rows.append(line([String(i+11),t,b,make('small','',d)])));
    const toggle=make('button','',threadsExpanded?'格納する（－）':'続きを表示');
