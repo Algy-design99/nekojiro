@@ -15,7 +15,7 @@ function campaign(host,config,preview=false){
  section.rust{--ink:#652d1d;--pale:#fff2dc;--accent:#a53119}
  header,footer{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:6px 9px}
  header{font-size:12px;font-weight:bold;background:var(--ink);color:white}
- header b{font:700 11px Arial;border:1px solid;padding:1px 4px;border-radius:4px}
+ header b{background:linear-gradient(120deg,#c5a059,#ffe8ad);color:#241c26;font:700 11px Arial;border:1px solid;padding:1px 4px;border-radius:4px}
  main{display:grid;overflow:hidden}
  a{grid-area:1/1;display:flex;flex-direction:column;padding:12px 11px 0;gap:8px;text-decoration:none;color:inherit;overflow-wrap:anywhere;visibility:hidden;opacity:0;transition:opacity .35s;min-width:0}
  .slide a{transition:transform .35s;transform:translateX(100%)}
@@ -102,7 +102,7 @@ function campaign(host,config,preview=false){
  function show(i){
   if(!rows.length)return;
   idx=(i+rows.length)%rows.length;seen=false;
-  box.className=(rows[idx].kind==='book'?'books ':'')+(slotName==='board-side'&&validURL(rows[idx].image)?'photo ':'')+(config.effect==='slide'?'slide ':'')+rows[idx].tone;
+  box.className=(['book','video'].includes(rows[idx].kind)?'books ':'')+(slotName==='board-side'&&validURL(rows[idx].image)?'photo ':'')+(config.effect==='slide'?'slide ':'')+rows[idx].tone;
   Array.from(stage.children).forEach((a,j)=>{a.classList.toggle('on',j===idx);a.inert=j!==idx});
   pos.textContent=(idx+1)+' / '+rows.length;schedule();
  }
@@ -114,10 +114,10 @@ function campaign(host,config,preview=false){
   if(!rows.length){root.replaceChildren();schedule();return}
   root.replaceChildren(style,box);
   rows.forEach(r=>{
-   const a=el('a');if(r.kind==='book')a.className='book';a.href=r.url;a.target='_blank';a.rel='sponsored noopener noreferrer';
-   if(validURL(r.image)){const im=el('img');im.alt=r.kind==='book'?r.title+' 表紙':'';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();if(slotName==='board-side')box.classList.remove('photo')};im.src=r.image;a.append(im)}
+   const a=el('a');if(['book','video'].includes(r.kind))a.className='book';a.href=r.url;a.target='_blank';a.rel='sponsored noopener noreferrer';
+   if(validURL(r.image)){const im=el('img');im.alt=r.kind==='book'?r.title+' 表紙':r.title;im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();if(slotName==='board-side')box.classList.remove('photo')};im.src=r.image;a.append(im)}
    const headline=el('strong',r.headline);
-   if(r.kind==='book'){
+   if(['book','video'].includes(r.kind)){
     headline.replaceChildren(...r.headline.split(/(?<=[。、])/u).filter(Boolean).map(part=>el('b',part)));
    }
    a.append(headline,el('span',r.copy),el('small','『'+r.title.replace(/(?<=[0-9])件/g,'\u2060件')+'』'),el('em',r.cta+' →'));
@@ -130,7 +130,7 @@ function campaign(host,config,preview=false){
  function pause(){controls[1].textContent=paused?'▶︎ 再生':'Ⅱ';controls[1].setAttribute('aria-label',paused?'自動切替を再開':'自動切替を停止');schedule()}
  controls[1].onclick=()=>{paused=!paused;pause()};
  box.onmouseenter=()=>{hover=true;schedule()};box.onmouseleave=()=>{hover=false;schedule()};
- box.onfocusin=schedule;box.onfocusout=()=>queueMicrotask(schedule);
+ box.onfocusin=schedule;box.onfocusout=()=>setTimeout(schedule,0);
  stage.ontouchstart=e=>x=e.touches[0].clientX;
  stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45&&rows.length>1)show(idx+(dx<0?1:-1))};
  const observer=new IntersectionObserver(([r])=>{visible=r.intersectionRatio>=.5;schedule()},{threshold:[0,.5]});

@@ -131,6 +131,64 @@
       "slots": [
         "board-side"
       ]
+    },
+    {
+      "id": "water",
+      "headline": "水道料金、なぜ2〜3割も上がる？",
+      "copy": "",
+      "title": "老朽管と更新率を調べた",
+      "url": "https://www.youtube.com/watch?v=E2kJsVT9Y4Y",
+      "tone": "plum",
+      "cta": "動画を観る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-channel.svg",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ],
+      "kind": "video"
+    },
+    {
+      "id": "ssd",
+      "headline": "1TBのはずが、実測16GB。",
+      "copy": "",
+      "title": "SSDの検証から全額返金まで",
+      "url": "https://www.youtube.com/watch?v=GqGMvkh3J7Y",
+      "tone": "plum",
+      "cta": "動画を観る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-channel.svg",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ],
+      "kind": "video"
+    },
+    {
+      "id": "channel",
+      "headline": "猫じろう調査室",
+      "copy": "",
+      "title": "YouTube 調査・検証動画",
+      "url": "https://www.youtube.com/@njirogame",
+      "tone": "plum",
+      "cta": "動画を観る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-channel.svg",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-side"
+      ],
+      "kind": "video"
     }
   ]
 }

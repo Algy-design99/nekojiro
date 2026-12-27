@@ -843,8 +843,23 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const threadEnd=$('board-neighbors');if(threadEnd)threadEnd.before(threadAd);
  const carousel=make('script');
  carousel.nekoSlots=[rail,topAd,usadaAdList,threadAd];
- carousel.src=base+'board/promotions.js?v=covers4';document.head.append(carousel);
- bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
+ carousel.src=base+'board/promotions.js?v=gloss6';document.head.append(carousel);
+ style.textContent+=`
+body.paper #gazette,body.paper #press{--brass:linear-gradient(105deg,#c5a059,#f9e6b1 48%,#c5a059);--blue:linear-gradient(#283556,#141b2e);--red:linear-gradient(#953e50,#651c32);--shine:inset 0 1px #ffffff47,0 2px 4px #10182b22}
+#gazette .logo{letter-spacing:.05em;color:#17213b}
+#gazette nav,#press .folio h2,#press #editions h2{background:var(--blue);color:white;border-block:1px solid #c5a059;box-shadow:var(--shine);letter-spacing:.06em}
+#gazette nav a,#press #editions h2 a{color:#fffaf0;border-color:#ffffff30}
+#gazette nav a:first-child,#gazette #neko-find button,#press #lead #neko-info .neko-info-tabs button.is-active,#press #editions .neko-threads-toggle{background:var(--red);color:white;border:1px solid #c5a059;box-shadow:var(--shine)}
+#gazette nav a:hover,#gazette nav a:focus-visible,#gazette #neko-find button:hover,#press #editions .neko-threads-toggle:hover{background:#415277;color:white}
+#press .folio,#press #lead .reads,#press #editions,#press #lead #neko-info{background:rgba(255,255,255,.89);border:1px solid #26355238;box-shadow:0 2px 4px #1720391a,0 8px 22px #17203910;border-radius:8px}
+@supports(backdrop-filter:blur(8px)){#press .folio,#press #lead .reads,#press #editions,#press #lead #neko-info{backdrop-filter:blur(8px)}}
+#press .folio h3,#press #lead h3{color:#202d49;background:linear-gradient(#fffefa,#f4efe6);border-bottom:1px solid #ceae70}
+#press #editions h2{padding:8px 12px;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+#press .promos [data-site-promo]::after{background:var(--brass);color:#22192a}
+@media(min-width:991px){#press .folio{padding:8px}#press .folio h2{padding:7px 10px}#press #editions .line{padding-block:3px}}
+@media(max-width:760px){#gazette .logo,#gazette nav{letter-spacing:normal}}
+`;
+bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  // FC2の板メニュー（.board-directory）は #other-page の中にあり、
  // 新着一覧を描く paint() が #other-page ごと隠すため、中央へ移さないと
  // 折りたたみを当てても見えない（2026-12-27実画面で旧表示のままだった原因）。
