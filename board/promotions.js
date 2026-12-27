@@ -18,6 +18,10 @@ function campaign(host,config,preview=false){
  header b{background:linear-gradient(120deg,#c5a059,#ffe8ad);color:#241c26;font:700 11px Arial;border:1px solid;padding:1px 4px;border-radius:4px}
  main{display:grid;overflow:hidden}
  a{grid-area:1/1;display:flex;flex-direction:column;padding:12px 11px 0;gap:8px;text-decoration:none;color:inherit;overflow-wrap:anywhere;visibility:hidden;opacity:0;transition:opacity .35s;min-width:0}
+ .cube main{perspective:1100px}
+ .cube main a{transition:none;backface-visibility:hidden;background-color:var(--pale)}
+ .cube main a:not(.on){pointer-events:none}
+ .cube header,.cube footer{z-index:2}
  .slide a{transition:transform .35s;transform:translateX(100%)}
  a.on{visibility:visible;opacity:1;transform:none}
  strong{font:900 clamp(18px,9cqw,24px)/1.36 Meiryo,sans-serif;letter-spacing:-.04em;text-wrap:balance}
@@ -101,9 +105,21 @@ function campaign(host,config,preview=false){
  }
  function show(i){
   if(!rows.length)return;
+  const old=stage.querySelector('a.on'),dir=i===idx-1?-1:1;
   idx=(i+rows.length)%rows.length;seen=false;
-  box.className=(['book','video'].includes(rows[idx].kind)?'books ':'')+(slotName==='board-side'&&validURL(rows[idx].image)?'photo ':'')+(config.effect==='slide'?'slide ':'')+rows[idx].tone;
+  box.className=(['book','video'].includes(rows[idx].kind)?'books ':'')+(slotName==='board-side'&&validURL(rows[idx].image)?'photo ':'')+(config.effect==='cube'?'cube ':'')+(config.effect==='slide'?'slide ':'')+rows[idx].tone;
   Array.from(stage.children).forEach((a,j)=>{a.classList.toggle('on',j===idx);a.inert=j!==idx});
+  const active=stage.children[idx],pic=active.querySelector('img[data-src]');
+  if(pic){pic.src=pic.dataset.src;delete pic.dataset.src}
+  if(old && old!==active && config.effect==='cube' && stage.offsetHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const a of stage.children)for(const fx of a.getAnimations())fx.cancel();
+   const half=stage.offsetHeight/2;
+   const face=(deg,light)=>({transform:'translateZ(-'+half+'px) rotateX('+deg+'deg) translateZ('+half+'px)',visibility:'visible',opacity:1,filter:'brightness('+light+')'});
+   const timing={duration:660,easing:'cubic-bezier(.35,.05,.19,1)'};
+   if(stage.offsetWidth>=460)for(const overlay of [head,foot]){overlay.getAnimations().forEach(f=>f.cancel());overlay.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:660})}
+   old.animate([face(0,1),face(90*dir,.52)],timing);
+   active.animate([face(-90*dir,.55),face(0,1)],timing);
+  }
   pos.textContent=(idx+1)+' / '+rows.length;schedule();
  }
  function refresh(){
@@ -115,7 +131,7 @@ function campaign(host,config,preview=false){
   root.replaceChildren(style,box);
   rows.forEach(r=>{
    const a=el('a');if(['book','video'].includes(r.kind))a.className='book';a.href=r.url;a.target='_blank';a.rel='sponsored noopener noreferrer';
-   if(validURL(r.image)){const im=el('img');im.alt=r.kind==='book'?r.title+' 表紙':r.title;im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();if(slotName==='board-side')box.classList.remove('photo')};im.src=r.image;a.append(im)}
+   if(validURL(r.image)){const im=el('img');im.alt=r.kind==='book'?r.title+' 表紙':r.title;im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();if(slotName==='board-side')box.classList.remove('photo')};if(r.kind==='book'||r.kind==='video'){im.style.aspectRatio=r.kind==='book'?'5/8':'26/17';im.dataset.src=r.image}else im.src=r.image;a.append(im)}
    const headline=el('strong',r.headline);
    if(['book','video'].includes(r.kind)){
     headline.replaceChildren(...r.headline.split(/(?<=[。、])/u).filter(Boolean).map(part=>el('b',part)));
@@ -135,7 +151,7 @@ function campaign(host,config,preview=false){
  stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45&&rows.length>1)show(idx+(dx<0?1:-1))};
  const observer=new IntersectionObserver(([r])=>{visible=r.intersectionRatio>=.5;schedule()},{threshold:[0,.5]});
  observer.observe(host);document.addEventListener('visibilitychange',schedule);
- pause();refresh();const interval=setInterval(refresh,1000);
+ pause();refresh();const interval=config.items.some(r=>r.from||r.until)?setInterval(refresh,1000):0;
  return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',schedule);clearInterval(interval);clearTimeout(view);clearTimeout(t)};
 }
 window.nekoCampaign=campaign;

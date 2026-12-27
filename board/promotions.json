@@ -1,9 +1,29 @@
 {
   "version": 1,
   "seconds": 10,
-  "effect": "fade",
+  "effect": "cube",
   "order": "sequence",
   "items": [
+    {
+      "id": "red128",
+      "headline": "ポケモン赤が、なぜ1分6秒で終わる？",
+      "copy": "",
+      "title": "ポケモン赤 TAS｜66秒の入力記録",
+      "url": "https://www.youtube.com/watch?v=fzDvg2-tqBg",
+      "tone": "rust",
+      "cta": "動画を観る",
+      "image": "https://algy-design99.github.io/nekojiro/board/promo-channel.svg",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1,
+      "slots": [
+        "board-top",
+        "board-list",
+        "embed"
+      ],
+      "kind": "video"
+    },
     {
       "id": "check",
       "headline": "AIが見落としたものを、なぜ人間が発見できたのか。",

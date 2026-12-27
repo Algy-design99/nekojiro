@@ -843,7 +843,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const threadEnd=$('board-neighbors');if(threadEnd)threadEnd.before(threadAd);
  const carousel=make('script');
  carousel.nekoSlots=[rail,topAd,usadaAdList,threadAd];
- carousel.src=base+'board/promotions.js?v=gloss6';document.head.append(carousel);
+ carousel.src=base+'board/promotions.js?v=cube7';document.head.append(carousel);
  style.textContent+=`
 body.paper #gazette,body.paper #press{--brass:linear-gradient(105deg,#c5a059,#f9e6b1 48%,#c5a059);--blue:linear-gradient(#283556,#141b2e);--red:linear-gradient(#953e50,#651c32);--shine:inset 0 1px #ffffff47,0 2px 4px #10182b22}
 #gazette .logo{letter-spacing:.05em;color:#17213b}
