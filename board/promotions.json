@@ -6,13 +6,13 @@
   "items": [
     {
       "id": "check",
-      "headline": "「点検済みです。」",
-      "copy": "AIが見落としたのは、どこ？",
+      "headline": "AIが見落としたものを、なぜ人間が発見できたのか。",
+      "copy": "",
       "title": "点検済み、と言ったAIが見落としたもの",
       "url": "https://link.amazon/B07sPv52k",
       "tone": "plum",
       "cta": "Kindleで読む",
-      "image": "",
+      "image": "https://algy-design99.github.io/nekojiro/board/book-check.webp",
       "enabled": true,
       "from": "",
       "until": "",
@@ -21,17 +21,18 @@
         "board-top",
         "board-list",
         "embed"
-      ]
+      ],
+      "kind": "book"
     },
     {
       "id": "zero",
-      "headline": "追加費用、0円。",
-      "copy": "サイト運営をAIに任せたら、何が負担になった？",
+      "headline": "実際に無人運用して分かった、無料の代償。",
+      "copy": "",
       "title": "追加費用0円でAIサイトを無人運用して見えたこと",
       "url": "https://link.amazon/B0eNIM2zf",
       "tone": "teal",
       "cta": "Kindleで読む",
-      "image": "",
+      "image": "https://algy-design99.github.io/nekojiro/board/book-zero.webp",
       "enabled": true,
       "from": "",
       "until": "",
@@ -40,17 +41,18 @@
         "board-top",
         "board-list",
         "embed"
-      ]
+      ],
+      "kind": "book"
     },
     {
       "id": "clicks",
-      "headline": "1,243クリック。注文ゼロ。",
-      "copy": "売れなかった理由を探すなら、まずどの数字を見る？",
+      "headline": "数字は伸びている。それなのに、なぜ売れない？",
+      "copy": "",
       "title": "クリック1,243件で注文0件: 数字を信じる前にやること",
       "url": "https://link.amazon/B0bQh77qN",
       "tone": "rust",
       "cta": "Kindleで読む",
-      "image": "",
+      "image": "https://algy-design99.github.io/nekojiro/board/book-clicks.webp",
       "enabled": true,
       "from": "",
       "until": "",
@@ -59,7 +61,8 @@
         "board-top",
         "board-list",
         "embed"
-      ]
+      ],
+      "kind": "book"
     },
     {
       "id": "music",
