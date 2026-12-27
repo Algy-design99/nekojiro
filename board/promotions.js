@@ -105,7 +105,7 @@ function campaign(host,config,preview=false){
  }
  function show(i){
   if(!rows.length)return;
-  const old=stage.querySelector('a.on'),dir=i===idx-1?-1:1;
+  const old=stage.querySelector('a.on'),dir=i===idx-1?1:-1;
   idx=(i+rows.length)%rows.length;seen=false;
   box.className=(['book','video'].includes(rows[idx].kind)?'books ':'')+(slotName==='board-side'&&validURL(rows[idx].image)?'photo ':'')+(config.effect==='cube'?'cube ':'')+(config.effect==='slide'?'slide ':'')+rows[idx].tone;
   Array.from(stage.children).forEach((a,j)=>{a.classList.toggle('on',j===idx);a.inert=j!==idx});
