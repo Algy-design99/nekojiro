@@ -103,6 +103,29 @@ function campaign(host,config,preview=false){
   const weights=rows.map((r,i)=>i===idx?0:config.order==='weighted'?Math.max(1,+r.weight||1):1);
   let n=Math.random()*weights.reduce((a,b)=>a+b,0);return weights.findIndex(v=>(n-=v)<0);
  }
+ function place(){
+  const a=stage.querySelector('a.on');
+  head.style.cssText='';
+  if(!a||slotName==='board-side')return;
+  const pc=host.clientWidth>=460,layout=rows[idx]?.position?.[pc?'pc':'mobile'];
+  const nodes=[head,a.querySelector('strong'),a.querySelector('small')];
+  nodes.slice(1).forEach(n=>n.style.cssText='');
+  if(!layout)return;
+  nodes.forEach((n,i)=>{
+   const v=layout[i];if(!v)return;
+   const align=['left','center','right'].includes(v.align)?v.align:'';
+   if(!i&&pc&&a.classList.contains('book')){
+    Object.assign(n.style,{height:'auto',paddingLeft:'calc(12.74% + 2cqw)',paddingRight:'calc(4cqw + clamp(112px,19cqw,190px))'});
+   }
+   if(align){if(i)n.style.textAlign=align;else n.style.justifyContent={left:'flex-start',center:'center',right:'flex-end'}[align]}
+   const limit=x=>Math.max(-80,Math.min(80,Number(x)||0));
+   n.style.translate=limit(v.x)+'px '+limit(v.y)+'px';
+  })
+ }
+ const sizeWatch=new ResizeObserver(place);
+ if(preview||config.items.some(r=>r.position))sizeWatch.observe(host);
+ if(preview)host.reposition=place;
+
  function show(i){
   if(!rows.length)return;
   const old=stage.querySelector('a.on'),dir=i===idx-1?1:-1;
@@ -120,7 +143,8 @@ function campaign(host,config,preview=false){
    old.animate([face(0,1),face(90*dir,.52)],timing);
    active.animate([face(-90*dir,.55),face(0,1)],timing);
   }
-  pos.textContent=(idx+1)+' / '+rows.length;schedule();
+  place();
+  pos.textContent=(idx+1)+' / '+(preview&&config.sampleCount||rows.length);schedule();
  }
  function refresh(){
   const now=Date.now();
@@ -140,7 +164,7 @@ function campaign(host,config,preview=false){
    a.onclick=e=>{if(preview){e.preventDefault();return}impression();log('select_promotion')};
    stage.append(a)
   });
-  foot.style.display=rows.length<2?'none':'flex';show(config.order==='sequence'?0:next());
+  foot.style.display=(preview&&config.sampleCount||rows.length)<2?'none':'flex';show(config.order==='sequence'?0:next());
  }
  controls[0].onclick=()=>show(idx-1);controls[2].onclick=()=>show(idx+1);
  function pause(){controls[1].textContent=paused?'▶︎ 再生':'Ⅱ';controls[1].setAttribute('aria-label',paused?'自動切替を再開':'自動切替を停止');schedule()}
@@ -152,7 +176,7 @@ function campaign(host,config,preview=false){
  const observer=new IntersectionObserver(([r])=>{visible=r.intersectionRatio>=.5;schedule()},{threshold:[0,.5]});
  observer.observe(host);document.addEventListener('visibilitychange',schedule);
  pause();refresh();const interval=config.items.some(r=>r.from||r.until)?setInterval(refresh,1000):0;
- return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',schedule);clearInterval(interval);clearTimeout(view);clearTimeout(t)};
+ return ()=>{sizeWatch.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',schedule);clearInterval(interval);clearTimeout(view);clearTimeout(t)};
 }
 window.nekoCampaign=campaign;
 if(loader?.src){
