@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "seconds": 8,
+  "effect": "fade",
+  "order": "sequence",
+  "items": [
+    {
+      "id": "check",
+      "headline": "「点検済みです。」",
+      "copy": "AIが見落としたのは、どこ？",
+      "title": "点検済み、と言ったAIが見落としたもの",
+      "url": "https://link.amazon/B07sPv52k",
+      "tone": "plum",
+      "cta": "Kindleで読む",
+      "image": "",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1
+    },
+    {
+      "id": "zero",
+      "headline": "追加費用、0円。",
+      "copy": "サイト運営をAIに任せたら、何が負担になった？",
+      "title": "追加費用0円でAIサイトを無人運用して見えたこと",
+      "url": "https://link.amazon/B0eNIM2zf",
+      "tone": "teal",
+      "cta": "Kindleで読む",
+      "image": "",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1
+    },
+    {
+      "id": "clicks",
+      "headline": "1,243クリック。注文ゼロ。",
+      "copy": "売れなかった理由を探すなら、まずどの数字を見る？",
+      "title": "クリック1,243件で注文0件: 数字を信じる前にやること",
+      "url": "https://link.amazon/B0bQh77qN",
+      "tone": "rust",
+      "cta": "Kindleで読む",
+      "image": "",
+      "enabled": true,
+      "from": "",
+      "until": "",
+      "weight": 1
+    }
+  ]
+}

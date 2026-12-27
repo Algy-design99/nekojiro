@@ -832,12 +832,21 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const makeUsadaAd=cls=>{
   const ad=make('section','usada-ad'+cls);ad.setAttribute('aria-label','うさだのおすすめ【PR】');
   const head=make('h3','','うさだのおすすめ');head.append(make('span','usada-ad-pr','【PR】'));
-  const btn=make('a','usada-ad-btn','Kindleで見る →');btn.href='https://link.amazon/B0c07ry99';btn.target='_blank';btn.rel='noopener sponsored';
+  const btn=make('a','usada-ad-btn','Kindleで見る →');btn.href='https://link.amazon/B07sPv52k';btn.target='_blank';btn.rel='noopener sponsored';
   ad.append(head,make('p','usada-ad-bubble','……点検済み、って言った直後に見つかったんだよね'),make('p','usada-ad-book','Kindle『点検済み、と言ったAIが見落としたもの』'),btn);
   return ad;
  };
  const usadaAdList=makeUsadaAd(' usada-ad--list');
- right.children[1].after(makeUsadaAd(''));
+ const railAd=makeUsadaAd('');
+ right.children[1].after(railAd);
+ const carousel=make('script');
+ carousel.nekoSlots=[railAd,usadaAdList].map((node,i)=>{
+  const slot=make('div');slot.dataset.slot=i?'board-list':'board-side';
+  node.style.cssText='border:0;padding:0;background:none;box-shadow:none;min-width:0';
+  while(node.firstChild)slot.append(node.firstChild);
+  node.append(slot);return slot
+ });
+ carousel.src=base+'board/promotions.js?v=1';document.head.append(carousel);
  const sidebarData=make('script');sidebarData.src=base+'board/sidebar-v3-data.js?v=1';sidebarData.onload=()=>right.querySelectorAll('img[data-sidebar]').forEach(img=>{img.src=window.nekoSidebarV3[img.dataset.sidebar]});document.head.append(sidebarData);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  // FC2の板メニュー（.board-directory）は #other-page の中にあり、
