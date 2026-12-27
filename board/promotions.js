@@ -120,7 +120,7 @@ function campaign(host,config,preview=false){
    if(r.kind==='book'){
     headline.replaceChildren(...r.headline.split(/(?<=[。、])/u).filter(Boolean).map(part=>el('b',part)));
    }
-   a.append(headline,el('span',r.copy),el('small','『'+r.title.replace(/([0-9])件/g,'\u2060件')+'』'),el('em',r.cta+' →'));
+   a.append(headline,el('span',r.copy),el('small','『'+r.title.replace(/(?<=[0-9])件/g,'\u2060件')+'』'),el('em',r.cta+' →'));
    a.onclick=e=>{if(preview){e.preventDefault();return}impression();log('select_promotion')};
    stage.append(a)
   });

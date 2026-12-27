@@ -843,7 +843,7 @@ body.paper{margin:0!important;padding:0!important;background:#f6f3ed!important;c
  const threadEnd=$('board-neighbors');if(threadEnd)threadEnd.before(threadAd);
  const carousel=make('script');
  carousel.nekoSlots=[rail,topAd,usadaAdList,threadAd];
- carousel.src=base+'board/promotions.js?v=covers3';document.head.append(carousel);
+ carousel.src=base+'board/promotions.js?v=covers4';document.head.append(carousel);
  bbs.before(top,press);press.append(left,bbs,right);document.body.classList.add('paper');
  // FC2の板メニュー（.board-directory）は #other-page の中にあり、
  // 新着一覧を描く paint() が #other-page ごと隠すため、中央へ移さないと
