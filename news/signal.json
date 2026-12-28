@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:11:32.508736Z",
+  "updated_at": "2026-12-28T20:46:59.699437Z",
   "max_age_hours": 36,
   "counts": {
     "jp": 40,
@@ -7,295 +7,484 @@
   },
   "items": [
     {
-      "title": "【速報中】アメリカ キューバ軍事施設など攻撃 情勢一気に緊迫",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98953",
+      "title": "三重 熊野で住宅全焼 住人の90代姉妹2人と連絡とれず",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99145",
       "source": "NHK",
-      "published_at": "2026-12-28T10:00:48Z",
+      "published_at": "2026-12-28T20:41:47Z",
       "region": "jp"
     },
     {
-      "title": "熊本地震「母子避難所」が支えに",
-      "url": "https://news.yahoo.co.jp/pickup/6607952?source=rss",
+      "title": "古いOSのスマホ狙う日本語の不正サイト確認“最新に更新を”",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99128",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:29:47Z",
+      "region": "jp"
+    },
+    {
+      "title": "ロシア大統領がスロバキア首相と会談 欧州の結束にくさびか",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99154",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:28:44Z",
+      "region": "jp"
+    },
+    {
+      "title": "佳子さま 32歳の誕生日",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99144",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:15:54Z",
+      "region": "jp"
+    },
+    {
+      "title": "米キューバ攻撃 経済への影響“限定的”見方も金融市場は注視",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99121",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:13:40Z",
+      "region": "jp"
+    },
+    {
+      "title": "【政府対応】米キューバ攻撃で現地の日本人保護に万全期す方針",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99142",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:11:29Z",
+      "region": "jp"
+    },
+    {
+      "title": "米がキューバ攻撃“直接の脅威”主張 キューバは国交断絶表明",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99152",
+      "source": "NHK",
+      "published_at": "2026-12-28T20:09:51Z",
+      "region": "jp"
+    },
+    {
+      "title": "「CITY CHILL CLUB」12月28日（月）のプレイリスト / サイン入りステッカープレゼント有り - www.tbsradio.jp",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBlNmNGcVQtV1k4OXFBMHF1YXdsaGhBX19PRklpTlMybTE0NHVXUlJNU0ZuRG1tS0lEcHRIMkhXazJsRlVHajFPZGNnanI5SmxjWUE?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T20:00:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "「緊張感を持ち続け、結果が出る仕事を」 高階恵美子新文部科学大臣が抱負述べる 政治資金パーティーは「開催したことはない」 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1udzIwXzcycXY5NjdhSEw2NWtaRUN0LXROMU1ZczlVbjhpM05WVUh2NHY4bHZQVmhJQnVGV2EwemVMY1Q4c2FPak9sTFYxMW1DdVZVNWxLazBoWGJ1cDQ2VllHcWh4RTdQODV0RVZlYUJkak4tYU9RYWo0cGtqVzA?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T16:51:03Z",
+      "region": "jp"
+    },
+    {
+      "title": "円相場1ドル＝162円台後半に下落 米のキューバ攻撃で「有事のドル買い」（TBS NEWS DIG Powered by JNN） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBrVmlVUXlWTGU2YVE1RzRuZVJEamd5OEYtcHV5SDA3Qk9RR0xYS1hxVE9paVBUM0pJTVRNTFk5c09DV2lKQXJ0X0o4VnJ3S3lVaGx2dHdYRnFHbTV5Y042NmUyS1JuRHNscEt5ZzNtd1JFZU92WF85cWNzM1JzT2s?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T16:38:56Z",
+      "region": "jp"
+    },
+    {
+      "title": "【速報】ロ、フィンランドへのミサイル侵入認める - 47NEWS",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9yQVk3dDJaWUNFQk1wNDVlMjl5V2xSbk82aWNyRURrUlZjT05YSkc2UXY2MUVpVEQwZ25nQzQ4Y3VpcjN5dG1XYzg4Yw?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T16:09:06Z",
+      "region": "jp"
+    },
+    {
+      "title": "【PC版無料配布】映画「エイリアン」原作の高評価ホラーサバイバルACT『Alien: Isolation』ホリデーセール中のEpic Gamesストアにて12月29日まで 10枚目の写真・画像 - Game*Spark",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5YM0JZb1JwRTlEbWFaZUJabmUta1pjbVM5eWJNYnBzMzZESnQ2S2VSVTNzUHRnMVY1UnJ6NkwzRVU2LUNPMXdEcHg2bzQxd1JkdV9iR1QtaHlSWTFPZmFDUGNLWDFmdDF5eDZCOXpGbmNPUUJQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T16:00:08Z",
+      "region": "jp"
+    },
+    {
+      "title": "フィギュアスケート・アイスダンス 本田真凜、宇野昌磨ペア 写真特集 - 時事ドットコム",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5SdGpwS1k0VVpVNElLd3d5WWg4Y3Jjd0FKNjVyanBFZ2JISnRUOWNkYXQ1SlJlVWllUFFvX0Nrc25Dc1E0RkE2dkppV1VsdU52RlRUUVYxTm4xU0d5T01Xa0tOZlJfUVU?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T15:43:10Z",
+      "region": "jp"
+    },
+    {
+      "title": "トランプ氏「自由なキューバがみたい」、標的の軍事施設と海軍造船所への攻撃「完全に成功」…ルビオ氏は会談へ - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1WNVVSTWVNZ2tYOUkzT0NUS3AySEdUTXd2S1F2aXJXVWdDaERSQmMyVE1ZTnROWFBqamRQczRYTENvMVpSMUxyVWFWRG1BMGdaN2twLXRnRFVRd0NfU1ZkaWlR?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T15:30:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "米大統領会見 キューバ攻撃正当化",
+      "url": "https://news.yahoo.co.jp/pickup/6607991?source=rss",
       "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T09:45:33Z",
+      "published_at": "2026-12-28T15:20:58Z",
       "region": "jp"
     },
     {
-      "title": "【随時更新】関文科相が辞表提出 後任に高階恵美子氏が就任",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98720",
-      "source": "NHK",
-      "published_at": "2026-12-28T09:38:58Z",
+      "title": "たかた創業者 息子に経営託した訳",
+      "url": "https://news.yahoo.co.jp/pickup/6607990?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T15:05:33Z",
       "region": "jp"
+    },
+    {
+      "title": "佳子さま32歳の誕生日 「誰もが安心して暮らせる社会」広がる活動の幅、弟・悠仁さまを姉として支え - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5teFlSSHRnNml2bjBzSGZrTTh0M3IyQ1ZGYkdOU09PM3NyV2hEMUVicHlxazRlQkhaVGxIV010THRVYlFfSnB5N3JESHRJZ0NSYUF1T2dsbXRpeDhjVUFac1prUzM0enNUU2VScUEzTU8tYkQyeFg5cEIxM2xNSDQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T15:02:43Z",
+      "region": "jp"
+    },
+    {
+      "title": "キューバ外相 米との外交断絶表明",
+      "url": "https://news.yahoo.co.jp/pickup/6607989?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T14:36:37Z",
+      "region": "jp"
+    },
+    {
+      "title": "音楽雑誌「CDジャーナル」が休刊へ 来年3月発売の春号で（朝日新聞） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE96Q2tzMGVjVDdqNncxUWVBV2x2bW9pSW9FYjZ6RTY5SWJkNjJQbm9fVEx0dWVhRlFETW1vV1FsaDlEWExRWUpuX3dhV2JNM3hwd1V4RjlwSmM4YWVkUGFvNmZEUG5pWng0QW12ekVmTG5fSXJta01FYlBpVTNCX3M?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T14:30:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "藤井風の兄・藤井空 紅白で演奏へ",
+      "url": "https://news.yahoo.co.jp/pickup/6607988?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T14:13:57Z",
+      "region": "jp"
+    },
+    {
+      "title": "広島のカキ大量死 水質改善影響か",
+      "url": "https://news.yahoo.co.jp/pickup/6607986?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T14:09:26Z",
+      "region": "jp"
+    },
+    {
+      "title": "AIエージェントがMacの画面上に大きな矢印・四角・テキストを描画して操作場所を案内できるオープンソースツール「big-arrow-on-the-screen」 - au Webポータル",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE01eld3TXVjQzJMNlBhVHIxUXh6NFlIbnhaMUZpTFhxTTZ2THA5dW5wektqXzduTmwweldJVFBpUlg5dDZWNXZrQVpBYmhBS2RYSXEtYS1ZNWs2SDJfamtIQWFwNVlxOHQwQ1A0amZn?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T14:00:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "植松死刑囚の刑執行 遺族らの願い",
+      "url": "https://news.yahoo.co.jp/pickup/6607977?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T13:36:45Z",
+      "region": "jp"
+    },
+    {
+      "title": "【速報】トランプ米大統領が会見へ、米11月前渡商品貿易赤字は拡大｜FX・為替ニュース - ザイFX！",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBsWVdZZHZnLWNkM0MxYms3cklnMVZtVzRLS2RKLTZwY1h3bm1zVDR3LXBnQnV0VExHVjJqTEl1LTF2bllEWkxncDkwcHUzYk9Qbnc?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T13:35:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "中国・ロシア キューバ攻撃を非難",
+      "url": "https://news.yahoo.co.jp/pickup/6607981?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T13:25:24Z",
+      "region": "jp"
+    },
+    {
+      "title": "沢尻エリカ、名曲「タイヨウのうた」生披露 20年ぶり地上波で歌唱にSNS絶賛「エリカサマは変わらず綺麗可愛い」「懐かしすぎる」「青春だよなー」 - オリコンニュース",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFB6cWxJcHNPeU83TFVvS21IcGp3cWw0QWZqdEctWVJpc21LbnFmdExqcXd0cUxKYm1JNWlWbFhpRUp3V3B4UmktMjhRUXhibnIteV9uajlB?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T13:04:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "不明児童を発見 生後9カ月狩猟犬",
+      "url": "https://news.yahoo.co.jp/pickup/6607978?source=rss",
+      "source": "Yahoo!ニュース",
+      "published_at": "2026-12-28T13:02:11Z",
+      "region": "jp"
+    },
+    {
+      "title": "宮城の山中に横浜の高１女子らの遺体、腹部を刃物で傷つけたか…容疑者を死体損壊などで起訴 - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5fallYYnI2VjhNaE5OazhPMDNNMWNwbGdmWDNldndnLXFiTkZvcmY0MXdidy1nOW55amxLMGxQckZpT2RGNllza1dyQ0RDYzB2bzJzTTdoQUx4T1J5bUF2R3BsY2lkSmdxT09LbFVMTWIydw?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T12:59:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "死刑判決のバングラデシュ・ハシナ前首相が帰国試みるも入国拒否 約2年4カ月ぶりに公の場に - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE91YVYwRk5HdWlxNDZsWXdMWjJVU2I3dzRrblpGSnhyQ1d0aTFRVFh4SlNYeVJiRzJPckFTel82anBMZGZqLWYwODhCcFBaMVAxX3FyTWhzWmF0MHVyNk45U09oUi1TUmVvWE8yTTIwaDZlTEdkWU8wLXFrQjQ3WGM?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T12:07:19Z",
+      "region": "jp"
+    },
+    {
+      "title": "植松聖死刑囚の刑執行、障害者施設「やまゆり園」で19人を殺害 - BBC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1zbGVIMGdaSmFyLWRtRHhmZi1tWXpxd0FaTXJpYTYwdHZKT0UyWmg2NUNQam5VeENxYmFEbG9RZjVZcm5sVWdfYXlkcWxNTVNUUWJwS25GUS1kSVUydE5RQdIBZkFVX3lxTE5qVVc2YmVXajE3cC1VM3l4ZkhLVlBzTU9CM1VHOF9iSTBuZk1oOE8xRTU1TGZNeC14eDU4THBRclRYZ084WElHVUYyeWd6c3M4OTRyMjk2MkUzSGYyZGpNQkxleG5JUQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T12:05:14Z",
+      "region": "jp"
+    },
+    {
+      "title": "◆恩師との思い出をつづった浅田真央さん【実際の投稿】 - 中日新聞Web",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE92cmJVenFIMkNIM1hhT195OXNPUHpaS0FRMTlEWENHaVFhZkdxbFlKQUJfT3ZweWNtTnRmSWJjUHpFVFdSSlR6YWpGbGMtS3EtTGFTTA?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T11:55:34Z",
+      "region": "jp"
+    },
+    {
+      "title": "【東京大賞典】世界の脚は見納めフォーエバーヤング、決意は固い矢作師 24日の最終追い「いいとこ7分」→27日は坂路で調整、状態どこまで上がったか（中日スポーツ） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9DbVRfLVZINkl1NGFvR19DR3RLY2I5S3c1LTd3VUVYcmJHYUt0VFlZd0lJUnNSSEhObVkyNENGSGlNamQ4c3hfX0J1UXVvQ2JTc0YwYW1DM3NhcC12LXpLc2RXTFh1bGtVWHFRQ045OENoZm5aZndzRmJpcjVGaVU?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T11:00:53Z",
+      "region": "jp"
+    },
+    {
+      "title": "自民党内から聞こえる「高市人気通用せず」の声…宮崎知事選で12万票差の惨敗 統一選に高まる危機感 - 東京新聞",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBuQXAyWGxxdHRNZHVMcmdrMUhxZXdJSHZHejV0ZTZad3J6cXZ3a05XV2QxUkw4cXhSOEZ1WFo2Q3dSSks5M1ViM1JXWEt2dlJ3MTRn?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T10:37:35Z",
+      "region": "jp"
+    },
+    {
+      "title": "政府システムの個人情報6.1万件漏洩か ファイル共有サービスに不正アクセス - テレ朝NEWS",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBjTWd0TFZ4X0lmX3l5RWhSSHFPUnNINGlHV09LdHkyTXlzWjJJSVN2RnlDTWRxdDZielhBdWhiT2hwNGRSZVJPT1JpTy1wTlA1MkNyTm1wWkZwbFhEZFZxYmdJTG1VUTZhYlBUeDBzU0lzQQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T10:25:18Z",
+      "region": "jp"
+    },
+    {
+      "title": "阪急阪神HD嶋田社長「増資の考えない」 8200億円、大阪梅田再開発で - 日本経済新聞",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE10TnRNR1NRcnJ0bWVScmpHSGpLZVRQRFpBWnNXODY1WVFMdVJ0SklHQ0Y1aFFhYTVnWVllTHlySkxYZWMxcXJRNnVJcW4wM0ZGeWdKamk2cVpBalcwMURmWVAzUGcySzh4MzR4RQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T09:46:27Z",
+      "region": "jp"
+    },
+    {
+      "title": "『VIVANT』堺雅人、5歳児の「パパが怒るとFになる」悩みに神回答 - シネマトゥデイ",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1IeElVZmtmZ0RXYmVUeTRrRV9mNURhcktWRG9MT1doRFRIM0p2LTBCczQtMGt1WVlNdXN2cUwxZ2pmUlhwc21Wa0wtV0FZVnNMTlE?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T09:26:39Z",
+      "region": "jp"
+    },
+    {
+      "title": "なぜ…雪遊びから戻る途中に側溝から転落か 新潟・湯沢町に幼稚園の課外活動に来ていた横浜市の3歳男児が死亡 - FNNプライムオンライン",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1GNGh4bUpja3BUVHFnUGVLZDZFdVlUMVJpY2tTdmV5NU9nR01aWWp3bW9yYUdpSDk3UG9kMHFsNGdxNXFoOHk5OG8zQm41dw?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T09:00:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "【大雪】近畿地方整備局・高速各社「予防的通行止め可能性」 1月1日～、ノーマルタイヤ走行控えて - 京都新聞デジタル",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9ySHRoaVlXSjltZ1Zod29veXZqREFKWS16OGFzZ2pCRGg5cUVLeDYzSVpxZXFESHNHSDQzMFhFM1draVZIZktPNjVYZ3VOUV93ZV81dDJud3E?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T08:40:00Z",
+      "region": "jp"
+    },
+    {
+      "title": "東北の年末年始 元日は雨のち猛吹雪 2日～3日は正月寒波でUターンに影響か(気象予報士 早坂 拓哉) - tenki.jp",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9PUXBqdnRkam9ORlhUV2NEWV9HLXNNcG5TRU5tLVNIY1czSVRWMjVKUGMyR1N5UXZFM2hMTFNRV2NDWlBEOWF3NkxLMkI2VkpPQmdRWEpMYTlMeVYzUlEwem5XWm1WdWEtWlZQWkh5MXI5bGs?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T07:59:04Z",
+      "region": "jp"
+    },
+    {
+      "title": "週刊誌報道受け、大阪維新・山下昌彦氏が府議を辞職 - 産経ニュース",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOVHFtVWZkZkYxaG44QVFSSVA1WGRuMkxFUGo5M3lfRXpiNWVMbTFrT1VON0h2RjFIWEhLcWtLYjVMNENBTDR0VnIzWnBENjhYTE5GdDZoTXNsZFhEa3BybXpZVDBCMGszcVV5eEFKaGdYbjVLc1lWUGZZUFhSLUJSTlZYNkY4djhIa1F5WQ?oc=5",
+      "source": "Google国内",
+      "published_at": "2026-12-28T07:34:22Z",
+      "region": "jp"
+    },
+    {
+      "title": "ロシア大統領がスロバキア首相と会談 欧州の結束にくさびか",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99154",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T20:28:44Z",
+      "region": "world"
+    },
+    {
+      "title": "米キューバ攻撃 経済への影響“限定的”見方も金融市場は注視",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99121",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T20:13:40Z",
+      "region": "world"
+    },
+    {
+      "title": "【政府対応】米キューバ攻撃で現地の日本人保護に万全期す方針",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99142",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T20:11:29Z",
+      "region": "world"
+    },
+    {
+      "title": "米がキューバ攻撃“直接の脅威”主張 キューバは国交断絶表明",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261229de99152",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T20:09:51Z",
+      "region": "world"
+    },
+    {
+      "title": "アメリカ キューバの軍事施設など攻撃 米大統領「完全な成功」",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98953",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T19:26:07Z",
+      "region": "world"
+    },
+    {
+      "title": "韓国の次期大統領候補の韓東勲氏、チョ喜大大法院長への弾劾訴追「李在明大統領に下した司法判断に対する報復」 - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBOQU4wSU9qcXJKOVA2eEtTVW93akxQZ0hEdE9oeXRYNzVuUjFYZG9NeXJqWjNZQVhRaVZseG9fV1FYVU1JREQ5bTV0cFVxc3VTZ3FxaEJkM2ZvcFZFOTlqUktPY1R4X2RYbzZGZWFLdE5lc3BjbmJ4QXhvSi1rZDA?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T16:53:14Z",
+      "region": "world"
+    },
+    {
+      "title": "【速報】ロ、フィンランドへのミサイル侵入認める - 47NEWS",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9yQVk3dDJaWUNFQk1wNDVlMjl5V2xSbk82aWNyRURrUlZjT05YSkc2UXY2MUVpVEQwZ25nQzQ4Y3VpcjN5dG1XYzg4Yw?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T16:09:06Z",
+      "region": "world"
+    },
+    {
+      "title": "トランプ氏「自由なキューバがみたい」、標的の軍事施設と海軍造船所への攻撃「完全に成功」…ルビオ氏は会談へ - 読売新聞",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1WNVVSTWVNZ2tYOUkzT0NUS3AySEdUTXd2S1F2aXJXVWdDaERSQmMyVE1ZTnROWFBqamRQczRYTENvMVpSMUxyVWFWRG1BMGdaN2twLXRnRFVRd0NfU1ZkaWlR?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T15:30:00Z",
+      "region": "world"
+    },
+    {
+      "title": "米大統領会見 キューバ攻撃正当化",
+      "url": "https://news.yahoo.co.jp/pickup/6607991?source=rss",
+      "source": "Yahoo!国際",
+      "published_at": "2026-12-28T15:20:58Z",
+      "region": "world"
+    },
+    {
+      "title": "外務省“渡航延期含め再検討を”米キューバ攻撃受け注意喚起",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99130",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T14:46:21Z",
+      "region": "world"
+    },
+    {
+      "title": "キューバ外相 米との外交断絶表明",
+      "url": "https://news.yahoo.co.jp/pickup/6607989?source=rss",
+      "source": "Yahoo!国際",
+      "published_at": "2026-12-28T14:36:37Z",
+      "region": "world"
+    },
+    {
+      "title": "キューバ外相 アメリカとの外交関係の断絶を表明",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99129",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T14:27:00Z",
+      "region": "world"
+    },
+    {
+      "title": "米専門家「キューバ攻撃はトランプ氏が次の功績狙った行動」",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99114",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T14:07:34Z",
+      "region": "world"
+    },
+    {
+      "title": "中国・ロシア キューバ攻撃を非難",
+      "url": "https://news.yahoo.co.jp/pickup/6607981?source=rss",
+      "source": "Yahoo!国際",
+      "published_at": "2026-12-28T13:25:24Z",
+      "region": "world"
+    },
+    {
+      "title": "高市首相 イスラエル首相と電話会談“早期沈静化へ議論を”",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99118",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T13:22:47Z",
+      "region": "world"
+    },
+    {
+      "title": "アメリカ“軍事施設など攻撃” キューバ“攻撃正当化できず”",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99108",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T13:12:00Z",
+      "region": "world"
+    },
+    {
+      "title": "キューバ大統領 米の攻撃受け訴え",
+      "url": "https://news.yahoo.co.jp/pickup/6607976?source=rss",
+      "source": "Yahoo!国際",
+      "published_at": "2026-12-28T12:59:55Z",
+      "region": "world"
+    },
+    {
+      "title": "頭痛訴える男性、元凶は脳内のサナダムシ 「生焼けベーコン」が原因か 24年米 - CNN.co.jp",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1SMXZnZ0tpQzJIaUZVX0o4bHo5blNjd01acHJXUzJhNGJlUDNFWFMyU1ZFNFdqamNwRGdjV1RoaGZnRm1DVXpBR1FMZmRwaVd0TlNIMw?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T12:20:00Z",
+      "region": "world"
+    },
+    {
+      "title": "キューバ攻撃 なぜこのタイミング",
+      "url": "https://news.yahoo.co.jp/pickup/6607970?source=rss",
+      "source": "Yahoo!国際",
+      "published_at": "2026-12-28T12:16:40Z",
+      "region": "world"
+    },
+    {
+      "title": "わずか1万円。電子楽器界のゲームチェンジャーが中国からやってきた - Gizmodo",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5pNmtzM3l6eDU5cFEzZW5VRXcxREptRTlkWDNvX1dhLVRhU2dGWnNYdWFFalFHVFFwb01SMkFFZ09rN0hoekd5SXNvYzJoc1AyQmVMYU5pZUhYRG9wWUFrVGdYMWpaSEp2cm1vU01B?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T12:15:00Z",
+      "region": "world"
+    },
+    {
+      "title": "死刑判決のバングラデシュ・ハシナ前首相が帰国試みるも入国拒否 約2年4カ月ぶりに公の場に - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE91YVYwRk5HdWlxNDZsWXdMWjJVU2I3dzRrblpGSnhyQ1d0aTFRVFh4SlNYeVJiRzJPckFTel82anBMZGZqLWYwODhCcFBaMVAxX3FyTWhzWmF0MHVyNk45U09oUi1TUmVvWE8yTTIwaDZlTEdkWU8wLXFrQjQ3WGM?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T12:07:19Z",
+      "region": "world"
+    },
+    {
+      "title": "独集合住宅崩落2人死亡 10人以上居住、消防捜索（共同通信） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1HSHZMYmxHUE92OEEyMFdsSEhlejYteTlVWmhZVjZSdG8wUUo1VnRWY0g4UTh3ME9ZaF9UZlVfMmVhSDhYZTRXMDZLNXd5YjZTallEWmpKWXhkQ3hCYU1pLVRienhFV2lrVE52dUUxYXdMS3daVHBlbUhBWHgxTEE?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T11:36:09Z",
+      "region": "world"
+    },
+    {
+      "title": "キューバ攻撃でフェイク拡散 過去動画使った偽情報に注意を",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99066",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T11:32:01Z",
+      "region": "world"
+    },
+    {
+      "title": "米がキューバ攻撃 なぜ今？今後は？【専門家解説】",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98995",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T10:59:54Z",
+      "region": "world"
+    },
+    {
+      "title": "高市氏、中東情勢巡り懸念伝達＝イスラエル首相と電話会談 - Infoseek",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1zMWlSNEJySDk3OVVudWFPSjQwLUd3Zmlfd3NyRzBHbkduT29Kc1EyQjBUMld0UTdxYkFqTFl4cWMxNFhteUZhYk4tNzJaWTFJSExiVDVOdGRNQjk1ZFJOZlVNZE8?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T10:57:00Z",
+      "region": "world"
+    },
+    {
+      "title": "日韓首脳会談は来月8日に福井県あわら温泉で開催へ",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99077",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T10:47:00Z",
+      "region": "world"
+    },
+    {
+      "title": "メガスピードをサーバー違法移転関与で起訴 シンガポール当局",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99082",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T10:45:06Z",
+      "region": "world"
+    },
+    {
+      "title": "中国「AI法」が審議入り 世界のルール作り主導もねらいか",
+      "url": "https://news.web.nhk/newsweb/na/nd-20261228de99086",
+      "source": "NHK国際",
+      "published_at": "2026-12-28T10:23:45Z",
+      "region": "world"
     },
     {
       "title": "キューバ指導者に亡命圧力 米報道",
       "url": "https://news.yahoo.co.jp/pickup/6607948?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T09:31:41Z",
-      "region": "jp"
-    },
-    {
-      "title": "相模原殺傷事件の植松聖死刑囚ら2人 死刑執行 【詳しく】",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98730",
-      "source": "NHK",
-      "published_at": "2026-12-28T09:26:30Z",
-      "region": "jp"
-    },
-    {
-      "title": "“キューバに約50人の日本人 被害報告なし”外務省",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98992",
-      "source": "NHK",
-      "published_at": "2026-12-28T09:25:40Z",
-      "region": "jp"
-    },
-    {
-      "title": "信長巡る伝説の巨石 40m下に転落",
-      "url": "https://news.yahoo.co.jp/pickup/6607949?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T09:25:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "アメリカがキューバ攻撃“有事のドル買い”で円安ドル高進む",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98980",
-      "source": "NHK",
-      "published_at": "2026-12-28T09:10:44Z",
-      "region": "jp"
-    },
-    {
-      "title": "キューバ攻撃 トランプ政権の狙いや今後の焦点【解説】",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98995",
-      "source": "NHK",
-      "published_at": "2026-12-28T09:06:29Z",
-      "region": "jp"
-    },
-    {
-      "title": "辺見えみり 1歳年上の男性と結婚",
-      "url": "https://news.yahoo.co.jp/pickup/6607945?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T09:06:28Z",
-      "region": "jp"
-    },
-    {
-      "title": "【高校サッカー選手権】1回戦の聖和学園vs高知のチケット完売！ 柏の葉2回戦に続き、当日券なし（フットボールチャンネル） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE8xYjB4UF9kZWRaTE13TWl2YTdrOGZSYnVRcW1wOFlSV3dmWUIwVFdTazREZTVSb1ExWXJfcjZYdGJsa1ZSTUExWElpSVFHb0RENklBb2NwZXZqd3lnXzc5MzlMZ0VMcGY5X2Qtd0FwUWM0dGZTM2R3MndJWkJoMGs?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T08:49:03Z",
-      "region": "jp"
-    },
-    {
-      "title": "M!LK「LOVE ENG!NE」ミリオン大ヒット記念！タワーレコード渋谷店にて特大展開決定！ - EBiDAN（恵比寿学園男子部）",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1mYTRtWnpXLTU4cDlWcC1zbE8xWHJIaDgtU0Fzc3d2c1NTeEdSbWRfb0R0dC1odjcxbU52WFZGX3RGVFAzVlEzMkVQTVJ3akU?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T08:47:57Z",
-      "region": "jp"
-    },
-    {
-      "title": "イスラエルでネタニヤフ前首相支持者のデモが暴徒化、約100人逮捕 警察官少なくとも31人負傷 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE8wRi1DWVlhZ1BEWi1TVks3bktGcklUczNhbmpxb0NVUmlhRF9pMUsyeXdHc3BVOHdtS0FySUxXbkpRd3hDMVJKM2pnVXpUMlR1?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T08:42:49Z",
-      "region": "jp"
-    },
-    {
-      "title": "反撃ならキューバに更なる攻撃 米",
-      "url": "https://news.yahoo.co.jp/pickup/6607942?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T08:34:57Z",
-      "region": "jp"
-    },
-    {
-      "title": "アメリカがキューバ攻撃“有事のドル買い”で円安ドル高進む - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1yUy1pTmpEVDRzNkRRMFBJeUhFcUFlTU93Z0tYX01NbnJMbElNZS12TjMweHdHdGY4dXpnODVYTmdSUGJvOXRsQmdyTEZQUmpWaHo3N1JCbEswTTB3X1c0?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T08:30:16Z",
-      "region": "jp"
-    },
-    {
-      "title": "配達先を勝手に変更 ネット注文の高額商品盗まれる被害",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98879",
-      "source": "NHK",
-      "published_at": "2026-12-28T08:28:19Z",
-      "region": "jp"
-    },
-    {
-      "title": "ハワイで住民流出 住宅価格が高騰",
-      "url": "https://news.yahoo.co.jp/pickup/6607935?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T08:18:43Z",
-      "region": "jp"
-    },
-    {
-      "title": "ハウステンボス 2年ぶり値上げへ",
-      "url": "https://news.yahoo.co.jp/pickup/6607936?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T08:03:01Z",
-      "region": "jp"
-    },
-    {
-      "title": "トランプ氏「キューバを攻撃」 軍事施設など空爆 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE16OW41V19QeVlTVlhaVEtZeURONXFwbjdQNmJDaFFWaEx3OEdINmN6OWN6ZnU2QzRtQldWZ2taWXlrMmVpNlRPakpRNHJfdFdQRkFUajVJYnNGWGwxUDZlbTU2V2tMWEhmVVhLRA?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T07:45:05Z",
-      "region": "jp"
-    },
-    {
-      "title": "42年ぶりに『NHK紅白歌合戦』出場の高田みづえ、今年3月に亡くなった夫への思い「親方からの何かなのかな」 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9wOFAtaVpWd3hTWTRIM1dJRUpBR2Z6LUhPdGxoZUtSX09pU1JnQWZEbnVRWVBGNmZCZ1VBMy1OQThGZ21zdndEUVR2Q1NObmJvWkphMlNYX0FnNERNT21YNEFhaElwWjg5dTVVSFNyUzFCZG93MTZ4QUhnRmlqNVE?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T07:33:52Z",
-      "region": "jp"
-    },
-    {
-      "title": "CUTIE STREET 紅白の大役に緊張 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE43Z3lCVTl3OXNWZGFMa2FQN0J1NzhfankwQV9ZOXo5WUtLNUxUbDhMNk5DajY0RVRST3RmYzN3am1qZC1tWV9hSWwycjRHaVFh?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T06:53:30Z",
-      "region": "jp"
-    },
-    {
-      "title": "東証大引け 日経平均は続落、6万円割れ 米半導体輸出規制を懸念 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5nWHZzMkZsU3BkTUtDSTdLcHNSWV9SdDJ2eWFuTHBQYXBSUWp0SEtuejhqUmNlNGI0cGplTGh1MUxBZXB6T25uXzlLamZOdExPYlpTTVhjaFZ6a3pkMFJib0Y0TTlENXRrVGFOWA?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T06:52:53Z",
-      "region": "jp"
-    },
-    {
-      "title": "29日は里雪型 北海道～北陸の「平地」で積雪増 元日から強烈寒波 交通障害に警戒(気象予報士 吉田 友海) - tenki.jp",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1yT1NlSEExZ2JQQXZ1Zmg2N21vdGt4aVhXY3pSWVNEWnZVaHNQeGQ4UkFCTmFnTm1GVFRzVHBUZU5JWjVkZjVxYVk1S2tPd0J3MHljdE1SR3FNZFNkdFdpVzc1N0ZKc2pSZGVB?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T06:38:54Z",
-      "region": "jp"
-    },
-    {
-      "title": "植松死刑囚執行巡り 代理人が批判",
-      "url": "https://news.yahoo.co.jp/pickup/6607921?source=rss",
-      "source": "Yahoo!ニュース",
-      "published_at": "2026-12-28T06:19:29Z",
-      "region": "jp"
-    },
-    {
-      "title": "トリノ五輪金の荒川静香さん、指導受けたタラソワさんを追悼「世界の頂点へ導いてくれた」 - 日刊スポーツ",
-      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE01UGhmeUJQR3k4Q014b0dCODVReHllQnBPX3hFMXRzS29jQVUtQ0VIOVI3TzBTR2RieWZkSHNPR3hzNHVZMTQybmZMMWx1U0xHNVZwZ0FKd1NMSFhfLVpDbmplczlXNjJCOHFscEJ6c2swWFVnSzVJ0gF_QVVfeXFMTV9ybnJmX2FIN1Riek1XWWpTNEs4ekMyc0R6Uzd5Y1hUOGloNEFRWkdGWXFwcDdyYUhuMDhXT3hPNFFuZVNmSUJySk1KVlEyTGlxcU14NHdmcmtkUExYakNXRW96UHlhbUJZUWxqUHJOelZZOXNNS1FNTGJvSjBkVQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T06:14:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "植松聖死刑囚の死刑執行、「人間として罪に向き合うべきだった」被害者の支援者ら思い - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1JOTVySW0zNkU5RXBBWi00QUkwMXBnTVMwN2JneFNIQ1BBeWwwdGdPUDAzMGhYVWlEbHd4VVFRNmlzZGg1OWs4Y2VKeWExLW1hTnRjUVZCS0EtbE9QUGY2OXQwM0lXQ2ZmNHlGZnlqalUyUQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T06:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "国産弾道弾でロシア初攻撃 ウクライナ大統領、戦果誇示：時事ドットコム - 時事ドットコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5EZ1JKUnFtUjF6dkktYnQyUE82ODVXd01hTnFXVmdWOEFKeXBFYXFmelRIRW5nQURwSkhIT0JiYWV5SzJzcGp5Q0xsNHItY2FVX2lPSlFLTGZsTERsY0ZpR0ZTdw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T05:04:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "野村、欧州の暗号資産中核会社を英社に売却へ 財務負荷重く採算とれず - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBJREM0M2R5WGs1c29PSDYwREdiRk55YzJEd28tNU1zM2k2bkYzREhGMmhBOHZ4dk05RmZrSElqRWVFZUE4b0gyQ2JBbHRIRXExQ0J4czVQcnBqZXU5VkU2Ukx6b2t0N2JlOEVkcg?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T05:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "クリント・イーストウッドさん、マイケル・ケインさん、岸惠子さん、中村玉緒さん……2026年に亡くなった映画人たち（映画.com） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE44S055bHdKUHNiYXFBNW5oWjRIR3M1R0RHQ3FtX0dydGRGVm1ad0pPWGMwbzNhMC1rcXUtSlZhVjdBX3NmOHdQbTM1SUhJcVNJZlBBdTBfdEhyeHBVZy1rNXZlWDU4ZHdjaFp1N3ozUV9QOTc0X2pwWWxZVEwybFE?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T05:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "【がんばれパンチ】パンチくんのお別れ会、来年２月に…写真パネル展示や映像上映など予定 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBMVWE3clBWS3FibWdmeldkVVgxbDlsVFprVGpTNGN6cm1yS3VfLVVDampXUE1MVUtmWlp3cFh2QWpub1hvVWs4UlNQVXFuUERDamVzeVpSMXFQNWhST3RHZEJBT19ldw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T04:36:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "【サイコム】現場用の小型機から始まった信頼関係。シグニフがスタジオの作業マシンにも サイコムを選んだ理由｜Boost with Sycom #10 - CGWORLD.jp",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE4xR3ZNV2tDYmNXeTBaQm5PdEZGUU9hTW9ma1BHYUNGenJ4UzlFaHFJSTVrTHpGSkk0LUhfZlE1TTZscjBVekNUSGs0RFdMQXJaekRPYWRvelhZaDFWU1B1SGdjb1JmVi16SVlZ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T04:20:58Z",
-      "region": "jp"
-    },
-    {
-      "title": "死刑判決のバングラデシュ前首相が28日に帰国意向 混乱広がる（毎日新聞） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBISUxUMkZrdk1vX0hBOFl0RHdnb01KbDhwM0RwV3hOZ09FYTMwdTRiNE9QTFp3RUhVNllFaXY5SFFwMFdNRHF4WDFFREQzcDlFaS1NaldhcDEzUkV0UUt5cUtBeTVHcVcxR3RMU1VsUDVndDgzSUxIQnJtd3R2U0U?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T04:02:23Z",
-      "region": "jp"
-    },
-    {
-      "title": "大阪維新の山下府議が辞職願 週刊誌が行政への働きかけ疑いなど報道 [大阪府] [日本維新の会] - 朝日新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE56LUVfZUlNNDlqczJmaG1OMGNDYVB1cFBvMVIwQ21aa3RNRjdFSkY0NlM4MUtiR09nNE9nel8yLVNHZnRQVTg0Rmdrb0hFb2IzYllSaWZoMHlMTXZ2YXJHOWhvaFg5TTQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T03:54:44Z",
-      "region": "jp"
-    },
-    {
-      "title": "官公庁や多くの企業が仕事納め…被災地は復興への決意新たに、陸自や福岡県は年またいで不祥事対応 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9LdzVuRTFka0Q2WDljZGJYY01MLVBnZDZmN3BmSzBlUTlER2ZzVnM1UUNING04cFd0Uk1NdUFXVC1wQVN2NTJXMjJSeU5aZmZGNFZWYVpKOE1kOHVGb3ByNEU4eFo2UQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T03:29:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "東国原氏、16年ぶり宮崎県知事に返り咲き ひろゆき氏らと交わした1000万円の約束 - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPOXg4MER2SkIyN3FnQ0NXXzRvclI1SnZtU0t5VGdObmdPRVRqbUEwYU91S1NndGEwNDY3emVPYjJXbWNJSEdsUXcyNGY3RzNfR1ZhMmlSVGcwSDB1MmNpNWViQjFHeFNWUDNhd2VKVVBYbGRRbEdKcnZ4TWxGMmk5SGU2elFHM3EwV05KSA?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T03:13:18Z",
-      "region": "jp"
-    },
-    {
-      "title": "MIT、量子コンピューターの「読み出し」高速化へ｜隣を通る光で原子の状態を知る - innovaTopia",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1IdXI4YksxWXZnS2o0MGMxS1hHQ3ltZFBmTHdZeUtQMXowWFVpaURJZWRuNTVnWmg4b0EwZDJNUEkxb2hzSnZFdHRPU0xlT1NUbXlHcTNMT3hOU1A5ajRPLQ?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T03:09:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "『FGO』奈須きのこ氏＆武内崇氏11周年インタビュー。8年前は本当にサービスを終了させるつもりだった。二度とない最高に楽しい“お葬式”を目指したラストバトルの裏側【※ネタバレ注意】 - ファミ通",
-      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9JMlhkUFBsZTF5MHRfVHpyZC1KTUFJTEkyMmZvZ2ZhYWVaMlZKUXBnakNCU2hOZDAyWGpCZjg4bTJXb0g1dktld1pJdmZFeU1ZRzZ3VlA4dw?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T03:00:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "高階恵美子氏を文科相起用へ 関氏辞任で 元副厚労相、旧安倍派（毎日新聞） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE92TmxidTJzcGZkNjItWEVvMnNBRGUtVWMwY3BtUmRJM0NIV1VYSjdZdjVNZDRNZms2ei1YVHFsRlZtYXpJZDQyTGU4TFAtT0pEaHRSamZzMUhVWDVlOVRsTzJoNWpBbGNldWtOX2VZSmtUaTJqQnowSDZnb21HVWs?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T02:43:50Z",
-      "region": "jp"
-    },
-    {
-      "title": "京都府、新年1月1日は暴風雪・波浪警報の可能性 強まる冬型、大荒れの恐れ - 京都新聞デジタル",
-      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5lT0Y4aUwxT0d5S2NWZ216RnRYMVN2UVFDS0N4emtxM1lEazEyU3ZwNnF2QVN1MldaM1pXUE96dWpOREtEaHA2TXNIXzJZVjdSeHNTVmdXaXk?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T02:40:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "日銀１２月会合「主な意見」公表、「引き締めゾーンまでまだ相当な距離がある」 - 読売新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBNazR3Z1JUYmhFMTJYdWdjOEpUcUIxSjA3bms5TVFEc2FtVVBhbGsyeFhRT29YbV9Hb0NSYlhvVUFLRTUtNHpTdVNWdF8xNWlLT2paSHF1N1ROM3ZGend0XzByNFc?oc=5",
-      "source": "Google国内",
-      "published_at": "2026-12-28T02:03:00Z",
-      "region": "jp"
-    },
-    {
-      "title": "【速報中】アメリカ キューバ軍事施設など攻撃 情勢一気に緊迫",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98953",
-      "source": "NHK国際",
-      "published_at": "2026-12-28T10:00:48Z",
-      "region": "world"
-    },
-    {
-      "title": "キューバ指導者に亡命圧力 米報道",
-      "url": "https://news.yahoo.co.jp/pickup/6607948?source=rss",
       "source": "Yahoo!国際",
       "published_at": "2026-12-28T09:31:41Z",
       "region": "world"
@@ -308,13 +497,6 @@
       "region": "world"
     },
     {
-      "title": "トランプ氏「台湾は中国の一部」 議員宛てメッセージで：時事ドットコム - 時事ドットコム",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE53VzdVODJrcXg3bUZDZXd1ZWN2VWNjLUQxck5acnFya2dwbGc5bWE3UVBEd1JDUEtMR01OUllwZVRtYVlGWkEtTlZhZ2xudkd1Uzh6V0cyd0ZVb2ZGV0phV3FsNA?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T09:18:00Z",
-      "region": "world"
-    },
-    {
       "title": "アメリカがキューバ攻撃“有事のドル買い”で円安ドル高進む",
       "url": "https://news.web.nhk/newsweb/na/nd-20261228de98980",
       "source": "NHK国際",
@@ -322,24 +504,10 @@
       "region": "world"
     },
     {
-      "title": "キューバ攻撃 トランプ政権の狙いや今後の焦点【解説】",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98995",
-      "source": "NHK国際",
-      "published_at": "2026-12-28T09:06:29Z",
-      "region": "world"
-    },
-    {
-      "title": "イスラエルでネタニヤフ前首相支持者のデモが暴徒化、約100人逮捕 警察官少なくとも31人負傷 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE8wRi1DWVlhZ1BEWi1TVks3bktGcklUczNhbmpxb0NVUmlhRF9pMUsyeXdHc3BVOHdtS0FySUxXbkpRd3hDMVJKM2pnVXpUMlR1?oc=5",
+      "title": "冬ごもり特選集：霧から現れたロシア戦車 「投降すれば拷問」日本人兵の明かす戦地 - 毎日新聞",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBpb011R0E5MGlSMWhVNjFyYXYxcEZCRVNWcGZ2aEVvbm53RTNPblNKOWZ2Q1puWnlhcmtuVlBzQ2dIRGtmUG5nNTZrR0xTQ0VqRDl2U2VKVnNUS0cxbmFrcGRLSTd3bW15?oc=5",
       "source": "Google国際",
-      "published_at": "2026-12-28T08:42:49Z",
-      "region": "world"
-    },
-    {
-      "title": "反撃ならキューバに更なる攻撃 米",
-      "url": "https://news.yahoo.co.jp/pickup/6607942?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-12-28T08:34:57Z",
+      "published_at": "2026-12-28T09:00:00Z",
       "region": "world"
     },
     {
@@ -347,6 +515,13 @@
       "url": "https://news.yahoo.co.jp/pickup/6607935?source=rss",
       "source": "Yahoo!国際",
       "published_at": "2026-12-28T08:18:43Z",
+      "region": "world"
+    },
+    {
+      "title": "トランプ氏「半導体は中国（台湾）製」と投稿 輸出規制にからみ（朝日新聞） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE90MWhtdFB3NVF0NnNlSXUzM1RFNDZtQmpOWEo1SDZyUjNGS0RqVUZGMURzelhydVB6TTZfZzJES1lRY0REckpWQ2hJMkJ0MHRoNUo1MGk2YW1wMG5CR0xqWnFmYWpmUFo5MUVLYmw2aXFwdVc2Q2thR1BZa1JyaUk?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T08:00:00Z",
       "region": "world"
     },
     {
@@ -354,20 +529,6 @@
       "url": "https://news.yahoo.co.jp/pickup/6607939?source=rss",
       "source": "Yahoo!国際",
       "published_at": "2026-12-28T07:46:20Z",
-      "region": "world"
-    },
-    {
-      "title": "習近平は心底焦っている…高市首相とは正式会談ゼロ､欧州首脳とは｢2日で4回｣会ってまで封じたい\"EUの切り札\" - PRESIDENT Online（プレジデントオンライン）",
-      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE85Z0V5VkUyQ0NKNkdWNkU5cGpBZUg5UHJzeHlVamFsZWR3MU96VnBIX0pvUlN5U3JGWTR0d3pTOFp4RGVfaGRYQklqUlpteVQ4VGxoal9zMGI?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T07:45:38Z",
-      "region": "world"
-    },
-    {
-      "title": "米国、キューバを攻撃 トランプ氏「軍事施設と海軍造船所を破壊」 - 朝日新聞",
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9LLXdfZjBLdFpGNms1S2NJN2YzUG8tLWhKVlhtRDE5RmxQTU5tWXJ6MDJ0d2s4dXFUamc1a2dZbGpxZ2Raa3JuV0lOWkFuZVJNSGR4bWFocWR2bjdUWTFoWDRDTktOdm8?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T07:30:00Z",
       "region": "world"
     },
     {
@@ -385,6 +546,13 @@
       "region": "world"
     },
     {
+      "title": "「イランを過小評価した米軍…6週間足らずで予想の2倍の弾薬を消費、補充に最大10年」（中央日報日本語版） - Yahoo!ニュース",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1UR213bUg0djFuS2gzNW1kZnczemJaNDNtWW1YcGI3N053YktKQkFjOVdtREIzSzNQU0NVeXphY2xMcTJXeF9zYjNXVDZxS1RLM2loSllsS280TmJtR29jTHF1Qy12cHR1M0s0UlJxaENTUm11ajlyclVabFZFdXM?oc=5",
+      "source": "Google国際",
+      "published_at": "2026-12-28T05:11:55Z",
+      "region": "world"
+    },
+    {
       "title": "国産弾道弾でロシア初攻撃 ウクライナ大統領、戦果誇示：時事ドットコム - 時事ドットコム",
       "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5EZ1JKUnFtUjF6dkktYnQyUE82ODVXd01hTnFXVmdWOEFKeXBFYXFmelRIRW5nQURwSkhIT0JiYWV5SzJzcGp5Q0xsNHItY2FVX2lPSlFLTGZsTERsY0ZpR0ZTdw?oc=5",
       "source": "Google国際",
@@ -396,174 +564,6 @@
       "url": "https://news.web.nhk/newsweb/na/nd-20261111de74089",
       "source": "NHK国際",
       "published_at": "2026-12-28T05:02:00Z",
-      "region": "world"
-    },
-    {
-      "title": "北朝鮮 最高人民会議前にキム総書記の動静を連日報道",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98860",
-      "source": "NHK国際",
-      "published_at": "2026-12-28T04:36:00Z",
-      "region": "world"
-    },
-    {
-      "title": "北朝鮮 最高人民会議前にキム総書記の動静を連日報道 - NHKニュース",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5KdVl4cjNtelVxNWhJNnFUMUh4WW5vMWEzTUk2clltMlEyblA0QU1Xc3p1ZHJURGREUDA1Q2dWWlRiWTljNTJWXzhla0IwR3NpdEZoZGhqY0l0c3hpbGlj?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T04:36:00Z",
-      "region": "world"
-    },
-    {
-      "title": "死刑判決のバングラデシュ前首相が28日に帰国意向 混乱広がる（毎日新聞） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBISUxUMkZrdk1vX0hBOFl0RHdnb01KbDhwM0RwV3hOZ09FYTMwdTRiNE9QTFp3RUhVNllFaXY5SFFwMFdNRHF4WDFFREQzcDlFaS1NaldhcDEzUkV0UUt5cUtBeTVHcVcxR3RMU1VsUDVndDgzSUxIQnJtd3R2U0U?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T04:02:23Z",
-      "region": "world"
-    },
-    {
-      "title": "アメリカ東海岸で低気圧が発達 大雨・暴風・高潮に警戒 - ウェザーニュース",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBVUnJSS2JKQWZqbTViaTBhM3l1SzdBaTJqOV9YN1V4cEtpUkduNmk2eGNmQVNCWk91aG54dWEzN19zWWRHNkdpbDFDbEdyaF9UN25CYw?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T04:02:00Z",
-      "region": "world"
-    },
-    {
-      "title": "李政権の「独裁打倒」訴え、韓国で学生抗議デモ拡大 中高生も続々演説…AIが変えた風景 - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5tMVh2dzhSWkptdWJKekpQQ2JzcjlnUHM1cnZ6bkVFYUE1RmMxT2Y3bnZ5YzNabnF5dVRkNjA2VllQYV85eldnZlBvdnlNd0czS1U3czF3blJnZEdVaE5IeEdyMGRMdmlIdV9mRl95MmoxZ1U2eGc?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T04:00:00Z",
-      "region": "world"
-    },
-    {
-      "title": "世界でも数少ないステルス戦闘機の開発・生産国に新たな国が加わるか？「KAAN」量産型ベースの試作機がついに初飛行！ トルコ（乗りものニュース） | 自動車情報・ニュース - carview!",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQM3BQdk45MW9XVVozaGMtdlhCdTBNYjZRNGxIcHRWNUFmUGg4TXJyUG1ILU9QMW5HS2pDQ2xuaHBDWGVNbFNJLXlSTGxMdExtNUliZVBxMjR3U2ItdTR4TVFJTmtMMzVJaldkUVJYY0dlYVc0M2M0ZU1PLVhDWWtBRkpnOWwzd2E4?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T02:42:00Z",
-      "region": "world"
-    },
-    {
-      "title": "小学校銃撃で重傷負った女児の家族、容疑者の母親に160億円の損害賠償請求訴訟 米オレゴン州（CNN.co.jp） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5GWDhTNmJiSkQ3ZmpMSEp4eXJibDFZRkpoTWVLNGQ5WTM4Q2lyMmxNRGhtdVUtazZQa3pHNGIyWjNJeTJQVmJ0eVFOVjJUenVzcVFyNlp1VDNtUDRjNGFoS0pQaWE3UW9BNGVZRUVVSW1UV00wcGZyZU4zOW0xcWc?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T02:40:00Z",
-      "region": "world"
-    },
-    {
-      "title": "保護した子猫の“母親”になった犬→半年育てたら……　驚きの光景に「愛情たっぷり」「ほほ笑ましい親子ですね」（1/3） | 猫 ねとらぼ - ねとらぼ",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9ONjdjUzJILS1Va0ZDOHQxZEw5Q3M2T0FQN3Ixd1RnVURqeHhNMTlfUFAtekR0OUdhVjlTWVQ4Wld1a1lPeGhTdlhQQXBUa1FVMUFZay0tSHdjbDItV3fSAWNBVV95cUxNMGwxbkplS3U2RmFRWnZhNG4ycWtIUW9ERThid3NfV3IySnByZEU2RjhZblUwSzVMcGFuaEx0WDk1YjV5RDFZQzBtb3pna2dvYzItUGg1a0dKZ0JDeC1iWm9FR0U?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T02:05:00Z",
-      "region": "world"
-    },
-    {
-      "title": "セルビア大統領選で与党候補が勝利 東欧で米・ロ・EUの綱引き激化 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE93UkktZVFUREdBMFI2RE1OQ0Q3S2Zxc0VjRi0tS2NrbnRULXhrT3FHRUU3WkFnQ2h3WEY2bTMxZVlJZkhqSkdJbmJWOE1zSlBTMExMS0o5T09Bd1hXaEkzM0ZmWHVVdTNkMExfTA?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T01:56:15Z",
-      "region": "world"
-    },
-    {
-      "title": "セルビア大統領選 「学生リスト」支持の大学教授が勝利宣言",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98746",
-      "source": "NHK国際",
-      "published_at": "2026-12-28T01:41:00Z",
-      "region": "world"
-    },
-    {
-      "title": "習近平氏訪米のさ中、高市首相に「斬首」発言の戦狼外交官が「日本は反中の世界チャンピオン」と批判、認知戦展開か - JBpress",
-      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1maXAzeTlxMks2NE9RZ1hHU1hzMzZJcW9QQ2RuTnU1R1JzeXdVanRNR0FqaGdySzhRVEZGdjVobHEwQWFnUjNHM3ZMdlBZREtvdkdDMnRUVmJ5LUVsaUo0?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T01:00:00Z",
-      "region": "world"
-    },
-    {
-      "title": "ウクライナにF-16を送り返すため必要なもの、入手困難なエンジン部品 - 航空万能論GF",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxON0JESVM3X3J1cFU2eVZhNk03UVdiV1BGV09yb285UzJSU0xoTGQyY1N2dlJ2RVNtT3RObVZKa1ZydXJDSjg1OWJRS3F5eXZRRm1iRVpRR3BmR0k1M2NHQ0pqN1ZkVG1YQS1aZWJFWDdyUDdhQnZiYklvWEpKZ282YnlBVnlzUXpMbVllS2kyNkwwSTVJeE1mdnNXejhOTzZHbUhkMGVuNERkUlJJdTBUWkhxWEc0RV9O?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-28T00:44:57Z",
-      "region": "world"
-    },
-    {
-      "title": "半導体輸出規制 米大統領が容認へ",
-      "url": "https://news.yahoo.co.jp/pickup/6607876?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-12-28T00:08:17Z",
-      "region": "world"
-    },
-    {
-      "title": "パリ百貨店BHV 170年の歴史に幕",
-      "url": "https://news.yahoo.co.jp/pickup/6607870?source=rss",
-      "source": "Yahoo!国際",
-      "published_at": "2026-12-27T23:25:05Z",
-      "region": "world"
-    },
-    {
-      "title": "トランプ政権がイランに直接対話を要求 書簡に通信アプリの番号 イランも受け取り認める - 産経ニュース",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQS1ZpOXIxTnVwV1dCZnBwM042TmFNSU0yMTBack1JdjUwcGUzSTlGSkpUbUxJWDdiNHAxbVo5MnpseXEtOGhlbnIxS3JRMkJuMXZscEZUcnpLQXl3dnFOOHpXdk1zRHAtbjVFcV85RVZSUjBCZDVybzhWY1A4NTU4WHBycXE3djNDUmI5Zw?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T23:11:03Z",
-      "region": "world"
-    },
-    {
-      "title": "人口が6000万人に減っても日本経済は大丈夫…経済学者が指摘する｢人口減少で本当に困る2つのこと｣ - PRESIDENT Online（プレジデントオンライン）",
-      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBISWJWc0xvTWNURl9iYXNjYktrUUVmSmJVRGxNVHlQWnB1Z3JiUDJHa0dEcHNiNTVybGFkMko1dkFnbS1qRmk2TmI4WHdQNXpCeklZWWdTRGw?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T23:00:00Z",
-      "region": "world"
-    },
-    {
-      "title": "プーチン露大統領の失策がNATO拡大を促進 ウクライナ隣国モルドバはどう動くか - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5kZUVHdUJ5bHBvb29iR0N5dndxZ1NpWUdWRWFJb1c2QlhkRElFQmVoeGRBSjExYVJoMWlIUFZBaUpLWDNLeDVUb1hndGlFazRpVDA3MlZEeVhkUXU1WXpTRFREQWlUeE1GdUJObGFhUUVaTFN2VGhad01FaEFvZG8?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T23:00:00Z",
-      "region": "world"
-    },
-    {
-      "title": "ゼレンスキー大統領“国産ミサイルだけでロシア工場攻撃成功”",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261228de98722",
-      "source": "NHK国際",
-      "published_at": "2026-12-27T20:47:00Z",
-      "region": "world"
-    },
-    {
-      "title": "トランプ大統領 ソマリアへの送金禁止を表明 移民の母国への送金が「テロリストに渡っている」と一方的に主張 - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBhaklpemZORmpkak1aMnJTejE1U2MwbHBDVGI2M0lHWkwtTkMzNWx1c3I4WnNoVkdqMC1jbkZpMndoVWw4XzJYcTJyN3ZNLUNmTURxUFVkczViSlBJdllBb0w5NXYtTW1HUVBrV3UySzNIWWRtQ3pXWVdpZjVMbGM?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T20:02:57Z",
-      "region": "world"
-    },
-    {
-      "title": "2028年の民主党大統領候補の本命オソフの強み、共和党のバンス、ルビオとの戦いになったら結果はどうなる？ - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0zbGw0al9qRWp6c2RrZ21GTV9iS281ekFjNHNHcHFiaUdHRHZyelBpRGt1U21SeGlHVXhPdnJ3d2NUc1FTLUhUUGlQbFFwMENlLVZRWWQ4VU1DbkdDM20wODFJV0ltSWxjbmY5dk5kSEVZRnRxT2NDblJlUTdRa2s?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T20:00:37Z",
-      "region": "world"
-    },
-    {
-      "title": "止められないドイツ極右の波、AfDの州首相選出へ…負のスパイラルから抜け出せるのか？（Wedge（ウェッジ）） - Yahoo!ニュース",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAzQVFGWnBhNDNEOFZfbUU2c0xYVnl0X0dQMVhleUhsUUg3cGNDSnhFVl9tQ2FuemZQZ1JBUTdhWDU0dDZ6bDY2T3YtRVJKZkNKblh3VFFDZ2Y1RVZSWWRtQk9kcTd6OFZTbXBmeFVBdzhjWlh0WTJPZC11bXlHeDg?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T20:00:37Z",
-      "region": "world"
-    },
-    {
-      "title": "狙われた冷凍庫、IoT機器の脆弱性に隙 ロシア攻撃に欧州政府身構え - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE0wdk9MeVZyZVdUSm9uWEl6eXZhc09hMTNDc2tBOFRBSkVGZk9wdG9uMTFGTzdCY1NNTDJrU1pmeHk1MDI2ZVFuV3RITzk1cVVfanZ6Y3ptN0xZOUstOFlETVNUaHU1Qm1KSGFGaQ?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T20:00:00Z",
-      "region": "world"
-    },
-    {
-      "title": "フィンランド上空飛行後に撃墜のミサイル ロシアのものと断定",
-      "url": "https://news.web.nhk/newsweb/na/nd-20261227de98695",
-      "source": "NHK国際",
-      "published_at": "2026-12-27T17:11:09Z",
-      "region": "world"
-    },
-    {
-      "title": "米国が「好き」1年で71%→54%、イラン戦争影響か 日経郵送世論調査 - 日本経済新聞",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBqNGozeWhMVTJDU2lXS05IU0M0ME9Ub0dnYnFsbUlaa09INXlJSTZqTmctaDI1MFpRNWFoeDNBRWZyaUctQnlvQ3N3a0lKaDV3b3BhLVAzbThuVExpLUVTVlpMMVo2V28xaFEtbA?oc=5",
-      "source": "Google国際",
-      "published_at": "2026-12-27T17:00:00Z",
       "region": "world"
     }
   ],
