@@ -190,6 +190,14 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 #studio-works a{color:#fff;display:inline-block;padding:4px 0;margin-right:10px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 #studio-works a:hover{color:#ffe1a2}
 #studio-works img{width:54px;height:auto;border-radius:2px}
+#studio-works .usada-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+#studio-works .usada-status{display:inline-block;border:1px solid #f4d69885;background:#f4d69816;border-radius:99px;padding:2px 10px;color:#ffe1a2;font:600 12px/1.6 system-ui,sans-serif;letter-spacing:.06em}
+#studio-works .usada-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fffaf3;border-radius:7px;gap:2px;padding:6px 4px;margin-top:10px}
+#studio-works .usada-strip a{display:block;cursor:zoom-in;margin:0;padding:0;border-radius:4px}
+#studio-works .usada-strip a:hover,#studio-works .usada-strip a:focus-visible{outline:2px solid #a37a37;background:#fff}
+#studio-works .usada-strip img{display:block;width:100%;height:auto;max-width:108px;margin:auto}
+#studio-works .music-search-link{margin:0;text-wrap:balance}
+@media(max-width:360px){#studio-works .usada-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <small>TSUKASA ／ 猫じろう</small><h2 id="studio-title">一人でつくる、猫じろうの制作室</h2>
 <p>記事で調べたことを本にまとめ、動画で検証する。企画からサイトの設計・実装、作品づくりまで、AIも活用しながら一人で手がけています。</p>
@@ -197,8 +205,14 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 <article><h3>Webサイト　5サイト</h3><a href="../board/">掲示板</a><a href="../music/">MUSIC</a><a href="../economy/">経済局</a><a href="../kuronuma/">調査ノート</a><a href="../signal/">Signal</a></article>
 <article><h3>Kindle　3冊</h3><a rel="sponsored" href="https://link.amazon/B07sPv52k"><img loading="lazy" alt="点検済み、と言ったAIが見落としたもの" src="../board/book-check.webp"></a><a rel="sponsored" href="https://link.amazon/B0eNIM2zf"><img loading="lazy" alt="追加費用0円でAIサイトを無人運用して見えたこと" src="../board/book-zero.webp"></a><a rel="sponsored" href="https://link.amazon/B0bQh77qN"><img loading="lazy" alt="クリック1,243件で注文0件: 数字を信じる前にやること" src="../board/book-clicks.webp"></a></article>
 <article><h3>note　701本</h3><a href="https://note.com/anim3r0n">記事一覧を読む</a></article>
-<article><h3>音楽制作　740曲</h3><a href="../music/">音楽検索サイトを見る</a></article>
-<article><h3>LINEスタンプ</h3>あっ！うさだだ！</article>
+<article><h3>音楽検索システム開発</h3><a class="music-search-link" href="../music/">気分・歌詞・曲名から楽曲を検索</a></article>
+<article><h3 class="usada-title">LINEスタンプ制作 <span class="usada-status">審査中</span></h3>あっ！うさだだ！
+<div class="usada-strip">
+<a href="usada/03.png" aria-label="うさだ「ありがと」を拡大"><img width="370" height="320" loading="lazy" src="usada/03.png" alt="うさだ「ありがと」"></a>
+<a href="usada/08.png" aria-label="うさだ「えっ！」を拡大"><img width="370" height="320" loading="lazy" src="usada/08.png" alt="うさだ「えっ！」"></a>
+<a href="usada/12.png" aria-label="うさだ「おやすみ」を拡大"><img width="370" height="320" loading="lazy" src="usada/12.png" alt="うさだ「おやすみ」"></a>
+<a href="usada/14.png" aria-label="うさだ「ちらっ」を拡大"><img width="370" height="320" loading="lazy" src="usada/14.png" alt="うさだ「ちらっ」"></a>
+</div></article>
 <article><h3>YouTube</h3><a href="https://www.youtube.com/watch?v=fzDvg2-tqBg">ポケモン赤のTAS検証</a><br><a href="https://www.youtube.com/@njirogame">猫じろう調査室を観る</a></article>
 </div></section>
 <section class="journey journey-panel" id="selected" aria-labelledby="selected-title"><h2 id="selected-title">代表的な制作事例</h2><div class="journey-grid"><article class="journey-card"><img src="https://livedoor.blogimg.jp/prrle-7xfor0vl/imgs/9/a/9a4cda39.png" width="600" height="400" alt="" loading="lazy"><div class="journey-card-body"><span class="journey-kicker">技術の仕組み解説／自主制作</span><h3>レジはなぜ価格が分かるのか</h3><div class="sentence-flow">
@@ -562,6 +576,14 @@ main details[open] summary span[aria-hidden]{transform:rotate(45deg) scale(.7)}
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){load(e.target.dataset.b64Img).then(u=>{e.target.src=u;}).catch(()=>{});io.unobserve(e.target);}}},{rootMargin:'300px'});
 document.querySelectorAll('img[data-b64-img]').forEach(i=>io.observe(i));
 const dlg=document.getElementById('showcase-dialog');
+document.querySelectorAll('#studio-works .usada-strip a').forEach(link=>link.addEventListener('click',event=>{
+  if(!dlg?.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const img=dlg.querySelector('img');
+  img.src=link.href;
+  img.alt=link.querySelector('img').alt;
+  dlg.showModal();
+}));
 document.querySelectorAll('[data-showcase-zoom]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();load(a.dataset.b64).then(u=>{const img=dlg.querySelector('img');img.src=u;img.alt=a.querySelector('img')?.alt||'';dlg.showModal();}).catch(()=>{});}));
 dlg.addEventListener('click',ev=>{if(ev.target===dlg)dlg.close();});})();
 </script>
