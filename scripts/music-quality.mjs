@@ -14,9 +14,10 @@
 // pre-existing entry fails, that is reported and the run still fails so a
 // human can look at it instead of silently dropping catalogue data.
 //
-// --diagnose prints every addition versus git HEAD with its failing
-// conditions (or "ok") and always exits 0. The workflow runs it when a step
-// fails so the cause stays in the log.
+// Every run also logs this run's additions with their failing conditions
+// (or "ok"), so the workflow log keeps the cause when a later step fails.
+// --diagnose prints the same report plus pre-existing failures, exits 0,
+// and changes nothing.
 import '../worker/music/build.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -87,23 +88,31 @@ function clean(rows,head,opts,external={sp:new Set(),id:new Set(),name:new Set()
  return {kept,removed,preExisting};
 }
 
+// Failing conditions per entry, including duplicates against earlier
+// entries (and, for reserve, against the catalogue).
+function failures(rows,opts,external={sp:new Set(),id:new Set(),name:new Set()}){
+ const seen={sp:new Set(external.sp),id:new Set(external.id),name:new Set(external.name)};
+ return rows.map(t=>{
+  const dup=[];
+  if(seen.sp.has(t.sp))dup.push('duplicate-sp');
+  if(seen.id.has(t.id))dup.push('duplicate-id');
+  if(seen.name.has(key(t)))dup.push('duplicate-name');
+  if(blocked.has(t.sp))dup.push('quarantined');
+  seen.sp.add(t.sp);seen.id.add(t.id);seen.name.add(key(t));
+  return {t,fail:[...new Set([...dup,...reasons(t,rows,opts)])]};
+ });
+}
+const sets=[
+ ['tracks',base,baseHead,{trackId:'digits'},{sp:new Set(),id:new Set(),name:new Set()}],
+ ['reserve',reserve,reserveHead,{trackId:'sp'},
+  {sp:new Set(base.map(t=>t.sp)),id:new Set(),name:new Set(base.map(key))}],
+];
+
 if(process.argv.includes('--diagnose')){
- for(const [label,rows,head,opts,external] of [
-  ['tracks',base,baseHead,{trackId:'digits'},{sp:new Set(),id:new Set(),name:new Set()}],
-  ['reserve',reserve,reserveHead,{trackId:'sp'},
-   {sp:new Set(base.map(t=>t.sp)),id:new Set(),name:new Set(base.map(key))}],
- ]){
+ for(const [label,rows,head,opts,external] of sets){
   const additions=head===null?[]:rows.filter(t=>isAddition(head,t));
   console.log(`[diagnose] ${label}: ${rows.length} entries, ${additions.length} additions vs HEAD${head===null?' (no git baseline)':''}`);
-  const seen={sp:new Set(external.sp),id:new Set(external.id),name:new Set(external.name)};
-  for(const t of rows){
-   const dup=[];
-   if(seen.sp.has(t.sp))dup.push('duplicate-sp');
-   if(seen.id.has(t.id))dup.push('duplicate-id');
-   if(seen.name.has(key(t)))dup.push('duplicate-name');
-   if(blocked.has(t.sp))dup.push('quarantined');
-   seen.sp.add(t.sp);seen.id.add(t.id);seen.name.add(key(t));
-   const fail=[...new Set([...dup,...reasons(t,rows,opts)])];
+  for(const {t,fail} of failures(rows,opts,external)){
    if(isAddition(head,t))
     console.log('[diagnose] addition',JSON.stringify({sp:t.sp,id:t.id,title:t.title,artist:t.artist,reasons:fail.length?fail:['ok']}));
    else if(fail.length)
@@ -112,6 +121,15 @@ if(process.argv.includes('--diagnose')){
  }
  process.exit(0);
 }
+
+// Always log this run's additions with their failing conditions, so the
+// workflow log keeps the cause even when a later step fails. (A dedicated
+// failure() workflow step would need workflows permission to land; this
+// step already runs before the tests on every refresh.)
+for(const [label,rows,head,opts,external] of sets)
+ for(const {t,fail} of failures(rows,opts,external))
+  if(isAddition(head,t))
+   console.log(`[quality] ${label} addition`,JSON.stringify({sp:t.sp,id:t.id,title:t.title,artist:t.artist,reasons:fail.length?fail:['ok']}));
 
 const tracks=clean(base,baseHead,{trackId:'digits'});
 // Reserve entries must also not collide with the kept catalogue. The old
