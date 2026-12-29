@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16406226",
+    "title": "【削除したデータはどこへ行く？】パソコンがファイルを消す仕組み",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-29T03:18:09.863Z",
+    "updatedAt": "2026-12-29T03:18:20.429Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T03:18:20.529Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16405897",
     "title": "【なぜ家の鍵はあんなに小さい？】錠前が複雑化してきた歴史",
     "category": "技術の仕組み",
