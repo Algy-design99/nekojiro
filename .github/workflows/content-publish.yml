@@ -1,6 +1,9 @@
 name: Build and publish managed articles
 on:
   workflow_dispatch:
+  schedule:
+    # Refresh the portfolio at 03:23, 09:23, 15:23 and 21:23 JST.
+    - cron: '23 0,6,12,18 * * *'
   push:
     branches: [main]
   # GITHUB_TOKEN pushes from these workflows do not trigger new push workflows.
@@ -26,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'schedule' || (github.repository == 'Algy-design99/nekojiro' && github.event.repository.private == false))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     environment:
@@ -44,6 +47,11 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git switch --force-create main FETCH_HEAD
+            if [ "$GITHUB_REPOSITORY" = "Algy-design99/nekojiro" ] && [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              if python scripts/portfolio-note-count.py; then
+                git add -- portfolio/index.html
+              fi
+            fi
             python scripts/content-build.py
             git add content board/catalog.json board/feed.xml board/sitemap.xml board/index.html work living food travel craft research
             # A generator timestamp alone must not cause a new commit and Pages deployment.
