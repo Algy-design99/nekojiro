@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16403920-r2",
+    "title": "【なぜ潰れない？】客がほとんど入っていない店が営業を続けられる理由",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T00:15:07.522Z",
+    "updatedAt": "2026-12-29T00:15:14.153Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T00:15:14.225Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16364629",
     "title": "【なぜ電波4本でも遅い？】スマホのアンテナ表示と通信速度が一致しない理由",
     "category": "技術の仕組み",
