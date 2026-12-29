@@ -27,7 +27,7 @@ jobs:
             board/catalog.json
             content/board
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - uses: actions/cache@v4
