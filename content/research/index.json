@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16405129",
+    "title": "【なぜ昔の家は寒い？】日本の住宅が断熱性能を重視してこなかった歴史",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T01:55:06.041Z",
+    "updatedAt": "2026-12-29T01:55:13.182Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T01:55:13.245Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16404844",
     "title": "【なぜ返品できる？】通販サイトは返品された商品をどう処理しているのか",
     "category": "暮らし",
