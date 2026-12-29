@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16413692",
+    "title": "【地図に載っているのに道路がない？】地図情報と現実の道路が一致しない理由",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T19:01:24.215Z",
+    "updatedAt": "2026-12-29T19:01:32.200Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T19:01:32.273Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16413601",
     "title": "【誰も使っていないのに水道料金がかかる？】水道事業の基本料金と設備維持",
     "category": "暮らし",
