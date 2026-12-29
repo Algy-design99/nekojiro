@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16405822",
+    "title": "【昔の新聞はどうやって遠くの事件を知った？】通信社と電信技術の誕生",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T02:35:34.678Z",
+    "updatedAt": "2026-12-29T02:35:41.484Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T02:35:41.555Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16405129",
     "title": "【なぜ昔の家は寒い？】日本の住宅が断熱性能を重視してこなかった歴史",
     "category": "暮らし",
