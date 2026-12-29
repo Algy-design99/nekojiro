@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16407014",
+    "title": "【なぜエレベーターには鏡がある？】設備設計とバリアフリー",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-29T04:38:30.149Z",
+    "updatedAt": "2026-12-29T04:38:40.700Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T04:38:40.759Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16406831",
     "title": "【なぜWi-Fiは壁を通り抜けられる？】電波と建物の関係",
     "category": "技術の仕組み",
