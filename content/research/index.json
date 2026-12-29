@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16413601",
+    "title": "【誰も使っていないのに水道料金がかかる？】水道事業の基本料金と設備維持",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T18:26:53.206Z",
+    "updatedAt": "2026-12-29T18:27:01.209Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T18:27:01.268Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16413580",
     "title": "【寝ているだけなのに体重が減る？】睡眠中に失われる水分とエネルギー",
     "category": "暮らし",
