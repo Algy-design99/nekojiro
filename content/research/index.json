@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16405897",
+    "title": "【なぜ家の鍵はあんなに小さい？】錠前が複雑化してきた歴史",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-29T02:48:57.389Z",
+    "updatedAt": "2026-12-29T02:49:04.897Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T02:49:04.964Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16405822",
     "title": "【昔の新聞はどうやって遠くの事件を知った？】通信社と電信技術の誕生",
     "category": "暮らし",
