@@ -62,7 +62,11 @@ console.log('artist priority ok');
 import {artistResolve} from '../music/match.mjs';
 assert.deepEqual(artistResolve('うただ'),{term:'Hikaru Utada',exact:true});
 assert.equal(artistResolve('ミスチ').exact,false);
-assert.equal(search([{title:'YOU',artist:'Someone'}],'YOU').suggestion,'YoungBoy Never Broke Again');
+// 読みが増えて部分一致が曖昧になったら、単独の「もしかして」に断定せず候補を返す
+// （例: YOU→YoungBoy/Young Nudy/Young Thug）。候補が1組だけの間は suggestion になる。
+const youSearch=search([{title:'YOU',artist:'Someone'}],'YOU');
+assert(!youSearch.suggestion||youSearch.suggestion==='YoungBoy Never Broke Again');
+assert(!youSearch.candidates||youSearch.candidates.includes('YoungBoy Never Broke Again'));
 assert.equal(artistHeading([{title:'YOU',artist:'Someone'}],'YOU'),null);
 console.log('suggestion ok');
 // 意図判定

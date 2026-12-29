@@ -81,6 +81,10 @@ export function artistResolve(q){
   const hits=new Set();
   for(const [alias,artist] of nick)if(alias.startsWith(cand)||alias.includes(cand))hits.add(artist);
   if(hits.size===1)return {term:[...hits][0],exact:false};
+  // 生成された読みが増えると、以前は一意だった部分一致が曖昧になる
+  // （例: キングヌーにキングプリンセスが加わる）。候補を返し、
+  // 検索対象の中に実際にいる歌手が1組だけならそちらへ着けるようにする。
+  if(hits.size>1)return {term:q,exact:false,candidates:[...hits]};
  }
  return {term:q,exact:false};
 }
@@ -125,6 +129,7 @@ export function searchIntent(input){
  const resolved=artistResolve(q);
  if(resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist',term:resolved.term,exact:true};
  if(rules.some(([p])=>p.test(norm(q))))return {kind:'mood'};
+ if(resolved.candidates?.length)return {kind:'artist-candidate',term:q,exact:false,candidates:resolved.candidates};
  if(!resolved.exact&&norm(resolved.term)!==norm(q))return {kind:'artist-candidate',term:resolved.term,exact:false};
  return {kind:'title'};
 }
@@ -141,7 +146,14 @@ export function search(rows,input,seed){
   const rest=rows.filter(t=>!artist.includes(t)&&(norm(t.title)===q||norm(t.title).includes(raw)||norm(t.artist).includes(raw)));
   if(artist.length)return {type:'name',items:[...artist,...rest],artist:term,intent:'artist'};
  }
- if(named.length)return {type:'name',items:named,...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{})};
+ if(named.length)return {type:'name',items:named,...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{}),...(resolved.candidates?.length?{candidates:resolved.candidates}:{})};
+ // 読みの部分一致が複数歌手に当たる場合、検索対象にいるのが1組だけなら
+ // その歌手の曲を返す。複数いる場合は断定せず候補選択に回す（0件）。
+ if(resolved.candidates?.length){
+  const present=resolved.candidates.filter(name=>rows.some(t=>norm(t.artist)===norm(name)||norm(artistTerm(t.artist))===norm(name)));
+  if(present.length===1)return {type:'name',items:rows.filter(t=>norm(t.artist)===norm(present[0])||norm(artistTerm(t.artist))===norm(present[0])),artist:present[0],intent:'artist-candidate'};
+  if(present.length>1)return {type:'name',items:[],candidates:present,intent:'artist-candidate'};
+ }
  }
  const {hits,target,bpm}=profile(q,seed);
  if(!Object.keys(target).length)return {type:'name',items:rows.filter(t=>norm(t.title+t.artist).includes(q)||norm(t.artist+t.title).includes(q)),...(!resolved.exact&&norm(term)!==raw?{suggestion:term}:{})};
