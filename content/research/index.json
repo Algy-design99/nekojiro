@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16407263",
+    "title": "【赤信号なのに進んでいい？】交通信号と例外規定の仕組み",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2026-12-29T04:59:27.126Z",
+    "updatedAt": "2026-12-29T04:59:35.063Z",
+    "revision": 2,
+    "publishedAt": "2026-12-29T04:59:35.131Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16407014",
     "title": "【なぜエレベーターには鏡がある？】設備設計とバリアフリー",
     "category": "技術の仕組み",
