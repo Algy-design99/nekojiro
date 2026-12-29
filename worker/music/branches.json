@@ -1,591 +1,6 @@
 {
  "feed": [
   {
-   "sp": "09mEdoA6zrmBPgTEN5qXmN",
-   "popularity": 82,
-   "id": "sp-09mEdoA6zrmBPgTEN5qXmN",
-   "title": "Call Out My Name",
-   "artist": "The Weeknd",
-   "bpm": 134,
-   "f": [
-    59,
-    17,
-    46,
-    17,
-    0
-   ]
-  },
-  {
-   "sp": "0bcZ7xN9IcjSNxLerzR2yl",
-   "popularity": 77,
-   "id": "sp-0bcZ7xN9IcjSNxLerzR2yl",
-   "title": "I Can't Wait To Get There",
-   "artist": "The Weeknd",
-   "bpm": 146,
-   "f": [
-    44,
-    12,
-    65,
-    54,
-    0
-   ]
-  },
-  {
-   "sp": "0bxRSMz5WY1VuMmOhanE4b",
-   "popularity": 73,
-   "id": "sp-0bxRSMz5WY1VuMmOhanE4b",
-   "title": "Baptized In Fear",
-   "artist": "The Weeknd",
-   "bpm": 124,
-   "f": [
-    51,
-    42,
-    56,
-    14,
-    0
-   ]
-  },
-  {
-   "sp": "010ZkIVv6Ay5vqqHVCCiKB",
-   "popularity": 70,
-   "id": "sp-010ZkIVv6Ay5vqqHVCCiKB",
-   "title": "Fill The Void (with Lily Rose Depp, Ramsey)",
-   "artist": "The Weeknd, Lily-Rose Depp, Ramsey",
-   "bpm": 151,
-   "f": [
-    39,
-    8,
-    25,
-    29,
-    0
-   ]
-  },
-  {
-   "sp": "00Blm7zeNqgYLPtW6zg8cj",
-   "popularity": 67,
-   "id": "sp-00Blm7zeNqgYLPtW6zg8cj",
-   "title": "One Right Now (with The Weeknd)",
-   "artist": "Post Malone, The Weeknd",
-   "bpm": 97,
-   "f": [
-    78,
-    69,
-    69,
-    4,
-    0
-   ]
-  },
-  {
-   "sp": "0dcf0L6F1LUA1nE2zWH4J2",
-   "popularity": 62,
-   "id": "sp-0dcf0L6F1LUA1nE2zWH4J2",
-   "title": "The Party & The After Party",
-   "artist": "The Weeknd",
-   "bpm": 204,
-   "f": [
-    63,
-    39,
-    42,
-    48,
-    0
-   ]
-  },
-  {
-   "sp": "03j354P848KtNU2FVSwkDG",
-   "popularity": 55,
-   "id": "sp-03j354P848KtNU2FVSwkDG",
-   "title": "Real Life",
-   "artist": "The Weeknd",
-   "bpm": 91,
-   "f": [
-    65,
-    36,
-    58,
-    44,
-    0
-   ]
-  },
-  {
-   "sp": "02w1rM6spvEcbFxd63xCl2",
-   "popularity": 48,
-   "id": "sp-02w1rM6spvEcbFxd63xCl2",
-   "title": "Less Than Zero",
-   "artist": "The Weeknd",
-   "bpm": 143,
-   "f": [
-    79,
-    50,
-    54,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0Xn30nT5EKFPsWvpiJ2Iav",
-   "popularity": 64,
-   "id": "sp-0Xn30nT5EKFPsWvpiJ2Iav",
-   "title": "オールドファッション",
-   "artist": "back number",
-   "bpm": 176,
-   "f": [
-    81,
-    39,
-    39,
-    8,
-    0
-   ]
-  },
-  {
-   "sp": "014Dp0tBp4d9uuFAvH1mlc",
-   "popularity": 63,
-   "id": "sp-014Dp0tBp4d9uuFAvH1mlc",
-   "title": "怪盗",
-   "artist": "back number",
-   "bpm": 114,
-   "f": [
-    84,
-    81,
-    64,
-    44,
-    0
-   ]
-  },
-  {
-   "sp": "0k4KaqElLVjdR6sVHPTS6h",
-   "popularity": 63,
-   "id": "sp-0k4KaqElLVjdR6sVHPTS6h",
-   "title": "君の恋人になったら",
-   "artist": "back number",
-   "bpm": 140,
-   "f": [
-    89,
-    39,
-    42,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "1I5JRnPFl38a9APWaAshoY",
-   "popularity": 57,
-   "id": "sp-1I5JRnPFl38a9APWaAshoY",
-   "title": "手紙",
-   "artist": "back number",
-   "bpm": 146,
-   "f": [
-    54,
-    31,
-    46,
-    2,
-    0
-   ]
-  },
-  {
-   "sp": "1FDrCBlNru2OrVXePw1BFQ",
-   "popularity": 56,
-   "id": "sp-1FDrCBlNru2OrVXePw1BFQ",
-   "title": "リッツパーティー",
-   "artist": "back number",
-   "bpm": 120,
-   "f": [
-    87,
-    44,
-    56,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "077Erf4RnkjumF791VOBnE",
-   "popularity": 54,
-   "id": "sp-077Erf4RnkjumF791VOBnE",
-   "title": "秘密のキス",
-   "artist": "back number",
-   "bpm": 196,
-   "f": [
-    83,
-    54,
-    31,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0FA8fu18QvcYZNOAC7WeFa",
-   "popularity": 33,
-   "id": "sp-0FA8fu18QvcYZNOAC7WeFa",
-   "title": "Excuse Me",
-   "artist": "BESTie",
-   "bpm": 100,
-   "f": [
-    94,
-    69,
-    67,
-    5,
-    0
-   ]
-  },
-  {
-   "sp": "0XHXckE62HbxdQruMS7b5C",
-   "popularity": 23,
-   "id": "sp-0XHXckE62HbxdQruMS7b5C",
-   "title": "THANK U VERY MUCH",
-   "artist": "BESTie",
-   "bpm": 107,
-   "f": [
-    86,
-    76,
-    80,
-    5,
-    0
-   ]
-  },
-  {
-   "sp": "1sxsrTcoeJlLL7qbfM2bjX",
-   "popularity": 22,
-   "id": "sp-1sxsrTcoeJlLL7qbfM2bjX",
-   "title": "Hot Baby",
-   "artist": "BESTie",
-   "bpm": 128,
-   "f": [
-    87,
-    47,
-    76,
-    21,
-    0
-   ]
-  },
-  {
-   "sp": "0aPfIbE5JCW2JLVqHPyIzi",
-   "popularity": 21,
-   "id": "sp-0aPfIbE5JCW2JLVqHPyIzi",
-   "title": "I Need You",
-   "artist": "BESTie",
-   "bpm": 134,
-   "f": [
-    90,
-    69,
-    67,
-    5,
-    0
-   ]
-  },
-  {
-   "sp": "6gVJwQ6z8DPdKHAVB3OkFx",
-   "popularity": 18,
-   "id": "sp-6gVJwQ6z8DPdKHAVB3OkFx",
-   "title": "Pitapat",
-   "artist": "BESTie",
-   "bpm": 130,
-   "f": [
-    91,
-    85,
-    81,
-    18,
-    0
-   ]
-  },
-  {
-   "sp": "06YNMFqkYBdgsNZfeuyNJE",
-   "popularity": 14,
-   "id": "sp-06YNMFqkYBdgsNZfeuyNJE",
-   "title": "Hush Baby",
-   "artist": "BESTie",
-   "bpm": 130,
-   "f": [
-    90,
-    89,
-    68,
-    8,
-    0
-   ]
-  },
-  {
-   "sp": "09HX5mEMfwrqwt9g9DqAP4",
-   "popularity": 50,
-   "id": "sp-09HX5mEMfwrqwt9g9DqAP4",
-   "title": "超特急逃走中",
-   "artist": "=LOVE",
-   "bpm": 178,
-   "f": [
-    97,
-    72,
-    46,
-    19,
-    0
-   ]
-  },
-  {
-   "sp": "08CsG95NhJfzdqBq63FKhv",
-   "popularity": 44,
-   "id": "sp-08CsG95NhJfzdqBq63FKhv",
-   "title": "あの子コンプレックス",
-   "artist": "=LOVE",
-   "bpm": 130,
-   "f": [
-    86,
-    56,
-    65,
-    6,
-    0
-   ]
-  },
-  {
-   "sp": "0aHkDRbqI1jiDNGnY1lbrL",
-   "popularity": 34,
-   "id": "sp-0aHkDRbqI1jiDNGnY1lbrL",
-   "title": "Want you！Want you！",
-   "artist": "=LOVE",
-   "bpm": 141,
-   "f": [
-    98,
-    94,
-    61,
-    27,
-    0
-   ]
-  },
-  {
-   "sp": "0OJjoFcJx0mxgObRrY5EJg",
-   "popularity": 34,
-   "id": "sp-0OJjoFcJx0mxgObRrY5EJg",
-   "title": "僕らの制服クリスマス",
-   "artist": "=LOVE",
-   "bpm": 143,
-   "f": [
-    93,
-    64,
-    52,
-    37,
-    0
-   ]
-  },
-  {
-   "sp": "0vzBtqsUTkn3NqPF6BilZp",
-   "popularity": 34,
-   "id": "sp-0vzBtqsUTkn3NqPF6BilZp",
-   "title": "だからとて",
-   "artist": "=LOVE",
-   "bpm": 180,
-   "f": [
-    93,
-    63,
-    52,
-    22,
-    0
-   ]
-  },
-  {
-   "sp": "0uDXdsolvSHDZE6F8JZzs5",
-   "popularity": 33,
-   "id": "sp-0uDXdsolvSHDZE6F8JZzs5",
-   "title": "君の第3ボタン",
-   "artist": "=LOVE",
-   "bpm": 162,
-   "f": [
-    96,
-    56,
-    49,
-    9,
-    0
-   ]
-  },
-  {
-   "sp": "0KYYyVjBpQATWr8wLr3rUa",
-   "popularity": 31,
-   "id": "sp-0KYYyVjBpQATWr8wLr3rUa",
-   "title": "手遅れcaution",
-   "artist": "=LOVE",
-   "bpm": 143,
-   "f": [
-    99,
-    15,
-    53,
-    13,
-    0
-   ]
-  },
-  {
-   "sp": "0a9703vA2qok2MbpWU46M0",
-   "popularity": 27,
-   "id": "sp-0a9703vA2qok2MbpWU46M0",
-   "title": "樹愛羅、助けに来たぞ",
-   "artist": "=LOVE",
-   "bpm": 167,
-   "f": [
-    98,
-    53,
-    56,
-    24,
-    0
-   ]
-  },
-  {
-   "sp": "0vMBqdJIkmflvFk728hKH7",
-   "popularity": 55,
-   "id": "sp-0vMBqdJIkmflvFk728hKH7",
-   "title": "Sleep Walking Orchestra",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 127,
-   "f": [
-    84,
-    83,
-    68,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0tvPnYDLySJL9g7OHNJeyb",
-   "popularity": 46,
-   "id": "sp-0tvPnYDLySJL9g7OHNJeyb",
-   "title": "アカシア",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 140,
-   "f": [
-    93,
-    58,
-    47,
-    2,
-    0
-   ]
-  },
-  {
-   "sp": "0R96nqU10shRzLcbpPiNA7",
-   "popularity": 43,
-   "id": "sp-0R96nqU10shRzLcbpPiNA7",
-   "title": "窓の中から",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 108,
-   "f": [
-    75,
-    65,
-    57,
-    5,
-    0
-   ]
-  },
-  {
-   "sp": "0iKRFI8llN0wCbPlJ4ITV8",
-   "popularity": 41,
-   "id": "sp-0iKRFI8llN0wCbPlJ4ITV8",
-   "title": "strawberry",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 88,
-   "f": [
-    50,
-    66,
-    73,
-    11,
-    0
-   ]
-  },
-  {
-   "sp": "0XrGz6e46sR7kLJVomKCoh",
-   "popularity": 38,
-   "id": "sp-0XrGz6e46sR7kLJVomKCoh",
-   "title": "Flare",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 90,
-   "f": [
-    68,
-    54,
-    59,
-    6,
-    0
-   ]
-  },
-  {
-   "sp": "048CdxlzgiIchVenlNxpfL",
-   "popularity": 37,
-   "id": "sp-048CdxlzgiIchVenlNxpfL",
-   "title": "アカシア - BUMP OF CHICKEN TOUR 2024 Sphery Rendezvous at TOKYO DOME",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 140,
-   "f": [
-    96,
-    41,
-    45,
-    2,
-    0
-   ]
-  },
-  {
-   "sp": "0cdQEcSStDfic7M22Jk425",
-   "popularity": 37,
-   "id": "sp-0cdQEcSStDfic7M22Jk425",
-   "title": "メーデー - BUMP OF CHICKEN TOUR 2024 Sphery Rendezvous at TOKYO DOME",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 70,
-   "f": [
-    85,
-    44,
-    35,
-    0,
-    2
-   ]
-  },
-  {
-   "sp": "0OrXdLzyZ1JvaEAQJOVfdI",
-   "popularity": 37,
-   "id": "sp-0OrXdLzyZ1JvaEAQJOVfdI",
-   "title": "邂逅",
-   "artist": "BUMP OF CHICKEN",
-   "bpm": 123,
-   "f": [
-    56,
-    46,
-    51,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "7CyPwkp0oE8Ro9Dd5CUDjW",
-   "popularity": 90,
-   "id": "sp-7CyPwkp0oE8Ro9Dd5CUDjW",
-   "title": "One Of The Girls (with JENNIE, Lily Rose Depp)",
-   "artist": "The Weeknd, JENNIE, Lily-Rose Depp",
-   "bpm": 85,
-   "f": [
-    64,
-    19,
-    26,
-    4,
-    0
-   ]
-  },
-  {
-   "sp": "5HUQPQ9E1a4er4UhB8C7Rc",
-   "popularity": 62,
-   "id": "sp-5HUQPQ9E1a4er4UhB8C7Rc",
-   "title": "Dollhouse (with Lily Rose Depp)",
-   "artist": "The Weeknd, Lily-Rose Depp",
-   "bpm": 97,
-   "f": [
-    55,
-    4,
-    39,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "54XqJ3fP3GxmUejMsKwCaK",
-   "popularity": 61,
-   "id": "sp-54XqJ3fP3GxmUejMsKwCaK",
-   "title": "One Of The Girls",
-   "artist": "The Weeknd, JENNIE, Lily-Rose Depp",
-   "bpm": 85,
-   "f": [
-    64,
-    19,
-    26,
-    4,
-    0
-   ]
-  },
-  {
    "sp": "4WfGDkm99oLJSAtELYZYEd",
    "popularity": 60,
    "id": "sp-4WfGDkm99oLJSAtELYZYEd",
@@ -3599,6 +3014,591 @@
     1,
     0
    ]
+  },
+  {
+   "sp": "0AluA5RNsa4Cx6XRhf2hWZ",
+   "popularity": 73,
+   "id": "sp-0AluA5RNsa4Cx6XRhf2hWZ",
+   "title": "10 Freaky Girls (with 21 Savage)",
+   "artist": "Metro Boomin, 21 Savage",
+   "bpm": 88,
+   "f": [
+    35,
+    7,
+    80,
+    59,
+    0
+   ]
+  },
+  {
+   "sp": "02Cp3VTUWNed8hr69BhKz6",
+   "popularity": 61,
+   "id": "sp-02Cp3VTUWNed8hr69BhKz6",
+   "title": "dark days",
+   "artist": "21 Savage, Mariah the Scientist",
+   "bpm": 82,
+   "f": [
+    58,
+    13,
+    68,
+    23,
+    0
+   ]
+  },
+  {
+   "sp": "0dIoGTQXDh1wVnhIiSyYEa",
+   "popularity": 59,
+   "id": "sp-0dIoGTQXDh1wVnhIiSyYEa",
+   "title": "Bartier Cardi (feat. 21 Savage)",
+   "artist": "Cardi B, 21 Savage",
+   "bpm": 138,
+   "f": [
+    52,
+    11,
+    91,
+    0,
+    0
+   ]
+  },
+  {
+   "sp": "0DoJqSEUSaubRuVxgKdqpQ",
+   "popularity": 49,
+   "id": "sp-0DoJqSEUSaubRuVxgKdqpQ",
+   "title": "ICED TEA (feat. 21 Savage, Project Pat & Coupe)",
+   "artist": "Young Nudy, 21 Savage, Project Pat, Coupe",
+   "bpm": 143,
+   "f": [
+    70,
+    42,
+    88,
+    10,
+    0
+   ]
+  },
+  {
+   "sp": "038kavjqUaGIYZL5lYocvX",
+   "popularity": 44,
+   "id": "sp-038kavjqUaGIYZL5lYocvX",
+   "title": "Krippy Kush (feat. 21 Savage & Rvssian) - Remix",
+   "artist": "Farruko, Nicki Minaj, Bad Bunny, 21 Savage, Rvssian",
+   "bpm": 163,
+   "f": [
+    67,
+    50,
+    74,
+    5,
+    0
+   ]
+  },
+  {
+   "sp": "06RzVT7uWMYv2fPTyiOy1m",
+   "popularity": 44,
+   "id": "sp-06RzVT7uWMYv2fPTyiOy1m",
+   "title": "Money Convo",
+   "artist": "21 Savage",
+   "bpm": 145,
+   "f": [
+    28,
+    6,
+    82,
+    4,
+    2
+   ]
+  },
+  {
+   "sp": "0C0H3ceDDykj8FQR51gMZP",
+   "popularity": 40,
+   "id": "sp-0C0H3ceDDykj8FQR51gMZP",
+   "title": "T.O.P.",
+   "artist": "G Herbo, 21 Savage",
+   "bpm": 142,
+   "f": [
+    78,
+    63,
+    84,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "07IekM9ieBtOtbVujX0ESH",
+   "popularity": 39,
+   "id": "sp-07IekM9ieBtOtbVujX0ESH",
+   "title": "BOTH - Tiësto's VIP Mix",
+   "artist": "Tiësto, BIA, 21 Savage",
+   "bpm": 126,
+   "f": [
+    86,
+    50,
+    73,
+    2,
+    0
+   ]
+  },
+  {
+   "sp": "0BnTBAGmr9FtYwkZrwKhwS",
+   "popularity": 62,
+   "id": "sp-0BnTBAGmr9FtYwkZrwKhwS",
+   "title": "Just Us (feat. SZA)",
+   "artist": "DJ Khaled, SZA",
+   "bpm": 93,
+   "f": [
+    86,
+    57,
+    64,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "0arUL8gBetEOvzbfEsf56o",
+   "popularity": 58,
+   "id": "sp-0arUL8gBetEOvzbfEsf56o",
+   "title": "You Remind Me (feat. Vybz Kartel, Buju Banton, Bounty Killer, Mavado, Rorystonelove & Kaylan Arnold)",
+   "artist": "DJ Khaled, Vybz Kartel, Buju Banton, Bounty Killer, Mavado, RoryStoneLove, Kaylan Arnold",
+   "bpm": 131,
+   "f": [
+    86,
+    36,
+    46,
+    30,
+    0
+   ]
+  },
+  {
+   "sp": "0g2Bbgy7P41pFjMWJuzsf4",
+   "popularity": 57,
+   "id": "sp-0g2Bbgy7P41pFjMWJuzsf4",
+   "title": "STAYING ALIVE (feat. Drake & Lil Baby)",
+   "artist": "DJ Khaled, Drake, Lil Baby",
+   "bpm": 130,
+   "f": [
+    46,
+    18,
+    72,
+    7,
+    0
+   ]
+  },
+  {
+   "sp": "03nPEoQOYMuDe7KmGljpmd",
+   "popularity": 56,
+   "id": "sp-03nPEoQOYMuDe7KmGljpmd",
+   "title": "No Brainer (feat. Justin Bieber, Chance the Rapper & Quavo)",
+   "artist": "DJ Khaled, Justin Bieber, Chance the Rapper, Quavo",
+   "bpm": 136,
+   "f": [
+    76,
+    65,
+    53,
+    7,
+    0
+   ]
+  },
+  {
+   "sp": "04a1HkNH7LFsG5mEiLN7vl",
+   "popularity": 53,
+   "id": "sp-04a1HkNH7LFsG5mEiLN7vl",
+   "title": "No New Friends - SFTB Remix",
+   "artist": "DJ Khaled, Drake, Rick Ross, Lil Wayne, Various Artists",
+   "bpm": 125,
+   "f": [
+    68,
+    25,
+    70,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "0EJ3Kofm9hYq3hL4VZ881G",
+   "popularity": 53,
+   "id": "sp-0EJ3Kofm9hYq3hL4VZ881G",
+   "title": "Big Energy (feat. DJ Khaled) - Remix",
+   "artist": "Latto, Mariah Carey, DJ Khaled",
+   "bpm": 106,
+   "f": [
+    78,
+    79,
+    87,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "06ZuIvbtHLU5vObn0VnFeh",
+   "popularity": 47,
+   "id": "sp-06ZuIvbtHLU5vObn0VnFeh",
+   "title": "I'm So Hood",
+   "artist": "DJ Khaled, T-Pain, Trick Daddy, Rick Ross, Plies, Rick Ross And Plies",
+   "bpm": 131,
+   "f": [
+    88,
+    52,
+    72,
+    2,
+    0
+   ]
+  },
+  {
+   "sp": "0JiLQRLOeWQdPC9rVpOqqo",
+   "popularity": 40,
+   "id": "sp-0JiLQRLOeWQdPC9rVpOqqo",
+   "title": "BILLS PAID (feat. Latto & City Girls)",
+   "artist": "DJ Khaled, Latto, City Girls",
+   "bpm": 105,
+   "f": [
+    69,
+    63,
+    74,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "0FZ4Dmg8jJJAPJnvBIzD9z",
+   "popularity": 74,
+   "id": "sp-0FZ4Dmg8jJJAPJnvBIzD9z",
+   "title": "ZEZE (feat. Travis Scott & Offset)",
+   "artist": "Kodak Black, Offset, Travis Scott",
+   "bpm": 98,
+   "f": [
+    60,
+    50,
+    86,
+    5,
+    0
+   ]
+  },
+  {
+   "sp": "0bkV1iQHSxBaksUqgEkcbc",
+   "popularity": 68,
+   "id": "sp-0bkV1iQHSxBaksUqgEkcbc",
+   "title": "SKITZO (feat. Young Thug)",
+   "artist": "Travis Scott, Young Thug",
+   "bpm": 83,
+   "f": [
+    55,
+    35,
+    47,
+    10,
+    0
+   ]
+  },
+  {
+   "sp": "0FL6CErwb85mPjqbdyVvuf",
+   "popularity": 67,
+   "id": "sp-0FL6CErwb85mPjqbdyVvuf",
+   "title": "CHARGE DEM HOES A FEE (with Future & Travis Scott)",
+   "artist": "Playboi Carti, Future, Travis Scott",
+   "bpm": 120,
+   "f": [
+    65,
+    13,
+    82,
+    0,
+    0
+   ]
+  },
+  {
+   "sp": "08F16baYbciTva9P4BvpiI",
+   "popularity": 66,
+   "id": "sp-08F16baYbciTva9P4BvpiI",
+   "title": "MAFIA",
+   "artist": "Travis Scott",
+   "bpm": 110,
+   "f": [
+    49,
+    39,
+    86,
+    8,
+    0
+   ]
+  },
+  {
+   "sp": "0ESJlaM8CE1jRWaNtwSNj8",
+   "popularity": 66,
+   "id": "sp-0ESJlaM8CE1jRWaNtwSNj8",
+   "title": "beibs in the trap",
+   "artist": "Travis Scott, Jacques Berman Webster",
+   "bpm": 119,
+   "f": [
+    57,
+    50,
+    74,
+    24,
+    0
+   ]
+  },
+  {
+   "sp": "04WxWo7XeVyx22xEsrWRUb",
+   "popularity": 64,
+   "id": "sp-04WxWo7XeVyx22xEsrWRUb",
+   "title": "GOD'S COUNTRY",
+   "artist": "Travis Scott",
+   "bpm": 150,
+   "f": [
+    65,
+    14,
+    62,
+    2,
+    0
+   ]
+  },
+  {
+   "sp": "0a4SMs889NwP8oWI7Vemle",
+   "popularity": 64,
+   "id": "sp-0a4SMs889NwP8oWI7Vemle",
+   "title": "LOOOVE (feat. Kid Cudi)",
+   "artist": "Travis Scott, Kid Cudi",
+   "bpm": 111,
+   "f": [
+    74,
+    11,
+    68,
+    7,
+    0
+   ]
+  },
+  {
+   "sp": "01Ch5LzVStxCFPKkT1xg6k",
+   "popularity": 62,
+   "id": "sp-01Ch5LzVStxCFPKkT1xg6k",
+   "title": "sweet sweet",
+   "artist": "Travis Scott",
+   "bpm": 142,
+   "f": [
+    58,
+    45,
+    73,
+    9,
+    0
+   ]
+  },
+  {
+   "sp": "05qRayZyCZfKCjxCFdxfmw",
+   "popularity": 59,
+   "id": "sp-05qRayZyCZfKCjxCFdxfmw",
+   "title": "Rien ne se remplace",
+   "artist": "Ziak, Kaaris",
+   "bpm": 144,
+   "f": [
+    73,
+    46,
+    68,
+    22,
+    0
+   ]
+  },
+  {
+   "sp": "0q6LKoEDUwO7DJZsuZcxcN",
+   "popularity": 55,
+   "id": "sp-0q6LKoEDUwO7DJZsuZcxcN",
+   "title": "QUÉ LO QUE",
+   "artist": "Kaaris, ElGrandeToto",
+   "bpm": 130,
+   "f": [
+    69,
+    75,
+    79,
+    42,
+    0
+   ]
+  },
+  {
+   "sp": "0Kr7HilQRleB7VWXBasoGN",
+   "popularity": 52,
+   "id": "sp-0Kr7HilQRleB7VWXBasoGN",
+   "title": "Vision",
+   "artist": "La Fouine, Kaaris",
+   "bpm": 126,
+   "f": [
+    93,
+    94,
+    78,
+    7,
+    0
+   ]
+  },
+  {
+   "sp": "0GNibT9QJo35hpzTCIJymX",
+   "popularity": 48,
+   "id": "sp-0GNibT9QJo35hpzTCIJymX",
+   "title": "soldat tue soldat",
+   "artist": "Alpha Wann, Kaaris, Infinit'",
+   "bpm": 149,
+   "f": [
+    71,
+    63,
+    79,
+    32,
+    0
+   ]
+  },
+  {
+   "sp": "0JvPHXvDnesgNpTtbrUgOb",
+   "popularity": 45,
+   "id": "sp-0JvPHXvDnesgNpTtbrUgOb",
+   "title": "Nador",
+   "artist": "Kaaris",
+   "bpm": 110,
+   "f": [
+    66,
+    32,
+    78,
+    2,
+    0
+   ]
+  },
+  {
+   "sp": "0Bqj2Umn6ft60B2pWXKnLF",
+   "popularity": 44,
+   "id": "sp-0Bqj2Umn6ft60B2pWXKnLF",
+   "title": "Pena Duro",
+   "artist": "Kaaris",
+   "bpm": 146,
+   "f": [
+    87,
+    72,
+    51,
+    45,
+    0
+   ]
+  },
+  {
+   "sp": "04K2KRU8W1ckSZJm40Vssc",
+   "popularity": 40,
+   "id": "sp-04K2KRU8W1ckSZJm40Vssc",
+   "title": "Chargé",
+   "artist": "Kaaris",
+   "bpm": 126,
+   "f": [
+    72,
+    19,
+    78,
+    40,
+    0
+   ]
+  },
+  {
+   "sp": "03h9qdv1qqTjEd1fTlbnPW",
+   "popularity": 37,
+   "id": "sp-03h9qdv1qqTjEd1fTlbnPW",
+   "title": "Super nova",
+   "artist": "Kaaris",
+   "bpm": 146,
+   "f": [
+    61,
+    36,
+    59,
+    3,
+    0
+   ]
+  },
+  {
+   "sp": "7iCz9yaNKpmSg44Br92ykY",
+   "popularity": 31,
+   "id": "sp-7iCz9yaNKpmSg44Br92ykY",
+   "title": "Sors de ma tête",
+   "artist": "Ogee",
+   "bpm": 132,
+   "f": [
+    41,
+    59,
+    77,
+    63,
+    0
+   ]
+  },
+  {
+   "sp": "2as9eQQtqZouE1Q9XVsfUZ",
+   "popularity": 21,
+   "id": "sp-2as9eQQtqZouE1Q9XVsfUZ",
+   "title": "J'ai encore rêvé de toi",
+   "artist": "Ogee",
+   "bpm": 128,
+   "f": [
+    26,
+    11,
+    64,
+    30,
+    0
+   ]
+  },
+  {
+   "sp": "5NuxQR4tC8ad7eCKCZ0zda",
+   "popularity": 15,
+   "id": "sp-5NuxQR4tC8ad7eCKCZ0zda",
+   "title": "Valse de printemps",
+   "artist": "Ogee",
+   "bpm": 71,
+   "f": [
+    31,
+    25,
+    42,
+    72,
+    0
+   ]
+  },
+  {
+   "sp": "63eY76wCnM4ufQaXJ0wC23",
+   "popularity": 13,
+   "id": "sp-63eY76wCnM4ufQaXJ0wC23",
+   "title": "Je ne te laisserai pas les voir",
+   "artist": "Ogee",
+   "bpm": 140,
+   "f": [
+    41,
+    22,
+    54,
+    92,
+    0
+   ]
+  },
+  {
+   "sp": "048DnAX8BWHOsnggaponUy",
+   "popularity": 12,
+   "id": "sp-048DnAX8BWHOsnggaponUy",
+   "title": "CINÉ",
+   "artist": "Ogee, Omizs",
+   "bpm": 130,
+   "f": [
+    51,
+    48,
+    74,
+    45,
+    0
+   ]
+  },
+  {
+   "sp": "1klhSnVIQOWDmxqN4ZpUpZ",
+   "popularity": 12,
+   "id": "sp-1klhSnVIQOWDmxqN4ZpUpZ",
+   "title": "La Favorite",
+   "artist": "Ogee",
+   "bpm": 126,
+   "f": [
+    84,
+    72,
+    68,
+    18,
+    0
+   ]
+  },
+  {
+   "sp": "3ui1Gvxo1aWjzIVWexlhTe",
+   "popularity": 10,
+   "id": "sp-3ui1Gvxo1aWjzIVWexlhTe",
+   "title": "Jardin D'Hiver",
+   "artist": "Ogee",
+   "bpm": 116,
+   "f": [
+    45,
+    54,
+    91,
+    12,
+    0
+   ]
   }
  ],
  "jobs": [
@@ -3685,47 +3685,12 @@
    "visited": true
   },
   {
-   "id": "1URnnhqYAYcrqrcwql10ft",
-   "name": "21 Savage",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "0QHgL1lAIqAw0HtD7YldmP",
-   "name": "DJ Khaled",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "0Y5tJX1MQlPlqiwlOH1tJY",
-   "name": "Travis Scott",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
    "id": "246dkjvS1zLTtiykXe5h60",
    "name": "Post Malone",
    "via": "collab",
    "page": 1,
    "due": 20808,
    "visited": true
-  },
-  {
-   "id": "1ntQKIMIgESKpKoNXVBvQg",
-   "name": "Kaaris",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "6dKleaGxvv38r5qC8RiTwn",
-   "name": "Ogee",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
   },
   {
    "id": "44bvfFf9VeGwVjK0QDqQ7O",
@@ -5461,38 +5426,484 @@
    "via": "related",
    "page": 0,
    "due": 20812
+  },
+  {
+   "id": "3BmGtnKgCSGYIUhmivXKWX",
+   "name": "Kelly Clarkson",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4iHNK0tOyZPYnBU7nGAgpQ",
+   "name": "Mariah Carey",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7v4imS0moSyGdXyLgVTIV7",
+   "name": "Nat King Cole",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7CyeXFnOrfC1N6z4naIpgo",
+   "name": "The Ronettes",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "49e4v89VmlDcFCMyDv9wQ9",
+   "name": "Dean Martin",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "38EmEgXkgK51MT2tPY0EoC",
+   "name": "Bobby Helms",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "5ixB75BQR3ADoWQkcHQJTs",
+   "name": "Gene Autry",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0iEtIxbK0KxaSlF7G42ZOp",
+   "name": "Metro Boomin",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4kYSro6naA4h99UJvo89HB",
+   "name": "Cardi B",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "5yPzzu25VzEk8qrGTLIrE1",
+   "name": "Young Nudy",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "08Ld63UgKrJ0nZnCkzHtzc",
+   "name": "Project Pat",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6OLclWJR2FJFu1K3FPezKz",
+   "name": "Coupe",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "329e4yvIujISKGKz1BZZbO",
+   "name": "Farruko",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0hCNtLu0JehylgoiP8L4Gh",
+   "name": "Nicki Minaj",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4q3ewBCX7sLwd24euuV69X",
+   "name": "Bad Bunny",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1fctva4kpRbg2k3v7kwRuS",
+   "name": "Rvssian",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "5QdEbQJ3ylBnc3gsIASAT5",
+   "name": "G Herbo",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6veh5zbFpm31XsPdjBgPER",
+   "name": "BIA",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1URnnhqYAYcrqrcwql10ft",
+   "name": "21 Savage",
+   "via": "collab",
+   "page": 1,
+   "due": 20819,
+   "visited": true
+  },
+  {
+   "id": "7tYKF4w9nC0nq9CsPZTHyP",
+   "name": "SZA",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "2NUz5P42WqkxilbI8ocN76",
+   "name": "Vybz Kartel",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4wLAjfeqAsV66AocWNcowA",
+   "name": "Buju Banton",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6UuT0BJZ9vF8Y1sxXnJl2s",
+   "name": "Bounty Killer",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0eezS9KmhdjGN436RdTIXu",
+   "name": "Mavado",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7BCZyG8mIUrMxVDjzy9ffb",
+   "name": "RoryStoneLove",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "30Umdbc6mDkhyrfyPw2quC",
+   "name": "Kaylan Arnold",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "3TVXtAsR1Inumwj472S9r4",
+   "name": "Drake",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1uNFoZAHBGtllmzznpCI3s",
+   "name": "Justin Bieber",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1anyVhU62p31KFi8MEzkbf",
+   "name": "Chance the Rapper",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0VRj0yCOv2FXJNP47XQnx5",
+   "name": "Quavo",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1sBkRIssrMs1AbVkOJbc7a",
+   "name": "Rick Ross",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "55Aa2cqylxrFIXC767Z865",
+   "name": "Lil Wayne",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0LyfQWJT6nXafLPZqxe9Of",
+   "name": "Various Artists",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "3MdXrJWsbVzdn6fe5JYkSQ",
+   "name": "Latto",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "3aQeKQSyrW4qWr35idm0cy",
+   "name": "T-Pain",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "12FHARd9fY0Tu0ila4Ua25",
+   "name": "Trick Daddy",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "3jksrX4oBklxR78ft8gv3j",
+   "name": "Plies",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "3nf1R3NGlpKbobA0WO6cgG",
+   "name": "Rick Ross And Plies",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "37hAfseJWi0G3Scife12Il",
+   "name": "City Girls",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0QHgL1lAIqAw0HtD7YldmP",
+   "name": "DJ Khaled",
+   "via": "collab",
+   "page": 1,
+   "due": 20819,
+   "visited": true
+  },
+  {
+   "id": "46SHBwWsqBkxI7EeeBEQG7",
+   "name": "Kodak Black",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4DdkRBBYG6Yk9Ka8tdJ9BW",
+   "name": "Offset",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "50co4Is1HCEo8bhOyUWKpn",
+   "name": "Young Thug",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "699OTQXzgjhIYAHMy9RyPD",
+   "name": "Playboi Carti",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1RyvyyTE3xzB2ZywiAwp0i",
+   "name": "Future",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4FUAsf8aiNtnGvfZx8HQt9",
+   "name": "Jacques Berman Webster",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0fA0VVWsXO9YnASrzqfmYu",
+   "name": "Kid Cudi",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "0Y5tJX1MQlPlqiwlOH1tJY",
+   "name": "Travis Scott",
+   "via": "collab",
+   "page": 1,
+   "due": 20819,
+   "visited": true
+  },
+  {
+   "id": "2ubn2zwyYaLdHOCKnTouU2",
+   "name": "Ziak",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "4BFLElxtBEdsdwGA1kHTsx",
+   "name": "ElGrandeToto",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6QS84S3i4gwdEKqWoTtDLd",
+   "name": "La Fouine",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7yeFMUrYTY5cAZx0GKXnti",
+   "name": "Alpha Wann",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "5y2Ny3eOPrhtb5uQFl30vq",
+   "name": "Infinit'",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "1ntQKIMIgESKpKoNXVBvQg",
+   "name": "Kaaris",
+   "via": "collab",
+   "page": 1,
+   "due": 20819,
+   "visited": true
+  },
+  {
+   "id": "5O1s8Zfh5BbsXjtIXjVS9y",
+   "name": "Omizs",
+   "via": "collab",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6dKleaGxvv38r5qC8RiTwn",
+   "name": "Ogee",
+   "via": "collab",
+   "page": 0,
+   "due": 20844,
+   "visited": true
+  },
+  {
+   "id": "4f25nycVenTs04Y7lYuS8U",
+   "name": "Adam Cheng",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7v0YcbgIaVqV9uz80Rmcd9",
+   "name": "Ync Capo",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "6OiHleP2bHM18dXq4aZQWt",
+   "name": "The Coral",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "7AjokpCIqf0gHMZJlodw2k",
+   "name": "Suga Free",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "2Xln1PDiaw3GPHNrRbQkip",
+   "name": "BLAZX",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "5Rol9k1CbAlOguBNAicXcL",
+   "name": "PATACHIENNE",
+   "via": "related",
+   "page": 0,
+   "due": 20816
+  },
+  {
+   "id": "2tsnxjntsRI6iFL9ZeC0ec",
+   "name": "Souf",
+   "via": "related",
+   "page": 0,
+   "due": 20816
   }
  ],
- "day": 20812,
+ "day": 20816,
  "last": {
-  "day": 20812,
-  "calls": 12,
+  "day": 20816,
+  "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 4,
-  "added": 31,
+  "added": 39,
   "batch": [
    "collab",
    "collab",
-   "catalogue",
-   "catalogue",
+   "collab",
+   "collab",
    "collab"
   ]
  },
  "lastAttempt": {
-  "day": 20812,
-  "at": "2026-12-25T22:48:58.333Z",
+  "day": 20816,
+  "at": "2026-12-29T21:15:19.394Z",
   "outcome": "added",
-  "calls": 12,
+  "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 4,
-  "added": 31,
+  "added": 39,
   "batch": [
    "collab",
    "collab",
-   "catalogue",
-   "catalogue",
+   "collab",
+   "collab",
    "collab"
   ],
   "resume": 0
