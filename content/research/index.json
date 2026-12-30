@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16425489",
+    "title": "【守られている資産なのに返してもらえない？】金融機関の廃業と資産返還の盲点",
+    "category": "投資・お金",
+    "category_name": "投資・お金",
+    "status": "published",
+    "createdAt": "2026-12-30T17:49:57.236Z",
+    "updatedAt": "2026-12-30T17:50:11.775Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T17:50:11.865Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16421552",
     "title": "【1Gbps契約なのに125MB/sしか出ない？】通信速度のビットとバイトの違い",
     "category": "AI・IT・セキュリティ",
