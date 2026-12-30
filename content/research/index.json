@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16417679",
+    "title": "【検索しただけなのに広告が出る？】インターネット広告が利用者の興味を推測する仕組み",
+    "category": "AI・IT・セキュリティ",
+    "category_name": "AI・IT・セキュリティ",
+    "status": "published",
+    "createdAt": "2026-12-30T03:05:02.566Z",
+    "updatedAt": "2026-12-30T03:05:14.312Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T03:05:14.369Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16416115",
     "title": "【100万円売っても100万円入らない？】売上高と実際の入金額の違い",
     "category": "投資・お金",
