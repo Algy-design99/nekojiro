@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16426230",
+    "title": "【世界中のパソコンが同時にサイトを信用しなくなる？】電子証明書と信頼の連鎖",
+    "category": "AI・IT・セキュリティ",
+    "category_name": "AI・IT・セキュリティ",
+    "status": "published",
+    "createdAt": "2026-12-30T20:38:21.662Z",
+    "updatedAt": "2026-12-30T20:38:30.666Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T20:38:30.721Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16425881",
     "title": "【インターネット上の住所は誰のものなのか？】IPアドレスの管理と移転",
     "category": "AI・IT・セキュリティ",
