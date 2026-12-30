@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16416115",
+    "title": "【100万円売っても100万円入らない？】売上高と実際の入金額の違い",
+    "category": "投資・お金",
+    "category_name": "投資・お金",
+    "status": "published",
+    "createdAt": "2026-12-30T00:50:25.677Z",
+    "updatedAt": "2026-12-30T00:50:49.469Z",
+    "revision": 2,
+    "publishedAt": "2026-12-30T00:50:49.528Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16415285",
     "title": "【128GB買ったのに128GB使えない？】スマートフォンのストレージ容量の仕組み",
     "category": "技術の仕組み",
