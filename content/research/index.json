@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16425691",
+    "title": "【同じ金を複数の人が所有していることはある？】現物保管と金融取引上の金",
+    "category": "投資・お金",
+    "category_name": "投資・お金",
+    "status": "published",
+    "createdAt": "2026-12-30T18:32:46.361Z",
+    "updatedAt": "2026-12-30T18:33:04.919Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T18:33:04.972Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16425662",
     "title": "【世界中が同時に株を売ったら誰が買うのか？】市場流動性と取引成立の限界",
     "category": "投資・お金",
