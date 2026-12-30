@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16415285",
+    "title": "【128GB買ったのに128GB使えない？】スマートフォンのストレージ容量の仕組み",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-30T00:22:10.583Z",
+    "updatedAt": "2026-12-30T00:22:41.472Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T00:22:41.532Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16414425",
     "title": "【客にお金を配って儲かるの？】ポイントサイトと成果報酬型広告の仕組み",
     "category": "投資・お金",
