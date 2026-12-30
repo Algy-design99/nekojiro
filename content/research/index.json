@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16421552",
+    "title": "【1Gbps契約なのに125MB/sしか出ない？】通信速度のビットとバイトの違い",
+    "category": "AI・IT・セキュリティ",
+    "category_name": "AI・IT・セキュリティ",
+    "status": "published",
+    "createdAt": "2026-12-30T08:23:30.981Z",
+    "updatedAt": "2026-12-30T08:23:39.427Z",
+    "revision": 2,
+    "publishedAt": "2026-12-30T08:23:39.487Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16421309",
     "title": "【同じ場所なのに通信速度が違う？】携帯電話が接続する基地局と通信制御",
     "category": "AI・IT・セキュリティ",
