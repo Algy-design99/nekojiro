@@ -1,4 +1,5 @@
 import {ContentAdmin} from './cms.mjs';
+import {spamReason,bodyFingerprint} from './spam.mjs';
 import {consoleResponse} from './console.mjs';
 import {studioNewsResponse, scheduleStudioNews,topicResponse,boardStatusResponse,manualGenerateTopic} from './studio-news.mjs';
 export {ContentAdmin};
@@ -68,7 +69,7 @@ export default {async fetch(request,env){
 }, async scheduled(event,env){await scheduleStudioNews(event,env);}};
 
 async function verifyTurnstile(env,token,ip){
- if(!env.TURNSTILE_SECRET)return true;
+ if(!env.TURNSTILE_SECRET)return false;
  if(!token||typeof token!=='string'||token.length>2048)return false;
  try{
   const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:ip})});
@@ -96,12 +97,14 @@ export class BoardRoom {
   // token yet, so there a token is verified when present and required
   // only after the FC2 form ships the widget.
   const turnstileToken=data['cf-turnstile-response'];
-  if(path[2]!=='topics'||turnstileToken){
+  const fc2Topic=path[2]==='topics'&&request.headers.get('Origin')==='https://jig0u.fc2.net';
+  if(!fc2Topic||turnstileToken){
    const ok=await verifyTurnstile(this.env,turnstileToken,request.headers.get('CF-Connecting-IP')||'');
    if(!ok)return reply({error:'投稿確認に失敗しました。ページを再読み込みして再度お試しください'},403);
   }
   const name=String(data.name||'名無しさん').trim().slice(0,40)||'名無しさん',body=String(data.body||'').trim();
   if(!body||body.length>3000)return reply({error:'本文は1〜3000文字で入力してください'},400);
+  const spam=spamReason(name,body);if(spam)return reply({error:spam},400);
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(this.salt+ip));const ipHash=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
   const now=Date.now(),record={id:crypto.randomUUID(),name,body,createdAt:new Date(now).toISOString(),ipHash};
@@ -110,13 +113,18 @@ export class BoardRoom {
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ipHash+thread+day));
    record.readerId=btoa(String.fromCharCode(...new Uint8Array(digest,0,6)));
   }
+  const fp=bodyFingerprint(body);let dupKey='';
+  if(fp.length>=8){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ipHash+fp));dupKey='dup:'+[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   const result=await this.ctx.storage.transaction(async storage=>{
-   const last=await storage.get('rate:'+ipHash);if(last&&now-last<60000)return {error:'連続投稿は1分ほど間をあけてください',status:429};
+   const last=await storage.get('rate:'+ipHash);if(last&&now-last<90000)return {error:'連続投稿は1分30秒ほど間をあけてください',status:429};
    const day=new Date(now).toISOString().slice(0,10),counterKey='daily:'+day,count=await storage.get(counterKey)||0;
-   if(count>=500)return {error:'本日の投稿受付数に達しました。時間をおいてください',status:429};
+   if(count>=300)return {error:'本日の投稿受付数に達しました。時間をおいてください',status:429};
+   const ipDayKey='ipdaily:'+day+':'+ipHash,ipCount=await storage.get(ipDayKey)||0;
+   if(ipCount>=20)return {error:'本日の投稿上限に達しました。明日またどうぞ',status:429};
+   if(dupKey){const prev=await storage.get(dupKey);if(prev&&now-prev<86400000)return {error:'同じ内容の投稿は受け付けていません',status:429};}
    const threadCount=await storage.get('count:'+thread)||0;if(threadCount>=500)return {error:'このスレッドの投稿受付を終了しました',status:409};
    if(record.readerId)record.readerIndex=threadCount+1;
-   await storage.put({['rate:'+ipHash]:now,[counterKey]:count+1,['count:'+thread]:threadCount+1,['post:'+thread+':'+String(now)+':'+record.id]:record});return {ok:true};
+   await storage.put({['rate:'+ipHash]:now,[counterKey]:count+1,[ipDayKey]:ipCount+1,...(dupKey?{[dupKey]:now}:{}),['count:'+thread]:threadCount+1,['post:'+thread+':'+String(now)+':'+record.id]:record});return {ok:true};
   });
   if(result.error)return reply({error:result.error},result.status);const {ipHash:_,...publicRecord}=record;return reply({comment:publicRecord},201);
  }

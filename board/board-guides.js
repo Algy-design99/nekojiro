@@ -532,12 +532,15 @@ var nekoBoardActivity=(()=>{
   name.placeholder='名前（省略可）';name.setAttribute('aria-label','名前');name.maxLength=40;
   body.placeholder='この話題にひとこと';body.setAttribute('aria-label','返信');body.required=true;body.maxLength=3000;
   status.setAttribute('role','status');
-  form.append(el('small','返信はGitHub版・FC2版の両方に公開されます。'),name,body,send,status);box.append(form);
+  const trap=el('input');trap.name='website';trap.tabIndex=-1;trap.autocomplete='off';trap.setAttribute('aria-hidden','true');trap.style.display='none';
+  const tsBox=el('div');tsBox.className='cf-turnstile';tsBox.dataset.sitekey='0x4AAAAAAG6vyVR6HY0qK3AH';tsBox.dataset.action='board-reply';
+  form.append(el('small','返信はGitHub版・FC2版の両方に公開されます。'),name,body,trap,tsBox,send,status);box.append(form);
+  if(!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')){const tsScript=el('script');tsScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js';tsScript.async=true;tsScript.defer=true;document.head.append(tsScript);}
   form.onsubmit=async e=>{
    e.preventDefault();if(send.disabled||!body.value.trim())return;
    send.disabled=body.readOnly=true;status.textContent='送信中…';
    try{
-    const result=await api(path,{name:name.value,body:body.value});
+    const result=await api(path,{name:name.value,body:body.value,website:trap.value,'cf-turnstile-response':form.querySelector('[name="cf-turnstile-response"]')?.value||''});window.turnstile?.reset();
     const c=result.comment;
     body.value='';
     try{await refresh()}catch{}
