@@ -29,7 +29,7 @@ assert.equal((await api(path,'https://example.org','POST')).status,403);
 assert.equal((await api(path.replace(String(id),String(t)),fc,'POST')).status,404);
 assert.equal((await api(path,fc,'OPTIONS')).headers.get('access-control-allow-origin'),fc);
 assert.equal((await api(path,fc,'POST')).status,201);
-assert.equal((await api(path,gh,'POST')).status,429);
+assert.equal((await api(path,gh,'POST')).status,403); // Turnstile required on GitHub origin
 const c=(await(await api(path,gh)).json()).comments;
 assert.equal(c[0].readerIndex,1);assert.equal(c[0].readerId.length,8);
 assert.equal((await(await api('topics',gh)).json())[0].count,101);

@@ -57,6 +57,17 @@ export default {async fetch(request,env){
   let board=null;try{board=await (await boardStatusResponse(env)).json()}catch{}
   return reply({ok:true,service:'nekojiro-board-posts',cmsReady:(env.CMS_ADMIN_PASSWORD||'').length>=16&&!!env.CMS_GITHUB_TOKEN,board});
  }
+ if(url.pathname==='/api/moderate'&&request.method==='POST'){
+  const expected=env.CMS_ADMIN_PASSWORD||'',given=request.headers.get('X-Moderation-Password')||'';
+  if(expected.length<16||given.length!==expected.length)return reply({error:'Unauthorized'},401);
+  const enc=new TextEncoder();const [a,b]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(given)),crypto.subtle.digest('SHA-256',enc.encode(expected))]);
+  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+  if(diff)return reply({error:'Unauthorized'},401);
+  let data;try{data=await request.json();}catch{return reply({error:'Bad request'},400);}
+  const thread=String(data.thread||''),cid=String(data.id||'');
+  if(!/^(news-\d{13}|\d+)$/.test(thread)||!/^[0-9a-f-]{36}$/.test(cid))return reply({error:'Bad request'},400);
+  return env.BOARD.get(env.BOARD.idFromName('nekojiro-board-v1')).fetch(new Request('https://board.internal/moderate/'+thread+'/'+cid,{method:'POST'}));
+ }
  if(!match)return reply({error:'Not found'},404);
  const thread=Number(match[1]);if(!Number.isSafeInteger(thread)||thread<1)return reply({error:'スレッドが見つかりません'},404);
  if(!['GET','POST'].includes(request.method))return reply({error:'Method not allowed'},405);
@@ -69,7 +80,7 @@ export default {async fetch(request,env){
 }, async scheduled(event,env){await scheduleStudioNews(event,env);}};
 
 async function verifyTurnstile(env,token,ip){
- if(!env.TURNSTILE_SECRET)return false;
+ if(!env?.TURNSTILE_SECRET)return false;
  if(!token||typeof token!=='string'||token.length>2048)return false;
  try{
   const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:token,remoteip:ip})});
@@ -86,6 +97,11 @@ export class BoardRoom {
    const ids=path[2].split(',').filter(id=>/^\d{13}$/.test(id)).slice(0,30);
    const counts=await this.ctx.storage.get(ids.map(id=>'count:news-'+id));
    return reply(Object.fromEntries(ids.map(id=>[id,counts.get('count:news-'+id)||0])));
+  }
+  if(path[1]==='moderate'&&request.method==='POST'){
+   const thread=path[2],cid=path[3],rows=await this.ctx.storage.list({prefix:'post:'+thread+':'});
+   for(const [key,row] of rows){if(row.id===cid){await this.ctx.storage.delete(key);const c=await this.ctx.storage.get('count:'+thread)||0;if(c>0)await this.ctx.storage.put('count:'+thread,c-1);return reply({deleted:true});}}
+   return reply({error:'Not found'},404);
   }
   const thread=path[2]==='topics'?'news-'+path[3]:Number(path.pop());
   if(request.method==='GET'){const rows=await this.ctx.storage.list({prefix:'post:'+thread+':',limit:500});const comments=[...rows.values()].map(({ipHash,...row})=>row);if(path[2]==='topics')comments.sort((a,b)=>(a.readerIndex||0)-(b.readerIndex||0));return reply({comments});}
