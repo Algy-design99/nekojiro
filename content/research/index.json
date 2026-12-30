@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16426503",
+    "title": "【大停電の後、最初の発電所はどうやって動かす？】ブラックスタートと電力網の復旧",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-30T21:29:06.473Z",
+    "updatedAt": "2026-12-30T21:29:16.390Z",
+    "revision": 2,
+    "publishedAt": "2026-12-30T21:29:16.461Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16426263",
     "title": "【クレジットカードで払ったお金はいつ店に届く？】決済代行と加盟店の資金繰り",
     "category": "投資・お金",
