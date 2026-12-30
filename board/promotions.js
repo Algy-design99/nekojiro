@@ -84,7 +84,7 @@ function campaign(host,config,preview=false){
  head.append(el('span',host.dataset.label||'うさだのおすすめ'),el('b','PR'));
  const controls=['前の広告','自動切替を停止','次の広告'].map((name,i)=>{const b=el('button',['◀','Ⅱ','▶'][i]);b.type='button';b.setAttribute('aria-label',name);return b});
  foot.append(controls[0],pos,controls[1],controls[2]);box.append(head,stage,foot);
- let rows=[],key=null,idx=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,hover=false,seen=false,t=0,view=0,x;
+ let rows=[],key=null,idx=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,halfVisible=false,seen=false,t=0,view=0,x;
  function log(type){
   if(preview||!rows.length||!window.__nekoGaLoaded||!window.gtag||navigator.webdriver||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||['off','owner'].includes(new URLSearchParams(location.search).get('neko_measure')))return;
   try{if([localStorage,sessionStorage].some(s=>s.getItem('nekojiro-measurement-muted')==='1'))return}catch{return}
@@ -95,8 +95,9 @@ function campaign(host,config,preview=false){
  function schedule(){
   clearTimeout(t);clearTimeout(view);
   if(!visible||document.hidden||!rows.length)return;
-  if(!seen)view=setTimeout(impression,1000);
-  if(rows.length>1&&!paused&&!hover&&!root.activeElement)t=setTimeout(()=>show(next()),Math.max(3,Math.min(120,+config.seconds||8))*1000);
+  if(halfVisible&&!seen)view=setTimeout(impression,1000);
+  // Keep a keyboard-selected link stable. Hover and the controls must not block playback.
+  if(rows.length>1&&!paused&&!root.activeElement?.matches('a:focus-visible'))t=setTimeout(()=>show(next()),Math.max(3,Math.min(120,+config.seconds||8))*1000);
  }
  function next(){
   if(rows.length<2)return 0;if(config.order==='sequence'||!config.order)return idx+1;
@@ -169,11 +170,14 @@ function campaign(host,config,preview=false){
  controls[0].onclick=()=>show(idx-1);controls[2].onclick=()=>show(idx+1);
  function pause(){controls[1].textContent=paused?'▶︎ 再生':'Ⅱ';controls[1].setAttribute('aria-label',paused?'自動切替を再開':'自動切替を停止');schedule()}
  controls[1].onclick=()=>{paused=!paused;pause()};
- box.onmouseenter=()=>{hover=true;schedule()};box.onmouseleave=()=>{hover=false;schedule()};
- box.onfocusin=schedule;box.onfocusout=()=>setTimeout(schedule,0);
+ stage.addEventListener('focusin',schedule);
+ stage.addEventListener('focusout',schedule);
  stage.ontouchstart=e=>x=e.touches[0].clientX;
  stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45&&rows.length>1)show(idx+(dx<0?1:-1))};
- const observer=new IntersectionObserver(([r])=>{visible=r.intersectionRatio>=.5;schedule()},{threshold:[0,.5]});
+ const observer=new IntersectionObserver(entries=>{
+  const r=entries[entries.length-1];
+  visible=r.isIntersecting;halfVisible=r.intersectionRatio>=.5;schedule();
+ },{threshold:[0,.5]});
  observer.observe(host);document.addEventListener('visibilitychange',schedule);
  pause();refresh();const interval=config.items.some(r=>r.from||r.until)?setInterval(refresh,1000):0;
  return ()=>{sizeWatch.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',schedule);clearInterval(interval);clearTimeout(view);clearTimeout(t)};
