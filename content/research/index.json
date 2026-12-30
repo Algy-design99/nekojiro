@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16425881",
+    "title": "【インターネット上の住所は誰のものなのか？】IPアドレスの管理と移転",
+    "category": "AI・IT・セキュリティ",
+    "category_name": "AI・IT・セキュリティ",
+    "status": "published",
+    "createdAt": "2026-12-30T19:09:44.254Z",
+    "updatedAt": "2026-12-30T19:09:57.900Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T19:09:57.955Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16425769",
     "title": "【国が借金を返したお金はどこへ行く？】国債償還と金融市場のお金の流れ",
     "category": "投資・お金",
