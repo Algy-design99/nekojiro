@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16427056",
+    "title": "【薬の成分が同じでも工場を簡単に変えられない？】医薬品製造と承認制度",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2026-12-30T23:21:49.845Z",
+    "updatedAt": "2026-12-30T23:21:59.784Z",
+    "revision": 2,
+    "publishedAt": "2026-12-30T23:21:59.844Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16426503",
     "title": "【大停電の後、最初の発電所はどうやって動かす？】ブラックスタートと電力網の復旧",
     "category": "技術の仕組み",
