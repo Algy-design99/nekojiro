@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16421309",
+    "title": "【同じ場所なのに通信速度が違う？】携帯電話が接続する基地局と通信制御",
+    "category": "AI・IT・セキュリティ",
+    "category_name": "AI・IT・セキュリティ",
+    "status": "published",
+    "createdAt": "2026-12-30T08:00:31.405Z",
+    "updatedAt": "2026-12-30T08:00:42.660Z",
+    "revision": 3,
+    "publishedAt": "2026-12-30T08:00:42.733Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16417679",
     "title": "【検索しただけなのに広告が出る？】インターネット広告が利用者の興味を推測する仕組み",
     "category": "AI・IT・セキュリティ",
