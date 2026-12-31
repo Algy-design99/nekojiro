@@ -5,9 +5,9 @@
 footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
 /* ZERO-LOG mascot: keep the article title legible and place the figure in the open sky. */
 #hero .zero-maru{position:absolute;right:3%;bottom:-8px;width:clamp(185px,22vw,345px);max-height:98%;height:auto;object-fit:contain;pointer-events:none;z-index:0;filter:drop-shadow(0 12px 18px rgba(4,3,15,.38))}
-#hero small,#hero h1,#hero p,#hero>div,#hero #next{position:relative;z-index:1}
+#hero small,#hero h1,#hero p,#hero>div{position:relative;z-index:1}#hero #next{z-index:2}
 #hero h1{max-width:74%}
-@media(max-width:750px){#hero{padding-bottom:140px}#hero h1{max-width:100%}#hero .zero-maru{width:145px;right:2%;bottom:-18px;max-height:none;opacity:.92}}
+@media(max-width:750px){#hero{padding-bottom:140px}#hero h1{max-width:100%}#hero .zero-maru{width:145px;right:2%;bottom:0;max-height:none;opacity:.92}#hero #next{left:20px;right:auto;bottom:20px}}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
