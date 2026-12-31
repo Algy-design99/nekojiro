@@ -1,561 +1,6 @@
 {
  "feed": [
   {
-   "sp": "28mTF5uRWpndySLabPPTZL",
-   "popularity": 64,
-   "id": "sp-28mTF5uRWpndySLabPPTZL",
-   "title": "Alibi - Tiësto Remix",
-   "artist": "Sevdaliza, Yseult, Tiësto, Pabllo Vittar",
-   "bpm": 128,
-   "f": [
-    93,
-    30,
-    64,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "14ALB7xDkt5blJWUTQj4e6",
-   "popularity": 61,
-   "id": "sp-14ALB7xDkt5blJWUTQj4e6",
-   "title": "Alibi Pt. 2 (with Anitta, Pabllo Vittar & Yseult)",
-   "artist": "Sevdaliza, Anitta, Pabllo Vittar, Yseult",
-   "bpm": 127,
-   "f": [
-    81,
-    67,
-    73,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "0kjVi4ts5drXg6GEN7tMfu",
-   "popularity": 54,
-   "id": "sp-0kjVi4ts5drXg6GEN7tMfu",
-   "title": "Move (feat. Yseult)",
-   "artist": "BANKS, Yseult",
-   "bpm": 110,
-   "f": [
-    71,
-    42,
-    67,
-    27,
-    58
-   ]
-  },
-  {
-   "sp": "2DqNGvVT3eKjWSQzafYp48",
-   "popularity": 47,
-   "id": "sp-2DqNGvVT3eKjWSQzafYp48",
-   "title": "F*Me",
-   "artist": "Shygirl, Club Shy, Yseult",
-   "bpm": 133,
-   "f": [
-    91,
-    81,
-    81,
-    6,
-    3
-   ]
-  },
-  {
-   "sp": "2gJuY2L6eCxAfIXdXAWtm5",
-   "popularity": 45,
-   "id": "sp-2gJuY2L6eCxAfIXdXAWtm5",
-   "title": "BAD BOY",
-   "artist": "Yseult",
-   "bpm": 85,
-   "f": [
-    27,
-    4,
-    35,
-    95,
-    18
-   ]
-  },
-  {
-   "sp": "2qpCxK7imR1qbH4fbdgWLg",
-   "popularity": 42,
-   "id": "sp-2qpCxK7imR1qbH4fbdgWLg",
-   "title": "Wine",
-   "artist": "Rema, Yseult",
-   "bpm": 103,
-   "f": [
-    58,
-    43,
-    74,
-    41,
-    0
-   ]
-  },
-  {
-   "sp": "1VbxvZ4Rv8Xw9Hvcp1iGRp",
-   "popularity": 37,
-   "id": "sp-1VbxvZ4Rv8Xw9Hvcp1iGRp",
-   "title": "I LOVE YOU",
-   "artist": "Yseult",
-   "bpm": 109,
-   "f": [
-    21,
-    18,
-    33,
-    92,
-    0
-   ]
-  },
-  {
-   "sp": "00S54Je0ffaNP8ClzQPjWy",
-   "popularity": 61,
-   "id": "sp-00S54Je0ffaNP8ClzQPjWy",
-   "title": "Crazy Love",
-   "artist": "Tion Wayne, LeoStayTrill, MJ Cole",
-   "bpm": 138,
-   "f": [
-    86,
-    88,
-    91,
-    34,
-    0
-   ]
-  },
-  {
-   "sp": "0HLTkJFrnw319gmtA0Kh7W",
-   "popularity": 41,
-   "id": "sp-0HLTkJFrnw319gmtA0Kh7W",
-   "title": "High - MJ Cole Remix",
-   "artist": "Jorja Smith, MJ Cole",
-   "bpm": 137,
-   "f": [
-    84,
-    78,
-    71,
-    36,
-    9
-   ]
-  },
-  {
-   "sp": "00B3cITDbSBY9GeKZvxw9M",
-   "popularity": 28,
-   "id": "sp-00B3cITDbSBY9GeKZvxw9M",
-   "title": "Feel It",
-   "artist": "MJ Cole, piri, Tommy Villiers",
-   "bpm": 135,
-   "f": [
-    55,
-    18,
-    72,
-    23,
-    1
-   ]
-  },
-  {
-   "sp": "09DifuWMDv2U9AsdtLrEma",
-   "popularity": 27,
-   "id": "sp-09DifuWMDv2U9AsdtLrEma",
-   "title": "Business As Usual (night shift mix)",
-   "artist": "Eliza Rose, MJ Cole",
-   "bpm": 133,
-   "f": [
-    66,
-    86,
-    77,
-    6,
-    6
-   ]
-  },
-  {
-   "sp": "0mFEqYuAiWphuDLXj9h75n",
-   "popularity": 24,
-   "id": "sp-0mFEqYuAiWphuDLXj9h75n",
-   "title": "Attitude",
-   "artist": "MJ Cole, Elisabeth Troy",
-   "bpm": 134,
-   "f": [
-    52,
-    90,
-    92,
-    1,
-    15
-   ]
-  },
-  {
-   "sp": "0quF9URZJsqMu6KCKMfsBn",
-   "popularity": 23,
-   "id": "sp-0quF9URZJsqMu6KCKMfsBn",
-   "title": "Cathedral",
-   "artist": "MJ Cole",
-   "bpm": 141,
-   "f": [
-    19,
-    4,
-    30,
-    70,
-    88
-   ]
-  },
-  {
-   "sp": "0ROYacrA26DpdpLsTgqT0S",
-   "popularity": 23,
-   "id": "sp-0ROYacrA26DpdpLsTgqT0S",
-   "title": "One Call (feat. Eight9FLY)",
-   "artist": "Eats Everything, MJ Cole, Eight9FLY",
-   "bpm": 130,
-   "f": [
-    82,
-    54,
-    75,
-    18,
-    10
-   ]
-  },
-  {
-   "sp": "0rnTwv3ueus2C1CwGn2CCo",
-   "popularity": 22,
-   "id": "sp-0rnTwv3ueus2C1CwGn2CCo",
-   "title": "Rushing Back (MJ Cole Remix)",
-   "artist": "Flume, Vera Blue, MJ Cole",
-   "bpm": 133,
-   "f": [
-    61,
-    53,
-    78,
-    2,
-    3
-   ]
-  },
-  {
-   "sp": "3ttQGouvKMlbI2bTgAMWup",
-   "popularity": 40,
-   "id": "sp-3ttQGouvKMlbI2bTgAMWup",
-   "title": "Sincere - Re-Cue'D",
-   "artist": "MJ Cole, Nova Caspar, jaydee",
-   "bpm": 133,
-   "f": [
-    78,
-    72,
-    83,
-    22,
-    27
-   ]
-  },
-  {
-   "sp": "37LuUBFwdnjaYLTIyDrymq",
-   "popularity": 11,
-   "id": "sp-37LuUBFwdnjaYLTIyDrymq",
-   "title": "Sincere - Jazzanova Sincerely Yours Remix",
-   "artist": "MJ Cole, jaydee, Nova Caspar, Jazzanova",
-   "bpm": 125,
-   "f": [
-    67,
-    78,
-    80,
-    1,
-    59
-   ]
-  },
-  {
-   "sp": "4gkABGkfH4O2tDLRZ0lbt3",
-   "popularity": 11,
-   "id": "sp-4gkABGkfH4O2tDLRZ0lbt3",
-   "title": "Sincere - Wookie Remix",
-   "artist": "MJ Cole, jaydee, Nova Caspar, Wookie",
-   "bpm": 130,
-   "f": [
-    61,
-    34,
-    70,
-    0,
-    10
-   ]
-  },
-  {
-   "sp": "3xwPOVCN6toOSXz9N1ksf6",
-   "popularity": 0,
-   "id": "sp-3xwPOVCN6toOSXz9N1ksf6",
-   "title": "Sincere - Naked Music Mig's Petalpusher Vocal Remix",
-   "artist": "MJ Cole, Nova Caspar, jaydee",
-   "bpm": 126,
-   "f": [
-    89,
-    97,
-    80,
-    0,
-    83
-   ]
-  },
-  {
-   "sp": "4VI9MvQWOgnbBhS2n0SsPm",
-   "popularity": 0,
-   "id": "sp-4VI9MvQWOgnbBhS2n0SsPm",
-   "title": "Sincere - Naked Music Migs Petalpusher Vocal Remix",
-   "artist": "MJ Cole, Jay Dee, Nova Caspar",
-   "bpm": 132,
-   "f": [
-    80,
-    86,
-    78,
-    10,
-    0
-   ]
-  },
-  {
-   "sp": "003vvx7Niy0yvhvHt4a68B",
-   "popularity": 85,
-   "id": "sp-003vvx7Niy0yvhvHt4a68B",
-   "title": "Mr. Brightside",
-   "artist": "The Killers",
-   "bpm": 148,
-   "f": [
-    91,
-    24,
-    35,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0751ozQYIiLVQ9FRFhe55j",
-   "popularity": 47,
-   "id": "sp-0751ozQYIiLVQ9FRFhe55j",
-   "title": "Glamorous Indie Rock & Roll",
-   "artist": "The Killers",
-   "bpm": 154,
-   "f": [
-    78,
-    53,
-    32,
-    9,
-    0
-   ]
-  },
-  {
-   "sp": "0fDCmSbcX0EJ7XXP0D54PC",
-   "popularity": 39,
-   "id": "sp-0fDCmSbcX0EJ7XXP0D54PC",
-   "title": "The Way It Was",
-   "artist": "The Killers",
-   "bpm": 106,
-   "f": [
-    80,
-    51,
-    66,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "06G2WECaILEJFMD2CWNSiI",
-   "popularity": 37,
-   "id": "sp-06G2WECaILEJFMD2CWNSiI",
-   "title": "Goodnight, Travel Well",
-   "artist": "The Killers",
-   "bpm": 128,
-   "f": [
-    45,
-    7,
-    41,
-    2,
-    45
-   ]
-  },
-  {
-   "sp": "05UGuscco306NcBvGHVQ2h",
-   "popularity": 33,
-   "id": "sp-05UGuscco306NcBvGHVQ2h",
-   "title": "When You Were Young - Live From The Royal Albert Hall / 2009",
-   "artist": "The Killers",
-   "bpm": 130,
-   "f": [
-    97,
-    9,
-    38,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0bhCGRZvzfAzm0z1c7M3jQ",
-   "popularity": 33,
-   "id": "sp-0bhCGRZvzfAzm0z1c7M3jQ",
-   "title": "From Here On Out",
-   "artist": "The Killers",
-   "bpm": 165,
-   "f": [
-    92,
-    71,
-    50,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "0E9HjozMA5x8YjrQ7bJFOm",
-   "popularity": 33,
-   "id": "sp-0E9HjozMA5x8YjrQ7bJFOm",
-   "title": "Heart Of A Girl",
-   "artist": "The Killers",
-   "bpm": 92,
-   "f": [
-    55,
-    46,
-    38,
-    29,
-    0
-   ]
-  },
-  {
-   "sp": "5sj5TTMnELfEhFuMeUfHTA",
-   "popularity": 39,
-   "id": "sp-5sj5TTMnELfEhFuMeUfHTA",
-   "title": "in the yoo",
-   "artist": "steph, xaviersobased",
-   "bpm": 130,
-   "f": [
-    58,
-    30,
-    65,
-    2,
-    20
-   ]
-  },
-  {
-   "sp": "0BWhRDZajVPoO3qaLbeCDJ",
-   "popularity": 59,
-   "id": "sp-0BWhRDZajVPoO3qaLbeCDJ",
-   "title": "love hate",
-   "artist": "xaviersobased",
-   "bpm": 182,
-   "f": [
-    50,
-    48,
-    65,
-    2,
-    10
-   ]
-  },
-  {
-   "sp": "0hy7672B7uMDPl9ehmrlL7",
-   "popularity": 55,
-   "id": "sp-0hy7672B7uMDPl9ehmrlL7",
-   "title": "ion kno",
-   "artist": "xaviersobased",
-   "bpm": 102,
-   "f": [
-    70,
-    15,
-    58,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "17GPe1zFxTn9A5tmfCSiiz",
-   "popularity": 55,
-   "id": "sp-17GPe1zFxTn9A5tmfCSiiz",
-   "title": "jiggy",
-   "artist": "ksuuvi, xaviersobased",
-   "bpm": 130,
-   "f": [
-    45,
-    20,
-    64,
-    10,
-    0
-   ]
-  },
-  {
-   "sp": "02n9urJ7bcHJApoZgpFNNl",
-   "popularity": 51,
-   "id": "sp-02n9urJ7bcHJApoZgpFNNl",
-   "title": "Tony Hawk",
-   "artist": "xaviersobased",
-   "bpm": 180,
-   "f": [
-    73,
-    13,
-    32,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "0B0Ay4SS1HSg6x7ABgUCCo",
-   "popularity": 50,
-   "id": "sp-0B0Ay4SS1HSg6x7ABgUCCo",
-   "title": "Otw",
-   "artist": "Nettspend, xaviersobased",
-   "bpm": 78,
-   "f": [
-    76,
-    54,
-    44,
-    9,
-    0
-   ]
-  },
-  {
-   "sp": "0mGu4PEVm4sIhEqBUL3q8c",
-   "popularity": 50,
-   "id": "sp-0mGu4PEVm4sIhEqBUL3q8c",
-   "title": "Negative Canthal Tilt",
-   "artist": "xaviersobased",
-   "bpm": 157,
-   "f": [
-    71,
-    21,
-    48,
-    3,
-    0
-   ]
-  },
-  {
-   "sp": "0oyPwdglM96uacIdupYg4y",
-   "popularity": 48,
-   "id": "sp-0oyPwdglM96uacIdupYg4y",
-   "title": "patchmade",
-   "artist": "xaviersobased, kashpaint",
-   "bpm": 97,
-   "f": [
-    62,
-    39,
-    38,
-    32,
-    0
-   ]
-  },
-  {
-   "sp": "0PvYI05LZm0gORoLYa8XcG",
-   "popularity": 45,
-   "id": "sp-0PvYI05LZm0gORoLYa8XcG",
-   "title": "yh i kno",
-   "artist": "phreshboyswag, xaviersobased",
-   "bpm": 92,
-   "f": [
-    78,
-    22,
-    58,
-    0,
-    0
-   ]
-  },
-  {
-   "sp": "5owpmVkLYJzKVuQX2PtSFf",
-   "popularity": 37,
-   "id": "sp-5owpmVkLYJzKVuQX2PtSFf",
-   "title": "So Long",
-   "artist": "MALFA",
-   "bpm": 123,
-   "f": [
-    64,
-    27,
-    75,
-    36,
-    5
-   ]
-  },
-  {
    "sp": "2puVCRsR4UcX73CaY4GnfT",
    "popularity": 35,
    "id": "sp-2puVCRsR4UcX73CaY4GnfT",
@@ -3599,6 +3044,561 @@
     83,
     0
    ]
+  },
+  {
+   "sp": "0scyQTSVzVYz9adJPVBnJa",
+   "popularity": 54,
+   "id": "sp-0scyQTSVzVYz9adJPVBnJa",
+   "title": "Nara",
+   "artist": "Sofiane Pamart",
+   "bpm": 65,
+   "f": [
+    10,
+    10,
+    49,
+    95,
+    91
+   ]
+  },
+  {
+   "sp": "0nr8HTtu3JJQ7GOsG3zhMx",
+   "popularity": 53,
+   "id": "sp-0nr8HTtu3JJQ7GOsG3zhMx",
+   "title": "LA BOHÈME (feat. Sofiane Pamart) - Outro",
+   "artist": "ElGrandeToto, Sofiane Pamart",
+   "bpm": 132,
+   "f": [
+    48,
+    25,
+    42,
+    46,
+    0
+   ]
+  },
+  {
+   "sp": "0EuPK7s6ushnWSvZZlflBQ",
+   "popularity": 51,
+   "id": "sp-0EuPK7s6ushnWSvZZlflBQ",
+   "title": "CENT FOIS",
+   "artist": "Dinos, Hélène Ségara, Sofiane Pamart",
+   "bpm": 80,
+   "f": [
+    64,
+    34,
+    71,
+    73,
+    0
+   ]
+  },
+  {
+   "sp": "1eeW0hCupU2nC63gPbWJpJ",
+   "popularity": 47,
+   "id": "sp-1eeW0hCupU2nC63gPbWJpJ",
+   "title": "MONTREUX PALACE",
+   "artist": "Ferdi, Sofiane Pamart",
+   "bpm": 77,
+   "f": [
+    28,
+    14,
+    32,
+    96,
+    52
+   ]
+  },
+  {
+   "sp": "0Gz7SiwdBUDaBlZWGyKEu1",
+   "popularity": 46,
+   "id": "sp-0Gz7SiwdBUDaBlZWGyKEu1",
+   "title": "Loyalty",
+   "artist": "NTO, Sofiane Pamart",
+   "bpm": 140,
+   "f": [
+    79,
+    9,
+    54,
+    17,
+    90
+   ]
+  },
+  {
+   "sp": "0A0QXR6AT2UuhlrrLhDMn0",
+   "popularity": 43,
+   "id": "sp-0A0QXR6AT2UuhlrrLhDMn0",
+   "title": "Sonatine",
+   "artist": "Chilla, Sofiane Pamart",
+   "bpm": 128,
+   "f": [
+    17,
+    33,
+    52,
+    87,
+    0
+   ]
+  },
+  {
+   "sp": "09s9U6AXmh9pnHp1QzqfOF",
+   "popularity": 41,
+   "id": "sp-09s9U6AXmh9pnHp1QzqfOF",
+   "title": "THIS",
+   "artist": "Sofiane Pamart",
+   "bpm": 67,
+   "f": [
+    7,
+    14,
+    23,
+    97,
+    90
+   ]
+  },
+  {
+   "sp": "199I4kkmzv0rpZwIXRzz6n",
+   "popularity": 41,
+   "id": "sp-199I4kkmzv0rpZwIXRzz6n",
+   "title": "Et toi?",
+   "artist": "Scylla, Sofiane Pamart",
+   "bpm": 99,
+   "f": [
+    28,
+    39,
+    57,
+    86,
+    0
+   ]
+  },
+  {
+   "sp": "0frABA1e4eX0HKmEFxtkEC",
+   "popularity": 59,
+   "id": "sp-0frABA1e4eX0HKmEFxtkEC",
+   "title": "Try Try Try - A COLORS SHOW",
+   "artist": "Disiz, COLORS",
+   "bpm": 114,
+   "f": [
+    32,
+    26,
+    74,
+    91,
+    0
+   ]
+  },
+  {
+   "sp": "08SKzVWgg6IueB1cQOKwVK",
+   "popularity": 33,
+   "id": "sp-08SKzVWgg6IueB1cQOKwVK",
+   "title": "DISPO ?",
+   "artist": "Disiz",
+   "bpm": 150,
+   "f": [
+    56,
+    86,
+    83,
+    70,
+    19
+   ]
+  },
+  {
+   "sp": "0v6GAfwt0ibZS1yMDc2LZI",
+   "popularity": 32,
+   "id": "sp-0v6GAfwt0ibZS1yMDc2LZI",
+   "title": "ALLELUIA",
+   "artist": "Disiz",
+   "bpm": 80,
+   "f": [
+    28,
+    18,
+    56,
+    91,
+    0
+   ]
+  },
+  {
+   "sp": "0oPdXE1hdC358MkjEBLHRN",
+   "popularity": 31,
+   "id": "sp-0oPdXE1hdC358MkjEBLHRN",
+   "title": "BEAUGARÇONNE",
+   "artist": "Disiz, Prinzly",
+   "bpm": 116,
+   "f": [
+    59,
+    86,
+    82,
+    55,
+    0
+   ]
+  },
+  {
+   "sp": "0pRQ2GQttSFCDIwEsg2Xma",
+   "popularity": 30,
+   "id": "sp-0pRQ2GQttSFCDIwEsg2Xma",
+   "title": "Toussa Toussa",
+   "artist": "Disiz",
+   "bpm": 92,
+   "f": [
+    86,
+    44,
+    82,
+    40,
+    0
+   ]
+  },
+  {
+   "sp": "0CgVg60Mbf8gIwY2OmSLYi",
+   "popularity": 29,
+   "id": "sp-0CgVg60Mbf8gIwY2OmSLYi",
+   "title": "Kaïju",
+   "artist": "Disiz",
+   "bpm": 115,
+   "f": [
+    71,
+    38,
+    83,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "0O4YdgJpBkP3SXEkpzdyME",
+   "popularity": 28,
+   "id": "sp-0O4YdgJpBkP3SXEkpzdyME",
+   "title": "Mon amour",
+   "artist": "Disiz",
+   "bpm": 90,
+   "f": [
+    79,
+    63,
+    71,
+    21,
+    0
+   ]
+  },
+  {
+   "sp": "0pMwBV50hLAnrkvnhcDTMw",
+   "popularity": 26,
+   "id": "sp-0pMwBV50hLAnrkvnhcDTMw",
+   "title": "Extra-Lucide",
+   "artist": "Disiz",
+   "bpm": 174,
+   "f": [
+    76,
+    62,
+    43,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "4DHATlv5A1Gs9pMaWSHDMb",
+   "popularity": 57,
+   "id": "sp-4DHATlv5A1Gs9pMaWSHDMb",
+   "title": "I'm Fine - IMANU Remix",
+   "artist": "Apashe, High Klassified, Cherry Lena, IMANU",
+   "bpm": 121,
+   "f": [
+    92,
+    51,
+    67,
+    28,
+    3
+   ]
+  },
+  {
+   "sp": "2Q7CpbLeZhE8Rq8YPSiOhf",
+   "popularity": 45,
+   "id": "sp-2Q7CpbLeZhE8Rq8YPSiOhf",
+   "title": "LomeLaval",
+   "artist": "High Klassified, Ateyaba",
+   "bpm": 75,
+   "f": [
+    24,
+    15,
+    56,
+    46,
+    0
+   ]
+  },
+  {
+   "sp": "24XA2tvfi8TWry6j1I18qp",
+   "popularity": 44,
+   "id": "sp-24XA2tvfi8TWry6j1I18qp",
+   "title": "Besoin d'amour",
+   "artist": "High Klassified, Tsew The Kid, Dau",
+   "bpm": 114,
+   "f": [
+    74,
+    77,
+    75,
+    12,
+    0
+   ]
+  },
+  {
+   "sp": "35oBkdX4eLIaYKeAHOzLF7",
+   "popularity": 39,
+   "id": "sp-35oBkdX4eLIaYKeAHOzLF7",
+   "title": "I'm Fine",
+   "artist": "Apashe, High Klassified, Cherry Lena",
+   "bpm": 121,
+   "f": [
+    72,
+    16,
+    70,
+    58,
+    1
+   ]
+  },
+  {
+   "sp": "0LJPsB2L8oI2EIk1vW5ALF",
+   "popularity": 38,
+   "id": "sp-0LJPsB2L8oI2EIk1vW5ALF",
+   "title": "Honeymoon",
+   "artist": "High Klassified, Chilla",
+   "bpm": 79,
+   "f": [
+    50,
+    22,
+    46,
+    1,
+    1
+   ]
+  },
+  {
+   "sp": "3lgz1irr7pyERou6uA1g4i",
+   "popularity": 38,
+   "id": "sp-3lgz1irr7pyERou6uA1g4i",
+   "title": "Rouge Blanc",
+   "artist": "High Klassified, Hubert Lenoir",
+   "bpm": 128,
+   "f": [
+    44,
+    81,
+    89,
+    3,
+    1
+   ]
+  },
+  {
+   "sp": "0z1L8jMPXPMLZzxEAAsWmX",
+   "popularity": 59,
+   "id": "sp-0z1L8jMPXPMLZzxEAAsWmX",
+   "title": "Comic sans MS",
+   "artist": "Caballero & JeanJass, Adèle Castillon",
+   "bpm": 123,
+   "f": [
+    51,
+    60,
+    87,
+    13,
+    0
+   ]
+  },
+  {
+   "sp": "0HuGYJ0fb3q8l2X4YIsi2v",
+   "popularity": 54,
+   "id": "sp-0HuGYJ0fb3q8l2X4YIsi2v",
+   "title": "Constellation",
+   "artist": "Caballero & JeanJass, Stony Stone",
+   "bpm": 160,
+   "f": [
+    43,
+    73,
+    55,
+    85,
+    0
+   ]
+  },
+  {
+   "sp": "0ERZkZtxcQu9yhGb5L4Zom",
+   "popularity": 48,
+   "id": "sp-0ERZkZtxcQu9yhGb5L4Zom",
+   "title": "Look at me now",
+   "artist": "Caballero & JeanJass, Enima",
+   "bpm": 140,
+   "f": [
+    55,
+    42,
+    75,
+    6,
+    0
+   ]
+  },
+  {
+   "sp": "0sJX7GTLCNowidzM9HfaH5",
+   "popularity": 46,
+   "id": "sp-0sJX7GTLCNowidzM9HfaH5",
+   "title": "Californie",
+   "artist": "Caballero & JeanJass",
+   "bpm": 112,
+   "f": [
+    52,
+    53,
+    92,
+    38,
+    0
+   ]
+  },
+  {
+   "sp": "1Lcd1J9RNsyQ9ToWG1yXpk",
+   "popularity": 46,
+   "id": "sp-1Lcd1J9RNsyQ9ToWG1yXpk",
+   "title": "Bus à deux étages",
+   "artist": "Caballero & JeanJass",
+   "bpm": 80,
+   "f": [
+    46,
+    61,
+    65,
+    40,
+    0
+   ]
+  },
+  {
+   "sp": "03ecPAZxiY39aKP2knVKhZ",
+   "popularity": 45,
+   "id": "sp-03ecPAZxiY39aKP2knVKhZ",
+   "title": "Béatrice",
+   "artist": "Caballero & JeanJass, So La Lune",
+   "bpm": 139,
+   "f": [
+    45,
+    75,
+    82,
+    31,
+    0
+   ]
+  },
+  {
+   "sp": "0ddzN7uIQupcq4qUd8fOoC",
+   "popularity": 43,
+   "id": "sp-0ddzN7uIQupcq4qUd8fOoC",
+   "title": "Tornado",
+   "artist": "Caballero & JeanJass, Enima, Limsa d'Aulnay",
+   "bpm": 122,
+   "f": [
+    63,
+    69,
+    72,
+    27,
+    0
+   ]
+  },
+  {
+   "sp": "56UNoQz1kXeBZeqmQbFpYe",
+   "popularity": 51,
+   "id": "sp-56UNoQz1kXeBZeqmQbFpYe",
+   "title": "Body Groove - Mix Mc Version",
+   "artist": "Architechs, Nay Nay, Nay Nay, Nana, NANA, Nana, Nana",
+   "bpm": 133,
+   "f": [
+    71,
+    92,
+    87,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "2sW3snLTi77h0rm4g9tDuD",
+   "popularity": 43,
+   "id": "sp-2sW3snLTi77h0rm4g9tDuD",
+   "title": "Body Groove (feat. Crystxl King)",
+   "artist": "Wyles, Architechs, Crystxl King",
+   "bpm": 127,
+   "f": [
+    82,
+    96,
+    79,
+    9,
+    0
+   ]
+  },
+  {
+   "sp": "346pAVRLs3ufEsLNeZMJB7",
+   "popularity": 26,
+   "id": "sp-346pAVRLs3ufEsLNeZMJB7",
+   "title": "Show Me The Money - Main Mix",
+   "artist": "Architechs, Nay Nay",
+   "bpm": 130,
+   "f": [
+    87,
+    92,
+    83,
+    2,
+    24
+   ]
+  },
+  {
+   "sp": "2KFZwkak8Co1SMmg4kUKon",
+   "popularity": 19,
+   "id": "sp-2KFZwkak8Co1SMmg4kUKon",
+   "title": "Body Groovin'",
+   "artist": "Gardna, Architechs, Crystxl King",
+   "bpm": 165,
+   "f": [
+    88,
+    60,
+    60,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "3FFAWNMwj8P9ch7YF3wgQx",
+   "popularity": 17,
+   "id": "sp-3FFAWNMwj8P9ch7YF3wgQx",
+   "title": "Body Groove - Mix Mc Version",
+   "artist": "Architechs, Nay Nay",
+   "bpm": 133,
+   "f": [
+    71,
+    92,
+    87,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "7LL0AHWjyT6PR2TDBUXMTF",
+   "popularity": 13,
+   "id": "sp-7LL0AHWjyT6PR2TDBUXMTF",
+   "title": "Body Groove - Drive Time Mix",
+   "artist": "Architechs, Nay Nay",
+   "bpm": 133,
+   "f": [
+    74,
+    73,
+    78,
+    1,
+    1
+   ]
+  },
+  {
+   "sp": "6K4ZSIb28mOdsA6vMau8t9",
+   "popularity": 7,
+   "id": "sp-6K4ZSIb28mOdsA6vMau8t9",
+   "title": "Body Groove - Zed Bias Dub Mix",
+   "artist": "Architechs, Nay Nay, Derrick Jones",
+   "bpm": 133,
+   "f": [
+    96,
+    96,
+    79,
+    0,
+    80
+   ]
+  },
+  {
+   "sp": "2ZKlRCmyioiZyD6tP45n4b",
+   "popularity": 3,
+   "id": "sp-2ZKlRCmyioiZyD6tP45n4b",
+   "title": "Talking About - Architechs Remix",
+   "artist": "Conor Maynard, Architechs",
+   "bpm": 127,
+   "f": [
+    76,
+    72,
+    81,
+    1,
+    0
+   ]
   }
  ],
  "jobs": [
@@ -3701,47 +3701,12 @@
    "visited": true
   },
   {
-   "id": "4RB2EEsmLhQTOSVQQpDzNg",
-   "name": "Sofiane Pamart",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "7rz6ZZErn5YFDteXKhyf3g",
-   "name": "Disiz",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "4V5f0tr4dGBGUvW5HsR22O",
-   "name": "High Klassified",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "1mMUzAMrNqoTHgtxA0dZi6",
-   "name": "Caballero & JeanJass",
-   "via": "collab",
-   "page": 0,
-   "due": 20805
-  },
-  {
    "id": "1ywkNtrO3WGuwaehqxyjAO",
    "name": "Chilla",
    "via": "related",
    "page": 1,
    "due": 20808,
    "visited": true
-  },
-  {
-   "id": "4uq3HY9rto71MxVGVCZm8G",
-   "name": "Architechs",
-   "via": "related",
-   "page": 0,
-   "due": 20805
   },
   {
    "id": "1xZtNiq2jiWsekkw2IpHVy",
@@ -6129,39 +6094,436 @@
    "via": "related",
    "page": 0,
    "due": 20817
+  },
+  {
+   "id": "79AyR6ATpj2LTPxfb6FX50",
+   "name": "Lauren Spencer Smith",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "2RlWC7XKizSOsZ8F3uGi59",
+   "name": "Ammy Virk",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "56SjZARoEvag3RoKWIb16j",
+   "name": "B Praak",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "2IX6xq1cVcBoD4obUsT5xs",
+   "name": "Aditya Dev",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "5gZhfbckaWo89OzDSk3gdT",
+   "name": "Jaani",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "2GoeZ0qOTt6kjsWW4eA6LS",
+   "name": "Darshan Raval",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "3zaDigUwjHvjOkSn0NDf9x",
+   "name": "Bnxn",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "47z98pKd71yIbgXwe9LPVC",
+   "name": "Bernadya",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1QPdp5duV6lV4XINCzjwQ2",
+   "name": "Dinos",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4jqOuZDAtFnB3uGEnNxlvX",
+   "name": "Hélène Ségara",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1aX9ohWGCXmVvXNCKiRXpd",
+   "name": "Ferdi",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7ry8L53T4oJtSIogGYuioq",
+   "name": "NTO",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7fRBY7RRf4iMn2Z4bhZcYA",
+   "name": "Scylla",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4RB2EEsmLhQTOSVQQpDzNg",
+   "name": "Sofiane Pamart",
+   "via": "collab",
+   "page": 1,
+   "due": 20821,
+   "visited": true
+  },
+  {
+   "id": "3FvwVFWRyvxmLyVBO9nBmM",
+   "name": "COLORS",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "6CecCbMlZKpr8sovW5ucq1",
+   "name": "Prinzly",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7rz6ZZErn5YFDteXKhyf3g",
+   "name": "Disiz",
+   "via": "collab",
+   "page": 1,
+   "due": 20821,
+   "visited": true
+  },
+  {
+   "id": "1fd3fmwlhrDl2U5wbbPQYN",
+   "name": "Apashe",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "0vkN6Ib0aW335dFCf4iWNo",
+   "name": "Cherry Lena",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "5Y7rFm0tiJTVDzGLMzz0W1",
+   "name": "IMANU",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "281AuR0rWkBECMeaAB0pSA",
+   "name": "Ateyaba",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "0SXZ0s0MoLOjw4Af6i3OGC",
+   "name": "Tsew The Kid",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1UMnJFeGreEat6fHl5Ae1L",
+   "name": "Dau",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "0TZ8Slkdu2G6nobZiDsNEj",
+   "name": "Hubert Lenoir",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4V5f0tr4dGBGUvW5HsR22O",
+   "name": "High Klassified",
+   "via": "collab",
+   "page": 1,
+   "due": 20821,
+   "visited": true
+  },
+  {
+   "id": "4ueh4hmRvt62k4BgP8dIS0",
+   "name": "Adèle Castillon",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "39eNWcMW3ts3zXEQQ34jgR",
+   "name": "Stony Stone",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "47cHAE0NFwzGOlc3L4oszT",
+   "name": "Enima",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4ZW7BptOWzjNFLEqRiNCT7",
+   "name": "So La Lune",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7l6m2BySHwnjJuw22SXwh5",
+   "name": "Limsa d'Aulnay",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1mMUzAMrNqoTHgtxA0dZi6",
+   "name": "Caballero & JeanJass",
+   "via": "collab",
+   "page": 1,
+   "due": 20821,
+   "visited": true
+  },
+  {
+   "id": "2PxCWgz2jfEmCX4qgTjwId",
+   "name": "Nay Nay",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "2EZqJ9kGOW6tnDZP68MvQo",
+   "name": "Nana",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1SCTePCP2mFKMOCs07h7R8",
+   "name": "NANA",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4opSEtTzHoHePZQBSpujxN",
+   "name": "Nana",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7C5fpVvvORqkC6q7BXXCjA",
+   "name": "Nana",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "77u8tnFyGYz4GrpGbQXeUr",
+   "name": "Wyles",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "01FnnL35UsLhTNK27gZjqt",
+   "name": "Crystxl King",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4thIP9ruwthrnBaBU9Wz8U",
+   "name": "Gardna",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "71a3J9zMxFclkoV020pkHT",
+   "name": "Nay Nay",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "3zcH6WcgZLRmsIa6Fewufy",
+   "name": "Derrick Jones",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "6mU8ucezzms5I2kNH6HNlu",
+   "name": "Conor Maynard",
+   "via": "collab",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4uq3HY9rto71MxVGVCZm8G",
+   "name": "Architechs",
+   "via": "related",
+   "page": 0,
+   "due": 20846,
+   "visited": true
+  },
+  {
+   "id": "5rG4r9CUQsfZhjcCiR643w",
+   "name": "Nicole Saba",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "720JYpdCgHuTmDeryW0wEA",
+   "name": "Deep Dish",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "7crPfGd2k81ekOoSqQKWWz",
+   "name": "Stevie Nicks",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4WYrj1tGzODYTF2dXYMjGn",
+   "name": "Surfers",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "23ojV5Q4QZPQjgsyafcB0l",
+   "name": "Max Isaac",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1d567f8jCZFqmBxkLj356q",
+   "name": "stevie decibel",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "6amINyjpxjCbVXO3eYeG0G",
+   "name": "Floetic Lara",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "0srudDweEMP5kPRXtqs16P",
+   "name": "Gioy",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "21LJD2uYWRm9v5Klx1qDRR",
+   "name": "BCMP",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "1c6zt53XGqVCuUpLQHIrLN",
+   "name": "Y.S. Aka Thizz Kid",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "4fALC2tBwca8pogmBgJOVy",
+   "name": "Eboni Foster",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "5EUdiv20t58GCS09VMKk7M",
+   "name": "Katy B",
+   "via": "related",
+   "page": 0,
+   "due": 20818
+  },
+  {
+   "id": "2SeuwGHnHYfUmvUOMzc23O",
+   "name": "HNATA",
+   "via": "related",
+   "page": 0,
+   "due": 20818
   }
  ],
- "day": 20817,
+ "day": 20818,
  "last": {
-  "day": 20817,
+  "day": 20818,
   "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 0,
-  "added": 35,
+  "added": 37,
   "batch": [
    "collab",
    "collab",
    "collab",
    "collab",
-   "collab"
+   "related"
   ]
  },
  "lastAttempt": {
-  "day": 20817,
-  "at": "2026-12-30T23:34:58.281Z",
+  "day": 20818,
+  "at": "2026-12-31T23:31:00.008Z",
   "outcome": "added",
   "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 0,
-  "added": 35,
+  "added": 37,
   "batch": [
    "collab",
    "collab",
    "collab",
    "collab",
-   "collab"
+   "related"
   ],
   "resume": 0
  }
