@@ -9,6 +9,15 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
 #hero h1{max-width:100%}
 #hero:after{background:linear-gradient(270deg,#0c101bfa,#101522a8 58%,#10152244)}
 @media(max-width:750px){#hero{padding-bottom:140px}#hero small,#hero h1,#hero p,#hero>div{margin-left:0}#hero h1{max-width:100%}#hero .zero-maru{width:145px;left:2%;bottom:0;max-height:none;opacity:.92}#hero #next{right:20px;left:auto;bottom:20px}}
+/* ZERO-LOG banner: name above zero-maru + speech bubble (2027-01-01) */
+#hero .zero-maru-name{position:absolute;left:3%;top:clamp(8px,1.6vw,22px);width:clamp(185px,22vw,345px);text-align:center;z-index:2;pointer-events:none;font:900 clamp(30px,3.4vw,54px)/1.1 "Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Yu Gothic UI","Noto Sans JP",sans-serif;letter-spacing:.14em;color:#fff8ea;transform:rotate(-4deg);text-shadow:3px 3px 0 #34264d,-2px -2px 0 #34264d,2px -2px 0 #34264d,-2px 2px 0 #34264d,0 6px 14px rgba(4,3,15,.45)}
+#hero .hero-speech{position:relative;z-index:1;margin-left:min(380px,30%);background:rgba(250,247,238,.97);color:#241d33;border-radius:28px;padding:clamp(20px,3vw,38px);box-shadow:0 18px 40px rgba(4,3,15,.35)}
+#hero .hero-speech:before{content:"";position:absolute;left:-20px;top:42%;border:12px solid transparent;border-right:22px solid rgba(250,247,238,.97);border-left:0}
+#hero .hero-speech small,#hero .hero-speech h1,#hero .hero-speech p{margin-left:0}
+#hero .hero-speech small{color:#9a6a2f;font-weight:700}
+#hero .hero-speech h1{color:#241d33;text-shadow:none;margin-top:12px}
+#hero .hero-speech p{color:#5d5570}
+@media(max-width:750px){#hero .hero-speech{margin-left:0;padding:20px;border-radius:22px}#hero .hero-speech:before{left:44px;top:auto;bottom:-18px;border:10px solid transparent;border-top:20px solid rgba(250,247,238,.97);border-bottom:0}#hero .zero-maru-name{left:2%;top:auto;bottom:148px;width:145px;font-size:26px}}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
@@ -29,7 +38,7 @@ const genres=[...new Set(data.flatMap(d=>d.genres.split(',')))].filter(Boolean).
 let feature=0,limit=24
 $('filters').innerHTML='<button id="reset">すべてに戻す</button><select id="genre" aria-label="ジャンル"><option value="">全ジャンル</option>'+genres.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select><select id="sort" aria-label="並び順"><option>新着順</option><option>発売日が古い順</option><option>作品名順</option></select>'
 $('grid').insertAdjacentHTML('afterend','<button id="more">もっと見る</button>')
-function hero(){const d=data[feature];$('hero').innerHTML=art(feature,'sky')+'<small>注目の作品　 /　0'+(feature+1)+'　—　03</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+feature+'">作品を見る　›</button></div><button id="next" aria-label="次の作品">→</button>';$('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async>');$('next').onclick=()=>{feature=(feature+1)%Math.min(3,data.length);hero()}}
+function hero(){const d=data[feature];$('hero').innerHTML=art(feature,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　03</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+feature+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';$('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div>');$('next').onclick=()=>{feature=(feature+1)%Math.min(3,data.length);hero()}}
 function cover(i,id){return '<span class="cover">'+art(i,id)+($('pics').checked?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(data[i].image_url)+'">':'')+'</span>'}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true)
 function draw(anchor){
@@ -962,8 +971,8 @@ hero=function(){
  if(!list.length){$('hero').innerHTML='<small>注目の作品</small><h1>読み込み中です</h1>';return}
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
- $('hero').innerHTML=art(i,'sky')+'<small>注目の作品　 /　0'+(feature+1)+'　—　0'+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">作品を見る　›</button></div><button id="next" aria-label="次の作品">→</button>';
- $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async>');
+ $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　0'+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';
+ $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div>');
  $('next').onclick=function(){feature=(feature+1)%list.length;hero()};
 };
 // タブ（旧作／新着）。新着タブは固定配置で、サンプル準備待ちの案内を出す。
