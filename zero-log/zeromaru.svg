@@ -1,27 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 450" role="img" aria-label="ゼロマル、ZERO-LOGのゼロをモチーフにしたマスコット">
-<defs>
-<radialGradient id="aura"><stop stop-color="#ecd9ab" stop-opacity=".28"/><stop offset=".7" stop-color="#a78ed0" stop-opacity=".11"/><stop offset="1" stop-color="#a78ed0" stop-opacity="0"/></radialGradient>
-<linearGradient id="body" x1=".05" y1="0" x2=".95" y2="1"><stop stop-color="#fff7e5"/><stop offset=".36" stop-color="#d8d1d8"/><stop offset=".72" stop-color="#a8a1b9"/><stop offset="1" stop-color="#615b82"/></linearGradient>
-<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2c5"/><stop offset=".5" stop-color="#c5a36f"/><stop offset="1" stop-color="#f6dd9e"/></linearGradient>
-<radialGradient id="dark"><stop stop-color="#302846"/><stop offset="1" stop-color="#151625"/></radialGradient>
-<linearGradient id="shoe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#393451"/><stop offset="1" stop-color="#141521"/></linearGradient>
-<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="1" dy="13" stdDeviation="10" flood-color="#05030d" flood-opacity=".55"/></filter>
-</defs>
-<ellipse cx="213" cy="235" rx="176" ry="197" fill="url(#aura)"/>
-<ellipse cx="209" cy="427" rx="95" ry="11" fill="#090912" opacity=".3"/>
-<g filter="url(#shadow)">
-<path d="M127 278c-29-5-45 10-49 25-2 13 8 24 23 21l47-15" fill="url(#body)" stroke="#b6a1a5" stroke-width="4" stroke-linecap="round"/>
-<path d="M292 280c29-9 45 6 49 21 6 16-7 27-21 23l-43-13" fill="url(#body)" stroke="#a9a0b3" stroke-width="4" stroke-linecap="round"/>
-<path d="M164 352l-9 36c-4 13 6 24 20 24h17c11 0 17-9 16-20l-3-34" fill="url(#shoe)" stroke="#d7b87e" stroke-width="3"/>
-<path d="M245 352l-2 37c-1 15 7 23 21 23h15c15 0 21-11 16-25l-10-37" fill="url(#shoe)" stroke="#d7b87e" stroke-width="3"/>
-<path fill="url(#body)" stroke="url(#edge)" stroke-width="7" fill-rule="evenodd" d="M211 73C143 73 103 136 103 227c0 99 43 159 108 159 69 0 110-63 110-159 0-91-44-154-110-154Zm0 100c-25 0-37 24-37 57 0 34 14 57 37 57 24 0 37-23 37-57 0-33-14-57-37-57Z"/>
-<ellipse cx="211" cy="230" rx="39" ry="59" fill="url(#dark)" stroke="#7d7290" stroke-width="2"/>
-<path d="M133 147c13-31 38-51 77-52" fill="none" stroke="#fffdf0" stroke-width="13" stroke-linecap="round" opacity=".48"/>
-<path d="M286 292c-6 28-23 53-47 64" fill="none" stroke="#eac785" stroke-width="8" stroke-linecap="round" opacity=".42"/>
-<ellipse cx="188" cy="140" rx="7" ry="10" fill="#272235"/><ellipse cx="232" cy="140" rx="7" ry="10" fill="#272235"/>
-<circle cx="186" cy="137" r="2" fill="#fff9e8"/><circle cx="230" cy="137" r="2" fill="#fff9e8"/>
-<path d="M202 157q9 7 18 0" fill="none" stroke="#5d4659" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="157" cy="151" rx="11" ry="6" fill="#d7a29f" opacity=".48"/><ellipse cx="267" cy="151" rx="11" ry="6" fill="#d7a29f" opacity=".45"/>
-</g>
-<path d="M80 101l5 17 16 5-16 5-5 17-5-17-16-5 16-5z" fill="#ffdfa3" opacity=".95"/><circle cx="338" cy="137" r="4" fill="#fff0c6"/><path d="M337 77l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#fbd8a1" opacity=".78"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 654 654" role="img" aria-label="ゼロマル">
+<path fill="#c9a967" d="M432,40L431,41L425,41L422,43L372,95L391,108L409,126L416,136L420,139L449,110L471,86L471,77L468,72L437,42Z"/>
+<path fill="#f3efea" d="M231,83L228,85L218,88L198,99L178,115L166,128L157,140L149,153L139,173L130,198L123,227L121,246L120,247L120,254L119,255L119,265L118,266L117,297L108,307L99,320L90,340L86,355L85,369L84,370L84,384L85,385L85,392L86,393L88,407L95,424L99,430L108,439L117,444L128,447L138,447L146,445L153,458L167,477L186,496L206,510L207,528L208,529L209,538L206,540L200,541L186,549L178,558L173,570L173,574L172,575L172,594L175,602L181,608L186,611L194,613L237,613L238,612L243,612L258,606L265,600L269,594L273,582L274,561L273,560L273,548L272,547L272,540L271,539L270,531L271,530L279,530L280,531L300,531L301,530L305,530L306,533L305,534L304,549L303,550L303,581L306,591L313,602L318,606L326,610L339,613L382,613L383,612L387,612L398,606L403,598L404,595L404,573L398,558L389,548L376,541L369,540L367,538L369,530L369,523L370,522L370,510L380,504L394,493L408,479L426,454L441,423L448,402L453,378L454,377L466,378L467,379L492,378L493,377L502,376L520,369L530,361L536,351L537,342L538,341L537,332L536,331L552,326L562,321L568,315L569,307L567,303L563,299L559,297L555,297L554,296L533,296L532,297L525,297L524,298L519,298L507,301L493,307L476,312L460,312L459,311L460,310L459,271L458,270L458,259L457,258L455,236L454,235L454,230L453,229L449,207L437,172L427,152L419,140L420,139L419,140L415,136L411,129L409,128L398,115L392,111L386,105L368,93L353,86L338,81L321,78L320,77L304,76L303,75L262,76L261,77L250,78L234,83Z"/>
+<path fill="#1e1e1e" d="M283,135L282,136L271,136L270,137L265,137L257,139L238,147L224,157L216,165L203,183L196,197L188,219L184,240L183,241L183,246L182,247L181,261L180,262L180,272L179,273L179,290L178,291L179,336L180,337L180,346L181,347L183,366L191,396L202,420L217,441L233,455L253,465L268,469L274,469L275,470L302,470L303,469L309,469L329,463L345,454L363,437L374,421L385,397L393,368L395,350L396,349L396,341L397,340L397,329L398,328L398,284L397,283L397,269L396,268L395,251L394,250L393,239L388,218L381,198L373,182L364,169L349,154L333,144L320,139L312,138L311,137L295,136L294,135Z"/>
+<path fill="#f1f0ea" d="M237,316L238,322L245,326L256,327L257,328L265,328L266,329L281,329L282,330L309,329L310,328L318,328L319,327L331,326L336,324L339,320L339,314L334,309L325,309L324,310L318,310L310,312L300,312L299,313L278,313L277,312L265,312L264,311L243,309L238,313Z"/>
+<path fill="#f1f0ea" d="M315,232L311,234L306,241L305,249L304,250L304,260L305,261L305,267L308,273L312,277L318,278L323,276L326,273L329,267L330,250L329,249L329,244L326,237L319,232Z"/>
+<path fill="#f1f0ea" d="M259,232L252,235L247,245L247,265L249,271L252,275L258,278L262,278L269,272L272,263L272,247L271,246L271,242L268,236L264,233Z"/>
 </svg>
