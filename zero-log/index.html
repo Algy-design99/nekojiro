@@ -962,6 +962,7 @@ hero=function(){
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
  $('hero').innerHTML=art(i,'sky')+'<small>注目の作品　 /　0'+(feature+1)+'　—　0'+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">作品を見る　›</button></div><button id="next" aria-label="次の作品">→</button>';
+ $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async>');
  $('next').onclick=function(){feature=(feature+1)%list.length;hero()};
 };
 // タブ（旧作／新着）。新着タブは固定配置で、サンプル準備待ちの案内を出す。
