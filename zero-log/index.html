@@ -14,6 +14,11 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
 #hero .hero-speech{position:relative;z-index:1;margin-left:min(380px,30%)}
 #hero .hero-speech small,#hero .hero-speech h1,#hero .hero-speech p,#hero .hero-speech>div{margin-left:0}
 @media(max-width:750px){#hero .hero-speech{margin-left:0}#hero .zero-maru-name{margin:0;left:2%;top:auto;bottom:148px;width:145px;font-size:26px}}
+/* ZERO-LOG banner: noren between zero-maru and card (2027-01-01) */
+#hero .zero-noren{position:absolute;margin:0;left:calc(min(380px,30%) - 96px);top:16%;width:88px;height:72%;z-index:0;pointer-events:none;border-top:7px solid #4a3421;border-radius:3px;background:repeating-linear-gradient(90deg,#241a3d 0 24px,transparent 24px 29px),linear-gradient(180deg,#ff2e4d,#b3002b 70%,#5e0016);box-shadow:0 0 26px rgba(255,46,77,.55),inset 0 0 18px rgba(255,90,120,.8);filter:drop-shadow(0 10px 14px rgba(4,3,15,.45))}
+#hero .zero-noren:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24px,rgba(255,120,150,.95) 24px 29px);mix-blend-mode:screen}
+#hero .zero-noren span{position:absolute;top:12px;left:50%;transform:translateX(-50%) rotate(3deg);background:#fff3d6;color:#b3002b;font:900 17px/1.25 "Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Yu Gothic UI",sans-serif;padding:3px 8px;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+@media(max-width:750px){#hero .zero-noren{left:152px;top:auto;bottom:8px;width:62px;height:118px}#hero .zero-noren span{font-size:13px;padding:2px 6px}}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
@@ -34,7 +39,7 @@ const genres=[...new Set(data.flatMap(d=>d.genres.split(',')))].filter(Boolean).
 let feature=0,limit=24
 $('filters').innerHTML='<button id="reset">すべてに戻す</button><select id="genre" aria-label="ジャンル"><option value="">全ジャンル</option>'+genres.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select><select id="sort" aria-label="並び順"><option>新着順</option><option>発売日が古い順</option><option>作品名順</option></select>'
 $('grid').insertAdjacentHTML('afterend','<button id="more">もっと見る</button>')
-function hero(){const d=data[feature];$('hero').innerHTML=art(feature,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　03</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+feature+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';$('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div>');$('next').onclick=()=>{feature=(feature+1)%Math.min(3,data.length);hero()}}
+function hero(){const d=data[feature];$('hero').innerHTML=art(feature,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　03</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+feature+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';$('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div><div class=zero-noren aria-hidden=true><span>18+</span></div>');$('next').onclick=()=>{feature=(feature+1)%Math.min(3,data.length);hero()}}
 function cover(i,id){return '<span class="cover">'+art(i,id)+($('pics').checked?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(data[i].image_url)+'">':'')+'</span>'}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true)
 function draw(anchor){
@@ -968,7 +973,7 @@ hero=function(){
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
  $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　0'+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';
- $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div>');
+ $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=https://algy-design99.github.io/nekojiro/zero-log/zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div><div class=zero-noren aria-hidden=true><span>18+</span></div>');
  $('next').onclick=function(){feature=(feature+1)%list.length;hero()};
 };
 // タブ（旧作／新着）。新着タブは固定配置で、サンプル準備待ちの案内を出す。
