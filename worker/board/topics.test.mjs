@@ -7,7 +7,7 @@ const db=new Map(),storage={
 };
 const ctx={storage,blockConcurrencyWhile:f=>f()};
 const bind=instance=>({idFromName:s=>s,get:()=>({fetch:r=>instance.fetch(new Request(r))})});
-const env={BOARD:bind(new BoardRoom(ctx)),STUDIO_NEWS:bind(new StudioNews(ctx))};
+const env={BOARD:bind(new BoardRoom(ctx,{TURNSTILE_SECRET:"test-only"})),STUDIO_NEWS:bind(new StudioNews(ctx))};
 const t=1797518882473,h=3600000;
 const item={source:'GAME Watch',url:'https://game.watch.impress.co.jp/news/123.html',title:'「サンプルゲーム」の体験版',published_at:new Date(t).toISOString()};
 const response=Array.from({length:99},(_,i)=>[i+2,'A'+i%22,(i>2?'>>2 ':'')+i+'番の感想'+['だ','ね','か','よ','な'][i%5]].join('|')).join('\n');
@@ -23,12 +23,23 @@ await grow(storage,[item],id+12*h,ok,ai);
 assert.equal(db.get('topics-state').recent.length,1);
 assert.equal(db.get('topic:'+id).url,item.url);
 const fc='https://jig0u.fc2.net',gh='https://algy-design99.github.io';
-const api=(path,Origin=fc,method='GET')=>worker.fetch(new Request('https://unit.test/api/'+path,{method,headers:{Origin,'Content-Type':'application/json'},body:method==='POST'?'{"body":"test"}':undefined}),env);
+const api=(path,Origin=fc,method='GET',token)=>worker.fetch(new Request('https://unit.test/api/'+path,{method,headers:{Origin,'Content-Type':'application/json'},body:method==='POST'?JSON.stringify({body:'test','cf-turnstile-response':token}):undefined}),env);
 const path='topics/'+id+'/comments';
 assert.equal((await api(path,'https://example.org','POST')).status,403);
 assert.equal((await api(path.replace(String(id),String(t)),fc,'POST')).status,404);
 assert.equal((await api(path,fc,'OPTIONS')).headers.get('access-control-allow-origin'),fc);
-assert.equal((await api(path,fc,'POST')).status,201);
+const realFetch=globalThis.fetch;
+try{
+ for(const origin of [fc,gh]){
+  assert.equal((await api(path,origin,'POST')).status,403);
+  globalThis.fetch=async()=>Response.json({success:false});
+  assert.equal((await api(path,origin,'POST','invalid')).status,403);
+ }
+ globalThis.fetch=async()=>Response.json({success:true,hostname:'example.org'});
+ assert.equal((await api(path,fc,'POST','wrong-host')).status,403);
+ globalThis.fetch=async()=>Response.json({success:true,hostname:'jig0u.fc2.net'});
+ assert.equal((await api(path,fc,'POST','valid')).status,201);
+}finally{globalThis.fetch=realFetch}
 assert.equal((await api(path,gh,'POST')).status,403); // Turnstile required on GitHub origin
 const c=(await(await api(path,gh)).json()).comments;
 assert.equal(c[0].readerIndex,1);assert.equal(c[0].readerId.length,8);

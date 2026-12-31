@@ -538,9 +538,10 @@ var nekoBoardActivity=(()=>{
   if(!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')){const tsScript=el('script');tsScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js';tsScript.async=true;tsScript.defer=true;document.head.append(tsScript);}
   form.onsubmit=async e=>{
    e.preventDefault();if(send.disabled||!body.value.trim())return;
+   if(!form.querySelector('[name="cf-turnstile-response"]')?.value){status.textContent='認証が完了してから送信してください。';return}
    send.disabled=body.readOnly=true;status.textContent='送信中…';
    try{
-    const result=await api(path,{name:name.value,body:body.value,website:trap.value,'cf-turnstile-response':form.querySelector('[name="cf-turnstile-response"]')?.value||''});window.turnstile?.reset();
+    const result=await api(path,{name:name.value,body:body.value,website:trap.value,'cf-turnstile-response':form.querySelector('[name="cf-turnstile-response"]')?.value||''});
     const c=result.comment;
     body.value='';
     try{await refresh()}catch{}
@@ -549,7 +550,7 @@ var nekoBoardActivity=(()=>{
     list.querySelector('#res'+n)?.scrollIntoView({block:'center'});
     nekoBoardActivity('reply',id);
    }catch(err){status.textContent=/[ぁ-ん]/.test(err.message)?err.message:'送信を確認できません。再送前に別画面で投稿をご確認ください。'}
-   finally{send.disabled=body.readOnly=false}
+   finally{send.disabled=body.readOnly=false;window.turnstile?.reset(tsBox)}
   };
  }catch{
   if(id){box.replaceChildren(el('p','この話題を読み込めませんでした。'),link('掲示板に戻る',local()))}
