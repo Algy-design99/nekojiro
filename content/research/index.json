@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16449421",
+    "title": "【冷凍食品は冷凍庫があるだけでは作れない？】食品を支える低温物流網",
+    "category": "暮らし",
+    "category_name": "暮らし",
+    "status": "published",
+    "createdAt": "2027-01-01T20:23:42.455Z",
+    "updatedAt": "2027-01-01T20:23:49.762Z",
+    "revision": 2,
+    "publishedAt": "2027-01-01T20:23:49.821Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16449340",
     "title": "【農家がいるのに種がなくなると作物を作れない？】種子生産と品種維持の仕組み",
     "category": "社会・制度",
