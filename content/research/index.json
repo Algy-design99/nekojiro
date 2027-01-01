@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16450087",
+    "title": "【工場の水が止まると半導体が作れない？】超純水と精密製造",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2027-01-01T22:24:59.443Z",
+    "updatedAt": "2027-01-01T22:25:08.988Z",
+    "revision": 3,
+    "publishedAt": "2027-01-01T22:25:09.047Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16449782",
     "title": "【設計図が残っているのに同じ機械を作れない？】製造技術の消失と技能継承",
     "category": "技術の仕組み",
