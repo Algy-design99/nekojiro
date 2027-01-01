@@ -1,531 +1,6 @@
 {
  "feed": [
   {
-   "sp": "2puVCRsR4UcX73CaY4GnfT",
-   "popularity": 35,
-   "id": "sp-2puVCRsR4UcX73CaY4GnfT",
-   "title": "All Over Again",
-   "artist": "MALFA",
-   "bpm": 120,
-   "f": [
-    82,
-    46,
-    83,
-    9,
-    30
-   ]
-  },
-  {
-   "sp": "5sb2NRGsChleZVZvKbxFao",
-   "popularity": 31,
-   "id": "sp-5sb2NRGsChleZVZvKbxFao",
-   "title": "So Long (Dj Kapral Remix)",
-   "artist": "MALFA, DJ Kapral",
-   "bpm": 123,
-   "f": [
-    71,
-    50,
-    83,
-    0,
-    4
-   ]
-  },
-  {
-   "sp": "4O4vv9CeVjv5uTzoKVAuaQ",
-   "popularity": 29,
-   "id": "sp-4O4vv9CeVjv5uTzoKVAuaQ",
-   "title": "Rider",
-   "artist": "MALFA",
-   "bpm": 122,
-   "f": [
-    56,
-    33,
-    73,
-    2,
-    88
-   ]
-  },
-  {
-   "sp": "5CRlI6CB80KKM8TxwfN6oE",
-   "popularity": 29,
-   "id": "sp-5CRlI6CB80KKM8TxwfN6oE",
-   "title": "Rider - Radio edit",
-   "artist": "MALFA",
-   "bpm": 122,
-   "f": [
-    53,
-    35,
-    72,
-    6,
-    87
-   ]
-  },
-  {
-   "sp": "17jkl1HZUKVKxotua7lnCj",
-   "popularity": 22,
-   "id": "sp-17jkl1HZUKVKxotua7lnCj",
-   "title": "Wonderful",
-   "artist": "MALFA",
-   "bpm": 115,
-   "f": [
-    87,
-    67,
-    81,
-    17,
-    87
-   ]
-  },
-  {
-   "sp": "3xLwbajbpkMU8geWPDPLlY",
-   "popularity": 22,
-   "id": "sp-3xLwbajbpkMU8geWPDPLlY",
-   "title": "Wonderful (Radio edit)",
-   "artist": "MALFA",
-   "bpm": 115,
-   "f": [
-    86,
-    66,
-    83,
-    42,
-    77
-   ]
-  },
-  {
-   "sp": "1Akz50Dide0zrRThDrGqeV",
-   "popularity": 16,
-   "id": "sp-1Akz50Dide0zrRThDrGqeV",
-   "title": "So Long (Alex Spite Remix)",
-   "artist": "MALFA",
-   "bpm": 123,
-   "f": [
-    72,
-    40,
-    71,
-    6,
-    73
-   ]
-  },
-  {
-   "sp": "1Oyt9ANUydBF0pwMEP3IRs",
-   "popularity": 39,
-   "id": "sp-1Oyt9ANUydBF0pwMEP3IRs",
-   "title": "Shh",
-   "artist": "Lil Bam",
-   "bpm": 130,
-   "f": [
-    55,
-    37,
-    91,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "1gKyAbv7TSHLTu59fGgnHL",
-   "popularity": 36,
-   "id": "sp-1gKyAbv7TSHLTu59fGgnHL",
-   "title": "Hot Boy",
-   "artist": "Lil Bam",
-   "bpm": 164,
-   "f": [
-    43,
-    65,
-    85,
-    14,
-    0
-   ]
-  },
-  {
-   "sp": "1wkMsghB3N4Xi7ZFA9kysW",
-   "popularity": 36,
-   "id": "sp-1wkMsghB3N4Xi7ZFA9kysW",
-   "title": "Ain't My Fault",
-   "artist": "Lil Bam",
-   "bpm": 150,
-   "f": [
-    68,
-    43,
-    71,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "0w2Y9DwP4ughnbYiZQGGXF",
-   "popularity": 33,
-   "id": "sp-0w2Y9DwP4ughnbYiZQGGXF",
-   "title": "Thinkin Out Loud",
-   "artist": "Lil Bam",
-   "bpm": 142,
-   "f": [
-    32,
-    23,
-    81,
-    8,
-    0
-   ]
-  },
-  {
-   "sp": "0PT5qjCmOMASyoPeBHgUHz",
-   "popularity": 22,
-   "id": "sp-0PT5qjCmOMASyoPeBHgUHz",
-   "title": "Rapper & Trapper",
-   "artist": "Lil Bam, Lil Baby",
-   "bpm": 129,
-   "f": [
-    55,
-    50,
-    88,
-    7,
-    0
-   ]
-  },
-  {
-   "sp": "1pwMXC7DmPfzPciVhdmi5X",
-   "popularity": 21,
-   "id": "sp-1pwMXC7DmPfzPciVhdmi5X",
-   "title": "Slow Motion",
-   "artist": "Lil Bam",
-   "bpm": 135,
-   "f": [
-    72,
-    44,
-    83,
-    3,
-    0
-   ]
-  },
-  {
-   "sp": "174OC5MnqB2gRgFsq3VZvc",
-   "popularity": 17,
-   "id": "sp-174OC5MnqB2gRgFsq3VZvc",
-   "title": "Kryptonite",
-   "artist": "Lil Bam",
-   "bpm": 152,
-   "f": [
-    33,
-    50,
-    68,
-    60,
-    0
-   ]
-  },
-  {
-   "sp": "0cw8iSweVa5QUxgVNBJXQq",
-   "popularity": 16,
-   "id": "sp-0cw8iSweVa5QUxgVNBJXQq",
-   "title": "Constructed in the Trenches",
-   "artist": "Lil Bam",
-   "bpm": 147,
-   "f": [
-    69,
-    61,
-    79,
-    8,
-    0
-   ]
-  },
-  {
-   "sp": "3gUFmAZZoGrtIDeJJidfq4",
-   "popularity": 37,
-   "id": "sp-3gUFmAZZoGrtIDeJJidfq4",
-   "title": "Tant que tu donnes un chant",
-   "artist": "LORD LOMBO, Rachel Anyeme",
-   "bpm": 124,
-   "f": [
-    65,
-    34,
-    53,
-    7,
-    0
-   ]
-  },
-  {
-   "sp": "2uvOhHmKWuHCU7HrTMMTJ7",
-   "popularity": 34,
-   "id": "sp-2uvOhHmKWuHCU7HrTMMTJ7",
-   "title": "Saison",
-   "artist": "LORD LOMBO",
-   "bpm": 92,
-   "f": [
-    72,
-    71,
-    66,
-    53,
-    0
-   ]
-  },
-  {
-   "sp": "0Dt4PLKDD1v1VXupfEVZkr",
-   "popularity": 30,
-   "id": "sp-0Dt4PLKDD1v1VXupfEVZkr",
-   "title": "Ton nom",
-   "artist": "LORD LOMBO, Faveur Mukoko",
-   "bpm": 137,
-   "f": [
-    59,
-    59,
-    40,
-    40,
-    0
-   ]
-  },
-  {
-   "sp": "2EhWqj29O3sr0Ojh9o7VcY",
-   "popularity": 29,
-   "id": "sp-2EhWqj29O3sr0Ojh9o7VcY",
-   "title": "Amoureux",
-   "artist": "LORD LOMBO",
-   "bpm": 140,
-   "f": [
-    68,
-    85,
-    77,
-    49,
-    0
-   ]
-  },
-  {
-   "sp": "2AFtYjnscfbQjd08iHmoP9",
-   "popularity": 28,
-   "id": "sp-2AFtYjnscfbQjd08iHmoP9",
-   "title": "Yaweh loba",
-   "artist": "LORD LOMBO",
-   "bpm": 134,
-   "f": [
-    70,
-    80,
-    61,
-    39,
-    0
-   ]
-  },
-  {
-   "sp": "2pEUQcGWL4uDsw5Wh2UswW",
-   "popularity": 28,
-   "id": "sp-2pEUQcGWL4uDsw5Wh2UswW",
-   "title": "Emmanuel (feat. Sandra Mbuyi & Gamaliel Lombo)",
-   "artist": "LORD LOMBO, Sandra Mbuyi, Gamaliel Lombo",
-   "bpm": 136,
-   "f": [
-    66,
-    20,
-    49,
-    22,
-    0
-   ]
-  },
-  {
-   "sp": "0ddPFhmdIMLVX7LbfxlzsW",
-   "popularity": 25,
-   "id": "sp-0ddPFhmdIMLVX7LbfxlzsW",
-   "title": "Molongi - From Maajabu Talent",
-   "artist": "Mike Kalambay, LORD LOMBO, Team Balongi",
-   "bpm": 112,
-   "f": [
-    76,
-    52,
-    44,
-    47,
-    0
-   ]
-  },
-  {
-   "sp": "19v6poaNbJ0O1EPRkZe8bM",
-   "popularity": 20,
-   "id": "sp-19v6poaNbJ0O1EPRkZe8bM",
-   "title": "Tombola Bendele",
-   "artist": "LORD LOMBO",
-   "bpm": 119,
-   "f": [
-    96,
-    86,
-    57,
-    1,
-    0
-   ]
-  },
-  {
-   "sp": "1bZSJ4PiPdAHAx7uHxJCCH",
-   "popularity": 40,
-   "id": "sp-1bZSJ4PiPdAHAx7uHxJCCH",
-   "title": "Kumisama",
-   "artist": "Rachel Anyeme",
-   "bpm": 162,
-   "f": [
-    80,
-    51,
-    55,
-    52,
-    0
-   ]
-  },
-  {
-   "sp": "1DidcdppanR4uAi59c1kzt",
-   "popularity": 35,
-   "id": "sp-1DidcdppanR4uAi59c1kzt",
-   "title": "Miracle",
-   "artist": "Rachel Anyeme",
-   "bpm": 154,
-   "f": [
-    58,
-    63,
-    42,
-    25,
-    0
-   ]
-  },
-  {
-   "sp": "0UEoPcL8lptEA6MG8JVzCv",
-   "popularity": 30,
-   "id": "sp-0UEoPcL8lptEA6MG8JVzCv",
-   "title": "JE CONNAIS",
-   "artist": "Rachel Anyeme",
-   "bpm": 79,
-   "f": [
-    68,
-    58,
-    55,
-    30,
-    0
-   ]
-  },
-  {
-   "sp": "4sv5ptqPk0KZeAWlqfb4fv",
-   "popularity": 28,
-   "id": "sp-4sv5ptqPk0KZeAWlqfb4fv",
-   "title": "Tu règnes",
-   "artist": "Rachel Anyeme",
-   "bpm": 78,
-   "f": [
-    47,
-    48,
-    48,
-    61,
-    0
-   ]
-  },
-  {
-   "sp": "3mcU56C5HtyGa3AttkCW3y",
-   "popularity": 26,
-   "id": "sp-3mcU56C5HtyGa3AttkCW3y",
-   "title": "Ton nom",
-   "artist": "Rachel Anyeme, Dena Mwana",
-   "bpm": 108,
-   "f": [
-    57,
-    25,
-    47,
-    22,
-    0
-   ]
-  },
-  {
-   "sp": "38moHUcudc5OsjEfPCmfZb",
-   "popularity": 18,
-   "id": "sp-38moHUcudc5OsjEfPCmfZb",
-   "title": "Tant Que Tu Donnes Un Chant - Live",
-   "artist": "Rachel Anyeme",
-   "bpm": 118,
-   "f": [
-    54,
-    32,
-    36,
-    5,
-    0
-   ]
-  },
-  {
-   "sp": "3AW4RxnliOgF0CVP6lcAeZ",
-   "popularity": 18,
-   "id": "sp-3AW4RxnliOgF0CVP6lcAeZ",
-   "title": "Telema (Lève-toi)",
-   "artist": "Rachel Anyeme",
-   "bpm": 144,
-   "f": [
-    54,
-    31,
-    32,
-    68,
-    0
-   ]
-  },
-  {
-   "sp": "3X973vNNKxiWPvzsmhcmil",
-   "popularity": 17,
-   "id": "sp-3X973vNNKxiWPvzsmhcmil",
-   "title": "Quand Je Prononce Ton Nom - Live",
-   "artist": "Rachel Anyeme, Dena Mwana",
-   "bpm": 108,
-   "f": [
-    52,
-    38,
-    34,
-    3,
-    0
-   ]
-  },
-  {
-   "sp": "09eWLCCXXypdgrlfLAMy3n",
-   "popularity": 63,
-   "id": "sp-09eWLCCXXypdgrlfLAMy3n",
-   "title": "Lately",
-   "artist": "RÜFÜS DU SOL",
-   "bpm": 126,
-   "f": [
-    90,
-    40,
-    56,
-    3,
-    36
-   ]
-  },
-  {
-   "sp": "05kVyNUR9uibHta4jcGTTv",
-   "popularity": 50,
-   "id": "sp-05kVyNUR9uibHta4jcGTTv",
-   "title": "Innerbloom",
-   "artist": "Rufus, RÜFÜS DU SOL",
-   "bpm": 122,
-   "f": [
-    72,
-    4,
-    73,
-    13,
-    35
-   ]
-  },
-  {
-   "sp": "0B9vTtupLCrdIMGGw7Ck52",
-   "popularity": 49,
-   "id": "sp-0B9vTtupLCrdIMGGw7Ck52",
-   "title": "Belong",
-   "artist": "RÜFÜS DU SOL",
-   "bpm": 120,
-   "f": [
-    66,
-    23,
-    59,
-    25,
-    30
-   ]
-  },
-  {
-   "sp": "0gjunx8mmG8vC6ziGe9gln",
-   "popularity": 49,
-   "id": "sp-0gjunx8mmG8vC6ziGe9gln",
-   "title": "Break My Love - Kaz James Remix",
-   "artist": "RÜFÜS DU SOL, Kaz James",
-   "bpm": 123,
-   "f": [
-    89,
-    15,
-    70,
-    0,
-    87
-   ]
-  },
-  {
    "sp": "0e184n8rLDfV1uaXFGjAa3",
    "popularity": 44,
    "id": "sp-0e184n8rLDfV1uaXFGjAa3",
@@ -3599,6 +3074,531 @@
     1,
     0
    ]
+  },
+  {
+   "sp": "1JiIIPsPCcvWWWcaTVB4yC",
+   "popularity": 16,
+   "id": "sp-1JiIIPsPCcvWWWcaTVB4yC",
+   "title": "Body Groove (feat. Nay Nay & Ms Banks)",
+   "artist": "DJ Spoony, Nay Nay, Ms Banks",
+   "bpm": 133,
+   "f": [
+    62,
+    94,
+    87,
+    18,
+    0
+   ]
+  },
+  {
+   "sp": "0CnEmbYV85d2D1muR2YpQU",
+   "popularity": 4,
+   "id": "sp-0CnEmbYV85d2D1muR2YpQU",
+   "title": "All Cried Out",
+   "artist": "Nay Nay, Lady Leshurr, Scotty Stacks",
+   "bpm": 134,
+   "f": [
+    88,
+    77,
+    67,
+    10,
+    0
+   ]
+  },
+  {
+   "sp": "4O6PjOpxAIt1Y78wsVlBjB",
+   "popularity": 2,
+   "id": "sp-4O6PjOpxAIt1Y78wsVlBjB",
+   "title": "Show Me The Money - Salsa Money Mix",
+   "artist": "Architechs, Nay Nay",
+   "bpm": 133,
+   "f": [
+    67,
+    76,
+    77,
+    0,
+    32
+   ]
+  },
+  {
+   "sp": "2en7ZCXi1RgBLRZZCkqiWV",
+   "popularity": 0,
+   "id": "sp-2en7ZCXi1RgBLRZZCkqiWV",
+   "title": "All Cried Out - Acoustic",
+   "artist": "Nay Nay",
+   "bpm": 134,
+   "f": [
+    35,
+    44,
+    54,
+    81,
+    0
+   ]
+  },
+  {
+   "sp": "04QTmCTsaVjcGaoxj8rSjE",
+   "popularity": 58,
+   "id": "sp-04QTmCTsaVjcGaoxj8rSjE",
+   "title": "Know Your Worth (feat. Davido & Tems)",
+   "artist": "Khalid, Disclosure, Davido, Tems",
+   "bpm": 103,
+   "f": [
+    74,
+    67,
+    82,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "00d0ILlSL8Np5IhVIyAP02",
+   "popularity": 48,
+   "id": "sp-00d0ILlSL8Np5IhVIyAP02",
+   "title": "Ride For You",
+   "artist": "Phyno, Davido",
+   "bpm": 99,
+   "f": [
+    68,
+    86,
+    81,
+    51,
+    0
+   ]
+  },
+  {
+   "sp": "0b4OhI29MieZpxusw0HGEJ",
+   "popularity": 48,
+   "id": "sp-0b4OhI29MieZpxusw0HGEJ",
+   "title": "The Best (feat. Mayorkun)",
+   "artist": "Davido, Mayorkun",
+   "bpm": 116,
+   "f": [
+    86,
+    64,
+    79,
+    25,
+    0
+   ]
+  },
+  {
+   "sp": "0C63WNrSJOlu62O6lrxRMU",
+   "popularity": 47,
+   "id": "sp-0C63WNrSJOlu62O6lrxRMU",
+   "title": "Skelewu",
+   "artist": "Davido",
+   "bpm": 121,
+   "f": [
+    86,
+    83,
+    83,
+    15,
+    0
+   ]
+  },
+  {
+   "sp": "0H9agEp8BXR4S6DI50rmTU",
+   "popularity": 47,
+   "id": "sp-0H9agEp8BXR4S6DI50rmTU",
+   "title": "Intro",
+   "artist": "Davido",
+   "bpm": 97,
+   "f": [
+    74,
+    81,
+    81,
+    60,
+    0
+   ]
+  },
+  {
+   "sp": "0i3xWOhlLCCk5L2KpSX3DG",
+   "popularity": 46,
+   "id": "sp-0i3xWOhlLCCk5L2KpSX3DG",
+   "title": "LCND",
+   "artist": "Davido",
+   "bpm": 105,
+   "f": [
+    64,
+    87,
+    68,
+    33,
+    0
+   ]
+  },
+  {
+   "sp": "0clDhQSahgP1U8vZUfblWS",
+   "popularity": 40,
+   "id": "sp-0clDhQSahgP1U8vZUfblWS",
+   "title": "wap",
+   "artist": "Minz, Davido",
+   "bpm": 160,
+   "f": [
+    54,
+    53,
+    53,
+    15,
+    0
+   ]
+  },
+  {
+   "sp": "0dEFhHjGparc3MPlejuJ0e",
+   "popularity": 37,
+   "id": "sp-0dEFhHjGparc3MPlejuJ0e",
+   "title": "Osinachi - Remix",
+   "artist": "HumbleSmith, Davido, Humble Smith",
+   "bpm": 115,
+   "f": [
+    77,
+    81,
+    85,
+    20,
+    0
+   ]
+  },
+  {
+   "sp": "2V63tXAalMiOveSc3pRLJp",
+   "popularity": 33,
+   "id": "sp-2V63tXAalMiOveSc3pRLJp",
+   "title": "Y-Tjukuja",
+   "artist": "Uhuru, Professor, OSKIDO, DJ Bucks",
+   "bpm": 125,
+   "f": [
+    72,
+    62,
+    97,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "300DzFkBAgf9PgPbl0ta4o",
+   "popularity": 28,
+   "id": "sp-300DzFkBAgf9PgPbl0ta4o",
+   "title": "Khona",
+   "artist": "Mafikizolo, Uhuru",
+   "bpm": 125,
+   "f": [
+    66,
+    45,
+    76,
+    6,
+    4
+   ]
+  },
+  {
+   "sp": "0BAO6Q1t3KmaemBDJXnR9j",
+   "popularity": 25,
+   "id": "sp-0BAO6Q1t3KmaemBDJXnR9j",
+   "title": "Lahla",
+   "artist": "Busiswa, DJ Buckz, Uhuru",
+   "bpm": 125,
+   "f": [
+    41,
+    50,
+    91,
+    22,
+    0
+   ]
+  },
+  {
+   "sp": "24o5THUX3kfD30UZz7n8bi",
+   "popularity": 25,
+   "id": "sp-24o5THUX3kfD30UZz7n8bi",
+   "title": "Skelewu - Remix",
+   "artist": "Davido, Uhuru",
+   "bpm": 125,
+   "f": [
+    67,
+    83,
+    81,
+    1,
+    0
+   ]
+  },
+  {
+   "sp": "1q2y2488ZsoTQV1hnnBlEJ",
+   "popularity": 15,
+   "id": "sp-1q2y2488ZsoTQV1hnnBlEJ",
+   "title": "Ketsetse",
+   "artist": "Uhuru, Professor, Zulu",
+   "bpm": 125,
+   "f": [
+    70,
+    72,
+    94,
+    5,
+    0
+   ]
+  },
+  {
+   "sp": "0oGUm4677n6DnOavpodQvO",
+   "popularity": 14,
+   "id": "sp-0oGUm4677n6DnOavpodQvO",
+   "title": "Speaker",
+   "artist": "Professor, OSKIDO, Uhuru",
+   "bpm": 126,
+   "f": [
+    77,
+    46,
+    84,
+    0,
+    0
+   ]
+  },
+  {
+   "sp": "0paQFqCqqIaaINs7Jq19LR",
+   "popularity": 14,
+   "id": "sp-0paQFqCqqIaaINs7Jq19LR",
+   "title": "The Banger",
+   "artist": "Runtown, Uhuru",
+   "bpm": 126,
+   "f": [
+    82,
+    89,
+    75,
+    56,
+    0
+   ]
+  },
+  {
+   "sp": "272kN0VY5ggBCBx1CtbymE",
+   "popularity": 13,
+   "id": "sp-272kN0VY5ggBCBx1CtbymE",
+   "title": "Sweety Sweety",
+   "artist": "Chege, Runtown, Uhuru",
+   "bpm": 120,
+   "f": [
+    84,
+    94,
+    78,
+    39,
+    0
+   ]
+  },
+  {
+   "sp": "0bHDsbWkPSJ01adXfObBzJ",
+   "popularity": 46,
+   "id": "sp-0bHDsbWkPSJ01adXfObBzJ",
+   "title": "Key to the Streets",
+   "artist": "YFN Lucci, Migos, Trouble",
+   "bpm": 140,
+   "f": [
+    69,
+    29,
+    77,
+    12,
+    0
+   ]
+  },
+  {
+   "sp": "0G9rmRmQDFk9O2tzZLyRkc",
+   "popularity": 42,
+   "id": "sp-0G9rmRmQDFk9O2tzZLyRkc",
+   "title": "Emoji A Chain",
+   "artist": "Migos",
+   "bpm": 140,
+   "f": [
+    32,
+    41,
+    89,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "06ATBuR0Qhd1oHHvxeASCR",
+   "popularity": 37,
+   "id": "sp-06ATBuR0Qhd1oHHvxeASCR",
+   "title": "Highway 85",
+   "artist": "Migos",
+   "bpm": 167,
+   "f": [
+    62,
+    46,
+    76,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "0ah0s08IdRiaxC4wHmN2MD",
+   "popularity": 35,
+   "id": "sp-0ah0s08IdRiaxC4wHmN2MD",
+   "title": "Avalanche",
+   "artist": "Migos",
+   "bpm": 126,
+   "f": [
+    62,
+    69,
+    92,
+    10,
+    0
+   ]
+  },
+  {
+   "sp": "08hzhYztOByB7Sa98s6vmZ",
+   "popularity": 29,
+   "id": "sp-08hzhYztOByB7Sa98s6vmZ",
+   "title": "HotBoy",
+   "artist": "Migos",
+   "bpm": 130,
+   "f": [
+    65,
+    22,
+    86,
+    8,
+    0
+   ]
+  },
+  {
+   "sp": "068vr9bgcrpLvE3csD10hg",
+   "popularity": 25,
+   "id": "sp-068vr9bgcrpLvE3csD10hg",
+   "title": "What You See (feat. Justin Bieber)",
+   "artist": "Migos, Justin Bieber",
+   "bpm": 78,
+   "f": [
+    80,
+    67,
+    70,
+    8,
+    0
+   ]
+  },
+  {
+   "sp": "08muiy8rHplpN7d46yloTO",
+   "popularity": 24,
+   "id": "sp-08muiy8rHplpN7d46yloTO",
+   "title": "Lil Niggaz (feat. Migos & Cash Out)",
+   "artist": "Lil Durk, Migos, Cash Out, Durk OTF, Cashout, Don Mega",
+   "bpm": 128,
+   "f": [
+    67,
+    49,
+    68,
+    32,
+    0
+   ]
+  },
+  {
+   "sp": "1vaM1Lz0ljYYMwGMMGxfVO",
+   "popularity": 57,
+   "id": "sp-1vaM1Lz0ljYYMwGMMGxfVO",
+   "title": "Yin und Yang",
+   "artist": "Chirok471, Koushino",
+   "bpm": 91,
+   "f": [
+    65,
+    51,
+    60,
+    7,
+    0
+   ]
+  },
+  {
+   "sp": "0ZntcGQeBWDopHjCLOpsUt",
+   "popularity": 56,
+   "id": "sp-0ZntcGQeBWDopHjCLOpsUt",
+   "title": "Pharao",
+   "artist": "Koushino",
+   "bpm": 134,
+   "f": [
+    85,
+    71,
+    50,
+    9,
+    0
+   ]
+  },
+  {
+   "sp": "2T15oFJkYCcvTgmzWSssk7",
+   "popularity": 55,
+   "id": "sp-2T15oFJkYCcvTgmzWSssk7",
+   "title": "Banderole",
+   "artist": "LX, Koushino",
+   "bpm": 144,
+   "f": [
+    64,
+    41,
+    69,
+    6,
+    0
+   ]
+  },
+  {
+   "sp": "0SCT3kSTgAOQKpgGoQdofA",
+   "popularity": 46,
+   "id": "sp-0SCT3kSTgAOQKpgGoQdofA",
+   "title": "Reine Liebe",
+   "artist": "Koushino",
+   "bpm": 97,
+   "f": [
+    62,
+    64,
+    64,
+    4,
+    0
+   ]
+  },
+  {
+   "sp": "0DyMicDvdYbHzpe2l6IfqI",
+   "popularity": 45,
+   "id": "sp-0DyMicDvdYbHzpe2l6IfqI",
+   "title": "Schritttempo",
+   "artist": "Koushino",
+   "bpm": 143,
+   "f": [
+    63,
+    75,
+    68,
+    19,
+    0
+   ]
+  },
+  {
+   "sp": "1kkK6cTHxlRvX86apWIvKy",
+   "popularity": 44,
+   "id": "sp-1kkK6cTHxlRvX86apWIvKy",
+   "title": "Medizin",
+   "artist": "MEL, Koushino",
+   "bpm": 145,
+   "f": [
+    81,
+    57,
+    77,
+    15,
+    0
+   ]
+  },
+  {
+   "sp": "1zUoxZfBBnaXvJmWXlEdol",
+   "popularity": 44,
+   "id": "sp-1zUoxZfBBnaXvJmWXlEdol",
+   "title": "El Jefe",
+   "artist": "Satix, Koushino",
+   "bpm": 105,
+   "f": [
+    60,
+    39,
+    71,
+    14,
+    0
+   ]
+  },
+  {
+   "sp": "1F3iOF9cENd8yy2AwEsg8D",
+   "popularity": 42,
+   "id": "sp-1F3iOF9cENd8yy2AwEsg8D",
+   "title": "Karte knackt",
+   "artist": "Koushino, Camaeleon",
+   "bpm": 90,
+   "f": [
+    55,
+    52,
+    60,
+    3,
+    0
+   ]
   }
  ],
  "jobs": [
@@ -3707,41 +3707,6 @@
    "page": 1,
    "due": 20808,
    "visited": true
-  },
-  {
-   "id": "1xZtNiq2jiWsekkw2IpHVy",
-   "name": "Nay Nay",
-   "via": "related",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "0Y3agQaa6g2r0YmHPOO9rh",
-   "name": "Davido",
-   "via": "related",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "55Q9iFoAZojfxnIvg6lDb2",
-   "name": "Uhuru",
-   "via": "related",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "6oMuImdp5ZcFhWP0ESe6mG",
-   "name": "Migos",
-   "via": "related",
-   "page": 0,
-   "due": 20805
-  },
-  {
-   "id": "6TR6dUNDpqyitYzDvY7DI0",
-   "name": "Koushino",
-   "via": "related",
-   "page": 0,
-   "due": 20805
   },
   {
    "id": "5SvTdw7YJCcrlILU5FMc1F",
@@ -6491,38 +6456,414 @@
    "via": "related",
    "page": 0,
    "due": 20818
+  },
+  {
+   "id": "26opZSJcXshCmCwxgZQmBc",
+   "name": "Whiskey Myers",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "26C2AjqgMr5aDzj6Yp2ORz",
+   "name": "Brent Cobb",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "7c0XG5cIJTrrAgEC3ULPiq",
+   "name": "Ty Dolla $ign",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "137W8MRPWKqSmrBGDBFSop",
+   "name": "Wiz Khalifa",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0lZoRmP7H66F8NlPQc2ajB",
+   "name": "DJ Mustard",
+   "via": "catalogue",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6tDESlsE9MXHHGHASpXukv",
+   "name": "DJ Spoony",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "4imxqng3RrOBmykL2DhIJC",
+   "name": "Ms Banks",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "1Bk2KyFVMN5PeyVyDIiLqF",
+   "name": "Lady Leshurr",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "268gLEa4Oys0lksrfyoVcR",
+   "name": "Scotty Stacks",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "1xZtNiq2jiWsekkw2IpHVy",
+   "name": "Nay Nay",
+   "via": "related",
+   "page": 0,
+   "due": 20847,
+   "visited": true
+  },
+  {
+   "id": "6LuN9FCkKOj5PcnpouEgny",
+   "name": "Khalid",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6nS5roXSAGhTGr34W6n7Et",
+   "name": "Disclosure",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "687cZJR45JO7jhk1LHIbgq",
+   "name": "Tems",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6acbdy69rtlv8m9EW31MYl",
+   "name": "Phyno",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3DNCUaKdMZcMVJIS7yTskd",
+   "name": "Mayorkun",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2XNwtpu314ZSFziTt0ZqZT",
+   "name": "Minz",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2mOo2XmJUlRFE3iX2pQNXW",
+   "name": "HumbleSmith",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6OuYDuWOfC5QIPQWfxcqRq",
+   "name": "Humble Smith",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0Y3agQaa6g2r0YmHPOO9rh",
+   "name": "Davido",
+   "via": "related",
+   "page": 1,
+   "due": 20822,
+   "visited": true
+  },
+  {
+   "id": "3d1I45VCwwwQ6Qi53vKAHt",
+   "name": "Professor",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6PL23hz7B60eFrQ9pxVO9R",
+   "name": "OSKIDO",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "541TdTVsd11rQV6CLPiB4J",
+   "name": "DJ Bucks",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "04Hrgux8cIaNJKUAX7WwJN",
+   "name": "Mafikizolo",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3RThWxnHbyN5Hvkr66eYj7",
+   "name": "Busiswa",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3Y4R3beJgTc14iwsKbAV7r",
+   "name": "DJ Buckz",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0FJi3fSLGLtquZCfeC55Tm",
+   "name": "Zulu",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6mMtnxEQkYoY5FfJIQ9Rhb",
+   "name": "Runtown",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "09ePfLAl1VPyN0NGPiZdCB",
+   "name": "Chege",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "55Q9iFoAZojfxnIvg6lDb2",
+   "name": "Uhuru",
+   "via": "related",
+   "page": 1,
+   "due": 20822,
+   "visited": true
+  },
+  {
+   "id": "5Berubt6ysOy2LCMyqhmXP",
+   "name": "YFN Lucci",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0701LAQrkY5Il5vt06uNnC",
+   "name": "Trouble",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3hcs9uc56yIGFCSy9leWe7",
+   "name": "Lil Durk",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "1GUUilbHrYtNuHToDI73gn",
+   "name": "Cash Out",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6N7yInU5x8oOwdDvx1QyjG",
+   "name": "Durk OTF",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "4FdapHHkCt7A2w4c3fDIPE",
+   "name": "Cashout",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "67RHRuSjSkZEqk4BOlg1mz",
+   "name": "Don Mega",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6oMuImdp5ZcFhWP0ESe6mG",
+   "name": "Migos",
+   "via": "related",
+   "page": 1,
+   "due": 20822,
+   "visited": true
+  },
+  {
+   "id": "0XsA1MWbjfPjS8JXwYA29q",
+   "name": "Chirok471",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "10XY9PZCJKzUFzZOdtlQLU",
+   "name": "LX",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6FlJleUXbFb19c0U2BocbM",
+   "name": "MEL",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0It7IzlkEG2NdfBWm5bTnN",
+   "name": "Satix",
+   "via": "collab",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "6TR6dUNDpqyitYzDvY7DI0",
+   "name": "Koushino",
+   "via": "related",
+   "page": 1,
+   "due": 20822,
+   "visited": true
+  },
+  {
+   "id": "2MRBDr0crHWE5JwPceFncq",
+   "name": "Juan Gabriel",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "0XK6kT7xcZAlcYrNjOgzJe",
+   "name": "Carla Morrison",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "56n1NeXsTOOxjX3Z4lVMTJ",
+   "name": "SFDK",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3txlfIcKCNrKk5bJw1er3R",
+   "name": "Kali",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "3OFZwEYEAKMEmUheZ8TKso",
+   "name": "Magiera",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2jku7tDXc6XoB6MO2hFuqg",
+   "name": "Tory Lanez",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "4oZolC0sCwCAKqsNXfRlVS",
+   "name": "The La Planta",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "60uPSVM3svOL8kZ3Wkb3Zw",
+   "name": "Monet192",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2Mu5NfyYm8n5iTomuKAEHl",
+   "name": "Ms. Lauryn Hill",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2NtGOVTuHBMDfR5PMNPBGT",
+   "name": "Dee Dee Sharp",
+   "via": "related",
+   "page": 0,
+   "due": 20819
+  },
+  {
+   "id": "2Y9AUayH5pyZpVfkDYDfJV",
+   "name": "Stella Jang",
+   "via": "related",
+   "page": 0,
+   "due": 20819
   }
  ],
- "day": 20818,
+ "day": 20819,
  "last": {
-  "day": 20818,
+  "day": 20819,
   "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 0,
-  "added": 37,
+  "added": 35,
   "batch": [
-   "collab",
-   "collab",
-   "collab",
-   "collab",
+   "related",
+   "related",
+   "related",
+   "related",
    "related"
   ]
  },
  "lastAttempt": {
-  "day": 20818,
-  "at": "2026-12-31T23:31:00.008Z",
+  "day": 20819,
+  "at": "2027-01-01T23:32:42.593Z",
   "outcome": "added",
   "calls": 13,
   "failures": 0,
   "limited": 0,
   "linked": 0,
-  "added": 37,
+  "added": 35,
   "batch": [
-   "collab",
-   "collab",
-   "collab",
-   "collab",
+   "related",
+   "related",
+   "related",
+   "related",
    "related"
   ],
   "resume": 0
