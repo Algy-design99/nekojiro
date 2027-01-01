@@ -882,8 +882,9 @@ global.PrrleSearch = api;
 var entered=false, zeroRecords=[], searchIndex=null;
 var tab='old'; // 初期表示は旧作
 data.forEach(function(d){d._new=true}); // 埋め込み分は新着
-function inTab(d){return tab==='new'?!!d._new:!!d._old}
-function tabCounts(){var n=0,o=0;data.forEach(function(d){if(d._new)n++;if(d._old)o++});return{new:n,old:o}}
+function isPlayable(d){return !!(d&&d.playVerified===true&&d.validUntil>Date.now()&&d.sample_url&&d.sample_url.indexOf('https://www.dmm.co.jp/litevideo/-/part/=/cid='+d.cid+'/size=')===0)}
+function inTab(d){return isPlayable(d)&&(tab==='new'?!!d._new:!!d._old)}
+function tabCounts(){var n=0,o=0;data.forEach(function(d){if(!isPlayable(d))return;if(d._new)n++;if(d._old)o++});return{new:n,old:o}}
 var canon=function(s){return window.PrrleSearch?PrrleSearch.idCanon(s||''):String(s||'').toLowerCase()};
 function toRecord(d,i){
  return {id:d.article_id||d.cid,url:d.article_url||'',posted:d.date||'',title:d.title,category:'作品紹介',
@@ -892,11 +893,11 @@ function toRecord(d,i){
 }
 function rebuildIndex(){
  if(!window.PrrleSearch)return;
- searchIndex=PrrleSearch.buildIndex(data.map(toRecord));
+ searchIndex=PrrleSearch.buildIndex(data.map(toRecord).filter(function(r){return isPlayable(data[r._i])}));
 }
 function refreshGenres(){
  var cur=$('genre').value;
- var gs=[...new Set(data.flatMap(function(d){return (d.genres||'').split(',')}))].filter(Boolean)
+ var gs=[...new Set(data.filter(isPlayable).flatMap(function(d){return (d.genres||'').split(',')}))].filter(Boolean)
    .sort(function(a,b){return a.localeCompare(b,'ja')});
  $('genre').replaceChildren(new Option('全ジャンル',''),...gs.map(function(g){return new Option(g,g)}));
  if(gs.includes(cur))$('genre').value=cur;
@@ -982,9 +983,9 @@ layoutStyle.textContent='#filters{position:sticky;top:0;z-index:6;background:#0e
  +'#searchbox #q{margin-left:0;width:min(340px,72vw);order:0}'
  +'#tab-note{margin:4px 0 8px;line-height:1.7}'
  +'header{padding-bottom:6px}'
- +'#detail{width:min(1120px,96vw);max-height:94vh;overflow-y:auto;overflow-x:hidden;padding:clamp(16px,3vw,34px)}'
+ +'#detail{width:min(1180px,98vw);max-height:96dvh;overflow-y:auto;overflow-x:hidden;padding:clamp(10px,2vw,24px)}'
  +'.detail-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}'
- +'.detail-title{font-size:clamp(20px,2.6vw,32px);line-height:1.5;margin:0 0 14px}'
+ +'.detail-title{font-size:clamp(18px,2.2vw,27px);line-height:1.45;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
  +'.detail-links{margin:14px 0 22px}'
  +'.detail-links .x-share{background:#000;color:#fff;border:1px solid #555}'
  +'.detail-info{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start;background:#1b1e29;border:1px solid #343744;border-radius:16px;padding:20px}'
@@ -1017,7 +1018,7 @@ layoutStyle.textContent='#filters{position:sticky;top:0;z-index:6;background:#0e
  +'.sample-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;box-sizing:border-box;color:#f3e9d2;background:linear-gradient(160deg,#23263a,#141624)}'
  +'.sample-fallback b{font-size:clamp(16px,2.4vw,24px);line-height:1.5;max-width:760px;overflow-wrap:anywhere}'
  +'.sample-fallback span{font-size:13px;letter-spacing:.08em;opacity:.85}'
- +'@media(max-width:760px){.detail-info{grid-template-columns:1fr}.detail-jacket{max-width:280px}'
+ +'@media(max-width:760px){#detail{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:10px}.detail-title{font-size:17px}.detail-info{grid-template-columns:1fr}.detail-jacket{max-width:280px}'
  +'.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#searchbox{flex-basis:100%}#searchbox #q{width:100%}}';
 document.head.append(layoutStyle);
 var searchBox=document.createElement('div');searchBox.id='searchbox';
@@ -1034,7 +1035,7 @@ $('reset').after(tabBar);
 var tabNote=document.createElement('div');
 tabNote.id='tab-note';tabNote.className='meta';tabNote.setAttribute('role','note');
 tabNote.style.display='none';
-tabNote.textContent='サンプル再生を確認した新着作品です。';
+tabNote.textContent='サンプル再生を確認した作品だけを表示しています。';
 $('filters').after(tabNote);
 function updateTabs(){
  var c=tabCounts();
@@ -1159,18 +1160,10 @@ function sampleUnavailable(screen,d){
 }
 function buildSampleFacade(screen,d){
  if(screen._sampleTimer){clearInterval(screen._sampleTimer);screen._sampleTimer=null}
- var cands=imageCandidates(d);
- screen.dataset.cover='poster-'+(d.cid||'');
- screen.innerHTML=sampleFallbackHtml(d)
-  +(cands.length?'<img alt="" referrerpolicy="no-referrer" data-cover-ref="poster-'+esc(d.cid||'')+'" data-fallbacks="'+esc(cands.slice(1).join('|'))+'" src="'+esc(cands[0])+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">':'');
- if(!hasSample(d)){sampleUnavailable(screen,d);return}
- var btn=document.createElement('button');
- btn.type='button';btn.className='sample-play';btn.setAttribute('aria-label','サンプル動画を再生');
- btn.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.25);border:0;border-radius:0';
- btn.innerHTML='<span style="width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font-size:30px;padding-left:6px">▶</span>'
-  +'<span class="sample-label">サンプルを再生</span>';
- btn.onclick=function(){playSample(screen,d)};
- screen.appendChild(btn);
+ screen.innerHTML='';
+ if(!isPlayable(d)){sampleUnavailable(screen,d);return}
+ // 詳細を開いた時点で公式プレイヤーを読み込む。再生はプレイヤー内の大きなボタン1回だけ。
+ playSample(screen,d);
 }
 function sampleError(screen,d,msg){
  sampleDone(screen);
@@ -1335,9 +1328,7 @@ function tryCandidates(screen,d,list,onExhaust){
     if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(screen)}
     else window.addEventListener('resize',fit);
     screen.appendChild(v);
-    var cover=sampleCover(screen,d);
-    screen.dataset.sampleCover='waiting';
-    sampleHelpBar(screen,function(){fail(true)},last);
+    revealed=true;screen.dataset.sampleCover='direct';sampleDone(screen);
     window.addEventListener('blur',onBlur);
     insertedAt=Date.now();
     // 時間切れでは外さない／失敗にもしない。カバーは不透明なので、
@@ -1457,7 +1448,7 @@ document.addEventListener('close',function(e){
 function relatedIdx(i){
  var d=data[i],tags=(d.genres||'').split(',').filter(Boolean);
  return data.map(function(x,j){
-  if(j===i)return null;
+  if(j===i||!isPlayable(x))return null;
   var score=0,xt=(x.genres||'').split(',');
   tags.forEach(function(t){if(xt.includes(t))score+=2});
   if(d.series&&x.series===d.series)score+=5;
@@ -1474,7 +1465,7 @@ document.addEventListener('click',function(e){
  var m0=$('detail');
  if(b.closest('#detail')&&m0.open)m0.close();
  setTimeout(function(){
-  var i=+b.dataset.id,d=data[i],m=$('detail');if(!d||!m.open)return;
+  var i=+b.dataset.id,d=data[i],m=$('detail');if(!d||!m.open||!isPlayable(d))return;
   var cast=d.cast||d.actress||d.performers||d.actors||'';
   if(Array.isArray(cast))cast=cast.join('、');
   var rows=[['品番',d.cid],['発売日',d.date],['メーカー',d.label],['シリーズ',d.series],
@@ -1552,7 +1543,7 @@ function applyInitialQuery(){
  if(!data.length||initialQueryApplied||!pendingInitialQuery||!zeroRecords)return;
  initialQueryApplied=true;
  var hit=data.find(function(d){
-  return d.cid&&canon(d.cid)===canon(pendingInitialQuery);
+  return isPlayable(d)&&d.cid&&canon(d.cid)===canon(pendingInitialQuery);
  });
  if(hit)tab=hit._old?'old':'new';
  $('q').value=pendingInitialQuery;
