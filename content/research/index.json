@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16450145",
+    "title": "【資源が採れる国なのに製品を作れない？】鉱物資源と精製技術の集中",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2027-01-01T22:43:15.791Z",
+    "updatedAt": "2027-01-01T22:43:24.417Z",
+    "revision": 2,
+    "publishedAt": "2027-01-01T22:43:24.478Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16450119",
     "title": "【世界中のネジはなぜ同じ規格ではない？】工業規格と互換性の歴史",
     "category": "技術の仕組み",
