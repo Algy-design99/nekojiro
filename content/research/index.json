@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16449782",
+    "title": "【設計図が残っているのに同じ機械を作れない？】製造技術の消失と技能継承",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2027-01-01T21:29:19.986Z",
+    "updatedAt": "2027-01-01T21:29:27.380Z",
+    "revision": 2,
+    "publishedAt": "2027-01-01T21:29:27.436Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16449496",
     "title": "【国が持っている個人情報はいつ消える？】行政文書の保存と廃棄",
     "category": "社会・制度",
