@@ -12,7 +12,7 @@ var css=[
 '@media(max-width:560px){.kindle-shelf .ks-grid{grid-template-columns:repeat(2,1fr);gap:12px}}',
 '.kindle-shelf .ks-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(30,70,52,.18);border-radius:14px;padding:12px;box-shadow:0 6px 18px rgba(30,70,52,.08);transition:transform .15s ease,box-shadow .15s ease}',
 'a.ks-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(30,70,52,.16)}',
-'.kindle-shelf .ks-card img{width:100%;aspect-ratio:5/8;object-fit:contain;border-radius:8px;display:block;background:#e8ece7}',
+'.kindle-shelf .ks-grid .ks-card img{width:100%;height:auto!important;max-height:none;aspect-ratio:5/8;object-fit:contain!important;flex:none;border-radius:8px;display:block;background:#e8ece7}',
 '.kindle-shelf .ks-catch{font-weight:700;font-size:15px;line-height:1.5;color:#1e4634}',
 '.kindle-shelf .ks-title{font-size:13px;line-height:1.6;opacity:.85}',
 '.kindle-shelf .ks-price{margin-top:auto;font-size:13px;font-weight:700;color:#1e4634}',
