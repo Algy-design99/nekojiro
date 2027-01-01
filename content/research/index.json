@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16450203",
+    "title": "【役所がなくなったら住民の記録は誰が守る？】行政記録と自治体の統廃合",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2027-01-01T23:00:34.150Z",
+    "updatedAt": "2027-01-01T23:00:44.333Z",
+    "revision": 3,
+    "publishedAt": "2027-01-01T23:00:44.396Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16450145",
     "title": "【資源が採れる国なのに製品を作れない？】鉱物資源と精製技術の集中",
     "category": "技術の仕組み",
