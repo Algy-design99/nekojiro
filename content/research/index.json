@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16449137",
+    "title": "【AIを動かす電気はどこで使われている？】データセンターの電力と冷却設備",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2027-01-01T19:15:13.677Z",
+    "updatedAt": "2027-01-01T19:15:24.987Z",
+    "revision": 3,
+    "publishedAt": "2027-01-01T19:15:25.046Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16449107",
     "title": "【マンションを買ったのに建物を維持できない？】区分所有と共同管理の限界",
     "category": "社会・制度",
