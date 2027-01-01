@@ -19,9 +19,10 @@ var css=[
 '.kindle-shelf .ks-note{margin:14px 0 0;font-size:12px;opacity:.65}'
 ].join('');
 function render(el){
+  var boardHeadlines=/\/research\/(?:index\.html)?$/.test(location.pathname)?{"追加費用0円でAIサイトを無人運用して見えたこと":"実際に無人運用して分かった、無料の代償。","点検済み、と言ったAIが見落としたもの：コントラスト比1.52":"AIが見落としたものを、なぜ人間が発見できたのか。","クリック1,243件で注文0件":"数字は伸びている。それなのに、なぜ売れない？","アクセス758件の半分は人間じゃなかった":"そのアクセス、本当に人間だったか？"}:{};
   var cards=BOOKS.map(function(b){
     var inner='<img src="'+b.img+'" alt="『'+b.title+'』表紙" loading="lazy" width="360" height="576">'
-      +'<span class="ks-catch">'+b.catch+'</span>'
+      +'<span class="ks-catch">'+(boardHeadlines[b.title]||b.catch)+'</span>'
       +'<span class="ks-title">'+b.title+'</span>'
       +'<span class="ks-price">Kindle 499円'+(b.url?' →':'（発売中）')+'</span>';
     return b.url
