@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16450119",
+    "title": "【世界中のネジはなぜ同じ規格ではない？】工業規格と互換性の歴史",
+    "category": "技術の仕組み",
+    "category_name": "技術の仕組み",
+    "status": "published",
+    "createdAt": "2027-01-01T22:33:50.691Z",
+    "updatedAt": "2027-01-01T22:33:59.225Z",
+    "revision": 3,
+    "publishedAt": "2027-01-01T22:33:59.281Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16450087",
     "title": "【工場の水が止まると半導体が作れない？】超純水と精密製造",
     "category": "技術の仕組み",
