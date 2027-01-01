@@ -1,6 +1,18 @@
 [
   {
     "site": "research",
+    "id": "ld-16449340",
+    "title": "【農家がいるのに種がなくなると作物を作れない？】種子生産と品種維持の仕組み",
+    "category": "社会・制度",
+    "category_name": "社会・制度",
+    "status": "published",
+    "createdAt": "2027-01-01T20:03:58.995Z",
+    "updatedAt": "2027-01-01T20:04:09.942Z",
+    "revision": 3,
+    "publishedAt": "2027-01-01T20:04:09.998Z"
+  },
+  {
+    "site": "research",
     "id": "ld-16449137-r2",
     "title": "【AIを動かす電気はどこで使われている？】データセンターの電力と冷却設備",
     "category": "技術の仕組み",
